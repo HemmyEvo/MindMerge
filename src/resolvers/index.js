@@ -1,0 +1,213 @@
+/**
+ * Resolvers: thin wrappers around the round service (design.md, "Resolvers").
+ *
+ * Every business rule lives in `services/roundService.js`. A resolver only:
+ *   1. reads WHO is calling from the Forge invocation context,
+ *   2. cleans the payload,
+ *   3. calls the service,
+ *   4. maps any thrown error to `{ error: { code, message } }`.
+ *
+ * Why identity comes from `req.context.accountId` and never the payload
+ * (R-RE-4.12): the payload is typed by the browser, so anyone could put
+ * another person's account ID in it. Forge fills `req.context` itself from
+ * the signed invocation, so it cannot be forged by the caller.
+ *
+ * Permission modes: these resolvers do not call Jira directly. Reads of Jira
+ * and Confluence happen inside the service (contextService) with `asUser()` so
+ * Atlassian permissions apply. Round storage uses the app's own storage
+ * (`asApp()` semantics), which is fine because every service method checks
+ * the caller's role (PM / invited player) before touching a round.
+ *
+ * Speed (R-RE-6.1): no AI is called here. `startRound` and `closeRound` only
+ * enqueue jobs through `@forge/events`.
+ */
+import Resolver from '@forge/resolver';
+import { roundService } from '../services/roundService';
+import { getRiskPreview as getRiskPreviewService } from '../services/riskPreview';
+import { assertDevToolsEnabled, isDevToolsEnabled } from '../dev/devGate';
+import { simulatedTeammates } from '../dev/simulatedTeammates';
+import { getCallerAccountId, stripIdentityFields, toResolverError } from './identity';
+
+/**
+ * Picks the mode for a call.
+ *
+ * Judge Mode is owned by a later spec, so for now the default is always
+ * 'LIVE' and 'JUDGE' is used only when the payload explicitly asks for it.
+ * Any other value (missing, typo, 'live') falls back to 'LIVE', which is the
+ * safe choice because LIVE is the only mode that is tied to a real issue.
+ */
+function resolveMode(input) {
+  return input.mode === 'JUDGE' ? 'JUDGE' : 'LIVE';
+}
+
+/**
+ * Picks the issue key. Inside the Jira issue panel Forge supplies the issue
+ * in `req.context.extension.issue.key`; that is trusted over the payload so
+ * the panel cannot be pointed at a different issue by editing the request.
+ * The payload value is only a fallback (e.g. for tests or other surfaces).
+ */
+function resolveIssueKey(req, input) {
+  const fromContext = req && req.context && req.context.extension && req.context.extension.issue
+    ? req.context.extension.issue.key
+    : undefined;
+  return fromContext || input.issueKey;
+}
+
+/**
+ * Wraps a resolver body so identity is read, the payload is cleaned, and
+ * errors are mapped the same way everywhere.
+ */
+function guarded(run) {
+  return async (req) => {
+    try {
+      const accountId = getCallerAccountId(req);
+      const input = stripIdentityFields(req && req.payload);
+      return await run({ req, accountId, input });
+    } catch (error) {
+      return toResolverError(error);
+    }
+  };
+}
+
+/** PM starts (or re-opens the existing) round for the current issue. */
+export const startRound = guarded(({ req, accountId, input }) =>
+  roundService.startRound({
+    issueKey: resolveIssueKey(req, input),
+    mode: resolveMode(input),
+    accountId,
+    // cloudId is used by the Teamwork Graph lookup in the context service.
+    cloudId: req.context.cloudId,
+  })
+);
+
+/**
+ * Risk preview for the "no round yet" screen. Read-only, no AI, returns only
+ * { risk, warnings? } (see services/riskPreview.js).
+ */
+export const getRiskPreview = guarded(({ req, input }) =>
+  getRiskPreviewService({
+    issueKey: resolveIssueKey(req, input),
+    mode: resolveMode(input),
+    cloudId: req.context.cloudId,
+  })
+);
+
+/** PM invites players (R-RE-4.4). Only the PM check happens in the service. */
+export const invitePlayers = guarded(({ accountId, input }) =>
+  roundService.invitePlayers({
+    roundId: input.roundId,
+    accountId,
+    invitees: input.invitees,
+  })
+);
+
+/** Any invited player (or the PM) loads the round. Answers are redacted by the service. */
+export const getRoundState = guarded(async ({ req, accountId, input }) => {
+  const state = await roundService.getRoundState({
+    roundId: input.roundId,
+    issueKey: resolveIssueKey(req, input),
+    mode: resolveMode(input),
+    accountId,
+  });
+  return withDevFlags(state, req.context);
+});
+
+/**
+ * Adds the dev-tools flags to a getRoundState result (R-RE-7.2, 7.5, 7.13).
+ *
+ * Why here and not in the service: the service must never import src/dev, so
+ * the gate check lives in the resolver layer. `devTools` is true only when
+ * the gate passes AND the viewer is the PM AND the round is LIVE. The flags
+ * carry no answer data. `hasSimulatedPlayers` reads the `simulated` flag the
+ * service already puts on each player.
+ */
+function withDevFlags(state, context) {
+  const round = state && state.round;
+  if (!round) return { ...state, devTools: false, hasSimulatedPlayers: false };
+  const players = Array.isArray(state.players) ? state.players : [];
+  return {
+    ...state,
+    devTools: isDevToolsEnabled(context) && state.isPm === true && round.mode === 'LIVE',
+    hasSimulatedPlayers: players.some((p) => p && p.simulated === true),
+  };
+}
+
+/** An invited player saves or overwrites their private answer. */
+export const submitAnswer = guarded(({ accountId, input }) =>
+  roundService.submitAnswer({
+    roundId: input.roundId,
+    questionId: input.questionId,
+    text: input.text,
+    playerRole: input.playerRole,
+    accountId,
+  })
+);
+
+/** PM closes the answering phase early. */
+export const closeRound = guarded(({ accountId, input }) =>
+  roundService.closeRound({ roundId: input.roundId, accountId })
+);
+
+/**
+ * DEV-ONLY resolvers (R-RE-7). Each one checks the dev gate FIRST, before
+ * identity or payload handling, and fails with a generic FORBIDDEN so the
+ * tool's existence is not revealed. The round id is looked up on the server
+ * from the issue's active LIVE round; a payload `roundId` is never used.
+ * These must never be imported by src/symmetry-mcp-tools.js (R-RE-7.12).
+ */
+function guardedDev(run) {
+  return async (req) => {
+    try {
+      assertDevToolsEnabled(req && req.context);
+      const accountId = getCallerAccountId(req);
+      const input = stripIdentityFields(req && req.payload);
+      const issueKey = req.context.extension && req.context.extension.issue ? req.context.extension.issue.key : undefined;
+      const roundId = await simulatedTeammates.resolveActiveLiveRoundId(issueKey);
+      return await run({ accountId, input, roundId });
+    } catch (error) {
+      return toResolverError(error);
+    }
+  };
+}
+
+/** Dev: PM adds simulated DEV / QA / AI players. */
+export const devAddSimulatedPlayers = guardedDev(({ accountId, input, roundId }) =>
+  simulatedTeammates.addSimulatedPlayers({ roundId, accountId, roles: input.roles })
+);
+
+/** Dev: PM fills all missing simulated answers. Returns counts only. */
+export const devSimulateAnswers = guardedDev(({ accountId, roundId }) =>
+  simulatedTeammates.simulateAnswers({ roundId, accountId })
+);
+
+/** Dev: PM writes one answer as the simulated player of a role. Returns counts only. */
+export const devAnswerAs = guardedDev(({ accountId, input, roundId }) =>
+  simulatedTeammates.answerAs({
+    roundId,
+    accountId,
+    role: input.role,
+    questionId: input.questionId,
+    text: input.text,
+  })
+);
+
+const resolver = new Resolver();
+
+// Placeholder from the template. The current UI still calls it; it is
+// removed when the panel is rewritten (task 6).
+resolver.define('getText', (req) => {
+  console.log(req);
+  return 'Hello, world!';
+});
+
+resolver.define('startRound', startRound);
+resolver.define('getRiskPreview', getRiskPreview);
+resolver.define('invitePlayers', invitePlayers);
+resolver.define('getRoundState', getRoundState);
+resolver.define('submitAnswer', submitAnswer);
+resolver.define('closeRound', closeRound);
+resolver.define('devAddSimulatedPlayers', devAddSimulatedPlayers);
+resolver.define('devSimulateAnswers', devSimulateAnswers);
+resolver.define('devAnswerAs', devAnswerAs);
+
+export const handler = resolver.getDefinitions();

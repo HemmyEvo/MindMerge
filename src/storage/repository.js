@@ -1,0 +1,46 @@
+/**
+ * Repository factory (R-RE-1.1).
+ *
+ * Services only talk to the repository interface below, never to a storage
+ * SDK directly. That keeps a later switch to Forge SQL a one-file change and
+ * lets tests run against an in-memory store.
+ *
+ * Interface (all methods async):
+ *   getRound(roundId)                         -> round | null
+ *   saveRound(round)                          -> round
+ *   getActiveRoundId(mode, issueKey)          -> roundId | null
+ *   setActiveRoundId(mode, issueKey, roundId)
+ *   getPlayers(roundId)                       -> player[]
+ *   savePlayers(roundId, players)             -> player[]
+ *   getQuestions(roundId)                     -> question[]
+ *   saveQuestions(roundId, questions)         -> question[]
+ *   getAnswer(roundId, questionId, playerId)  -> answer | null
+ *   saveAnswer(answer)                        -> answer   (idempotent upsert)
+ *   getAnswers(roundId, questions, players)   -> answer[] (strictly consistent)
+ *   appendAudit(entry)                        -> entry
+ *   listAudit(roundId, limit)                 -> entry[]
+ *
+ * v1 uses the Forge Key-Value Store (the fallback allowed by tech.md). A Forge
+ * SQL implementation can be added behind this same interface later.
+ */
+import { kvs, WhereConditions } from '@forge/kvs';
+import { createKvsRepository } from './kvsRepository';
+
+let defaultRepository = null;
+
+/** Returns the app-wide repository, creating it on first use. */
+export function getRepository() {
+  if (!defaultRepository) {
+    defaultRepository = createKvsRepository({ kvs, WhereConditions });
+  }
+  return defaultRepository;
+}
+
+/**
+ * Replaces the app-wide repository (pass null to reset to the KVS default).
+ * Used by tests to inject an in-memory fake, and later by a Forge SQL
+ * implementation if it is adopted. Production code should not call this.
+ */
+export function setRepository(repository) {
+  defaultRepository = repository;
+}

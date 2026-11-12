@@ -1,0 +1,64 @@
+modules:
+  jira:issuePanel:
+    - key: symmetry-for-jira-hello-world-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: symmetry-for-jira
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:mcp:
+    - key: symmetry-mcp-tools
+      name: Symmetry MCP
+      tools:
+        - symmetry-mcp-tools-logger
+  action:
+    - key: symmetry-mcp-tools-logger
+      name: Log a message
+      function: resolver-2
+      actionVerb: GET
+      description: When a user asks to log a message, this action logs the message to
+        the Forge logs.
+      inputs:
+        message:
+          title: Message
+          type: string
+          required: true
+          description: The message that the user has requested be logged to Forge logs
+  # Queue consumers (async events). Producers call `new Queue({ key })` from
+  # @forge/events; the queue name here must match that key exactly.
+  consumer:
+    - key: question-generation-consumer
+      queue: question-generation
+      function: question-generation-fn
+    - key: answer-comparison-consumer
+      queue: answer-comparison
+      function: answer-comparison-fn
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: resolver-2
+      handler: symmetry-mcp-tools.messageLogger
+    - key: question-generation-fn
+      handler: consumers/questionGenerationConsumer.handler
+    - key: answer-comparison-fn
+      handler: consumers/answerComparisonConsumer.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    # Jira issue, remote links and JQL search via asUser().requestJira.
+    - read:jira-work
+    # GET /wiki/api/v2/pages/{id} via asUser().requestConfluence.
+    - read:page:confluence
+    # Forge Key-Value Store (@forge/kvs) used by the repository.
+    - storage:app
+    # Teamwork Graph related-bugs query via asUser().requestTeamworkGraph.
+    - read:graph:issue:jira
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/1821caa6-467f-4397-a4e2-eb9147c1c451

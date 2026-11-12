@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ADLC Task Verification",
+      "trigger": "PostTaskExec",
+      "description": "After every spec task, runs forge lint and npm tests if a test script exists.",
+      "action": {
+        "type": "command",
+        "command": "forge lint && npm test --if-present",
+        "timeout": 180
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Manifest Linter",
+      "trigger": "PostFileSave",
+      "description": "Runs forge lint when manifest.yml is saved to surface invalid modules, scopes, or syntax errors.",
+      "matcher": "manifest\\.yml$",
+      "action": {
+        "type": "command",
+        "command": "forge lint",
+        "timeout": 120
+      }
+    }
+  ]
+}

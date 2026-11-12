@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Forge & Privacy Guardrail",
+      "trigger": "PreToolUse",
+      "description": "Injects a pre-write checklist for Forge UI Kit, permission modes, async AI, and answer privacy.",
+      "matcher": "fs_write|str_replace|fs_append",
+      "action": {
+        "type": "agent",
+        "prompt": "Before writing or editing code, verify the change meets this checklist:\n1. Frontend uses @forge/react UI Kit components only. Never use raw HTML tags like <div> or <span>, and never use a \"Table\" component (use DynamicTable).\n2. Jira/Confluence reads use asUser(). asApp() is used only for PM-approved writes (log the approver's account ID) and internal app storage.\n3. No synchronous AI calls inside UI resolvers. Offload AI work to @forge/events async queues with idempotent workers.\n4. Resolvers and MCP tools never return other players' answers until round.status === 'REVEALED'.\nIf the planned change violates any item, fix it before writing."
+      }
+    }
+  ]
+}
