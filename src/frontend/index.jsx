@@ -12,6 +12,7 @@ import AddQuestionForm from './components/AddQuestionForm';
 import RegenerateControl from './components/RegenerateControl';
 import PlayerInvite from './components/PlayerInvite';
 import ApproveControl from './components/ApproveControl';
+import ApproveExamplesControl from './components/ApproveExamplesControl';
 import { DEFAULT_TIME_LIMIT_MINUTES } from './constants';
 import StartRound from './views/StartRound';
 import RiskSummary from './views/RiskSummary';
@@ -19,6 +20,12 @@ import GeneratingView from './views/GeneratingView';
 import AnswerForm from './views/AnswerForm';
 import WaitingView from './views/WaitingView';
 import DevToolsPanel from './views/DevToolsPanel';
+import RevealView from './views/RevealView';
+import ResolvingScreen from './views/ResolvingScreen';
+import FullViewLink from './components/FullViewLink';
+import ResolveControl from './components/ResolveControl';
+import AgreedExamplesView from './views/AgreedExamplesView';
+import DoneScreen from './views/DoneScreen';
 
 /**
  * "No round yet" screen. It lives in its own component because hooks (like
@@ -45,6 +52,11 @@ const StartScreen = ({ state, onStarted }) => {
 
   return (
     <Stack space="space.200">
+      {/* getRoundState treats a DONE round as "no active round", so the
+          approved examples are read from the issue property here instead
+          (R-CE-6.1). `whenNotFound={null}` renders nothing when none exist.
+          A PM can still start a new round; the next approval supersedes. */}
+      <AgreedExamplesView whenNotFound={null} />
       <RiskSummary risk={risk} />
       <StartRound state={state} onStarted={onStarted} />
     </Stack>
@@ -136,8 +148,29 @@ const renderView = (data, reload) => {
       return <AnswerForm state={data} onRefresh={reload} />;
     case 'WAITING':
       return <WaitingView state={data} onRefresh={reload} />;
+    case 'DONE':
+      return <DoneScreen state={data} onRefresh={reload} />;
+    case 'REVEAL':
+      // REVEALED / RESOLVING. The PM's Resolve button only renders on REVEALED.
+      // RESOLVING gets tabs: "Resolution" (task 5.6) and the "Results" reveal view.
+      return (
+        <Stack space="space.200">
+          {data.round && data.round.status === 'RESOLVING' ? (
+            <ResolvingScreen
+              state={data}
+              onRefresh={reload}
+              approveSlot={({ examples }) => (
+                <ApproveExamplesControl state={data} examples={examples} onRefresh={reload} />
+              )}
+            />
+          ) : (
+            <RevealView state={data} onRefresh={reload} resolveSlot={<ResolveControl state={data} onRefresh={reload} />} />
+          )}
+          <FullViewLink roundStatus={data.round && data.round.status} />
+        </Stack>
+      );
     default:
-      // REVEALED / RESOLVING / DONE are built in the next spec.
+      // Any future status we do not know yet.
       return (
         <SectionMessage appearance="information" title="Results coming soon">
           <Text>The reveal and resolution screens are not built yet.</Text>

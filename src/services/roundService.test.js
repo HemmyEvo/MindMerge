@@ -197,7 +197,7 @@ describe('invitePlayers (R-RE-4.4)', () => {
   });
 
   test('enforces the 5-player cap, counting simulated players', async () => {
-    const { service, repo, roundId } = await withRound();
+    const { service, repo, deps, roundId } = await withRound();
     // A simulated teammate already occupies a seat (R-RE-7.4).
     repo.players.get(roundId).push({ id: `${roundId}:sim:dev:DEV`, accountId: 'sim:dev', role: 'DEV', simulated: true });
 
@@ -214,6 +214,19 @@ describe('invitePlayers (R-RE-4.4)', () => {
 
     await expect(
       service.invitePlayers({ roundId, accountId: 'pm-1', invitees: [{ accountId: 'qa-2', role: 'QA' }] })
+    ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(repo.players.get(roundId)).toHaveLength(MAX_PLAYERS);
+    expect(deps.audit).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'PLAYER_INVITE_REJECTED', detail: expect.objectContaining({ reason: 'PLAYER_CAP' }) })
+    );
+
+    // A batch that would overflow is rejected whole: nothing from it is saved.
+    await expect(
+      service.invitePlayers({
+        roundId,
+        accountId: 'pm-1',
+        invitees: [{ accountId: 'qa-1', role: 'QA' }, { accountId: 'qa-9', role: 'QA' }],
+      })
     ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
     expect(repo.players.get(roundId)).toHaveLength(MAX_PLAYERS);
 

@@ -4,6 +4,7 @@ import {
   Button,
   Heading,
   Inline,
+  LoadingButton,
   Lozenge,
   ProgressBar,
   SectionMessage,
@@ -13,7 +14,7 @@ import {
 } from '@forge/react';
 import ErrorPanel from '../components/ErrorPanel';
 import { toDisplayError } from '../errorHelpers';
-import { countDone, progressValue } from '../waitingHelpers';
+import { canRetryComparison, countDone, progressValue } from '../waitingHelpers';
 import { formatRemaining } from '../answerFormHelpers';
 import { MAX_POLL_MS, POLL_INTERVAL_MS, shouldKeepPolling } from '../generatingHelpers';
 
@@ -42,6 +43,8 @@ const WaitingView = ({ state, onRefresh }) => {
   const [failedAction, setFailedAction] = useState('refresh');
   const [confirming, setConfirming] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [retryNotice, setRetryNotice] = useState(false);
   const [pollingStopped, setPollingStopped] = useState(false);
   // Current time, ticked every second so the countdown moves.
   const [now, setNow] = useState(Date.now());
@@ -104,6 +107,29 @@ const WaitingView = ({ state, onRefresh }) => {
     }
   };
 
+  // PM re-queues a comparison that seems stuck (task 8.2). The server checks
+  // PM + CLOSED again and only enqueues; the poll above picks up the reveal.
+  const retryComparison = async () => {
+    setIsRetrying(true);
+    setError(null);
+    setRetryNotice(false);
+    try {
+      const result = await invoke('retryComparison', { roundId: round.id });
+      if (result && result.error) {
+        setFailedAction('retry');
+        setError(toDisplayError(result));
+      } else {
+        setRetryNotice(true);
+      }
+    } catch (e) {
+      setFailedAction('retry');
+      setError(toDisplayError(e));
+    } finally {
+      setIsRetrying(false);
+    }
+  };
+
+  const showRetry = canRetryComparison({ isPm, status: round.status, closedAt: round.closedAt }, now);
   const remaining = isClosed ? null : formatRemaining(round.timerEndsAt, now);
 
   return (
@@ -149,9 +175,17 @@ const WaitingView = ({ state, onRefresh }) => {
       {error ? (
         <ErrorPanel
           error={error}
-          onRetry={failedAction === 'close' ? closeNow : refresh}
-          isRetrying={isClosing}
+          onRetry={
+            failedAction === 'close' ? closeNow : failedAction === 'retry' ? retryComparison : refresh
+          }
+          isRetrying={isClosing || isRetrying}
         />
+      ) : null}
+
+      {retryNotice ? (
+        <SectionMessage appearance="success">
+          <Text>Comparison restarted. Refresh in a moment.</Text>
+        </SectionMessage>
       ) : null}
 
       {confirming ? (
@@ -174,6 +208,11 @@ const WaitingView = ({ state, onRefresh }) => {
           ) : (
             <Button onClick={() => setConfirming(true)}>Close round now</Button>
           )
+        ) : null}
+        {showRetry ? (
+          <LoadingButton isLoading={isRetrying} onClick={retryComparison}>
+            Retry comparison
+          </LoadingButton>
         ) : null}
         <Button onClick={refresh}>Refresh</Button>
       </Inline>

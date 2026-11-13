@@ -1,0 +1,171 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Confirm in the Forge docs: `rovo:mcp` tool references, `action` input types, `rovo:agent` prompt and actions format, and the invocation context field holding the caller account ID (R-MCP-1.3, R-MCP-2.1)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592629534
+      },
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592643088
+      }
+    ],
+    "2.1 Delete the `symmetry-mcp-tools-logger` action, the `resolver-2` function, and `messageLogger` (R-MCP-1.1)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592630407
+      }
+    ],
+    "2.2 Add the five MCP `action` modules with typed inputs and agent-facing descriptions (R-MCP-1.2, R-MCP-1.3)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592630737
+      }
+    ],
+    "2.3 Run `forge lint` and fix findings (R-MCP-1.4)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592631104
+      }
+    ],
+    "3.1 Implement `withToolGuard`: context identity, input validation, `asUser` issue view check, structured errors, audit (R-MCP-2.1, R-MCP-2.2, R-MCP-2.3, R-MCP-2.5, R-MCP-2.8, R-MCP-2.9)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592631325
+      }
+    ],
+    "3.2 Add `findActiveLiveRound` that excludes `JUDGE` rounds (R-MCP-2.7)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592631584
+      }
+    ],
+    "3.3 Unit tests for the guard (R-MCP-2.1, R-MCP-2.5, R-MCP-2.8)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592631824
+      }
+    ],
+    "4.1 `get_open_questions` with `AI`-role check (R-MCP-3.1 to R-MCP-3.4, R-MCP-2.4)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592632122
+      }
+    ],
+    "4.2 Support `(round_id, account_id, role)` player rows so one account can hold a human and an `AI` role (R-MCP-4.1)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592632335
+      }
+    ],
+    "4.3 `submit_answer` via `roundService.submitAnswer` with role `AI`, counts-only response, auto-close (R-MCP-4.1 to R-MCP-4.5)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592632593
+      }
+    ],
+    "4.4 `get_agreed_examples` with `asUser` property read and not-DONE warning (R-MCP-5.1 to R-MCP-5.4)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592632815
+      }
+    ],
+    "4.5 Blindness tests across all round tools (R-MCP-2.6)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592633034
+      }
+    ],
+    "5.1 `report_tests`: parse and validate the `tests` JSON (max 50), store, enqueue `test-match`, return `testCheckId` (R-MCP-6.1, R-MCP-6.2, R-MCP-6.3, R-MCP-2.10)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592633235
+      }
+    ],
+    "5.2 `get_test_check` returning status and results (R-MCP-6.4)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592633476
+      }
+    ],
+    "5.3 View-permission check without invitation requirement (R-MCP-6.5)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592633681
+      }
+    ],
+    "6.1 Add the `rovo:agent` module, prompt, and the `start-round` and `get-round-result` actions, then run `forge lint` (R-MCP-7.1)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592633919
+      }
+    ],
+    "6.2 `start_round` handler via `roundService.startRound` (R-MCP-7.2)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592634675
+      }
+    ],
+    "6.3 `get_round_result` handler with reveal-gated detail (R-MCP-7.3, R-MCP-7.4)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592635000
+      }
+    ],
+    "6.4 Confirm there is no approval or write path from Rovo (R-MCP-7.6)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592635219
+      }
+    ],
+    "6.5 Confirm the issue panel works with the agent module removed (R-MCP-7.5)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592635590
+      }
+    ],
+    "7.1 Deploy, connect an MCP client (Kiro) to the dev site, and run: get questions, submit answers, wait for reveal, get examples (R-MCP-3.1, R-MCP-4.1, R-MCP-5.1)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592635945
+      }
+    ],
+    "7.2 In Rovo Chat, start a round and read its result (R-MCP-7.2, R-MCP-7.3)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592636229
+      }
+    ],
+    "7.3 Check the audit log contains every agent call (R-MCP-2.5)": [
+      {
+        "executionId": "d9c06726-b831-44cb-b9ba-398dab66da12",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1794592636515
+      }
+    ]
+  }
+}

@@ -98,6 +98,16 @@ export function createSimulatedTeammates({ repo, audit, now, submitSimulatedAnsw
 
     // Simulated players use the same 5-seat cap as real ones (R-RE-7.4).
     if (existing.length + toAdd.length > MAX_PLAYERS) {
+      // Whole request rejected, nothing saved; audited like the invite cap.
+      await audit({
+        action: AuditAction.PLAYER_INVITE_REJECTED,
+        actorType: ActorType.APP,
+        actorAccountId: null,
+        roundId: round.id,
+        mode: round.mode,
+        detail: { reason: 'PLAYER_CAP', requestedBy: accountId, simulated: true, max: MAX_PLAYERS },
+        createdAt: now(),
+      });
       throw new AppError(ErrorCodes.INVALID_INPUT, `A round can have at most ${MAX_PLAYERS} players.`);
     }
 

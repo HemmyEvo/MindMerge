@@ -323,3 +323,94 @@ describe('registerTask validation', () => {
     expect(() => registerTask(null, new Map())).toThrow(/missing required fields/);
   });
 });
+
+// ===========================================================================
+// Optional per-task `validate` hook (comparison-engine task 3.3, R-CE-1.9)
+// ===========================================================================
+describe('optional task validate hook', () => {
+  const makeRegistry = (validate) => {
+    const reg = new Map();
+    registerTask(
+      {
+        name: 'checked',
+        prompt: { id: 'checked', version: 1, system: 'Be brief.', buildUser: () => 'hi' },
+        schema: { type: 'object', required: ['ok'], additionalProperties: false, properties: { ok: { type: 'boolean' } } },
+        fallback: () => ({ ok: false }),
+        ...(validate ? { validate } : {}),
+      },
+      reg,
+    );
+    return reg;
+  };
+  // Rejects ok:true and names a label only; never echoes data.
+  const rejectTrue = (data) => (data.ok ? { valid: false, errors: ['unknown label Z'] } : { valid: true, errors: [] });
+
+  it('a validate failure triggers one repair retry that names the problems', async () => {
+    const reg = makeRegistry(rejectTrue);
+    const p = fake('p', ['{"ok":true}', '{"ok":false}']);
+    const res = await runAiTask('checked', {}, { providers: [p], registry: reg });
+    expect(p.calls).toHaveLength(2);
+    expect(p.calls[1].user).toContain('previous response was rejected');
+    expect(p.calls[1].user).toContain('unknown label Z');
+    expect(res).toMatchObject({ data: { ok: false }, meta: { fallback: false } });
+  });
+
+  it('a second validate failure falls back after exactly two calls', async () => {
+    const reg = makeRegistry(rejectTrue);
+    const p = fake('p', ['{"ok":true}', '{"ok":true}', '{"ok":false}']);
+    const res = await runAiTask('checked', {}, { providers: [p], registry: reg });
+    expect(p.calls).toHaveLength(2);
+    expect(res.meta.fallback).toBe(true);
+    expect(res.data).toEqual({ ok: false });
+  });
+
+  it('receives the parsed data and the task input, and only runs after the schema passes', async () => {
+    const validate = jest.fn(() => ({ valid: true, errors: [] }));
+    const reg = makeRegistry(validate);
+    const p = fake('p', ['{"ok":"yes"}', '{"ok":true}']);
+    await runAiTask('checked', { marker: 1 }, { providers: [p], registry: reg });
+    expect(validate).toHaveBeenCalledTimes(1);
+    expect(validate).toHaveBeenCalledWith({ ok: true }, { marker: 1 });
+  });
+
+  it('a throwing validate is treated as invalid and never throws out of the gateway', async () => {
+    const reg = makeRegistry(() => {
+      throw new Error('secret customer text');
+    });
+    const p = fake('p', ['{"ok":true}', '{"ok":true}']);
+    const res = await runAiTask('checked', {}, { providers: [p], registry: reg });
+    expect(res.meta.fallback).toBe(true);
+    expect(p.calls[1].user).not.toContain('secret customer text');
+  });
+
+  it('tasks without validate behave exactly as before', async () => {
+    const p = fake('p', ['{"ok":true}']);
+    const res = await runAiTask('demo', {}, { providers: [p], registry });
+    expect(p.calls).toHaveLength(1);
+    expect(res.meta.fallback).toBe(false);
+  });
+});
+
+describe('answerComparisonTask through the gateway (R-CE-1.9)', () => {
+  const { answerComparisonTask } = require('./tasks/answerComparison');
+  const reg = new Map();
+  registerTask(answerComparisonTask, reg);
+  const input = { question: { text: 'q' }, answers: [{ label: 'A', text: 'x' }, { label: 'B', text: 'y' }] };
+  const reply = (labels) =>
+    JSON.stringify({ verdict: 'AGREED', groups: [{ outcome: 'same', labels }], reason: 'ok' });
+
+  it('retries when a label is omitted, naming the label', async () => {
+    const p = fake('p', [reply(['A']), reply(['A', 'B'])]);
+    const res = await runAiTask('answerComparison', input, { providers: [p], registry: reg });
+    expect(p.calls).toHaveLength(2);
+    expect(p.calls[1].user).toContain('missing label B');
+    expect(res.meta.fallback).toBe(false);
+  });
+
+  it('falls back after two label failures', async () => {
+    const p = fake('p', [reply(['A', 'E']), reply(['A', 'A', 'B'])]);
+    const res = await runAiTask('answerComparison', input, { providers: [p], registry: reg });
+    expect(p.calls).toHaveLength(2);
+    expect(res.meta.fallback).toBe(true);
+  });
+});

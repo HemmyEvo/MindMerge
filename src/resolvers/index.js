@@ -24,7 +24,10 @@
 import Resolver from '@forge/resolver';
 import { roundService } from '../services/roundService';
 import { questionService } from '../services/questionService';
+import { comparisonService } from '../services/comparisonService';
+import { resolutionService } from '../services/resolutionService';
 import { getRiskPreview as getRiskPreviewService } from '../services/riskPreview';
+import { getAgreedExamples as getAgreedExamplesService, pickIssueKey } from '../services/agreedExamplesReader';
 import { assertDevToolsEnabled, isDevToolsEnabled } from '../dev/devGate';
 import { simulatedTeammates } from '../dev/simulatedTeammates';
 import { getCallerAccountId, stripIdentityFields, toResolverError } from './identity';
@@ -133,6 +136,18 @@ function withDevFlags(state, context) {
   };
 }
 
+/**
+ * Full-page view fallback list (R-CE-2.7): the caller's own rounds in this
+ * project, as summaries only. The project comes from the signed context on a
+ * project page; the payload value is only a fallback hint. Membership is
+ * checked per round in the service, so the hint grants nothing.
+ */
+export const listMyRounds = guarded(({ req, accountId, input }) => {
+  const ext = req && req.context && req.context.extension;
+  const fromContext = ext && ext.project ? ext.project.key : undefined;
+  return roundService.listMyRounds({ projectKey: fromContext || input.projectKey, accountId });
+});
+
 /** An invited player saves or overwrites their private answer. */
 export const submitAnswer = guarded(({ accountId, input }) =>
   roundService.submitAnswer({
@@ -175,6 +190,11 @@ export const removeQuestion = guarded(({ accountId, input }) =>
   questionService.removeQuestion({ roundId: input.roundId, questionId: input.questionId, accountId })
 );
 
+/** PM re-queues a stuck answer comparison of a CLOSED round. Only enqueues. */
+export const retryComparison = guarded(({ accountId, input }) =>
+  roundService.retryComparison({ roundId: input.roundId, accountId })
+);
+
 /** PM asks for a new question set (max 3). Only enqueues; no AI here (R-QW-3.4). */
 export const regenerateQuestions = guarded(({ accountId, input }) =>
   questionService.regenerateQuestions({ roundId: input.roundId, accountId })
@@ -191,6 +211,87 @@ export const approveQuestions = guarded(({ accountId, input }) =>
     accountId,
   })
 );
+
+/**
+ * Human override of an AI verdict (R-CE-3). Role, status and audit rules live
+ * in comparisonService; identity comes from req.context only.
+ */
+export const overrideVerdict = guarded(({ accountId, input }) =>
+  comparisonService.overrideVerdict({
+    roundId: input.roundId,
+    questionId: input.questionId,
+    verdict: input.verdict,
+    accountId,
+  })
+);
+
+/**
+ * PM starts resolution: REVEALED -> RESOLVING (R-CE-4.1). The PM-only rule
+ * (R-CE-4.7) lives in resolutionService; identity comes from req.context only.
+ */
+export const startResolution = guarded(({ accountId, input }) =>
+  resolutionService.startResolution({ roundId: input.roundId, accountId })
+);
+
+/**
+ * PM saves one decision per question and queues example drafting
+ * (R-CE-4.2, R-CE-4.3). PM-only (R-CE-4.7); identity from req.context only.
+ */
+export const saveDecisions = guarded(({ accountId, input }) =>
+  resolutionService.saveDecisions({ roundId: input.roundId, accountId, decisions: input.decisions })
+);
+
+/**
+ * PM edits, adds or deletes a drafted example (R-CE-4.6). PM-only (R-CE-4.7);
+ * identity from req.context only. Examples are addressed by their CURRENT id.
+ */
+export const updateExample = guarded(({ accountId, input }) =>
+  resolutionService.updateExample({
+    roundId: input.roundId,
+    exampleId: input.exampleId,
+    given: input.given,
+    when: input.when,
+    then: input.then,
+    accountId,
+  })
+);
+
+export const addExample = guarded(({ accountId, input }) =>
+  resolutionService.addExample({
+    roundId: input.roundId,
+    questionId: input.questionId,
+    given: input.given,
+    when: input.when,
+    then: input.then,
+    accountId,
+  })
+);
+
+export const removeExample = guarded(({ accountId, input }) =>
+  resolutionService.removeExample({ roundId: input.roundId, exampleId: input.exampleId, accountId })
+);
+
+/**
+ * PM approves the examples and they are written to Jira (R-CE-5.2). PM-only;
+ * the approver is the caller from req.context, never a payload field.
+ * Runs in the user's context, which jiraWriter needs for its asUser() checks.
+ */
+export const approveExamples = guarded(({ accountId, input }) =>
+  resolutionService.approveExamples({ roundId: input.roundId, accountId })
+);
+
+/**
+ * Read-only agreed examples from the issue property (R-CE-6.1, R-CE-6.2).
+ * Read with asUser() inside the reader, so Jira enforces the caller's right to
+ * see the issue; no round membership is needed (see agreedExamplesReader.js).
+ * The issue key comes from the signed context; the payload key is only a
+ * validated fallback for the project page. Never reads app storage.
+ */
+export const getAgreedExamples = guarded(({ req, input }) => {
+  const ext = req && req.context && req.context.extension;
+  const contextKey = ext && ext.issue ? ext.issue.key : undefined;
+  return getAgreedExamplesService({ issueKey: pickIssueKey(contextKey, input.issueKey) });
+});
 
 /**
  * DEV-ONLY resolvers (R-RE-7). Each one checks the dev gate FIRST, before
@@ -248,13 +349,23 @@ resolver.define('startRound', startRound);
 resolver.define('getRiskPreview', getRiskPreview);
 resolver.define('invitePlayers', invitePlayers);
 resolver.define('getRoundState', getRoundState);
+resolver.define('listMyRounds', listMyRounds);
 resolver.define('submitAnswer', submitAnswer);
 resolver.define('closeRound', closeRound);
+resolver.define('retryComparison', retryComparison);
 resolver.define('updateQuestion', updateQuestion);
 resolver.define('addQuestion', addQuestion);
 resolver.define('removeQuestion', removeQuestion);
 resolver.define('regenerateQuestions', regenerateQuestions);
 resolver.define('approveQuestions', approveQuestions);
+resolver.define('overrideVerdict', overrideVerdict);
+resolver.define('startResolution', startResolution);
+resolver.define('saveDecisions', saveDecisions);
+resolver.define('updateExample', updateExample);
+resolver.define('addExample', addExample);
+resolver.define('removeExample', removeExample);
+resolver.define('approveExamples', approveExamples);
+resolver.define('getAgreedExamples', getAgreedExamples);
 resolver.define('devAddSimulatedPlayers', devAddSimulatedPlayers);
 resolver.define('devSimulateAnswers', devSimulateAnswers);
 resolver.define('devAnswerAs', devAnswerAs);

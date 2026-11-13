@@ -23,6 +23,18 @@ export const keys = {
   // JUDGE sandbox can never be mistaken for a LIVE round (R-RE-1.4).
   activeRound: (mode, issueKey) => ['active-round', mode, issueKey].join(SEP),
 
+  // Prefix that matches every active-round key of one project, e.g.
+  // "active-round#LIVE#SYM-". The trailing dash stops "SYM" matching "SYM2-1".
+  // This lets "list my project's rounds" reuse the existing index, so
+  // startRound needs no extra write.
+  activeRoundProjectPrefix: (mode, projectKey) => ['active-round', mode, `${projectKey}-`].join(SEP),
+
+  // Comparison engine records. One comparison and one decision per question,
+  // read by exact key (strictly consistent). Examples are one array per round.
+  comparison: (roundId, questionId) => ['comparison', roundId, questionId].join(SEP),
+  decision: (roundId, questionId) => ['decision', roundId, questionId].join(SEP),
+  examples: (roundId) => ['examples', roundId].join(SEP),
+
   // Audit entries are append-only and listed by prefix. Eventual consistency
   // is acceptable here because audit reads never drive a decision.
   audit: (roundId, createdAt, entryId) => ['audit', roundId, createdAt, entryId].join(SEP),
@@ -32,6 +44,21 @@ export const keys = {
 /** Deterministic answer ID: one answer per (round, question, player). */
 export function answerId(roundId, questionId, playerId) {
   return `${roundId}:${questionId}:${playerId}`;
+}
+
+/** Deterministic comparison ID: one comparison per (round, question) (R-CE-1.3). */
+export function comparisonId(roundId, questionId) {
+  return `${roundId}:${questionId}`;
+}
+
+/** Deterministic decision ID: one PM decision per (round, question). */
+export function decisionId(roundId, questionId) {
+  return `${roundId}:${questionId}`;
+}
+
+/** Deterministic example ID: one example per (round, question, position). */
+export function exampleId(roundId, questionId, position) {
+  return `${roundId}:${questionId}:${position}`;
 }
 
 /** Deterministic player ID: one player row per (round, account, role). */

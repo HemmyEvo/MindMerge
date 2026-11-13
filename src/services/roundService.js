@@ -20,8 +20,10 @@ import { randomUUID } from 'crypto';
 import { Queue } from '@forge/events';
 import { getRepository } from '../storage/repository';
 import { playerId, answerId } from '../storage/keys';
-import { RoundStatus, assertTransition } from '../storage/stateMachine';
+import { RoundStatus, assertTransition, isRevealed } from '../storage/stateMachine';
 import { redactRoundForViewer } from './privacy';
+import { orderExamples, toClientExample } from '../storage/exampleRecords';
+import { buildRevealView } from './comparisonService';
 import { getContext } from './contextService';
 import { computeRisk } from './riskService';
 import { writeAudit, ActorType, AuditAction } from './audit';
@@ -44,7 +46,13 @@ export const GenerationState = Object.freeze({
   ENQUEUE_FAILED: 'ENQUEUE_FAILED', // round is saved; calling startRound again retries the enqueue
 });
 
+/** Minimum gap between two "Retry comparison" requests for the same round. */
+export const COMPARISON_RETRY_COOLDOWN_MS = 30 * 1000;
+
 const VALID_MODES = ['LIVE', 'JUDGE'];
+
+/** Jira project key: starts with a letter, then letters, digits or "_" (2 to 10 chars is Jira's default). */
+const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]{1,9}$/;
 
 /** Roles an invitee may have, and the A to E anonymization limit (R-RE-4.4). */
 const INVITE_ROLES = ['PM', 'DEV', 'QA', 'AI'];
@@ -290,6 +298,17 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
     }
 
     if (byId.size > MAX_PLAYERS) {
+      // The whole batch is rejected (nothing is saved) so labels A to E always
+      // cover every player. The rejection is audited like the other invite failures.
+      await audit({
+        action: AuditAction.PLAYER_INVITE_REJECTED,
+        actorType: ActorType.HUMAN,
+        actorAccountId: accountId,
+        roundId: round.id,
+        mode: round.mode,
+        detail: { reason: 'PLAYER_CAP', max: MAX_PLAYERS, attempted: byId.size },
+        createdAt: now(),
+      });
       throw new AppError(ErrorCodes.INVALID_INPUT, `A round can have at most ${MAX_PLAYERS} players.`);
     }
 
@@ -422,18 +441,77 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
     round = await closeIfComplete(round, questions, players, answers);
 
     // The ONLY place answer data enters the response (R-RE-4.6).
-    const safe = redactRoundForViewer(round, answers, accountId, players);
+    // Comparisons are only read from storage once revealed (R-CE-2.1); before
+    // that we do not even touch them. The records hold the server-only
+    // labelMap, so they go through redactRoundForViewer (toClientComparison).
+    const comparisons = isRevealed(round.status) ? await repo.listComparisons(round.id) : [];
+    const safe = redactRoundForViewer(round, answers, accountId, players, comparisons);
     const ownIds = new Set(own.map((p) => p.id));
 
+    // Reveal view model (R-CE-2.2 to 2.5): built server-side from the stored
+    // labelMap, which never leaves this function. Null before reveal.
+    const reveal = buildRevealView({
+      revealed: isRevealed(round.status),
+      questions,
+      comparisons,
+      answers,
+      players,
+      viewerAccountId: accountId,
+    });
+
+    // Agreed examples and the drafting state (R-CE-4.6), only while RESOLVING or
+    // DONE, and only for the PM and invited players (checked above). Example
+    // text is agreed behaviour, not private answers. Built field by field.
+    const showExamples = round.status === RoundStatus.RESOLVING || round.status === RoundStatus.DONE;
+    const examples = showExamples ? orderExamples(questions, await repo.listExamples(round.id)) : [];
+
+    // The PM's saved decisions (task 5.6) so the resolution form can be
+    // pre-filled after a refresh. PM only: players see the agreed examples but
+    // not the PM's working choices. Built field by field (no stored extras).
+    const decisions =
+      showExamples && isPm
+        ? (await repo.listDecisions(round.id)).map((d) => ({
+            questionId: d.questionId,
+            chosenAnswerId: d.chosenAnswerId || null,
+            customText: typeof d.customText === 'string' ? d.customText : '',
+          }))
+        : null;
+
     return {
+      ...(decisions ? { decisions } : {}),
+      ...(showExamples
+        ? {
+            examples: examples.map((e) => toClientExample(e)),
+            drafting: {
+              state: round.drafting && round.drafting.state ? round.drafting.state : null,
+              origin: round.drafting && round.drafting.origin ? round.drafting.origin : null,
+            },
+          }
+        : {}),
       round: {
         id: round.id,
         issueKey: round.issueKey,
         mode: round.mode,
         status: round.status,
         timerEndsAt: round.timerEndsAt || null,
+        // Lets the waiting view offer "Retry comparison" if CLOSED lasts too long.
+        closedAt: round.closedAt || null,
         risk: round.risk || null,
         generation: round.generation ? round.generation.state : null,
+        // Approver and date, only once the round is DONE (R-CE-6.1). Account
+        // id and ISO time are not secret: every invited player sees the
+        // approved examples anyway. Built field by field.
+        ...(round.status === RoundStatus.DONE && typeof round.approvedBy === 'string'
+          ? {
+              approvedBy: round.approvedBy,
+              approvedAt: typeof round.approvedAt === 'string' ? round.approvedAt : null,
+            }
+          : {}),
+        // PM only (R-CE-5.5): lets the approve control show "the last save to
+        // Jira failed" after a reload. Built field by field: state + time only.
+        ...(isPm && round.writeBack && round.writeBack.state
+          ? { writeBack: { state: round.writeBack.state, at: round.writeBack.at || null } }
+          : {}),
       },
       questions: questions.map((q) => ({
         id: q.id,
@@ -447,6 +525,9 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
       })),
       answersRevealed: safe.answersRevealed,
       answers: safe.answers,
+      // Key present only when revealed; absent otherwise.
+      ...(safe.comparisons ? { comparisons: safe.comparisons } : {}),
+      ...(reveal ? { reveal } : {}),
       players: safe.players.map((p) => ({ ...p, isYou: ownIds.has(p.playerId) })),
       viewerRoles: own.map((p) => p.role),
       isPm,
@@ -657,7 +738,133 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
     return { status: result.round.status };
   }
 
-  return { startRound, invitePlayers, getRoundState, submitAnswer, submitSimulatedAnswer, closeRound };
+  /**
+   * PM re-queues the answer comparison of a CLOSED round that never finished
+   * (task 8.2). transitionToClosed enqueues only once, so a dropped job (for
+   * example, closed while an old consumer was deployed) would leave the round
+   * stuck. Safe to repeat: the worker only acts on CLOSED rounds and skips
+   * questions that already have a comparison.
+   *
+   * Unlike transitionToClosed, an enqueue failure is thrown here: the PM asked
+   * for this action and needs to know it did not work. Round status is never
+   * changed by a retry.
+   *
+   * @returns {Promise<{ status: string, requestedAt: string }>}
+   */
+  async function retryComparison({ roundId, accountId } = {}) {
+    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to retry the comparison.');
+    if (!roundId || typeof roundId !== 'string') throw new AppError(ErrorCodes.INVALID_INPUT, 'A round id is required.');
+
+    const round = await repo.getRound(roundId);
+    if (!round) throw new AppError(ErrorCodes.NOT_FOUND, 'Round not found.');
+
+    // Every rejected attempt is audited (reason only), like closeRound.
+    const reject = (reason) =>
+      audit({
+        action: AuditAction.COMPARISON_RETRY_REJECTED,
+        actorType: ActorType.HUMAN,
+        actorAccountId: accountId,
+        roundId: round.id,
+        mode: round.mode,
+        detail: { reason },
+        createdAt: now(),
+      });
+
+    if (round.pmAccountId !== accountId) {
+      await reject('NOT_PM');
+      throw new AppError(ErrorCodes.FORBIDDEN, 'Only the PM can retry the comparison.');
+    }
+    if (round.status !== RoundStatus.CLOSED) {
+      await reject('ROUND_NOT_CLOSED');
+      throw new AppError(ErrorCodes.INVALID_STATE, 'Only a closed round can retry the comparison.');
+    }
+    // Light rate limit so repeated clicks do not flood the queue.
+    const requestedAt = now();
+    const lastRetry = round.comparisonRetryAt ? new Date(round.comparisonRetryAt).getTime() : NaN;
+    if (Number.isFinite(lastRetry) && new Date(requestedAt).getTime() - lastRetry < COMPARISON_RETRY_COOLDOWN_MS) {
+      await reject('TOO_SOON');
+      throw new AppError(ErrorCodes.INVALID_STATE, 'The comparison was restarted a moment ago. Please wait a little.');
+    }
+
+    // Save the retry time BEFORE enqueueing: once the job is queued the worker
+    // may move the round to REVEALED, and a later save of this stale copy
+    // would undo that. Status is left untouched.
+    await repo.saveRound({ ...round, comparisonRetryAt: requestedAt });
+
+    // Payload is only the round id, same as transitionToClosed.
+    try {
+      await enqueue(ANSWER_COMPARISON_QUEUE, { roundId: round.id });
+    } catch (error) {
+      // Message only: it holds no story text or account data.
+      console.error(`Could not enqueue ${ANSWER_COMPARISON_QUEUE} for round ${round.id}: ${error.message}`);
+      // Nothing was queued, so undo the rate-limit stamp and let the PM try again now.
+      await repo.saveRound({ ...round, comparisonRetryAt: round.comparisonRetryAt || null });
+      throw new AppError(ErrorCodes.INTERNAL, 'Could not restart the comparison. Please try again.');
+    }
+
+    await audit({
+      action: AuditAction.COMPARISON_RETRY_REQUESTED,
+      actorType: ActorType.HUMAN,
+      actorAccountId: accountId,
+      roundId: round.id,
+      mode: round.mode,
+      detail: { status: round.status },
+      createdAt: requestedAt,
+    });
+    return { status: RoundStatus.CLOSED, requestedAt };
+  }
+
+  /**
+   * Lists the caller's own LIVE rounds in one project, for the full-page
+   * view's fallback list (R-CE-2.7, R-CE-2.9).
+   *
+   * Privacy: a round is listed only when the caller is its PM or a
+   * NON-simulated invited player (same rule as getRoundState). Each item has
+   * summary fields only: no answers, comparisons, questions, players or
+   * round ids. The project key is a lookup hint and grants nothing.
+   * Finished (DONE) rounds are left out because getRoundState treats a DONE
+   * round as "not active", so opening one from the list would not work.
+   *
+   * @param {object} args
+   * @param {string} args.projectKey  e.g. "SYM" (context project, or payload fallback).
+   * @param {string} args.accountId   From req.context.accountId, never the payload.
+   * @returns {Promise<{ rounds: Array<{ issueKey: string, status: string, mode: string, updatedAt: string|null }> }>}
+   */
+  async function listMyRounds({ projectKey, accountId } = {}) {
+    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to view rounds.');
+    if (typeof projectKey !== 'string' || !PROJECT_KEY_PATTERN.test(projectKey)) {
+      throw new AppError(ErrorCodes.INVALID_INPUT, 'A valid project key is required.');
+    }
+
+    // Only LIVE rounds: Judge Mode sandbox rounds never belong to a project.
+    const entries = await repo.listActiveRounds('LIVE', projectKey);
+    const prefix = `${projectKey}-`;
+    const visible = [];
+
+    for (const entry of entries) {
+      // Defensive: the repository already filters by prefix, but never trust it blindly.
+      if (!entry || typeof entry.issueKey !== 'string' || !entry.issueKey.startsWith(prefix)) continue;
+      const round = await repo.getRound(entry.roundId); // strictly consistent read
+      if (!round || round.mode !== 'LIVE' || round.status === RoundStatus.DONE) continue;
+
+      const players = await repo.getPlayers(round.id);
+      const isMember =
+        round.pmAccountId === accountId || players.some((p) => !p.simulated && p.accountId === accountId);
+      if (!isMember) continue;
+
+      visible.push({
+        issueKey: round.issueKey,
+        status: round.status,
+        mode: round.mode,
+        updatedAt: round.updatedAt || null,
+      });
+    }
+
+    visible.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    return { rounds: visible };
+  }
+
+  return { startRound, invitePlayers, getRoundState, listMyRounds, submitAnswer, submitSimulatedAnswer, closeRound, retryComparison };
 }
 
 /** Default wiring with the real modules, used by resolvers. */

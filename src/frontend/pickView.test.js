@@ -29,7 +29,15 @@ describe('pickView', () => {
     expect(pickView(withPlayers('CLOSED', true))).toBe('WAITING');
   });
 
-  test.each(['REVEALED', 'RESOLVING', 'DONE'])('%s -> PLACEHOLDER', (status) => {
-    expect(pickView(withPlayers(status, true))).toBe('PLACEHOLDER');
+  test('DONE -> DONE (agreed examples, task 7.2)', () => {
+    expect(pickView(withPlayers('DONE', true))).toBe('DONE');
+  });
+
+  test.each(['REVEALED', 'RESOLVING'])('%s -> REVEAL', (status) => {
+    expect(pickView(withPlayers(status, true))).toBe('REVEAL');
+  });
+
+  test('unknown future status -> PLACEHOLDER', () => {
+    expect(pickView(withPlayers('SOMETHING_NEW', true))).toBe('PLACEHOLDER');
   });
 });

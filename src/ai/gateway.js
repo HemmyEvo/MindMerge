@@ -35,7 +35,10 @@ import { logAiEvent, startTimer } from './safeLog.js';
 //     prompt: { id, version, system, buildUser(input) },
 //     schema: { ...strict JSON schema... },
 //     fallback(input) -> data   // safe value, must itself be schema-shaped
+//     validate(data, input) -> { valid, errors }   // OPTIONAL extra check
 //   }
+// `validate` runs after the schema passes. Its `errors` go into the repair
+// note, so they must name labels/paths only, never customer text.
 // Later specs (comparison, example drafter, ...) register their own tasks.
 // A Map keeps lookups simple and lets tests inject a private registry.
 const defaultRegistry = new Map();
@@ -142,13 +145,35 @@ async function callProviders(providers, system, user, log, taskName) {
  * @returns {{ ok: true, data: unknown } | { ok: false, errors: string[] }}
  *   `errors` holds validator paths/rules only, never raw values.
  */
-function checkResponse(text, schema) {
+function checkResponse(text, taskDef, input) {
   const parsed = parseJsonLenient(text);
   if (!parsed.ok) {
     return { ok: false, errors: ['response was not valid JSON'] };
   }
-  const result = validateAgainstSchema(schema, parsed.value);
-  return result.valid ? { ok: true, data: parsed.value } : { ok: false, errors: result.errors };
+  const result = validateAgainstSchema(taskDef.schema, parsed.value);
+  if (!result.valid) {
+    return { ok: false, errors: result.errors };
+  }
+
+  // Optional per-task check that a JSON schema cannot express (for example
+  // "the answer labels must match the labels we sent"). It only runs after the
+  // schema passes. A failure is handled like a schema failure: one repair
+  // retry, then the fallback. Tasks without `validate` skip this block.
+  if (typeof taskDef.validate === 'function') {
+    let extra;
+    try {
+      extra = taskDef.validate(parsed.value, input);
+    } catch (err) {
+      // A throwing validator must not break the worker. Fixed text only.
+      return { ok: false, errors: ['response failed task validation'] };
+    }
+    if (!extra || extra.valid !== true) {
+      // Validators must name labels/paths only, never customer text.
+      const errors = extra && Array.isArray(extra.errors) ? extra.errors.filter((e) => typeof e === 'string') : [];
+      return { ok: false, errors: errors.length > 0 ? errors : ['response failed task validation'] };
+    }
+  }
+  return { ok: true, data: parsed.value };
 }
 
 /** Repair instruction appended to the user message for the single retry. */
@@ -222,7 +247,7 @@ export async function runAiTask(taskName, input, options = {}) {
   if (!first) {
     return fallbackResult(null, 'all-providers-unavailable');
   }
-  const firstCheck = checkResponse(first.text, taskDef.schema);
+  const firstCheck = checkResponse(first.text, taskDef, input);
   if (firstCheck.ok) {
     log('success', { ...baseMeta, provider: first.provider, outcome: 'success', attempt: 1, latencyMs: elapsedMs() });
     return { data: firstCheck.data, meta: { ...baseMeta, provider: first.provider, fallback: false } };
@@ -236,7 +261,7 @@ export async function runAiTask(taskName, input, options = {}) {
   if (!second) {
     return fallbackResult(first.provider, 'all-providers-unavailable-on-retry');
   }
-  const secondCheck = checkResponse(second.text, taskDef.schema);
+  const secondCheck = checkResponse(second.text, taskDef, input);
   if (secondCheck.ok) {
     log('success', { ...baseMeta, provider: second.provider, outcome: 'success', attempt: 2, latencyMs: elapsedMs() });
     return { data: secondCheck.data, meta: { ...baseMeta, provider: second.provider, fallback: false } };

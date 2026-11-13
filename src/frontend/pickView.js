@@ -6,7 +6,7 @@
  *
  * @param {object|null} state  The object returned by the `getRoundState`
  *   resolver (never an `{ error }` object; the hook handles those).
- * @returns {'START'|'GENERATING'|'ANSWER'|'WAITING'|'PLACEHOLDER'}
+ * @returns {'START'|'GENERATING'|'ANSWER'|'WAITING'|'REVEAL'|'DONE'|'PLACEHOLDER'}
  *   A view name that `index.jsx` maps to a component.
  */
 
@@ -30,8 +30,16 @@ export function pickView(state) {
       return isViewerDone(state) ? 'WAITING' : 'ANSWER';
     case 'CLOSED':
       return 'WAITING';
+    case 'REVEALED':
+    case 'RESOLVING':
+      return 'REVEAL';
+    case 'DONE':
+      // Agreed examples (task 7.2). Note: getRoundState by issue key never
+      // returns a DONE round (it reports "no round"), so on the issue panel
+      // this is reached only when a round is loaded by id. The START screen
+      // shows the saved examples in the normal case.
+      return 'DONE';
     default:
-      // REVEALED, RESOLVING, DONE (and any future status) are built in spec 3.
       return 'PLACEHOLDER';
   }
 }

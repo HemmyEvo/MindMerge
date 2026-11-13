@@ -56,6 +56,19 @@ export const AuditAction = Object.freeze({
   QUESTIONS_APPROVAL_REJECTED: 'QUESTIONS_APPROVAL_REJECTED', // R-QW-3.3/3.6: approval blocked by validation
   SIMULATED_PLAYERS_ADDED: 'SIMULATED_PLAYERS_ADDED', // R-RE-7.10
   SIMULATED_ANSWERS_WRITTEN: 'SIMULATED_ANSWERS_WRITTEN', // R-RE-7.10
+  COMPARISON_RETRY_REQUESTED: 'COMPARISON_RETRY_REQUESTED', // task 8.2: PM re-queued a stuck comparison; no answer text
+  COMPARISON_RETRY_REJECTED: 'COMPARISON_RETRY_REJECTED', // task 8.2: non-PM caller, wrong status, or too soon
+  VERDICT_OVERRIDDEN: 'VERDICT_OVERRIDDEN', // R-CE-3.4: detail has questionId, from, to, actorRole
+  VERDICT_OVERRIDE_REJECTED: 'VERDICT_OVERRIDE_REJECTED', // R-CE-3.5: non-invited caller, role rule, or wrong round status
+  RESOLUTION_STARTED: 'RESOLUTION_STARTED', // R-CE-4.1: PM moved the round REVEALED -> RESOLVING
+  RESOLUTION_REJECTED: 'RESOLUTION_REJECTED', // R-CE-4.7: non-PM caller, or round not in the right status
+  DECISIONS_SAVED: 'DECISIONS_SAVED', // R-CE-4.2/4.3: PM saved decisions; detail has counts only, never answer text
+  EXAMPLES_DRAFTED: 'EXAMPLES_DRAFTED', // R-CE-4.4: drafting worker saved examples; detail has counts and origin only
+  EXAMPLE_EDITED: 'EXAMPLE_EDITED', // R-CE-4.6: PM edited a drafted example; detail keeps the original given/when/then
+  EXAMPLE_ADDED: 'EXAMPLE_ADDED', // R-CE-4.6: PM added an example
+  EXAMPLE_REMOVED: 'EXAMPLE_REMOVED', // R-CE-4.6: PM deleted an example; detail keeps the original given/when/then
+  EXAMPLES_APPROVED: 'EXAMPLES_APPROVED', // R-CE-5.2: PM approved; detail has approver, timestamp, counts, supersedes, sandbox flag
+  EXAMPLES_APPROVAL_FAILED: 'EXAMPLES_APPROVAL_FAILED', // R-CE-5.5: write-back failed; detail has stage and error code only
 });
 
 // Detail keys that could hold what a player typed. They are dropped, not

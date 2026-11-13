@@ -525,6 +525,20 @@
         "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
         "timestamp": 1794572918591
       }
+    ],
+    "1. AI Gateway core": [
+      {
+        "executionId": "a8660899-1fed-4379-9a8f-c0f8644fe6d8",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794572982755
+      }
+    ],
+    "2. Question generation task and worker": [
+      {
+        "executionId": "a8660899-1fed-4379-9a8f-c0f8644fe6d8",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794572983637
+      }
     ]
   }
 }

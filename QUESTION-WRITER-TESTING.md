@@ -62,9 +62,11 @@ You invited yourself as DEV, so you hold two roles and the answer form asks whic
 2. use **Dev tools -> Add simulated teammates** to get DEV, QA and AI players
 3. answer as PM, then click **Simulate teammate answers**
 
-### 3.4 "Round closed - comparing answers" will spin forever (expected for now)
+### 3.4 "Round closed - comparing answers" (update: the comparison worker now exists)
 
-The round closed, either because the timer ran out or because it was closed early. Closing a round queues the answer comparison. That consumer (`src/consumers/answerComparisonConsumer.js`) is still a stub, and the reveal screen is built in a later spec. Until then, a closed round stays on this screen. That's normal at this stage, not a problem with how you used it.
+The round closed, either because the timer ran out or because it was closed early. Closing a round queues the answer comparison. This section used to say the consumer was a stub and the screen would spin forever. That is out of date: the real worker is `src/workers/answerComparisonConsumer.js`, and the reveal screen is built.
+
+If a round still sits on this screen, it was most likely closed before the worker was deployed, or the install was not upgraded. Deploy, upgrade the install, then use the PM's "Retry comparison" button. See `COMPARISON-ENGINE-TESTING.md` (section 6a) for the steps.
 
 ## 4. Is this how the UI will look? Can it be a separate tab?
 

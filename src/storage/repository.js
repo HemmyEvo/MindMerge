@@ -10,6 +10,7 @@
  *   saveRound(round)                          -> round
  *   getActiveRoundId(mode, issueKey)          -> roundId | null
  *   setActiveRoundId(mode, issueKey, roundId)
+ *   listActiveRounds(mode, projectKey)        -> [{ issueKey, roundId }] (index entries only)
  *   getPlayers(roundId)                       -> player[]
  *   savePlayers(roundId, players)             -> player[]
  *   getQuestions(roundId)                     -> question[]
@@ -17,6 +18,12 @@
  *   getAnswer(roundId, questionId, playerId)  -> answer | null
  *   saveAnswer(answer)                        -> answer   (idempotent upsert)
  *   getAnswers(roundId, questions, players)   -> answer[] (strictly consistent)
+ *   getComparison(roundId, questionId)        -> comparison | null (SERVER-ONLY: has labelMap)
+ *   saveComparison(comparison)                -> comparison (upsert, id "<roundId>:<questionId>")
+ *   listComparisons(roundId)                  -> comparison[]
+ *   getDecision / saveDecision / listDecisions   same shape, id "<roundId>:<questionId>"
+ *   listExamples(roundId)                     -> example[]
+ *   saveExamples(roundId, examples)           -> example[] (id "<roundId>:<questionId>:<position>")
  *   appendAudit(entry)                        -> entry
  *   listAudit(roundId, limit)                 -> entry[]
  *

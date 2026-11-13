@@ -23,7 +23,7 @@
  *
  * The `sql` client is injected so tests can pass a fake.
  */
-import { answerId } from './keys';
+import { answerId, comparisonId, decisionId, exampleId } from './keys';
 
 /** Parses a JSON column; returns `fallback` for NULL or invalid JSON. */
 function parseJson(value, fallback) {
@@ -108,6 +108,49 @@ function auditFromRow(row) {
     action: row.action,
     detail: parseJson(row.detail_json, {}),
     createdAt: row.created_at,
+  };
+}
+
+function comparisonFromRow(row) {
+  return {
+    id: row.id,
+    roundId: row.round_id,
+    questionId: row.question_id,
+    aiVerdict: row.ai_verdict,
+    verdict: row.verdict,
+    reason: row.reason,
+    groups: parseJson(row.groups_json, []),
+    // Server-only. Client-facing code must use toClientComparison().
+    labelMap: parseJson(row.label_map_json, {}),
+    overriddenBy: row.overridden_by,
+    templateVersion: row.template_version,
+    fallback: Boolean(row.fallback),
+    sandbox: Boolean(row.sandbox),
+  };
+}
+
+function decisionFromRow(row) {
+  return {
+    id: row.id,
+    roundId: row.round_id,
+    questionId: row.question_id,
+    chosenAnswerId: row.chosen_answer_id,
+    customText: row.custom_text,
+    sandbox: Boolean(row.sandbox),
+  };
+}
+
+function exampleFromRow(row) {
+  return {
+    id: row.id,
+    roundId: row.round_id,
+    questionId: row.question_id,
+    given: row.given,
+    when: row.when,
+    then: row.then,
+    position: row.position,
+    origin: row.origin,
+    sandbox: Boolean(row.sandbox),
   };
 }
 
@@ -196,6 +239,20 @@ export function createSqlRepository({ sql }) {
          ON DUPLICATE KEY UPDATE round_id = VALUES(round_id)`,
         [mode, issueKey, roundId]
       );
+    },
+
+    /**
+     * Lists the active-round index entries of one project: [{ issueKey, roundId }].
+     * `LEFT(issue_key, n) = ?` is used instead of LIKE because project keys can
+     * contain "_", which LIKE treats as a wildcard. Still parameterized.
+     */
+    async listActiveRounds(mode, projectKey) {
+      const prefix = `${projectKey}-`;
+      const rows = await run(
+        'SELECT issue_key, round_id FROM active_round WHERE mode = ? AND LEFT(issue_key, ?) = ? LIMIT 100',
+        [mode, prefix.length, prefix]
+      );
+      return rows.map((row) => ({ issueKey: row.issue_key, roundId: row.round_id }));
     },
 
     // ---- Players ---------------------------------------------------------
@@ -306,6 +363,120 @@ export function createSqlRepository({ sql }) {
       return rows
         .filter((row) => questionIds.has(row.question_id) && playerIds.has(row.player_id))
         .map(answerFromRow);
+    },
+
+    // ---- Comparisons (server-side; contains labelMap, see comparisonRecords.js) ----
+    async getComparison(roundId, questionId) {
+      const rows = await run('SELECT * FROM comparison WHERE id = ?', [comparisonId(roundId, questionId)]);
+      return rows.length ? comparisonFromRow(rows[0]) : null;
+    },
+
+    /** Upsert by deterministic id: a retried worker overwrites, never duplicates (R-CE-1.3). */
+    async saveComparison(comparison) {
+      const verdict = comparison.verdict || comparison.aiVerdict;
+      await run(
+        `INSERT INTO comparison
+           (id, round_id, sandbox, question_id, ai_verdict, verdict, reason, groups_json,
+            label_map_json, overridden_by, template_version, fallback)
+         VALUES (?, ?, ${SANDBOX_FROM_ROUND}, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           ai_verdict = VALUES(ai_verdict), verdict = VALUES(verdict), reason = VALUES(reason),
+           groups_json = VALUES(groups_json), label_map_json = VALUES(label_map_json),
+           overridden_by = VALUES(overridden_by), template_version = VALUES(template_version),
+           fallback = VALUES(fallback)`,
+        [
+          comparisonId(comparison.roundId, comparison.questionId),
+          comparison.roundId,
+          comparison.roundId,
+          comparison.questionId,
+          comparison.aiVerdict,
+          verdict,
+          orNull(comparison.reason),
+          toJson(comparison.groups),
+          toJson(comparison.labelMap),
+          orNull(comparison.overriddenBy),
+          orNull(comparison.templateVersion),
+          comparison.fallback ? 1 : 0,
+        ]
+      );
+      return { ...comparison, id: comparisonId(comparison.roundId, comparison.questionId), verdict };
+    },
+
+    async listComparisons(roundId) {
+      const rows = await run('SELECT * FROM comparison WHERE round_id = ? ORDER BY question_id', [roundId]);
+      return rows.map(comparisonFromRow);
+    },
+
+    // ---- Decisions -------------------------------------------------------
+    async getDecision(roundId, questionId) {
+      const rows = await run('SELECT * FROM decision WHERE id = ?', [decisionId(roundId, questionId)]);
+      return rows.length ? decisionFromRow(rows[0]) : null;
+    },
+
+    async saveDecision(decision) {
+      const id = decisionId(decision.roundId, decision.questionId);
+      await run(
+        `INSERT INTO decision (id, round_id, sandbox, question_id, chosen_answer_id, custom_text)
+         VALUES (?, ?, ${SANDBOX_FROM_ROUND}, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+           chosen_answer_id = VALUES(chosen_answer_id), custom_text = VALUES(custom_text)`,
+        [
+          id,
+          decision.roundId,
+          decision.roundId,
+          decision.questionId,
+          orNull(decision.chosenAnswerId),
+          orNull(decision.customText),
+        ]
+      );
+      return { ...decision, id };
+    },
+
+    async listDecisions(roundId) {
+      const rows = await run('SELECT * FROM decision WHERE round_id = ? ORDER BY question_id', [roundId]);
+      return rows.map(decisionFromRow);
+    },
+
+    // ---- Examples --------------------------------------------------------
+    async listExamples(roundId) {
+      const rows = await run('SELECT * FROM example WHERE round_id = ? ORDER BY question_id, position', [
+        roundId,
+      ]);
+      return rows.map(exampleFromRow);
+    },
+
+    /** Replaces the round's example list (same semantics as the KVS array write). */
+    async saveExamples(roundId, examples) {
+      const stored = [];
+      for (const example of examples) {
+        const id = exampleId(roundId, example.questionId, example.position);
+        await run(
+          `INSERT INTO example
+             (id, round_id, sandbox, question_id, \`given\`, \`when\`, \`then\`, position, origin)
+           VALUES (?, ?, ${SANDBOX_FROM_ROUND}, ?, ?, ?, ?, ?, ?)
+           ON DUPLICATE KEY UPDATE
+             \`given\` = VALUES(\`given\`), \`when\` = VALUES(\`when\`), \`then\` = VALUES(\`then\`),
+             position = VALUES(position), origin = VALUES(origin)`,
+          [
+            id,
+            roundId,
+            roundId,
+            example.questionId,
+            orNull(example.given),
+            orNull(example.when),
+            orNull(example.then),
+            example.position,
+            example.origin,
+          ]
+        );
+        stored.push({ ...example, id, roundId });
+      }
+      await deleteMissing(
+        'example',
+        roundId,
+        stored.map((e) => e.id)
+      );
+      return stored;
     },
 
     // ---- Audit -----------------------------------------------------------

@@ -1,6 +1,31 @@
 import fs from 'fs';
 import path from 'path';
-import { countDone, progressValue } from './waitingHelpers';
+import { canRetryComparison, countDone, progressValue, RETRY_COMPARISON_AFTER_MS } from './waitingHelpers';
+
+describe('canRetryComparison (task 8.2)', () => {
+  const closedAt = '2024-01-01T00:00:00.000Z';
+  const t = new Date(closedAt).getTime();
+
+  test('PM on a CLOSED round sees it only after the wait', () => {
+    expect(canRetryComparison({ isPm: true, status: 'CLOSED', closedAt }, t + 10 * 1000)).toBe(false);
+    expect(canRetryComparison({ isPm: true, status: 'CLOSED', closedAt }, t + RETRY_COMPARISON_AFTER_MS)).toBe(false);
+    expect(canRetryComparison({ isPm: true, status: 'CLOSED', closedAt }, t + RETRY_COMPARISON_AFTER_MS + 1)).toBe(true);
+  });
+
+  test('never for non-PM players or other statuses', () => {
+    const late = t + 10 * RETRY_COMPARISON_AFTER_MS;
+    expect(canRetryComparison({ isPm: false, status: 'CLOSED', closedAt }, late)).toBe(false);
+    for (const status of ['DRAFT', 'OPEN', 'REVEALED', 'RESOLVING', 'DONE']) {
+      expect(canRetryComparison({ isPm: true, status, closedAt }, late)).toBe(false);
+    }
+    expect(canRetryComparison(undefined, late)).toBe(false);
+  });
+
+  test('missing or bad closedAt shows it, so a stuck round stays recoverable', () => {
+    expect(canRetryComparison({ isPm: true, status: 'CLOSED', closedAt: null }, t)).toBe(true);
+    expect(canRetryComparison({ isPm: true, status: 'CLOSED', closedAt: 'not-a-date' }, t)).toBe(true);
+  });
+});
 
 describe('countDone', () => {
   test('counts finished players', () => {

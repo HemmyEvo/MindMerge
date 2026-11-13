@@ -7,6 +7,15 @@ modules:
       render: native
       title: symmetry-for-jira
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  # Project page that hosts the full-width reveal comparison view (task 4.7).
+  # It reuses the issue panel's resolver function so all server-side checks apply.
+  jira:projectPage:
+    - key: symmetry-reveal-page
+      resource: reveal-page
+      resolver:
+        function: resolver
+      render: native
+      title: Symmetry
   rovo:mcp:
     - key: symmetry-mcp-tools
       name: Symmetry MCP
@@ -34,6 +43,10 @@ modules:
     - key: answer-comparison-consumer
       queue: answer-comparison
       function: answer-comparison-fn
+    # Must equal EXAMPLE_DRAFTING_QUEUE in src/services/resolutionService.js.
+    - key: example-drafting-consumer
+      queue: example-drafting
+      function: example-drafting-fn
   # Forge built-in LLM (@forge/llm). Only one llm module is allowed per app;
   # `claude` is currently the only supported model family.
   llm:
@@ -48,13 +61,26 @@ modules:
     - key: question-generation-fn
       handler: workers/questionGenerationConsumer.handler
     - key: answer-comparison-fn
-      handler: consumers/answerComparisonConsumer.handler
+      handler: workers/answerComparisonConsumer.handler
+      # Async consumers default to 55s. Comparing up to 5 questions with up to
+      # 2 LLM calls each (~8s per call) can take ~80s, so allow up to 300s.
+      timeoutSeconds: 300
+    # One drafting job = at most 2 LLM calls (first try + one repair retry), so
+    # the 55s async default is enough and no timeoutSeconds is set.
+    - key: example-drafting-fn
+      handler: workers/exampleDraftingConsumer.handler
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: reveal-page
+    path: src/frontend/revealPage.jsx
 permissions:
   scopes:
     - read:jira-work
+    # write:jira-work: needed ONLY for PUT /rest/api/3/issue/{key}/properties/{key}
+    # (saving PM-approved agreed examples, task 6.3). Used only by jiraWriter.
+    # The GET reads (mypermissions, issue property) are covered by read:jira-work.
+    - write:jira-work
     - read:page:confluence
     - storage:app
     - read:graph:issue:jira

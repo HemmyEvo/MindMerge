@@ -2,7 +2,7 @@
 
 > Do not start implementation until the spec set has been reviewed and approved. Depends on `round-engine`.
 
-- [ ] 1. AI Gateway core
+- [x] 1. AI Gateway core
   - [x] 1.1 Create `src/ai/untrusted.js` with `wrapUntrusted` and `neutralizeDelimiters` (R-QW-1.7, R-QW-1.8)
   - [x] 1.2 Create `src/ai/schemaValidator.js` for strict JSON-schema checks (R-QW-1.10)
   - [x] 1.3 Create prompt template format and `src/ai/prompts/questionWriter.v1.js` (R-QW-1.2)
@@ -13,7 +13,7 @@
   - [x] 1.8 Unit tests: delimiter injection, malformed JSON retry, fallback, provider fallthrough (R-QW-1.8, R-QW-1.11, R-QW-1.12)
   - [x] 1.9 Update `manifest.yml` for LLM module and egress, then run `forge lint` (R-QW-1.3, R-QW-1.4)
 
-- [ ] 2. Question generation task and worker
+- [x] 2. Question generation task and worker
   - [x] 2.1 Create `src/ai/tasks/questionWriter.js` with schema, input builder, and grounding check (R-QW-2.4, R-QW-2.5, R-QW-2.6)
   - [x] 2.2 Create `checklistQuestions.js` deterministic fallback (R-QW-2.7)
   - [x] 2.3 Implement `questionGenerationConsumer` with idempotency and generation counter (R-QW-2.1, R-QW-2.2, R-QW-2.3, R-QW-2.8)

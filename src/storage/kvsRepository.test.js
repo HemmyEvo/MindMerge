@@ -3,6 +3,7 @@
  * (R-RE-1.3, R-RE-1.4, R-RE-7.3), run against an in-memory fake kvs.
  */
 import { createKvsRepository } from './kvsRepository';
+import { toClientComparison } from './comparisonRecords';
 
 /** Minimal in-memory stand-in for the @forge/kvs client. */
 function createFakeKvs() {
@@ -158,6 +159,19 @@ describe('kvsRepository', () => {
     expect(list.map((e) => e.id)).toEqual(['a', 'b']);
   });
 
+  test('listActiveRounds returns only the project and mode asked for', async () => {
+    const { repo } = setup();
+    await repo.setActiveRoundId('LIVE', 'SYM-1', 'r1');
+    await repo.setActiveRoundId('LIVE', 'SYM-12', 'r2');
+    await repo.setActiveRoundId('LIVE', 'SYM2-1', 'r3'); // different project, similar prefix
+    await repo.setActiveRoundId('JUDGE', 'SYM-3', 'j1'); // other mode
+    const list = await repo.listActiveRounds('LIVE', 'SYM');
+    expect(list).toEqual([
+      { issueKey: 'SYM-1', roundId: 'r1' },
+      { issueKey: 'SYM-12', roundId: 'r2' },
+    ]);
+  });
+
   test('active round index round-trips and is keyed by mode', async () => {
     const { repo } = setup();
     await repo.setActiveRoundId('LIVE', 'SYM-1', 'r1');
@@ -165,5 +179,92 @@ describe('kvsRepository', () => {
     expect(await repo.getActiveRoundId('LIVE', 'SYM-1')).toBe('r1');
     expect(await repo.getActiveRoundId('JUDGE', 'SYM-1')).toBe('j1');
     expect(await repo.getActiveRoundId('LIVE', 'SYM-2')).toBeNull();
+  });
+});
+
+describe('kvsRepository comparison engine records (R-CE-1.3)', () => {
+  const base = {
+    roundId: 'r1',
+    questionId: 'q1',
+    aiVerdict: 'DIFFERENT',
+    reason: 'Outcomes differ',
+    groups: [{ outcome: 'Refund', labels: ['A'] }, { outcome: 'Reject', labels: ['B'] }],
+    labelMap: { A: 'p1', B: 'p2' },
+    templateVersion: 'v1',
+  };
+
+  test('saveComparison uses the deterministic id and round-trips', async () => {
+    const { repo } = setup();
+    await repo.saveRound({ id: 'r1' });
+    const saved = await repo.saveComparison(base);
+    expect(saved).toMatchObject({ id: 'r1:q1', verdict: 'DIFFERENT', fallback: false, overriddenBy: null });
+    expect(await repo.getComparison('r1', 'q1')).toEqual(saved);
+    expect(await repo.getComparison('r1', 'missing')).toBeNull();
+  });
+
+  test('saving the same comparison twice yields one record (retry-safe)', async () => {
+    const { repo, kvs } = setup();
+    await repo.saveRound({ id: 'r1' });
+    await repo.saveComparison(base);
+    await repo.saveComparison({ ...base, reason: 'Retried' });
+    expect([...kvs.store.keys()].filter((k) => k.startsWith('comparison#'))).toHaveLength(1);
+    expect((await repo.getComparison('r1', 'q1')).reason).toBe('Retried');
+  });
+
+  test('listComparisons returns one record per question of the round', async () => {
+    const { repo } = setup();
+    await repo.saveRound({ id: 'r1' });
+    await repo.saveQuestions('r1', [{ id: 'q1' }, { id: 'q2' }]);
+    await repo.saveComparison(base);
+    expect(await repo.listComparisons('r1')).toHaveLength(1);
+    await repo.saveComparison({ ...base, questionId: 'q2' });
+    expect((await repo.listComparisons('r1')).map((c) => c.id)).toEqual(['r1:q1', 'r1:q2']);
+  });
+
+  test('toClientComparison never exposes labelMap', async () => {
+    const { repo } = setup();
+    await repo.saveRound({ id: 'r1' });
+    const saved = await repo.saveComparison(base);
+    expect(saved.labelMap).toEqual({ A: 'p1', B: 'p2' });
+    const client = toClientComparison(saved);
+    expect(client).not.toHaveProperty('labelMap');
+    expect(JSON.stringify(client)).not.toContain('p1');
+    expect(toClientComparison(null)).toBeNull();
+  });
+
+  test('saveDecision is an idempotent upsert and lists per round', async () => {
+    const { repo, kvs } = setup();
+    await repo.saveRound({ id: 'r1' });
+    await repo.saveQuestions('r1', [{ id: 'q1' }]);
+    await repo.saveDecision({ roundId: 'r1', questionId: 'q1', chosenAnswerId: 'r1:q1:p1' });
+    const second = await repo.saveDecision({ roundId: 'r1', questionId: 'q1', customText: 'Own text' });
+    expect(second).toMatchObject({ id: 'r1:q1', chosenAnswerId: null, customText: 'Own text' });
+    expect([...kvs.store.keys()].filter((k) => k.startsWith('decision#'))).toHaveLength(1);
+    expect(await repo.getDecision('r1', 'q1')).toEqual(second);
+    expect(await repo.listDecisions('r1')).toEqual([second]);
+  });
+
+  test('saveExamples assigns deterministic ids and replaces the list', async () => {
+    const { repo } = setup();
+    await repo.saveRound({ id: 'r1' });
+    const examples = [
+      { questionId: 'q1', position: 1, given: 'g', when: 'w', then: 't', origin: 'AI' },
+      { questionId: 'q1', position: 2, given: 'g2', when: 'w2', then: 't2', origin: 'PM' },
+    ];
+    const first = await repo.saveExamples('r1', examples);
+    expect(first.map((e) => e.id)).toEqual(['r1:q1:1', 'r1:q1:2']);
+    const again = await repo.saveExamples('r1', examples.slice(0, 1));
+    expect(again.map((e) => e.id)).toEqual(['r1:q1:1']);
+    expect(await repo.listExamples('r1')).toEqual(again);
+    expect(await repo.listExamples('empty')).toEqual([]);
+  });
+
+  test('records of JUDGE rounds carry the sandbox marker', async () => {
+    const { repo } = setup();
+    await repo.saveRound({ id: 'j1', mode: 'JUDGE' });
+    const c = await repo.saveComparison({ ...base, roundId: 'j1' });
+    const d = await repo.saveDecision({ roundId: 'j1', questionId: 'q1' });
+    const [e] = await repo.saveExamples('j1', [{ questionId: 'q1', position: 1, origin: 'AI' }]);
+    expect([c.sandbox, d.sandbox, e.sandbox]).toEqual([true, true, true]);
   });
 });

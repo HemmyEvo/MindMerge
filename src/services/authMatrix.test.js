@@ -67,6 +67,9 @@ function setup(status) {
     getQuestions: async () => state.questions,
     saveAnswer: async (a) => state.answers.set(a.id, { ...a }),
     getAnswers: async () => [...state.answers.values()],
+    listComparisons: async () => [],
+    listExamples: async () => [],
+    listDecisions: async () => [],
     getActiveRoundId: async (mode, issueKey) => state.active.get(`${mode}:${issueKey}`) || null,
     setActiveRoundId: async (mode, issueKey, id) => state.active.set(`${mode}:${issueKey}`, id),
   };

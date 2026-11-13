@@ -37,3 +37,21 @@ export const DEFAULT_TIME_LIMIT_MINUTES = 1440;
 export const MAX_PLAYERS = 5;
 /** Roles the PM can pick when inviting. The PM player is created when the round starts. */
 export const INVITE_ROLES = ['DEV', 'QA', 'AI'];
+
+/**
+ * Key of the jira:projectPage module that hosts the full-width reveal view.
+ * Must match the `key` under `jira:projectPage` in manifest.yml
+ * (fullViewHelpers.test.js reads the manifest to check this).
+ */
+export const FULL_VIEW_MODULE_KEY = 'symmetry-reveal-page';
+
+/**
+ * Example limits for the resolution editor (task 5.6, R-CE-4.6). Mirrored from
+ * src/ai/tasks/exampleDrafter.js for the same reason as above.
+ * resolutionHelpers.test.js compares them with the server values (and
+ * MAX_ANSWER_LENGTH with roundService.js) so they cannot drift apart.
+ */
+export const MAX_GIVEN_LENGTH = 300;
+export const MAX_WHEN_LENGTH = 300;
+export const MAX_THEN_LENGTH = 500;
+export const MAX_EXAMPLES = 15;

@@ -26,6 +26,10 @@ function fakeRepo() {
     getPlayers: async () => state.players,
     getQuestions: async () => state.questions,
     getAnswers: async () => state.answers,
+    listComparisons: async (...args) => {
+      state.comparisonReads = (state.comparisonReads || 0) + 1;
+      return state.comparisons || [];
+    },
   };
 }
 

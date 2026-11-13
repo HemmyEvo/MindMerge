@@ -1,0 +1,684 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `comparison`, `decision`, and `example` tables and repository methods with deterministic IDs (R-CE-1.3)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573153614
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573169657
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573512946
+      }
+    ],
+    "1.2 Enforce a maximum of 5 players per round in invitations (R-CE-1.12)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573153812
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573558408
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573674798
+      }
+    ],
+    "2.1 Implement `anonymizer.js`: strip identity, shuffle, label A-E, server-side mapping (R-CE-1.4, R-CE-1.5)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573153918
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573731758
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573839067
+      }
+    ],
+    "2.2 Tests: no identity in payload, mapping round-trip (R-CE-1.4, R-CE-1.5)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573154082
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573888466
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574038869
+      }
+    ],
+    "3.1 Create `answerComparison.v1.js` prompt and `answerComparison.js` task with schema and label validation (R-CE-1.6, R-CE-1.7, R-CE-1.9)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573154291
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574097693
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574261474
+      }
+    ],
+    "3.2 Implement `answerComparisonConsumer` with `CLOSED` guard and per-question skip (R-CE-1.1, R-CE-1.2, R-CE-1.3)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573154449
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574308605
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574480091
+      }
+    ],
+    "3.3 Fallbacks for invalid output and fewer than two answers (R-CE-1.8, R-CE-1.10)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573154633
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574525409
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574786410
+      }
+    ],
+    "3.4 Transition to `REVEALED` with audit (R-CE-1.11)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573154746
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574847058
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794575071420
+      }
+    ],
+    "3.5 Register the consumer in `manifest.yml` and run `forge lint` (R-CE-1.1)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573154842
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794575120213
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794575327468
+      }
+    ],
+    "3.6 Tests: idempotency, label validation, fallbacks, prompt-injection fixture inside an answer (R-CE-1.2, R-CE-1.8, R-CE-1.9)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573154944
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794575380709
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794575687037
+      }
+    ],
+    "4.1 Extend `redactRoundForViewer` to include comparisons only when revealed (R-CE-2.1)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573155045
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794575743375
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794575974760
+      }
+    ],
+    "4.2 Reveal view model: map labels to names and roles, order by verdict, summary counts (R-CE-2.3, R-CE-2.4, R-CE-2.5)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573155147
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794576022117
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794576301305
+      }
+    ],
+    "4.3 Implement `overrideVerdict` resolver with role rules and audit (R-CE-3.1 to R-CE-3.5)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573155338
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794576354047
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794576748143
+      }
+    ],
+    "4.4 `RevealView.jsx` (R-CE-2.2, R-CE-2.6, R-CE-3.3)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573155529
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794576820123
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794577230302
+      }
+    ],
+    "4.5 Tests: blindness before reveal, override permissions (R-CE-2.1, R-CE-3.5)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573155632
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794577296579
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794577669295
+      }
+    ],
+    "4.6 Confirm in the Forge docs the `jira:projectPage` properties and how a UI Kit project page receives a link parameter; record the finding in design.md (R-CE-2.7, R-CE-2.8)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573155738
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794577738654
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794577847287
+      }
+    ],
+    "4.7 Add the `jira:projectPage` module and `reveal-page` resource to `manifest.yml`, then run `forge lint` (R-CE-2.7)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573155852
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794577915148
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794578176097
+      }
+    ],
+    "4.8 `revealPage.jsx` entry reusing `RevealView`, `ResolutionView`, and `AgreedExamplesView` with a wide layout and round lookup through the existing resolvers (R-CE-2.7, R-CE-2.9)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573155948
+      }
+    ],
+    "4.9 \"Open full view\" link in the issue panel for `REVEALED`, `RESOLVING`, and `DONE` rounds (R-CE-2.8, R-CE-2.10)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156049
+      }
+    ],
+    "4.10 Tests: the page refuses uninvited users, returns no answers before `REVEALED`, and grants nothing from a payload issue key or round id (R-CE-2.9)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156149
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794579226340
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794579590377
+      }
+    ],
+    "5.1 `startResolution` resolver `REVEALED -> RESOLVING` (R-CE-4.1, R-CE-4.7)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156250
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794579661153
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794580055510
+      }
+    ],
+    "5.2 `saveDecisions` resolver enqueuing `example-drafting` (R-CE-4.2, R-CE-4.3)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156353
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794580125384
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794580608765
+      }
+    ],
+    "5.3 `exampleDrafter.v1.js` prompt, task, and template fallback (R-CE-4.4, R-CE-4.5)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156454
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794580677043
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794580943635
+      }
+    ],
+    "5.4 `exampleDraftingConsumer` with idempotency and manifest registration, then `forge lint` (R-CE-4.3, R-CE-4.4)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156556
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794581015346
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794581524966
+      }
+    ],
+    "5.5 Example edit, add, and delete resolvers (R-CE-4.6, R-CE-4.7)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156657
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794581578339
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794582231252
+      }
+    ],
+    "5.6 `ResolutionView.jsx` (R-CE-4.2, R-CE-4.6)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156772
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794582291635
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794582952994
+      }
+    ],
+    "6.1 Implement `jiraWriter.writeAgreedExamples` with `assertNotJudge` and permission check (R-CE-5.1, R-CE-5.7, R-CE-5.8)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156874
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794583032197
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794583314898
+      }
+    ],
+    "6.2 `approveExamples` resolver: build versioned property with `supersedes`, size check, write, `RESOLVING -> DONE`, audit with approver (R-CE-5.2 to R-CE-5.6)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573156974
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794583354554
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794583702945
+      }
+    ],
+    "6.3 Add the `write:jira-work` scope (needed for issue properties) and run `forge lint` (R-CE-5.1)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573157072
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794583743018
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794584217000
+      }
+    ],
+    "6.4 Approval confirmation `Modal` and error retry state (R-CE-5.5)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573157175
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794584255360
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794584574316
+      }
+    ],
+    "6.5 Tests: JUDGE block, PM-only, approver logged, failure keeps `RESOLVING` (R-CE-5.2, R-CE-5.5, R-CE-5.7)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573157327
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794584615198
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794584823698
+      }
+    ],
+    "7.1 `getAgreedExamples` resolver reading the issue property with `asUser()` (R-CE-6.2)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573157467
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794584884197
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794585135122
+      }
+    ],
+    "7.2 `AgreedExamplesView.jsx` with `DynamicTable` (R-CE-6.1)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573157684
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794585186456
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794585820482
+      }
+    ],
+    "7.3 Confirm no code path edits the issue description (R-CE-6.3)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573157779
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794585857683
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794586109125
+      }
+    ],
+    "8.1 Deploy, then redeploy and reinstall for the new scope; run a full round through `DONE` and inspect the property via REST (R-CE-5.1, R-CE-5.3)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573157900
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794586159056
+      },
+      {
+        "executionId": "c48e0047-b29d-4c91-af66-72810b2b894c",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794589713875
+      }
+    ],
+    "1. Storage": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794573675019
+      }
+    ],
+    "2. Anonymizer": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794574039099
+      }
+    ],
+    "3. Comparison worker": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794575687378
+      }
+    ],
+    "4.8 `revealPage.jsx` entry reusing `RevealView`, `ResolutionView`, and `AgreedExamplesView` with a wide layout; read `?issue=` from the extension `location` (or `view.createHistory()`), fall back to a list of the project's visible rounds, and look up rounds through the existing resolvers (R-CE-2.7, R-CE-2.9)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794578245146
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794578810628
+      }
+    ],
+    "4.9 \"Open full view\" link in the issue panel (`router.open({ target: 'module', moduleKey, projectKey, path: '/?issue=KEY' })`) for `REVEALED`, `RESOLVING`, and `DONE` rounds (R-CE-2.8, R-CE-2.10)": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794578879044
+      },
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794579152691
+      }
+    ],
+    "4. Reveal and overrides": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794579591005
+      }
+    ],
+    "5. Resolution": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794582953338
+      }
+    ],
+    "6. Approval and write-back": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794584824210
+      }
+    ],
+    "7. Read-only summary": [
+      {
+        "executionId": "69cb5a34-6d4d-4868-a132-ce981ad34673",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794586110184
+      }
+    ],
+    "8.2 Let the PM retry a stuck comparison: a PM-only `retryComparison` resolver that re-enqueues `answer-comparison` for a `CLOSED` round with missing results, plus a \"Retry comparison\" button on the waiting screen (found in 8.1: rounds closed before the worker was deployed never leave `CLOSED`) (R-CE-1.1, R-CE-1.2)": [
+      {
+        "executionId": "c48e0047-b29d-4c91-af66-72810b2b894c",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794588366778
+      },
+      {
+        "executionId": "c48e0047-b29d-4c91-af66-72810b2b894c",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794589005478
+      }
+    ],
+    "8.3 Write `COMPARISON-ENGINE-TESTING.md` with the manual end-to-end checklist, the REST property check, the logs to look for, and troubleshooting (R-CE-5.1, R-CE-5.3)": [
+      {
+        "executionId": "c48e0047-b29d-4c91-af66-72810b2b894c",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794589006882
+      },
+      {
+        "executionId": "c48e0047-b29d-4c91-af66-72810b2b894c",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794589600079
+      }
+    ],
+    "8. Verification": [
+      {
+        "executionId": "c48e0047-b29d-4c91-af66-72810b2b894c",
+        "chatSessionId": "sess_96ff15a0-a963-4eeb-a0a2-1634319bb286",
+        "timestamp": 1794589600778
+      }
+    ]
+  }
+}

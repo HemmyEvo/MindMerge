@@ -103,6 +103,54 @@ export const MIGRATIONS = [
       PRIMARY KEY (mode, issue_key)
     )`,
   ],
+  [
+    // Comparison engine. id = "<roundId>:<questionId>" (R-CE-1.3).
+    // label_map_json is SERVER-ONLY and must never reach a client.
+    'v007_create_comparison',
+    `CREATE TABLE IF NOT EXISTS comparison (
+      id VARCHAR(255) NOT NULL PRIMARY KEY,
+      round_id VARCHAR(64) NOT NULL,
+      sandbox TINYINT(1) NOT NULL DEFAULT 0,
+      question_id VARCHAR(128) NOT NULL,
+      ai_verdict VARCHAR(16) NOT NULL,
+      verdict VARCHAR(16) NOT NULL,
+      reason VARCHAR(255) NULL,
+      groups_json LONGTEXT NULL,
+      label_map_json LONGTEXT NULL,
+      overridden_by VARCHAR(128) NULL,
+      template_version VARCHAR(32) NULL,
+      fallback TINYINT(1) NOT NULL DEFAULT 0,
+      INDEX idx_comparison_round (round_id)
+    )`,
+  ],
+  [
+    'v008_create_decision',
+    `CREATE TABLE IF NOT EXISTS decision (
+      id VARCHAR(255) NOT NULL PRIMARY KEY,
+      round_id VARCHAR(64) NOT NULL,
+      sandbox TINYINT(1) NOT NULL DEFAULT 0,
+      question_id VARCHAR(128) NOT NULL,
+      chosen_answer_id VARCHAR(512) NULL,
+      custom_text LONGTEXT NULL,
+      INDEX idx_decision_round (round_id)
+    )`,
+  ],
+  [
+    // given, when and then are quoted: WHEN and THEN are reserved words in MySQL.
+    'v009_create_example',
+    `CREATE TABLE IF NOT EXISTS example (
+      id VARCHAR(512) NOT NULL PRIMARY KEY,
+      round_id VARCHAR(64) NOT NULL,
+      sandbox TINYINT(1) NOT NULL DEFAULT 0,
+      question_id VARCHAR(128) NOT NULL,
+      \`given\` LONGTEXT NULL,
+      \`when\` LONGTEXT NULL,
+      \`then\` LONGTEXT NULL,
+      position INT NOT NULL,
+      origin VARCHAR(16) NOT NULL,
+      INDEX idx_example_round (round_id)
+    )`,
+  ],
 ];
 
 /**

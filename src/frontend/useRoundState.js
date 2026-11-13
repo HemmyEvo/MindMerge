@@ -10,9 +10,13 @@ export const LOAD_TIMEOUT_MS = 15000;
 /**
  * Hook that loads the round state for the current issue.
  *
- * Why `invoke('getRoundState', {})` with an empty payload: the resolver reads
- * the issue key from the signed Forge context on the server, so the browser
- * cannot point the panel at a different issue.
+ * Why `invoke('getRoundState', {})` with an empty payload (issue panel): the
+ * resolver reads the issue key from the signed Forge context on the server,
+ * so the browser cannot point the panel at a different issue.
+ *
+ * The optional `issueKey` argument is for the full-page view only (a project
+ * page has no context issue). It is a lookup hint; the server still enforces
+ * PM / invited-player membership.
  *
  * Resolvers never throw to the UI. They return `{ error: { code, message } }`
  * (see resolvers/index.js), so we check for that shape as well as for a
@@ -31,7 +35,7 @@ export const LOAD_TIMEOUT_MS = 15000;
  *   retry: () => Promise<void>,   // refetch from a clean loading state; never rejects
  * }}
  */
-export function useRoundState() {
+export function useRoundState(issueKey) {
   const [state, dispatch] = useReducer(roundStateReducer, initialRoundState);
   // Each load gets a number. A late answer from an older load (for example
   // one that already timed out) is ignored so it cannot overwrite newer state.
@@ -59,7 +63,12 @@ export function useRoundState() {
 
     let failure = null;
     try {
-      const result = await Promise.race([invoke('getRoundState', {}), timeout]);
+      // On the issue panel `issueKey` is undefined and the payload stays empty.
+      // On the full-page view (a project page) there is no context issue, so
+      // the key is sent as a lookup hint. The server still checks PM / invited
+      // player membership, so the hint grants nothing.
+      const payload = issueKey ? { issueKey } : {};
+      const result = await Promise.race([invoke('getRoundState', payload), timeout]);
       if (result && result.error) {
         failure = toDisplayError(result);
       } else if (isCurrent()) {
@@ -77,9 +86,9 @@ export function useRoundState() {
       // are reported through `status === 'error'` instead.
       if (!showSpinner) throw failure;
     }
-  }, []);
+  }, [issueKey]);
 
-  // Load once when the panel mounts. `.catch` is only a safety net: spinner
+  // Load once when the panel mounts (and again if the issue key changes). `.catch` is only a safety net: spinner
   // loads already turn failures into state.
   useEffect(() => {
     load(true).catch(() => {});

@@ -19,7 +19,10 @@
  *
  * The `kvs` client is injected so tests can pass an in-memory fake.
  */
-import { keys, answerId } from './keys';
+import { keys, answerId, comparisonId, decisionId, exampleId } from './keys';
+
+/** Upper bound for one project's round list (one KVS query page). */
+const MAX_LISTED_ROUNDS = 100;
 
 /**
  * @param {object} deps
@@ -72,6 +75,29 @@ export function createKvsRepository({ kvs, WhereConditions }) {
 
     async setActiveRoundId(mode, issueKey, roundId) {
       await kvs.set(keys.activeRound(mode, issueKey), { roundId });
+    },
+
+    /**
+     * Lists the active-round index entries of one project: [{ issueKey, roundId }].
+     * Uses a prefix query on the same keys setActiveRoundId writes, so no
+     * second index can drift out of sync. Query results are eventually
+     * consistent, which is fine: this only feeds a "pick a round" list, and
+     * the service re-reads each round by exact key and re-checks membership.
+     */
+    async listActiveRounds(mode, projectKey) {
+      const prefix = keys.activeRoundProjectPrefix(mode, projectKey);
+      const page = await kvs
+        .query()
+        .where('key', WhereConditions.beginsWith(prefix))
+        .limit(MAX_LISTED_ROUNDS)
+        .getMany();
+      return (page.results || [])
+        .filter((item) => item && item.value && item.value.roundId && typeof item.key === 'string')
+        .map((item) => ({
+          // The key is "active-round#<mode>#<issueKey>"; the issue key is everything after the second '#'.
+          issueKey: item.key.slice(`active-round#${mode}#`.length),
+          roundId: item.value.roundId,
+        }));
     },
 
     // ---- Players ---------------------------------------------------------
@@ -141,6 +167,76 @@ export function createKvsRepository({ kvs, WhereConditions }) {
       }
       const results = await Promise.all(lookups);
       return results.filter(Boolean);
+    },
+
+    // ---- Comparisons (server-side; contains labelMap, see comparisonRecords.js) ----
+    async getComparison(roundId, questionId) {
+      return getOr(keys.comparison(roundId, questionId), null);
+    },
+
+    /** Upsert: deterministic id/key, so a retried worker overwrites, never duplicates (R-CE-1.3). */
+    async saveComparison(comparison) {
+      const stored = {
+        ...comparison,
+        id: comparisonId(comparison.roundId, comparison.questionId),
+        verdict: comparison.verdict || comparison.aiVerdict,
+        overriddenBy: comparison.overriddenBy || null,
+        fallback: Boolean(comparison.fallback),
+        sandbox: await isSandboxRound(comparison.roundId),
+      };
+      await kvs.set(keys.comparison(comparison.roundId, comparison.questionId), stored);
+      return stored;
+    },
+
+    /** Strict reads by exact key, one per question (at most 5). */
+    async listComparisons(roundId) {
+      const questions = await getOr(keys.questions(roundId), []);
+      const results = await Promise.all(questions.map((q) => getOr(keys.comparison(roundId, q.id), null)));
+      return results.filter(Boolean);
+    },
+
+    // ---- Decisions -------------------------------------------------------
+    async getDecision(roundId, questionId) {
+      return getOr(keys.decision(roundId, questionId), null);
+    },
+
+    async saveDecision(decision) {
+      const stored = {
+        ...decision,
+        id: decisionId(decision.roundId, decision.questionId),
+        chosenAnswerId: decision.chosenAnswerId || null,
+        customText: decision.customText || null,
+        sandbox: await isSandboxRound(decision.roundId),
+      };
+      await kvs.set(keys.decision(decision.roundId, decision.questionId), stored);
+      return stored;
+    },
+
+    async listDecisions(roundId) {
+      const questions = await getOr(keys.questions(roundId), []);
+      const results = await Promise.all(questions.map((q) => getOr(keys.decision(roundId, q.id), null)));
+      return results.filter(Boolean);
+    },
+
+    // ---- Examples --------------------------------------------------------
+    async listExamples(roundId) {
+      return getOr(keys.examples(roundId), []);
+    },
+
+    /**
+     * Replaces the round's example list. Ids are deterministic per
+     * (round, question, position), so re-running a draft job gives the same ids.
+     */
+    async saveExamples(roundId, examples) {
+      const sandbox = await isSandboxRound(roundId);
+      const stored = examples.map((example) => ({
+        ...example,
+        id: exampleId(roundId, example.questionId, example.position),
+        roundId,
+        sandbox,
+      }));
+      await kvs.set(keys.examples(roundId), stored);
+      return stored;
     },
 
     // ---- Audit -----------------------------------------------------------

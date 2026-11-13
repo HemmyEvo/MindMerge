@@ -18,6 +18,7 @@
  *    not return it.
  */
 import { isRevealed } from '../storage/stateMachine';
+import { toClientComparison } from '../storage/comparisonRecords';
 
 /**
  * Whitelisted copy of one answer. Deliberately copies only these fields and
@@ -58,10 +59,13 @@ function publicPlayerFlags(player) {
  * @param {string} viewerAccountId    From req.context.accountId, never from the payload (R-RE-4.12).
  * @param {object[]} [players]        Player rows: { id, accountId, role, done, simulated }.
  *                                    Needed to know which answers belong to the viewer.
+ * @param {object[]} [comparisons]    Stored comparison records (with labelMap). Only
+ *                                    used, and only returned (through toClientComparison),
+ *                                    when the round is revealed.
  * @returns {{ roundId: string|undefined, status: string, answersRevealed: boolean,
- *             answers: object[], players: object[] }}
+ *             answers: object[], players: object[], comparisons?: object[] }}
  */
-export function redactRoundForViewer(round, answers, viewerAccountId, players = []) {
+export function redactRoundForViewer(round, answers, viewerAccountId, players = [], comparisons = []) {
   const allAnswers = Array.isArray(answers) ? answers : [];
   const allPlayers = Array.isArray(players) ? players : [];
   const revealed = isRevealed(round.status);
@@ -84,11 +88,22 @@ export function redactRoundForViewer(round, answers, viewerAccountId, players = 
     visible = allAnswers.filter((answer) => ownPlayerIds.has(answer.playerId));
   }
 
-  return {
+  const result = {
     roundId: round.id,
     status: round.status,
     answersRevealed: revealed,
     answers: visible.map(publicAnswer),
     players: allPlayers.map(publicPlayerFlags),
   };
+
+  // Comparison results (R-CE-2.1): the `comparisons` key exists ONLY once the
+  // round is revealed. Before that the key is absent, so a client cannot tell
+  // whether a comparison has been computed. `toClientComparison` is the
+  // allow-list that strips the server-only `labelMap`.
+  if (revealed) {
+    const records = Array.isArray(comparisons) ? comparisons : [];
+    result.comparisons = records.map(toClientComparison).filter(Boolean);
+  }
+
+  return result;
 }
