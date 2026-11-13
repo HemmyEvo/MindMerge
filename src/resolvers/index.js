@@ -23,6 +23,7 @@
  */
 import Resolver from '@forge/resolver';
 import { roundService } from '../services/roundService';
+import { questionService } from '../services/questionService';
 import { getRiskPreview as getRiskPreviewService } from '../services/riskPreview';
 import { assertDevToolsEnabled, isDevToolsEnabled } from '../dev/devGate';
 import { simulatedTeammates } from '../dev/simulatedTeammates';
@@ -149,6 +150,49 @@ export const closeRound = guarded(({ accountId, input }) =>
 );
 
 /**
+ * PM question review (R-QW-3.2). The PM + DRAFT check lives in questionService,
+ * identity comes from req.context only. No AI is called here.
+ */
+export const updateQuestion = guarded(({ accountId, input }) =>
+  questionService.updateQuestion({
+    roundId: input.roundId,
+    questionId: input.questionId,
+    text: input.text,
+    accountId,
+  })
+);
+
+export const addQuestion = guarded(({ accountId, input }) =>
+  questionService.addQuestion({
+    roundId: input.roundId,
+    text: input.text,
+    why_asked: input.why_asked,
+    accountId,
+  })
+);
+
+export const removeQuestion = guarded(({ accountId, input }) =>
+  questionService.removeQuestion({ roundId: input.roundId, questionId: input.questionId, accountId })
+);
+
+/** PM asks for a new question set (max 3). Only enqueues; no AI here (R-QW-3.4). */
+export const regenerateQuestions = guarded(({ accountId, input }) =>
+  questionService.regenerateQuestions({ roundId: input.roundId, accountId })
+);
+
+/**
+ * PM approves the questions: validates, sets the timer and opens the round
+ * (R-QW-3.8). Validation problems come back as error.details (a list).
+ */
+export const approveQuestions = guarded(({ accountId, input }) =>
+  questionService.approveQuestions({
+    roundId: input.roundId,
+    timeLimitMinutes: input.timeLimitMinutes,
+    accountId,
+  })
+);
+
+/**
  * DEV-ONLY resolvers (R-RE-7). Each one checks the dev gate FIRST, before
  * identity or payload handling, and fails with a generic FORBIDDEN so the
  * tool's existence is not revealed. The round id is looked up on the server
@@ -206,6 +250,11 @@ resolver.define('invitePlayers', invitePlayers);
 resolver.define('getRoundState', getRoundState);
 resolver.define('submitAnswer', submitAnswer);
 resolver.define('closeRound', closeRound);
+resolver.define('updateQuestion', updateQuestion);
+resolver.define('addQuestion', addQuestion);
+resolver.define('removeQuestion', removeQuestion);
+resolver.define('regenerateQuestions', regenerateQuestions);
+resolver.define('approveQuestions', approveQuestions);
 resolver.define('devAddSimulatedPlayers', devAddSimulatedPlayers);
 resolver.define('devSimulateAnswers', devSimulateAnswers);
 resolver.define('devAnswerAs', devAnswerAs);

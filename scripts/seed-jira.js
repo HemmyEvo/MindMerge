@@ -42,9 +42,11 @@ const SEED_LABEL = 'symmetry-seed';
 const DRY_RUN = process.argv.includes('--dry-run');
 
 const config = {
-  baseUrl: (process.env.JIRA_BASE_URL || 'https://emmanuel22.atlassian.net/').replace(/\/+$/, ''),
-  email: process.env.JIRA_EMAIL || 'atilolaemmanuel22@gmail.com',
-  apiToken: process.env.JIRA_API_TOKEN || 'ATATT3xFfGF0lSdNh3jdRYUE1ZXsCeFSxobHgJCpuQJ5uIveNrYEpU0nvrDK-DVzAKNxH_q3d8FELKa2h2sKt6DbXgO8nASJ-dA_f1oJ6h9rgykEJKarWXoXaWNMTunp6LwcqK1zm65em8qNYYZzoWb8lM1GH4OFfxjGvB0RyrbZZF6Ys2pXNn8=E556C4B2',
+  // Credentials come ONLY from environment variables. Never hardcode them:
+  // this file is committed, and a token here would let anyone act as you.
+  baseUrl: (process.env.JIRA_BASE_URL || '').replace(/\/+$/, ''),
+  email: process.env.JIRA_EMAIL || '',
+  apiToken: process.env.JIRA_API_TOKEN || '',
   projectKey: process.env.JIRA_PROJECT_KEY || 'KAN',
 };
 

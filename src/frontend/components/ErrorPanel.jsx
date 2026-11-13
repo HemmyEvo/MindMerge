@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, SectionMessage, Stack, Text } from '@forge/react';
+import { Button, List, ListItem, SectionMessage, Stack, Text } from '@forge/react';
 import { toDisplayError } from '../errorHelpers';
 
 /**
@@ -23,6 +23,14 @@ const ErrorPanel = ({ error, onRetry, isRetrying = false, title }) => {
     <Stack space="space.100">
       <SectionMessage appearance="error" title={title || display.title}>
         <Text>{display.message}</Text>
+        {/* INVALID_INPUT can carry a list of reasons (e.g. approval checks). */}
+        {display.details.length > 0 ? (
+          <List type="unordered">
+            {display.details.map((detail) => (
+              <ListItem key={detail}>{detail}</ListItem>
+            ))}
+          </List>
+        ) : null}
       </SectionMessage>
       {showRetry ? (
         <Button isDisabled={isRetrying} onClick={onRetry}>

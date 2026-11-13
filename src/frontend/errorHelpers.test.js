@@ -54,6 +54,22 @@ describe('toDisplayError', () => {
     });
   });
 
+  test('preserves safe INVALID_INPUT details as a list and drops unsafe ones', () => {
+    const result = toDisplayError({
+      error: {
+        code: 'INVALID_INPUT',
+        message: 'The questions cannot be approved yet.',
+        details: [' Invite at least one player besides yourself. ', 42, 'x'.repeat(500)],
+      },
+    });
+    expect(result.details).toEqual(['Invite at least one player besides yourself.']);
+  });
+
+  test('details is an empty array when absent or for other codes', () => {
+    expect(toDisplayError({ error: { code: 'INVALID_INPUT' } }).details).toEqual([]);
+    expect(toDisplayError({ error: { code: 'INTERNAL', details: ['a'] } }).details).toEqual([]);
+  });
+
   test('is idempotent when given its own output', () => {
     const once = toDisplayError({ error: { code: 'FORBIDDEN' } });
     expect(toDisplayError(once)).toEqual(once);

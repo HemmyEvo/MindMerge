@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { invoke } from '@forge/bridge';
-import { Button, Heading, Inline, SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import { Button, Heading, Inline, LoadingButton, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import RiskSummary from './RiskSummary';
 import ErrorPanel from '../components/ErrorPanel';
 import { toDisplayError } from '../errorHelpers';
-import { MAX_POLL_MS, POLL_INTERVAL_MS, shouldKeepPolling } from '../generatingHelpers';
+import { MAX_POLL_MS, POLL_INTERVAL_MS, retryAction, shouldKeepPolling } from '../generatingHelpers';
 
 /**
  * "Generating questions" state (R-RE-5.3, R-RE-5.6).
@@ -31,6 +31,8 @@ const GeneratingView = ({ state, onRefresh }) => {
   const [error, setError] = useState(null);
   const [failedAction, setFailedAction] = useState('refresh');
   const [isRetrying, setIsRetrying] = useState(false);
+  // True while a manual Refresh is reloading (drives the LoadingButton).
+  const [isRefreshing, setIsRefreshing] = useState(false);
   // True once the polling cap is hit, so we can tell the user to refresh by hand.
   const [pollingStopped, setPollingStopped] = useState(false);
 
@@ -42,12 +44,15 @@ const GeneratingView = ({ state, onRefresh }) => {
 
   // Refresh and surface any failure instead of leaving a silent spinner.
   const refresh = async () => {
+    setIsRefreshing(true);
     try {
       await onRefresh();
       setError(null);
     } catch (e) {
       setFailedAction('refresh');
       setError(toDisplayError(e));
+    } finally {
+      setIsRefreshing(false); // always release the button
     }
   };
 
@@ -70,13 +75,20 @@ const GeneratingView = ({ state, onRefresh }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // PM retry. startRound on an existing DRAFT round with a failed enqueue
-  // re-queues the job (self-heal), then we reload the state.
+  // PM retry (R-QW-3.11). Which resolver depends on what failed:
+  //  - initial generation: startRound on an existing DRAFT round with a
+  //    failed enqueue re-queues the job (self-heal).
+  //  - regeneration (old questions exist): regenerateQuestions re-pushes the
+  //    same generation and does not spend another regeneration.
+  // Afterwards we reload the state.
   const retry = async () => {
     setIsRetrying(true);
     setError(null);
     try {
-      const result = await invoke('startRound', {});
+      const result =
+        retryAction(state) === 'regenerate'
+          ? await invoke('regenerateQuestions', { roundId: round.id })
+          : await invoke('startRound', {});
       if (result && result.error) {
         setFailedAction('retry');
         setError(toDisplayError(result));
@@ -136,7 +148,9 @@ const GeneratingView = ({ state, onRefresh }) => {
             {isRetrying ? 'Retrying...' : 'Retry'}
           </Button>
         ) : null}
-        <Button onClick={refresh}>Refresh</Button>
+        <LoadingButton isLoading={isRefreshing} onClick={refresh}>
+          Refresh
+        </LoadingButton>
       </Inline>
     </Stack>
   );

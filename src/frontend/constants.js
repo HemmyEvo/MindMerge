@@ -9,3 +9,31 @@
 
 /** Longest answer, in characters, after trimming. Mirrors MAX_ANSWER_LENGTH on the server. */
 export const MAX_ANSWER_LENGTH = 2000;
+
+/**
+ * Question review limits (task 4.2). Mirrored from the server for the same
+ * reason as above (the server modules import Forge backend packages).
+ * A jest test in questionEditHelpers.test.js compares them with the server
+ * values so they cannot drift apart unnoticed.
+ */
+export const MIN_QUESTION_LENGTH = 10;
+export const MAX_QUESTION_LENGTH = 300;
+export const MAX_WHY_LENGTH = 300;
+export const MIN_QUESTIONS = 3;
+export const MAX_QUESTIONS = 5;
+export const MAX_REGENERATIONS = 3;
+
+/**
+ * Player invitation and time limit (task 4.4, R-QW-3.6, R-QW-3.7).
+ * Mirrored from the server for the same reason as above. playerInviteHelpers.test.js
+ * compares them with the server values (TIME_LIMIT_OPTIONS_MINUTES,
+ * DEFAULT_TIME_LIMIT_MINUTES, MAX_PLAYERS) so they cannot drift apart.
+ */
+/** Allowed round time limits in minutes: 15 minutes, 1 hour, 24 hours. */
+export const TIME_LIMIT_OPTIONS_MINUTES = [15, 60, 1440];
+/** Default time limit: 24 hours. */
+export const DEFAULT_TIME_LIMIT_MINUTES = 1440;
+/** A round holds at most five players, the PM included (A to E anonymization). */
+export const MAX_PLAYERS = 5;
+/** Roles the PM can pick when inviting. The PM player is created when the round starts. */
+export const INVITE_ROLES = ['DEV', 'QA', 'AI'];

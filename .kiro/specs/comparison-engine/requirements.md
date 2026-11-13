@@ -33,6 +33,10 @@ Compares blind answers once a round closes, reveals grouped results with evidenc
 4. R-CE-2.4: THE SYSTEM SHALL show `DIFFERENT` and `UNCLEAR` questions before `AGREED` questions.
 5. R-CE-2.5: THE SYSTEM SHALL show a summary count of `AGREED`, `DIFFERENT`, and `UNCLEAR` questions.
 6. R-CE-2.6: THE SYSTEM SHALL build the reveal screen with `@forge/react` UI Kit components only.
+7. R-CE-2.7: THE SYSTEM SHALL provide a full-page reveal view as a `jira:projectPage` UI Kit module that shows the same reveal content as the issue panel, with room for answers side by side.
+8. R-CE-2.8: WHEN a round is `REVEALED`, `RESOLVING`, or `DONE`, THE SYSTEM SHALL show an "Open full view" link in the issue panel that opens the full-page view for that round.
+9. R-CE-2.9: THE SYSTEM SHALL apply the same server-side checks to the full-page view as to the issue panel: the caller must be the PM or an invited player, and R-CE-2.1 blindness applies.
+10. R-CE-2.10: THE SYSTEM SHALL keep the issue panel as the primary surface; every reveal, override, and resolution action SHALL remain available in the issue panel without the full-page view.
 
 ## Requirement 3: Human override
 

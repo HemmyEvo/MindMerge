@@ -160,6 +160,17 @@ Issue properties have a size limit of about 32 KB each. v1 example sets are smal
 - `ResolutionView`: each question gets a `RadioGroup` of answers plus a "Write my own" `TextArea`. Drafted examples follow in editable `Textfield`s. The "Approve and save to Jira" `Button` opens a confirmation `Modal`.
 - `AgreedExamplesView`: a `DynamicTable` of Given/When/Then, plus the approver `User` and the date.
 
+### Full-page reveal view (R-CE-2.7 to R-CE-2.10)
+
+- **Why:** the issue panel sits in the issue body and is narrow. Grouped answers from up to 5 players side by side need more width.
+- **Module:** add a `jira:projectPage` module with its own UI Kit `resource` (for example `reveal-page`, entry `src/frontend/revealPage.jsx`). It reuses `RevealView`, `ResolutionView`, and `AgreedExamplesView` with a wider layout. No Custom UI is needed.
+- **Alternatives considered:**
+  - `jira:issueActivity` adds a tab next to Comments and History, but it is no wider than the panel.
+  - `jira:globalPage` works across projects, but rounds belong to one project's stories.
+- **Opening a round:** the panel's "Open full view" link must tell the page which issue to show. Before building this, confirm in the Forge docs how a project page reads URL parameters in UI Kit (for example through the extension context or `view.getContext()`) and how to link to it from the issue panel (for example `router.navigate` or `router.open` from `@forge/bridge`). If parameters cannot be passed, the page lists the project's rounds that the caller can see, and the user picks one.
+- **Security:** the page calls the same resolvers (`getRoundState` and the reveal resolvers). The server re-checks identity from `req.context` and PM or invited-player membership on every call. A payload issue key or round id is only a lookup hint and grants nothing. Blindness (R-CE-2.1) is enforced server-side, so the page cannot show more than the panel.
+- **Manifest:** adding a module changes `manifest.yml`, so run `forge lint`, redeploy, and upgrade the install. No new scopes are expected; confirm with `forge lint`.
+
 ## Testing
 
 - Anonymizer: no name, account ID, or role in the prompt payload. Labels shuffle. The mapping round-trips.

@@ -26,6 +26,7 @@ import { getContext } from './contextService';
 import { computeRisk } from './riskService';
 import { writeAudit, ActorType, AuditAction } from './audit';
 import { AppError, ErrorCodes } from '../lib/errors';
+import { MAX_REGENERATIONS } from '../lib/limits';
 
 /** Queue key for the question-writer job. The consumer is built in a later spec. */
 export const QUESTION_GENERATION_QUEUE = 'question-generation';
@@ -39,6 +40,7 @@ export const ANSWER_COMPARISON_QUEUE = 'answer-comparison';
  */
 export const GenerationState = Object.freeze({
   QUEUED: 'QUEUED',
+  READY: 'READY', // set by the question-generation worker once the questions are saved
   ENQUEUE_FAILED: 'ENQUEUE_FAILED', // round is saved; calling startRound again retries the enqueue
 });
 
@@ -439,12 +441,25 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
         text: q.text,
         why_asked: q.why_asked,
         source_refs: q.source_refs || q.sourceRefs || [],
+        // Shown on the PM review list (R-QW-3.1). Not sensitive: no answers here.
+        origin: q.origin || null,
+        edited_by_pm: q.edited_by_pm === true,
       })),
       answersRevealed: safe.answersRevealed,
       answers: safe.answers,
       players: safe.players.map((p) => ({ ...p, isYou: ownIds.has(p.playerId) })),
       viewerRoles: own.map((p) => p.role),
       isPm,
+      // PM-only: how many "Regenerate" requests remain (R-QW-3.4). Players
+      // never receive this field.
+      ...(isPm
+        ? {
+            regenerationsLeft: Math.max(
+              0,
+              MAX_REGENERATIONS - (Number.isInteger(round.regeneration_count) ? round.regeneration_count : 0)
+            ),
+          }
+        : {}),
       canStart: false,
     };
   }

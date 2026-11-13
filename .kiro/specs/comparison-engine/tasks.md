@@ -24,6 +24,11 @@
   - [ ] 4.3 Implement `overrideVerdict` resolver with role rules and audit (R-CE-3.1 to R-CE-3.5)
   - [ ] 4.4 `RevealView.jsx` (R-CE-2.2, R-CE-2.6, R-CE-3.3)
   - [ ] 4.5 Tests: blindness before reveal, override permissions (R-CE-2.1, R-CE-3.5)
+  - [ ] 4.6 Confirm in the Forge docs the `jira:projectPage` properties and how a UI Kit project page receives a link parameter; record the finding in design.md (R-CE-2.7, R-CE-2.8)
+  - [ ] 4.7 Add the `jira:projectPage` module and `reveal-page` resource to `manifest.yml`, then run `forge lint` (R-CE-2.7)
+  - [ ] 4.8 `revealPage.jsx` entry reusing `RevealView`, `ResolutionView`, and `AgreedExamplesView` with a wide layout and round lookup through the existing resolvers (R-CE-2.7, R-CE-2.9)
+  - [ ] 4.9 "Open full view" link in the issue panel for `REVEALED`, `RESOLVING`, and `DONE` rounds (R-CE-2.8, R-CE-2.10)
+  - [ ] 4.10 Tests: the page refuses uninvited users, returns no answers before `REVEALED`, and grants nothing from a payload issue key or round id (R-CE-2.9)
 
 - [ ] 5. Resolution
   - [ ] 5.1 `startResolution` resolver `REVEALED -> RESOLVING` (R-CE-4.1, R-CE-4.7)

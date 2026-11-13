@@ -100,5 +100,19 @@ export function toDisplayError(errorOrResponse) {
     message = isSafeMessage(serverMessage) ? serverMessage.trim() : FALLBACK_MESSAGES[code];
   }
 
-  return { code, title: TITLES[code], message, retryable: isRetryable(code) };
+  return { code, title: TITLES[code], message, retryable: isRetryable(code), details: extractDetails(errorOrResponse, code) };
+}
+
+/**
+ * Reads `error.details` (a list of reasons, sent with INVALID_INPUT, e.g. by
+ * approveQuestions) and keeps only short, safe strings. Always returns an
+ * array so views can map over it without checks.
+ */
+function extractDetails(errorOrResponse, code) {
+  if (code !== 'INVALID_INPUT' || !errorOrResponse || typeof errorOrResponse !== 'object') return [];
+  const source = errorOrResponse.error && typeof errorOrResponse.error === 'object'
+    ? errorOrResponse.error
+    : errorOrResponse;
+  if (!Array.isArray(source.details)) return [];
+  return source.details.filter(isSafeMessage).map((d) => d.trim());
 }

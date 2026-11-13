@@ -60,6 +60,6 @@
   - [x] 7.6 Static test: MCP and Rovo adapters never import `src/dev/` (R-RE-7.12)
   - [x] 7.7 Make the JQL fallback and `PAST_BUGS_IN_COMPONENT` match on shared labels when there are no components, so the seeded `KAN` data is detected (R-RE-2.4, R-RE-3.4)
 
-- [ ] 8. Verification
-  - [~] 8.1 Set `forge variables set --environment development SYMMETRY_DEV_TOOLS true`, deploy to development, and run a full round on a seeded story with your single account plus simulated DEV and QA, through auto-close (R-RE-4.5, R-RE-4.6, R-RE-4.9, R-RE-5.4, R-RE-5.5, R-RE-7.8)
-  - [~] 8.2 Confirm the dev tools are hidden and rejected when the variable is unset (R-RE-7.2)
+- [x] 8. Verification
+  - [x] 8.1 Set `forge variables set --environment development SYMMETRY_DEV_TOOLS true`, deploy to development, and run a full round on a seeded story with your single account plus simulated DEV and QA, through auto-close (R-RE-4.5, R-RE-4.6, R-RE-4.9, R-RE-5.4, R-RE-5.5, R-RE-7.8)
+  - [x] 8.2 Confirm the dev tools are hidden and rejected when the variable is unset (R-RE-7.2)

@@ -82,6 +82,23 @@ describe('getRoundState', () => {
     expect(json).not.toContain('pm-1');
   });
 
+  test('regenerationsLeft is returned to the PM only', async () => {
+    const { service, repo } = setup({ status: 'DRAFT' });
+    repo.rounds.set('r1', { ...repo.rounds.get('r1'), regeneration_count: 1 });
+
+    const pm = await service.getRoundState({ roundId: 'r1', accountId: 'pm-1' });
+    const dev = await service.getRoundState({ roundId: 'r1', accountId: 'dev-1' });
+
+    expect(pm.regenerationsLeft).toBe(2);
+    expect(dev).not.toHaveProperty('regenerationsLeft');
+  });
+
+  test('regenerationsLeft defaults to the maximum when no regeneration happened', async () => {
+    const { service } = setup({ status: 'DRAFT' });
+    const pm = await service.getRoundState({ roundId: 'r1', accountId: 'pm-1' });
+    expect(pm.regenerationsLeft).toBe(3);
+  });
+
   test('not closed before the deadline', async () => {
     const { service, deps, repo } = setup({ timerEndsAt: FUTURE });
     const result = await service.getRoundState({ roundId: 'r1', accountId: 'pm-1' });

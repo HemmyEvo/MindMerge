@@ -1,4 +1,16 @@
-import { shouldKeepPolling, MAX_POLL_MS } from './generatingHelpers';
+import { shouldKeepPolling, retryAction, MAX_POLL_MS } from './generatingHelpers';
+
+describe('retryAction', () => {
+  test('regenerate when old questions exist (re-push without spending a regeneration)', () => {
+    expect(retryAction({ questions: [{ id: 'q1' }] })).toBe('regenerate');
+  });
+
+  test('start when there are no questions yet (initial generation)', () => {
+    expect(retryAction({ questions: [] })).toBe('start');
+    expect(retryAction({})).toBe('start');
+    expect(retryAction(null)).toBe('start');
+  });
+});
 
 describe('shouldKeepPolling', () => {
   test('keeps polling while queued and under the cap', () => {

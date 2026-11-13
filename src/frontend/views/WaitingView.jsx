@@ -88,7 +88,7 @@ const WaitingView = ({ state, onRefresh }) => {
     setIsClosing(true);
     setError(null);
     try {
-      const result = await invoke('closeRound', {});
+      const result = await invoke('closeRound', { roundId: round.id });
       if (result && result.error) {
         setFailedAction('close');
         setError(toDisplayError(result));

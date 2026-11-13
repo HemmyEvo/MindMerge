@@ -34,7 +34,9 @@ export class AppError extends Error {
  */
 export function toSafeError(error) {
   if (error instanceof AppError) {
-    return { error: { code: error.code, message: error.message } };
+    const safe = { code: error.code, message: error.message };
+    if (error.details) safe.details = error.details;
+    return { error: safe };
   }
   return { error: { code: ErrorCodes.INTERNAL, message: 'Something went wrong. Please try again.' } };
 }

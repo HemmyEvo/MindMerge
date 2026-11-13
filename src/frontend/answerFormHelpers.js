@@ -72,6 +72,17 @@ export function changedQuestionIds(questions, texts, savedTexts) {
 }
 
 /**
+ * Build the `submitAnswer` payload. The resolver needs `roundId`; the caller's
+ * identity is never included (the server reads it from the Forge context).
+ * `playerRole` is added only when the viewer holds several roles.
+ */
+export function buildSubmitPayload({ roundId, questionId, text, playerRole, needsRole }) {
+  const payload = { roundId, questionId, text: (text || '').trim() };
+  if (needsRole) payload.playerRole = playerRole;
+  return payload;
+}
+
+/**
  * Format the time left until `timerEndsAt` for display.
  *
  * @param {string|null} timerEndsAt ISO timestamp, or null for "no timer".

@@ -34,13 +34,19 @@ modules:
     - key: answer-comparison-consumer
       queue: answer-comparison
       function: answer-comparison-fn
+  # Forge built-in LLM (@forge/llm). Only one llm module is allowed per app;
+  # `claude` is currently the only supported model family.
+  llm:
+    - key: symmetry-llm
+      model:
+        - claude
   function:
     - key: resolver
       handler: index.handler
     - key: resolver-2
       handler: symmetry-mcp-tools.messageLogger
     - key: question-generation-fn
-      handler: consumers/questionGenerationConsumer.handler
+      handler: workers/questionGenerationConsumer.handler
     - key: answer-comparison-fn
       handler: consumers/answerComparisonConsumer.handler
 resources:
@@ -48,14 +54,15 @@ resources:
     path: src/frontend/index.jsx
 permissions:
   scopes:
-    # Jira issue, remote links and JQL search via asUser().requestJira.
     - read:jira-work
-    # GET /wiki/api/v2/pages/{id} via asUser().requestConfluence.
     - read:page:confluence
-    # Forge Key-Value Store (@forge/kvs) used by the repository.
     - storage:app
-    # Teamwork Graph related-bugs query via asUser().requestTeamworkGraph.
     - read:graph:issue:jira
+  external:
+    fetch:
+      backend:
+        - address: api.openai.com
+        - address: generativelanguage.googleapis.com
 app:
   runtime:
     name: nodejs24.x

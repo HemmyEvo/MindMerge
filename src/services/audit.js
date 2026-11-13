@@ -47,6 +47,13 @@ export const AuditAction = Object.freeze({
   ANSWER_REJECTED: 'ANSWER_REJECTED', // R-RE-4.8: non-invited user or round not OPEN
   ROUND_CLOSED: 'ROUND_CLOSED',
   ROUND_CLOSE_REJECTED: 'ROUND_CLOSE_REJECTED', // R-RE-4.11: non-PM caller tried to close
+  QUESTION_EDITED: 'QUESTION_EDITED', // R-QW-3.10: detail keeps the original text
+  QUESTION_ADDED: 'QUESTION_ADDED', // R-QW-3.2
+  QUESTION_REMOVED: 'QUESTION_REMOVED', // R-QW-3.2: detail keeps the removed text
+  QUESTIONS_REGENERATION_REQUESTED: 'QUESTIONS_REGENERATION_REQUESTED', // R-QW-3.4: PM asked for a new question set
+  QUESTION_EDIT_REJECTED: 'QUESTION_EDIT_REJECTED', // R-QW-3.9: non-PM caller or round not DRAFT
+  QUESTIONS_APPROVED: 'QUESTIONS_APPROVED', // R-QW-3.8: PM approved; detail has question ids and time limit, no answers
+  QUESTIONS_APPROVAL_REJECTED: 'QUESTIONS_APPROVAL_REJECTED', // R-QW-3.3/3.6: approval blocked by validation
   SIMULATED_PLAYERS_ADDED: 'SIMULATED_PLAYERS_ADDED', // R-RE-7.10
   SIMULATED_ANSWERS_WRITTEN: 'SIMULATED_ANSWERS_WRITTEN', // R-RE-7.10
 });

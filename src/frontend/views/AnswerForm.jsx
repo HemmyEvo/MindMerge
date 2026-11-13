@@ -17,6 +17,7 @@ import { toDisplayError } from '../errorHelpers';
 import { MAX_ANSWER_LENGTH } from '../constants';
 import {
   buildInitialTexts,
+  buildSubmitPayload,
   changedQuestionIds,
   describeValidation,
   formatRemaining,
@@ -104,9 +105,14 @@ const AnswerForm = ({ state, onRefresh }) => {
       nextStatuses[id] = 'saving';
       setStatuses({ ...nextStatuses });
       try {
-        const payload = { questionId: id, text: texts[id].trim() };
-        // playerRole is only needed when the viewer holds several roles.
-        if (needsRole) payload.playerRole = role;
+        // The resolver requires roundId; identity is never sent (server reads it).
+        const payload = buildSubmitPayload({
+          roundId: state.round.id,
+          questionId: id,
+          text: texts[id],
+          playerRole: role,
+          needsRole,
+        });
         const result = await invoke('submitAnswer', payload);
         if (result && result.error) {
           // e.g. FORBIDDEN, INVALID_STATE ("timer ended"), INVALID_INPUT.

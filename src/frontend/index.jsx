@@ -4,6 +4,15 @@ import ForgeReconciler, { SectionMessage, Spinner, Stack, Text } from '@forge/re
 import { useRoundState } from './useRoundState';
 import ErrorPanel from './components/ErrorPanel';
 import { pickView } from './pickView';
+import { shouldShowReview } from './questionReviewHelpers';
+import QuestionReview from './views/QuestionReview';
+import FallbackNotice from './components/FallbackNotice';
+import QuestionActions from './components/QuestionActions';
+import AddQuestionForm from './components/AddQuestionForm';
+import RegenerateControl from './components/RegenerateControl';
+import PlayerInvite from './components/PlayerInvite';
+import ApproveControl from './components/ApproveControl';
+import { DEFAULT_TIME_LIMIT_MINUTES } from './constants';
 import StartRound from './views/StartRound';
 import RiskSummary from './views/RiskSummary';
 import GeneratingView from './views/GeneratingView';
@@ -79,8 +88,45 @@ const App = () => {
   return renderView(data, reload);
 };
 
+/**
+ * PM review screen with its control slots (tasks 4.2 and 4.4).
+ *
+ * It is a component (not part of renderView) because it owns the selected
+ * time limit: PlayerInvite shows the picker, and ApproveControl (task 4.6)
+ * sends `timeLimitMinutes` to `approveQuestions`.
+ */
+const ReviewScreen = ({ data, reload }) => {
+  const [timeLimitMinutes, setTimeLimitMinutes] = useState(DEFAULT_TIME_LIMIT_MINUTES);
+
+  return (
+    <QuestionReview
+      state={data}
+      onRefresh={reload}
+      topNotice={<FallbackNotice questions={data.questions} />}
+      renderQuestionActions={(q) => <QuestionActions question={q} state={data} onRefresh={reload} />}
+      addQuestionSlot={<AddQuestionForm state={data} onRefresh={reload} />}
+      regenerateSlot={<RegenerateControl state={data} onRefresh={reload} />}
+      inviteSlot={
+        <PlayerInvite
+          state={data}
+          onRefresh={reload}
+          timeLimitMinutes={timeLimitMinutes}
+          onTimeLimitChange={setTimeLimitMinutes}
+        />
+      }
+      approveSlot={<ApproveControl state={data} timeLimitMinutes={timeLimitMinutes} onRefresh={reload} />}
+    />
+  );
+};
+
 /** Picks the view for the current state (see pickView). */
 const renderView = (data, reload) => {
+  // PM in DRAFT with saved questions: show the review list (R-QW-3.1).
+  // Everyone else (players, or a PM still waiting for generation) keeps
+  // the existing "Generating questions" view.
+  if (shouldShowReview(data)) {
+    return <ReviewScreen data={data} reload={reload} />;
+  }
   switch (pickView(data)) {
     case 'START':
       return <StartScreen state={data} onStarted={reload} />;

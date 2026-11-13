@@ -1,5 +1,6 @@
 import {
   buildInitialTexts,
+  buildSubmitPayload,
   changedQuestionIds,
   describeValidation,
   formatRemaining,
@@ -14,6 +15,26 @@ const qs = [
 ];
 
 describe('answerFormHelpers', () => {
+  test('buildSubmitPayload includes roundId and trimmed text, no playerRole for one role', () => {
+    const p = buildSubmitPayload({ roundId: 'r1', questionId: 'q1', text: '  hi  ', playerRole: 'DEV', needsRole: false });
+    expect(p).toEqual({ roundId: 'r1', questionId: 'q1', text: 'hi' });
+  });
+
+  test('buildSubmitPayload adds playerRole only when needsRole', () => {
+    const p = buildSubmitPayload({ roundId: 'r1', questionId: 'q1', text: 'x', playerRole: 'QA', needsRole: true });
+    expect(p.playerRole).toBe('QA');
+    expect(p.roundId).toBe('r1');
+  });
+
+  test('buildSubmitPayload never includes identity fields', () => {
+    for (const needsRole of [true, false]) {
+      const p = buildSubmitPayload({ roundId: 'r1', questionId: 'q1', text: 'x', playerRole: 'QA', needsRole });
+      for (const key of ['accountId', 'pmAccountId', 'actorAccountId']) {
+        expect(p).not.toHaveProperty(key);
+      }
+    }
+  });
+
   test('sortQuestions orders by position without mutating', () => {
     expect(sortQuestions(qs).map((q) => q.id)).toEqual(['q1', 'q2']);
     expect(qs[0].id).toBe('q2');

@@ -24,3 +24,21 @@ export function shouldKeepPolling(elapsedMs, generation) {
   if (generation === 'ENQUEUE_FAILED') return false;
   return elapsedMs < MAX_POLL_MS;
 }
+
+/**
+ * Which resolver the PM's "Retry" button should call after ENQUEUE_FAILED
+ * (R-QW-3.11).
+ *
+ *  - 'regenerate': the failed push was a regeneration. Old questions still
+ *    exist, and `regenerateQuestions` re-pushes the SAME generation without
+ *    spending another regeneration (see questionService).
+ *  - 'start': the very first push failed, so there are no questions yet.
+ *    `startRound` on a DRAFT round with a failed enqueue re-queues the job.
+ *
+ * @param {object|null} state  getRoundState result.
+ * @returns {'regenerate'|'start'}
+ */
+export function retryAction(state) {
+  const hasQuestions = Boolean(state && Array.isArray(state.questions) && state.questions.length > 0);
+  return hasQuestions ? 'regenerate' : 'start';
+}
