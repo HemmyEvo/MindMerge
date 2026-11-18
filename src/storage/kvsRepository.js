@@ -20,9 +20,20 @@
  * The `kvs` client is injected so tests can pass an in-memory fake.
  */
 import { keys, answerId, comparisonId, decisionId, exampleId } from './keys';
+import { isActiveLiveRound } from './activeRound';
 
 /** Upper bound for one project's round list (one KVS query page). */
 const MAX_LISTED_ROUNDS = 100;
+
+/**
+ * Forge `kvs.query().limit()` accepts at most 100 (default 10). A larger
+ * limit throws, so bigger scans must page: `.cursor(after)` continues a
+ * query and `getMany()` returns `{ results, nextCursor }`.
+ */
+const KVS_PAGE_SIZE = 100;
+
+/** Cap for the cross-project scan used by the global page (R-GP-18.3). */
+const MAX_ALL_ACTIVE_ROUNDS = 200;
 
 /**
  * @param {object} deps
@@ -78,6 +89,18 @@ export function createKvsRepository({ kvs, WhereConditions }) {
     },
 
     /**
+     * Returns the issue's active LIVE round, or null (R-MCP-2.7). Used by MCP
+     * and Rovo tools. It reads only the LIVE index entry and re-checks the
+     * round's own mode, so a JUDGE sandbox round can never be returned.
+     */
+    async findActiveLiveRound(issueKey) {
+      const roundId = await this.getActiveRoundId('LIVE', issueKey);
+      if (!roundId) return null;
+      const round = await getOr(keys.round(roundId), null);
+      return isActiveLiveRound(round) ? round : null;
+    },
+
+    /**
      * Lists the active-round index entries of one project: [{ issueKey, roundId }].
      * Uses a prefix query on the same keys setActiveRoundId writes, so no
      * second index can drift out of sync. Query results are eventually
@@ -98,6 +121,48 @@ export function createKvsRepository({ kvs, WhereConditions }) {
           issueKey: item.key.slice(`active-round#${mode}#`.length),
           roundId: item.value.roundId,
         }));
+    },
+
+    /**
+     * Lists the active-round index entries of one mode across all projects
+     * (global page "my rounds"). Reads at most MAX_ALL_ACTIVE_ROUNDS entries
+     * in at most 2 pages of KVS_PAGE_SIZE, following the KVS cursor; if the
+     * second page still has a next cursor, `truncated` is true.
+     * Same eventual-consistency note as listActiveRounds: the service
+     * re-reads each round by exact key.
+     * @returns {Promise<{ entries: Array<{issueKey: string, roundId: string}>, truncated: boolean }>}
+     */
+    async listAllActiveRounds(mode) {
+      const prefix = keys.activeRoundModePrefix(mode);
+      // At most 2 pages of KVS_PAGE_SIZE (2 x 100 = MAX_ALL_ACTIVE_ROUNDS).
+      const maxPages = Math.ceil(MAX_ALL_ACTIVE_ROUNDS / KVS_PAGE_SIZE);
+      const results = [];
+      let nextCursor;
+      for (let pageNumber = 1; pageNumber <= maxPages; pageNumber += 1) {
+        let query = kvs
+          .query()
+          .where('key', WhereConditions.beginsWith(prefix))
+          .limit(KVS_PAGE_SIZE);
+        // Page 2 onward resumes after the previous page.
+        if (nextCursor) query = query.cursor(nextCursor);
+        const page = await query.getMany();
+        results.push(...(page.results || []));
+        nextCursor = page.nextCursor;
+        // No cursor means there are no more matching keys.
+        if (!nextCursor) break;
+      }
+      const valid = results
+        .filter((item) => item && item.value && item.value.roundId && typeof item.key === 'string')
+        .map((item) => ({
+          issueKey: item.key.slice(prefix.length),
+          roundId: item.value.roundId,
+        }));
+      return {
+        entries: valid.slice(0, MAX_ALL_ACTIVE_ROUNDS),
+        // Truncated only when the last page read still had more keys.
+        // The cursor itself is never returned or stored.
+        truncated: Boolean(nextCursor),
+      };
     },
 
     // ---- Players ---------------------------------------------------------

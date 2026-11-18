@@ -1,0 +1,180 @@
+/* Examples editor (task 8.5). Uses only --sy-* tokens from tokens.css. */
+
+.sy-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+}
+
+.sy-examples__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+}
+
+.sy-examples__question {
+  margin: 0;
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-md);
+  font-weight: var(--sy-weight-bold);
+  letter-spacing: var(--sy-tracking-heading);
+  line-height: var(--sy-leading-tight);
+  color: var(--sy-text);
+}
+
+.sy-examples__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-examples__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-4);
+  border: 1px solid var(--sy-border-soft);
+  border-left: 4px solid var(--sy-brand);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-sunken);
+}
+
+.sy-examples__item--readonly {
+  border-left-color: var(--sy-border-strong);
+}
+
+.sy-examples__item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-2);
+}
+
+.sy-examples__number {
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-bold);
+  color: var(--sy-text-subtle);
+}
+
+/* Given / When / Then side by side when there is room, stacked otherwise. */
+.sy-examples__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sy-space-3);
+}
+
+.sy-examples__textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-sm);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  font-family: var(--sy-font-body);
+  font-size: var(--sy-text-sm);
+  line-height: var(--sy-leading-normal);
+  resize: vertical;
+}
+
+.sy-examples__textarea:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 1px;
+}
+
+.sy-examples__textarea:disabled {
+  opacity: 0.6;
+}
+
+.sy-examples__counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-1) var(--sy-space-4);
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--sy-text-xs);
+  color: var(--sy-text-subtlest);
+}
+
+.sy-examples__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}
+
+/* Read-only Given / When / Then. */
+.sy-examples__gwt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+  margin: 0;
+}
+
+.sy-examples__gwt-row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: var(--sy-space-3);
+  align-items: baseline;
+}
+
+.sy-examples__gwt-term {
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sy-text-selected);
+}
+
+.sy-examples__gwt-text {
+  margin: 0;
+  font-family: var(--sy-font-body);
+  font-size: var(--sy-text-sm);
+  line-height: var(--sy-leading-normal);
+  color: var(--sy-text);
+  overflow-wrap: anywhere;
+}
+
+.sy-examples__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-4);
+  border: 1px dashed var(--sy-border-strong);
+  border-radius: var(--sy-radius);
+}
+
+.sy-examples__add-title {
+  margin: 0;
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-bold);
+  color: var(--sy-text);
+}
+
+.sy-examples__empty,
+.sy-examples__limit {
+  margin: 0;
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text-subtle);
+}
+
+.sy-examples__limit {
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-warning-border);
+  border-radius: var(--sy-radius-sm);
+  background: var(--sy-warning-bg);
+  color: var(--sy-warning-text);
+}
+
+@media (max-width: 720px) {
+  .sy-examples__gwt-row {
+    grid-template-columns: 1fr;
+    gap: var(--sy-space-1);
+  }
+}

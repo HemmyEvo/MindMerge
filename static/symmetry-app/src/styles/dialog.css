@@ -1,0 +1,138 @@
+/* Dialog and tabs (task 5.3). Uses only --sy-* tokens. Plain CSS, no url(). */
+
+/* ---- Dialog ---- */
+.sy-dialog {
+  width: min(32rem, calc(100vw - var(--sy-space-5)));
+  max-height: calc(100vh - var(--sy-space-6));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-lg);
+  color: var(--sy-text);
+  background: var(--sy-surface-overlay);
+  box-shadow: var(--sy-shadow-overlay), 0 24px 48px rgba(9, 30, 66, 0.2);
+  overflow: hidden;
+}
+
+.sy-dialog::backdrop {
+  background: rgba(9, 30, 66, 0.54);
+  backdrop-filter: blur(2px);
+}
+
+/* Only style the open state; a closed <dialog> stays display:none from the UA. */
+.sy-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sy-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: inherit;
+  border-top: 3px solid transparent;
+  border-image: var(--sy-accent-gradient) 1;
+}
+
+.sy-dialog__title {
+  margin: 0;
+  padding: var(--sy-space-5) var(--sy-space-5) var(--sy-space-2);
+  font-size: var(--sy-text-lg);
+}
+
+.sy-dialog__body {
+  padding: var(--sy-space-2) var(--sy-space-5) var(--sy-space-4);
+  overflow-y: auto;
+  color: var(--sy-text-subtle);
+}
+
+.sy-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sy-space-2);
+  padding: var(--sy-space-3) var(--sy-space-5);
+  border-top: 1px solid var(--sy-border-soft);
+  background: var(--sy-surface-sunken);
+}
+
+/* Entry animation only when the user has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .sy-dialog[open] {
+    animation: sy-dialog-in 180ms var(--sy-ease);
+  }
+
+  .sy-dialog[open]::backdrop {
+    animation: sy-backdrop-in 180ms var(--sy-ease);
+  }
+}
+
+@keyframes sy-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sy-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- Tabs ---- */
+.sy-tabs__list {
+  display: flex;
+  gap: var(--sy-space-1);
+  border-bottom: 1px solid var(--sy-border);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.sy-tabs__tab {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 2.5rem;
+  padding: var(--sy-space-2) var(--sy-space-4);
+  border: 0;
+  border-radius: var(--sy-radius) var(--sy-radius) 0 0;
+  color: var(--sy-text-subtle);
+  background: transparent;
+  font: inherit;
+  font-weight: var(--sy-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--sy-transition), color var(--sy-transition);
+}
+
+.sy-tabs__tab:hover {
+  color: var(--sy-text);
+  background: var(--sy-subtle-hover);
+}
+
+/* The selected tab gets an underline bar plus bolder text, not color alone. */
+.sy-tabs__tab[aria-selected="true"] {
+  color: var(--sy-text-selected);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-tabs__tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: var(--sy-space-2);
+  right: var(--sy-space-2);
+  bottom: -1px;
+  height: 3px;
+  border-radius: var(--sy-radius-pill);
+  background: var(--sy-brand);
+}
+
+.sy-tabs__panel {
+  padding: var(--sy-space-4) 0;
+}

@@ -46,7 +46,12 @@ import {
  */
 const AnswerForm = ({ state, onRefresh }) => {
   const questions = sortQuestions(state && state.questions);
-  const roles = (state && state.viewerRoles) || [];
+  const allRoles = (state && state.viewerRoles) || [];
+  // The panel answers as the human role. An 'AI' row (same account, played by an
+  // MCP agent through submit_answer) is never offered here (R-MCP-4.1). If the
+  // account only holds 'AI', fall back to it so the panel still works.
+  const humanRoles = allRoles.filter((r) => r !== 'AI');
+  const roles = humanRoles.length > 0 ? humanRoles : allRoles;
   const needsRole = roles.length > 1;
 
   // The viewer's own player rows, so we can find the player id for a role.
@@ -56,11 +61,14 @@ const AnswerForm = ({ state, onRefresh }) => {
     return match ? match.playerId : undefined;
   };
 
-  const [role, setRole] = useState(needsRole ? null : roles[0] || null);
+  const initialRole = needsRole ? null : roles[0] || null;
+  const [role, setRole] = useState(initialRole);
 
-  // Texts being edited vs. texts known to be saved on the server.
-  const [texts, setTexts] = useState(() => buildInitialTexts(questions, state.answers));
-  const [savedTexts, setSavedTexts] = useState(() => buildInitialTexts(questions, state.answers));
+  // Texts being edited vs. texts known to be saved on the server. Scoped to the
+  // chosen player row so an AI row's answers never fill the human's form.
+  const initialPlayerId = initialRole ? playerIdForRole(initialRole) : undefined;
+  const [texts, setTexts] = useState(() => buildInitialTexts(questions, state.answers, initialPlayerId));
+  const [savedTexts, setSavedTexts] = useState(() => buildInitialTexts(questions, state.answers, initialPlayerId));
   // Per-question status: 'saving' | 'saved' | 'error' (missing = untouched).
   const [statuses, setStatuses] = useState({});
   const [error, setError] = useState(null);

@@ -1,0 +1,14 @@
+/* FindByKey: the field with the Open button below it. */
+.sy-find-key {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sy-space-1);
+  max-width: 24rem;
+}
+
+/* The field fills the form width; the button keeps its natural width. */
+.sy-find-key .sy-field {
+  width: 100%;
+  margin-bottom: var(--sy-space-2);
+}

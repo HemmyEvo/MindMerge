@@ -1,0 +1,86 @@
+/* Round detail container (task 8.1). Uses only --sy-* tokens. */
+
+.sy-round {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-5);
+}
+
+.sy-round__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+  padding: var(--sy-space-4) var(--sy-space-5);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-lg);
+  background: var(--sy-surface-raised);
+  box-shadow: var(--sy-shadow-raised);
+}
+
+.sy-round__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-3);
+}
+
+.sy-round__title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-3);
+  min-width: 0;
+}
+
+.sy-round__title {
+  margin: 0;
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-2xl);
+  letter-spacing: var(--sy-tracking-display);
+  overflow-wrap: anywhere;
+}
+
+.sy-round__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}
+
+.sy-round__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}
+
+.sy-round__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-5);
+}
+
+.sy-round__center {
+  display: flex;
+  justify-content: center;
+  padding: var(--sy-space-6) 0;
+}
+
+.sy-round__not-part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-5);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-lg);
+  background: var(--sy-surface-raised);
+}
+
+.sy-round__not-part h1 {
+  margin: 0;
+}
+
+.sy-round__not-part p {
+  margin: 0;
+  color: var(--sy-text-subtle);
+}

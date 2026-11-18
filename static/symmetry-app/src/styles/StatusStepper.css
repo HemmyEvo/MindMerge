@@ -1,0 +1,100 @@
+/* Round progress track (task 8.1). Uses only --sy-* tokens. */
+
+.sy-stepper {
+  display: flex;
+  flex-wrap: wrap; /* wraps onto more lines on narrow widths */
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-stepper__step {
+  position: relative;
+  display: flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  gap: var(--sy-space-2);
+  min-width: 0;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-raised);
+  color: var(--sy-text-subtle);
+}
+
+/* A thin bar on top of each step makes the row read as one progress track. */
+.sy-stepper__step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: var(--sy-space-3);
+  left: var(--sy-space-3);
+  height: 3px;
+  border-radius: 0 0 var(--sy-radius-sm) var(--sy-radius-sm);
+  background: var(--sy-neutral);
+}
+
+.sy-stepper__marker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--sy-radius-pill);
+  background: var(--sy-neutral);
+  color: var(--sy-text-subtle);
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-stepper__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sy-stepper__label {
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-medium);
+}
+
+.sy-stepper__hint {
+  font-size: var(--sy-text-xs);
+  color: var(--sy-text-subtlest);
+}
+
+/* Finished steps */
+.sy-stepper__step--done {
+  color: var(--sy-text);
+}
+.sy-stepper__step--done::before {
+  background: var(--sy-success-border);
+}
+.sy-stepper__step--done .sy-stepper__marker {
+  background: var(--sy-success-bg);
+  color: var(--sy-success-text);
+}
+
+/* Current step: brand border and bar, bold label (plus the "Current step" text). */
+.sy-stepper__step--current {
+  border-color: var(--sy-brand);
+  background: var(--sy-selected);
+  color: var(--sy-text-selected);
+}
+.sy-stepper__step--current::before {
+  background: var(--sy-brand);
+}
+.sy-stepper__step--current .sy-stepper__marker {
+  background: var(--sy-brand);
+  color: var(--sy-on-brand);
+}
+.sy-stepper__step--current .sy-stepper__label {
+  font-weight: var(--sy-weight-bold);
+}
+.sy-stepper__step--current .sy-stepper__hint {
+  color: var(--sy-text-selected);
+}

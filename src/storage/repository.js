@@ -10,7 +10,9 @@
  *   saveRound(round)                          -> round
  *   getActiveRoundId(mode, issueKey)          -> roundId | null
  *   setActiveRoundId(mode, issueKey, roundId)
+ *   findActiveLiveRound(issueKey)             -> round | null (LIVE only, not DONE; JUDGE never returned)
  *   listActiveRounds(mode, projectKey)        -> [{ issueKey, roundId }] (index entries only)
+ *   listAllActiveRounds(mode)                 -> { entries: [{ issueKey, roundId }], truncated } (all projects, max 200 entries)
  *   getPlayers(roundId)                       -> player[]
  *   savePlayers(roundId, players)             -> player[]
  *   getQuestions(roundId)                     -> question[]

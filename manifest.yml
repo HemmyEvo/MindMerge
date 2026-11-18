@@ -16,24 +16,141 @@ modules:
         function: resolver
       render: native
       title: Symmetry
+  # Global page (Apps menu) with the full Symmetry app. Custom UI is approved
+  # for this module only; the issue panel and project page stay UI Kit.
+  # Only one jira:globalPage is allowed per app. It reuses the shared resolver.
+  jira:globalPage:
+    - key: symmetry-global-page
+      resource: symmetry-app
+      resolver:
+        function: resolver
+      title: Symmetry
+      layout: native
+  # MCP server for external AI agents. `tools` lists ACTION KEYS (not tool names).
   rovo:mcp:
     - key: symmetry-mcp-tools
       name: Symmetry MCP
       tools:
-        - symmetry-mcp-tools-logger
+        - get-open-questions
+        - submit-answer
+        - get-agreed-examples
+        - report-tests
+        - get-test-check
+  # Rovo agent for Rovo Chat. The prompt is long, so it lives in a resource file
+  # (needs Forge CLI 10.6.0+) to stay under the 255 character string limit.
+  # Its actions are NOT in the rovo:mcp tools list above.
+  rovo:agent:
+    - key: symmetry-agent
+      name: Symmetry
+      description: Starts alignment rounds on Jira stories and reports their results.
+      prompt: resource:agent-resource;prompts/symmetry-agent-prompt.txt
+      conversationStarters:
+        - Start a Symmetry round for a story
+        - What is the result of the Symmetry round on a story?
+      actions:
+        - start-round
+        - get-round-result
+  # Actions are what the agent sees as tools. `description` tells the agent when
+  # to call each one. Input types can only be string/integer/number/boolean.
   action:
-    - key: symmetry-mcp-tools-logger
-      name: Log a message
-      function: resolver-2
+    - key: get-open-questions
+      name: get_open_questions
+      function: mcp-get-open-questions
       actionVerb: GET
-      description: When a user asks to log a message, this action logs the message to
-        the Forge logs.
+      description: Use before coding a Jira story to fetch the blind-round questions you were invited to answer as an AI player. Returns round status, timer, and each question with its ID, text, reason and source references.
       inputs:
-        message:
-          title: Message
+        issueKey:
+          title: Issue key
           type: string
           required: true
-          description: The message that the user has requested be logged to Forge logs
+          description: Jira issue key of the story, such as SHOP-123
+    - key: submit-answer
+      name: submit_answer
+      function: mcp-submit-answer
+      actionVerb: CREATE
+      description: Use to submit your own reading of one scenario question from an open Symmetry round. Answer what you would build, not what others want. Call once per question. Other answers stay hidden until the reveal.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key of the story, such as SHOP-123
+        questionId:
+          title: Question ID
+          type: string
+          required: true
+          description: ID of the question, taken from get_open_questions
+        answer:
+          title: Answer
+          type: string
+          required: true
+          description: Your concrete answer to the scenario question, in plain text
+    - key: get-agreed-examples
+      name: get_agreed_examples
+      function: mcp-get-agreed-examples
+      actionVerb: GET
+      description: Use BEFORE writing code for a Jira story to fetch the team-approved Given/When/Then examples. Treat them as the source of truth. If the response has a warning, the story is not aligned yet, so ask the user before assuming behavior.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key of the story, such as SHOP-123
+    - key: report-tests
+      name: report_tests
+      function: mcp-report-tests
+      actionVerb: CREATE
+      description: Use after writing tests for a Jira story to report them so Symmetry can check them against the agreed examples. Returns a testCheckId; poll get_test_check for the result. Send at most 50 tests per call.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key of the story, such as SHOP-123
+        tests:
+          title: Tests (JSON string)
+          type: string
+          required: true
+          description: 'A JSON string holding an array of tests, each shaped {"name": string, "description": string, "steps": string (optional), "expected": string (optional)}. Maximum 50 tests.'
+    - key: get-test-check
+      name: get_test_check
+      function: mcp-get-test-check
+      actionVerb: GET
+      description: Use after report_tests to see if your tests cover the agreed examples. Each example is COVERED, MISSING or CONTRADICTS; tests matching nothing are UNMATCHED. Status is PENDING until matching finishes, so call again later.
+      inputs:
+        testCheckId:
+          title: Test check ID
+          type: string
+          required: false
+          description: ID returned by report_tests. Optional if issueKey is given.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key of the story. Used to find the latest test check when testCheckId is not given.
+    # Rovo agent actions (not exposed through rovo:mcp).
+    - key: start-round
+      name: start_round
+      function: rovo-start-round
+      actionVerb: CREATE
+      description: Use when the user wants to start a Symmetry alignment round for a Jira story. Needs the issue key. Returns the round status; people then answer in the issue panel.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key of the story, such as SHOP-123
+    - key: get-round-result
+      name: get_round_result
+      function: rovo-get-round-result
+      actionVerb: GET
+      description: Use when the user asks how a Symmetry round is going or what it found. Needs the issue key. Returns status and, only after the reveal, the outcome per question.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: Jira issue key of the story, such as SHOP-123
   # Queue consumers (async events). Producers call `new Queue({ key })` from
   # @forge/events; the queue name here must match that key exactly.
   consumer:
@@ -56,8 +173,23 @@ modules:
   function:
     - key: resolver
       handler: index.handler
-    - key: resolver-2
-      handler: symmetry-mcp-tools.messageLogger
+    # One function per MCP action: Forge does not tell a handler which action
+    # called it, so each tool gets its own entry (see src/symmetry-mcp-tools.js).
+    - key: mcp-get-open-questions
+      handler: symmetry-mcp-tools.getOpenQuestionsHandler
+    - key: mcp-submit-answer
+      handler: symmetry-mcp-tools.submitAnswerHandler
+    - key: mcp-get-agreed-examples
+      handler: symmetry-mcp-tools.getAgreedExamplesHandler
+    - key: mcp-report-tests
+      handler: symmetry-mcp-tools.reportTestsHandler
+    - key: mcp-get-test-check
+      handler: symmetry-mcp-tools.getTestCheckHandler
+    # One function per Rovo agent action (see src/rovo-agent.js).
+    - key: rovo-start-round
+      handler: rovo-agent.startRoundHandler
+    - key: rovo-get-round-result
+      handler: rovo-agent.getRoundResultHandler
     - key: question-generation-fn
       handler: workers/questionGenerationConsumer.handler
     - key: answer-comparison-fn
@@ -74,6 +206,12 @@ resources:
     path: src/frontend/index.jsx
   - key: reveal-page
     path: src/frontend/revealPage.jsx
+  # Custom UI build output (Vite). Run `npm run build:ui` before lint/deploy.
+  - key: symmetry-app
+    path: static/symmetry-app/build
+  # Holds the Rovo agent prompt file: resource/agent/prompts/symmetry-agent-prompt.txt
+  - key: agent-resource
+    path: resource/agent
 permissions:
   scopes:
     - read:jira-work
@@ -84,6 +222,9 @@ permissions:
     - read:page:confluence
     - storage:app
     - read:graph:issue:jira
+    # read:jira-user: used only by the user search and name lookup
+    # (GET /user/search and GET /user/bulk), always called with asUser().
+    - read:jira-user
   external:
     fetch:
       backend:

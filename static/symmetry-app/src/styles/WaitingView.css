@@ -1,0 +1,147 @@
+/* Waiting view (task 8.3). Tokens only; no external assets. */
+
+.sy-wait__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--sy-space-5);
+  overflow: hidden;
+}
+
+/* Thin decorative stripe along the top edge, as in the other hero cards. */
+.sy-wait__card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--sy-accent-gradient);
+}
+
+.sy-wait__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sy-space-4);
+}
+
+.sy-wait__icon,
+.sy-wait__spinner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--sy-info-bg);
+  font-size: var(--sy-text-lg);
+}
+
+/* Ring spinner for the comparing phase. */
+.sy-wait__spinner {
+  background: transparent;
+  border: 3px solid var(--sy-info-border);
+  border-top-color: var(--sy-brand);
+  animation: sy-wait-spin 1s linear infinite;
+}
+
+@keyframes sy-wait-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sy-wait__headtext {
+  min-width: 0;
+}
+
+.sy-wait__title {
+  margin: 0 0 var(--sy-space-1);
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-xl);
+  line-height: var(--sy-leading-tight);
+}
+
+.sy-wait__text {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-md);
+  line-height: var(--sy-leading-normal);
+}
+
+.sy-wait__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-3);
+}
+
+.sy-wait__meta:empty {
+  display: none;
+}
+
+.sy-wait__key {
+  font-family: var(--sy-font-mono);
+  font-weight: var(--sy-weight-bold);
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text-subtle);
+}
+
+.sy-wait__roles {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--sy-border-soft);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-sunken);
+}
+
+.sy-wait__role {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-3) var(--sy-space-4);
+}
+
+.sy-wait__role + .sy-wait__role {
+  border-top: 1px solid var(--sy-border-soft);
+}
+
+.sy-wait__rolename {
+  font-weight: var(--sy-weight-medium);
+  color: var(--sy-text);
+}
+
+.sy-wait__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-3);
+}
+
+/* Banner and error panel use the full card width. */
+.sy-wait__card .sy-banner,
+.sy-wait__card .sy-error-panel {
+  width: 100%;
+}
+
+/* Reduced motion: no spinning ring. */
+@media (prefers-reduced-motion: reduce) {
+  .sy-wait__spinner {
+    animation: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .sy-wait__card {
+    padding: var(--sy-space-4);
+  }
+
+  .sy-wait__head {
+    flex-direction: column;
+  }
+}

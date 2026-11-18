@@ -1,0 +1,270 @@
+/* Question review view (task 7.5). Tokens only; no external assets. */
+
+.sy-qr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-5);
+  max-width: 52rem;
+}
+
+.sy-qr__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+}
+
+.sy-qr__title {
+  margin: 0;
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-xl);
+  letter-spacing: var(--sy-tracking-heading);
+  line-height: var(--sy-leading-tight);
+}
+
+.sy-qr__intro {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  line-height: var(--sy-leading-normal);
+}
+
+/* ---- Question list ---- */
+.sy-qr__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-qr__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+  border-left: 4px solid var(--sy-brand);
+}
+
+.sy-qr__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-3);
+}
+
+.sy-qr__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--sy-selected);
+  color: var(--sy-text-selected);
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-qr__card-title {
+  margin: 0;
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-md);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-qr__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+  margin-left: auto;
+}
+
+.sy-qr__text {
+  margin: 0;
+  font-size: var(--sy-text-md);
+  line-height: var(--sy-leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.sy-qr__why {
+  margin: 0;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border-radius: var(--sy-radius-sm);
+  background: var(--sy-surface-sunken);
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+  line-height: var(--sy-leading-normal);
+}
+
+/* ---- Source chips ---- */
+.sy-qr__sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-qr__sources-label {
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sy-qr__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-qr__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sy-chip-height);
+  padding: 0 var(--sy-space-3);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-pill);
+  background: var(--sy-neutral);
+  color: var(--sy-text-subtle);
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-xs);
+  text-decoration: none;
+}
+
+/* Link chips are <button>s (router.open), so reset button defaults to keep the chip look. */
+button.sy-qr__chip--link {
+  margin: 0;
+  border: 1px solid var(--sy-border);
+  background: var(--sy-neutral);
+  font: inherit;
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-xs);
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.sy-qr__chip--link {
+  color: var(--sy-link);
+  transition: background-color var(--sy-transition);
+}
+
+.sy-qr__chip--link:hover,
+button.sy-qr__chip--link:hover {
+  background: var(--sy-neutral-hover);
+  text-decoration: underline;
+}
+
+.sy-qr__none {
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-sm);
+}
+
+/* ---- Actions and notes ---- */
+.sy-qr__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}
+
+.sy-qr__note {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+  line-height: var(--sy-leading-normal);
+}
+
+/* ---- Inline edit and add form ---- */
+.sy-qr__edit,
+.sy-qr__add {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+}
+
+.sy-qr__textarea,
+.sy-qr__input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-sm);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  font-family: var(--sy-font-body);
+  font-size: var(--sy-text-md);
+  line-height: var(--sy-leading-normal);
+}
+
+.sy-qr__textarea {
+  resize: vertical;
+}
+
+.sy-qr__textarea:disabled,
+.sy-qr__input:disabled {
+  opacity: 0.6;
+}
+
+.sy-qr__add {
+  border: 1px dashed var(--sy-border-strong);
+}
+
+.sy-qr__add-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-3);
+}
+
+/* ---- Regenerate strip ---- */
+.sy-qr__regen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-4);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-sunken);
+}
+
+.sy-qr__regen-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-1);
+}
+
+.sy-qr__regen .sy-error-panel {
+  flex-basis: 100%;
+}
+
+/* ---- Invite and approve steps ---- */
+.sy-qr__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+  padding-top: var(--sy-space-4);
+  border-top: 1px solid var(--sy-border);
+}
+
+.sy-qr__step-title {
+  margin: 0;
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-lg);
+  letter-spacing: var(--sy-tracking-heading);
+}
+
+@media (max-width: 36rem) {
+  .sy-qr__badges {
+    margin-left: 0;
+  }
+
+  .sy-qr__regen {
+    align-items: stretch;
+  }
+}

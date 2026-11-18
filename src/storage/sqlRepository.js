@@ -23,6 +23,7 @@
  *
  * The `sql` client is injected so tests can pass a fake.
  */
+import { isActiveLiveRound } from './activeRound';
 import { answerId, comparisonId, decisionId, exampleId } from './keys';
 
 /** Parses a JSON column; returns `fallback` for NULL or invalid JSON. */
@@ -241,6 +242,14 @@ export function createSqlRepository({ sql }) {
       );
     },
 
+    /** Returns the issue's active LIVE round, or null (R-MCP-2.7). JUDGE rounds are never returned. */
+    async findActiveLiveRound(issueKey) {
+      const roundId = await this.getActiveRoundId('LIVE', issueKey);
+      if (!roundId) return null;
+      const round = await this.getRound(roundId);
+      return isActiveLiveRound(round) ? round : null;
+    },
+
     /**
      * Lists the active-round index entries of one project: [{ issueKey, roundId }].
      * `LEFT(issue_key, n) = ?` is used instead of LIKE because project keys can
@@ -253,6 +262,22 @@ export function createSqlRepository({ sql }) {
         [mode, prefix.length, prefix]
       );
       return rows.map((row) => ({ issueKey: row.issue_key, roundId: row.round_id }));
+    },
+
+    /**
+     * Cross-project list for the global page: all index entries of one mode,
+     * capped at 200 (one extra row is read to detect truncation).
+     * The 100-value limit applies to KVS queries only, so it does not affect this SQL query.
+     */
+    async listAllActiveRounds(mode) {
+      const rows = await run(
+        'SELECT issue_key, round_id FROM active_round WHERE mode = ? ORDER BY issue_key LIMIT 201',
+        [mode]
+      );
+      return {
+        entries: rows.slice(0, 200).map((row) => ({ issueKey: row.issue_key, roundId: row.round_id })),
+        truncated: rows.length > 200,
+      };
     },
 
     // ---- Players ---------------------------------------------------------

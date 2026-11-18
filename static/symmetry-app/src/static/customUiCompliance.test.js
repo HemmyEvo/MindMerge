@@ -1,0 +1,663 @@
+/**
+ * Static guard for the Global Page Custom UI (R-GP-3.11, R-GP-19.3).
+ *
+ * The Custom UI app runs in a browser iframe, so it must not reach server code,
+ * call Jira directly, load anything from an outside origin, or inject raw HTML.
+ * This test reads the source files as TEXT. It never runs app code.
+ *
+ * Checks (numbers match design.md, "Testing Strategy"):
+ *   1. Imports: only react, react-dom/client, @forge/bridge, and files inside
+ *      static/symmetry-app/src/. The one exception is shared/helpers.js, which
+ *      may import the allow-listed pure helper files in src/frontend/.
+ *   2. @forge/bridge: only { invoke, view, router } as named imports, and
+ *      `invoke` only inside api/client.js.
+ *   3. No direct network or storage APIs (requestJira, fetch(, localStorage ...).
+ *   4. No raw HTML injection, eval, JSX style=, <style>, or inline script.
+ *   5. No external URL (outside a short host allow-list), no external
+ *      src/href in index.html, no @import or external url() in CSS.
+ *   6. No hardcoded site, cloud ID, account ID, or dev-only name.
+ *   7. Every resolver named in api/resolvers.js is defined in
+ *      src/resolvers/index.js and is not a dev resolver. Skipped only while
+ *      api/resolvers.js does not exist (task 3.3 adds it).
+ *   8. The self-test at the bottom proves each rule catches a violation.
+ *
+ * Scanned: index.html, and every .js, .jsx and .css file under
+ * static/symmetry-app/src/ EXCEPT *.test.js files (this file contains
+ * forbidden words on purpose, as samples). Comments are stripped first so
+ * words in comments never fail the test.
+ *
+ * Style follows src/dev/noDevInAdapters.test.js: pure scanners with the text
+ * passed in, so they can be self-tested with in-memory samples.
+ */
+const fs = require('fs');
+const path = require('path');
+
+// ---------------------------------------------------------------------------
+// Paths and constants
+// ---------------------------------------------------------------------------
+
+const APP_DIR = path.resolve(__dirname, '..', '..'); // static/symmetry-app
+const SRC_DIR = path.join(APP_DIR, 'src');
+const ROOT = path.resolve(APP_DIR, '..', '..'); // repository root
+const FRONTEND_DIR = path.join(ROOT, 'src', 'frontend');
+const SERVER_RESOLVERS_FILE = path.join(ROOT, 'src', 'resolvers', 'index.js');
+
+const HELPERS_FILE = path.join(SRC_DIR, 'shared', 'helpers.js');
+const CLIENT_FILE = path.join(SRC_DIR, 'api', 'client.js');
+const API_RESOLVERS_FILE = path.join(SRC_DIR, 'api', 'resolvers.js');
+
+// Must match the allow-list in shared/helpers.test.js and design.md.
+const BARREL_ALLOW_LIST = [
+  'pickView',
+  'errorHelpers',
+  'constants',
+  'roundStateReducer',
+  'answerFormHelpers',
+  'approveHelpers',
+  'approveExamplesHelpers',
+  'agreedExamplesHelpers',
+  'generatingHelpers',
+  'playerInviteHelpers',
+  'questionEditHelpers',
+  'questionReviewHelpers',
+  'resolutionHelpers',
+  'resolveHelpers',
+  'revealHelpers',
+  'revealPageHelpers',
+  'waitingHelpers',
+];
+
+// Packages the app may import. Anything else needs an owner decision.
+// Owner decision 7 (global-page-ui): bundled Bricolage Grotesque font, SIL OFL 1.1, served from the same origin.
+// Only this one exact specifier is allowed. Check 1 compares the whole string, so any other
+// @fontsource package, another file in the same package, or any other CSS package still fails.
+const ALLOWED_PACKAGES = [
+  'react',
+  'react-dom/client',
+  '@forge/bridge',
+  '@fontsource-variable/bricolage-grotesque/wght.css',
+];
+// The only names the app may take from @forge/bridge.
+const ALLOWED_BRIDGE_NAMES = ['invoke', 'view', 'router'];
+// Hosts that may appear in links or text.
+const ALLOWED_HOSTS = ['developer.atlassian.com', 'support.atlassian.com', 'mcp.atlassian.com'];
+// Dev-only names (R-GP-1.6). Matched as plain text, so devToolsPanel is caught too.
+const DEV_NAMES = [
+  'devTools',
+  'devAddSimulatedPlayers',
+  'devSimulateAnswers',
+  'devAnswerAs',
+  'SYMMETRY_DEV_TOOLS',
+];
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+
+/** Path relative to static/symmetry-app, with forward slashes, for messages. */
+function relName(file) {
+  return path.relative(APP_DIR, file).split(path.sep).join('/');
+}
+
+/** Builds one violation message. The "[check N]" tag lets tests assert on it. */
+function violation(file, check, message) {
+  return `${relName(file)} [check ${check}] ${message}`;
+}
+
+/** Removes block and line comments (URLs like https:// are kept). */
+function stripJsComments(source) {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    // `//` after ':' or a quote is part of a URL or string, not a comment.
+    .replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+}
+
+function stripCssComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function stripHtmlComments(source) {
+  return source.replace(/<!--[\s\S]*?-->/g, '');
+}
+
+/** Every module specifier a JS file imports, re-exports, requires, or imports dynamically. */
+function moduleSpecifiers(code) {
+  const patterns = [
+    /\bfrom\s*['"]([^'"]+)['"]/g, // import x from 'a' / export { x } from 'a'
+    /\bimport\s*['"]([^'"]+)['"]/g, // import 'a'
+    /\bimport\s*\(\s*['"]([^'"]+)['"]/g, // import('a')
+    /\brequire\s*\(\s*['"]([^'"]+)['"]/g, // require('a')
+  ];
+  const found = [];
+  for (const pattern of patterns) {
+    for (const match of code.matchAll(pattern)) found.push(match[1]);
+  }
+  return found;
+}
+
+// ---------------------------------------------------------------------------
+// Check 1: imports
+// ---------------------------------------------------------------------------
+
+function checkImports(file, code) {
+  const out = [];
+  for (const spec of moduleSpecifiers(code)) {
+    if (spec.startsWith('.')) {
+      const target = path.resolve(path.dirname(file), spec);
+      if (file === HELPERS_FILE) {
+        // The barrel may import only allow-listed pure helpers from src/frontend/.
+        const name = path.basename(target).replace(/\.jsx?$/, '');
+        const ok = path.dirname(target) === FRONTEND_DIR && BARREL_ALLOW_LIST.includes(name);
+        if (!ok) out.push(violation(file, 1, `barrel imports a file that is not allow-listed: ${spec}`));
+      } else {
+        // Every other file may only import files inside static/symmetry-app/src/.
+        const rel = path.relative(SRC_DIR, target);
+        if (rel.startsWith('..') || path.isAbsolute(rel)) {
+          out.push(violation(file, 1, `imports outside the app folder (go through shared/helpers.js): ${spec}`));
+        }
+      }
+    } else if (!ALLOWED_PACKAGES.includes(spec)) {
+      out.push(violation(file, 1, `imports a package that is not allowed: ${spec}`));
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Check 2: @forge/bridge usage
+// ---------------------------------------------------------------------------
+
+// Matches the plain form: import <clause> from '@forge/bridge'
+const BRIDGE_IMPORT = /import\s+([^'"]*?)\s*from\s*['"]@forge\/bridge['"]\s*;?/g;
+
+function checkBridge(file, code) {
+  const out = [];
+  for (const match of code.matchAll(BRIDGE_IMPORT)) {
+    const clause = match[1].trim();
+    if (!(clause.startsWith('{') && clause.endsWith('}'))) {
+      out.push(violation(file, 2, `@forge/bridge must use named imports only, found: import ${clause}`));
+      continue;
+    }
+    const names = clause
+      .slice(1, -1)
+      .split(',')
+      .map((part) => part.trim().split(/\s+as\s+/)[0])
+      .filter(Boolean);
+    for (const name of names) {
+      if (!ALLOWED_BRIDGE_NAMES.includes(name)) {
+        out.push(violation(file, 2, `@forge/bridge import not allowed: ${name} (allowed: invoke, view, router)`));
+      } else if (name === 'invoke' && file !== CLIENT_FILE) {
+        out.push(violation(file, 2, 'invoke may only be imported in api/client.js'));
+      }
+    }
+  }
+  // Anything left that still names the bridge is a form we cannot verify
+  // (side-effect import, re-export, require, dynamic import).
+  const rest = code.replace(BRIDGE_IMPORT, '');
+  if (/['"]@forge\/bridge['"]/.test(rest)) {
+    out.push(violation(file, 2, "@forge/bridge used in an unsupported form (use `import { ... } from '@forge/bridge'`)"));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Checks 3 and 4: forbidden APIs and unsafe DOM (JS and JSX only)
+// ---------------------------------------------------------------------------
+
+const FORBIDDEN_APIS = [
+  ['requestJira', /\brequestJira\b/],
+  ['requestConfluence', /\brequestConfluence\b/],
+  ['requestRemote', /\brequestRemote\b/],
+  ['invokeRemote', /\binvokeRemote\b/],
+  ['fetch(', /\bfetch\s*\(/],
+  ['XMLHttpRequest', /\bXMLHttpRequest\b/],
+  ['WebSocket', /\bWebSocket\b/],
+  ['EventSource', /\bEventSource\b/],
+  ['sendBeacon', /\bsendBeacon\b/],
+  ['localStorage', /\blocalStorage\b/],
+  ['sessionStorage', /\bsessionStorage\b/],
+  ['document.cookie', /\bdocument\s*\.\s*cookie\b/],
+];
+
+const UNSAFE_DOM = [
+  ['dangerouslySetInnerHTML', /\bdangerouslySetInnerHTML\b/],
+  ['innerHTML/outerHTML', /\b(?:inner|outer)HTML\b/],
+  ['insertAdjacentHTML', /\binsertAdjacentHTML\b/],
+  ['eval(', /\beval\s*\(/],
+  ['new Function', /\bnew\s+Function\b/],
+  ['document.write', /\bdocument\s*\.\s*write(?:ln)?\b/],
+  // JSX attribute: whitespace, then style= directly followed by { " or '.
+  // `const style = {}` has a space before `=` and is not matched.
+  ['JSX style attribute', /\sstyle=[{"']/],
+  ['<style> tag', /<style\b/i],
+  ['element.style assignment', /\.style\s*(?:\.|=(?!=))/],
+  ['setAttribute("style")', /setAttribute\s*\(\s*['"]style['"]/],
+];
+
+function checkPatterns(file, code, table, check) {
+  return table
+    .filter(([, pattern]) => pattern.test(code))
+    .map(([label]) => violation(file, check, `forbidden: ${label}`));
+}
+
+// ---------------------------------------------------------------------------
+// Checks 5 and 6: URLs, hardcoded site/account, dev names (all file types)
+// ---------------------------------------------------------------------------
+
+function checkUrls(file, code) {
+  const out = [];
+  // Absolute URLs. The host stops at / : ? # or a quote, so ports are ignored.
+  for (const match of code.matchAll(/\b(?:https?|wss?|ftp):\/\/([^\s/"'`)<>\\:?#,;]+)/gi)) {
+    const host = match[1].toLowerCase();
+    if (!ALLOWED_HOSTS.includes(host)) out.push(violation(file, 5, `external URL host not allowed: ${host}`));
+  }
+  // Protocol-relative URL in a string, like "//cdn.example.com/a.js".
+  for (const match of code.matchAll(/['"`(]\/\/([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/gi)) {
+    const host = match[1].toLowerCase();
+    if (!ALLOWED_HOSTS.includes(host)) out.push(violation(file, 5, `external URL host not allowed: ${host}`));
+  }
+  return out;
+}
+
+const HARDCODED = [
+  ['.atlassian.net site URL', /\.atlassian\.net\b/i],
+  ['ari:cloud identifier', /ari:cloud/i],
+  // Old style account ID: 123456:uuid
+  [
+    'account ID',
+    /\b\d{5,6}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i,
+  ],
+  // New style account ID: 24 hex characters (needs a digit and a letter, so plain words never match).
+  ['account ID', /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{24}\b/],
+  ...DEV_NAMES.map((name) => [`dev-only name ${name}`, new RegExp(name)]),
+];
+
+function checkHardcoded(file, code) {
+  return HARDCODED.filter(([, pattern]) => pattern.test(code)).map(([label]) =>
+    violation(file, 6, `forbidden: ${label}`)
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Scanners per file type (pure: take the text, return violation strings)
+// ---------------------------------------------------------------------------
+
+function scanJs(file, source) {
+  const code = stripJsComments(source);
+  return [
+    ...checkImports(file, code),
+    ...checkBridge(file, code),
+    ...checkPatterns(file, code, FORBIDDEN_APIS, 3),
+    ...checkPatterns(file, code, UNSAFE_DOM, 4),
+    ...checkUrls(file, code),
+    ...checkHardcoded(file, code),
+  ];
+}
+
+function scanHtml(file, source) {
+  const code = stripHtmlComments(source);
+  const out = [];
+  if (/<style\b/i.test(code)) out.push(violation(file, 4, 'forbidden: <style> element'));
+  if (/\sstyle\s*=/i.test(code)) out.push(violation(file, 4, 'forbidden: style attribute'));
+  // A <script> tag with no src attribute is an inline script.
+  if (/<script\b(?![^>]*\bsrc\s*=)/i.test(code)) out.push(violation(file, 4, 'forbidden: inline <script>'));
+  // src/href/action/poster/srcset/data values must be local paths: no scheme, no //host.
+  for (const match of code.matchAll(/\b(?:src|href|action|poster|srcset|data)\s*=\s*["']([^"']*)["']/gi)) {
+    if (/^\s*(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(match[1])) {
+      out.push(violation(file, 5, `external or non-local reference in HTML: ${match[1]}`));
+    }
+  }
+  return [...out, ...checkUrls(file, code), ...checkHardcoded(file, code)];
+}
+
+// Note on fonts: the font package's CSS lives in node_modules and is NOT scanned here
+// (listSourceFiles skips node_modules). Its @font-face rules use relative url() paths to
+// font files. Vite copies those files into build/ and keeps them as files, because
+// vite.config.mjs sets assetsInlineLimit: 0 (no data: URLs) and base: './' (relative paths),
+// so after the build the fonts are same-origin. Only the one allow-listed import above reaches it.
+function scanCss(file, source) {
+  const code = stripCssComments(source);
+  const out = [];
+  if (/@import\b/i.test(code)) out.push(violation(file, 5, 'forbidden: @import'));
+  if (/url\(\s*['"]?\s*(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(code)) {
+    out.push(violation(file, 5, 'forbidden: external or data: url()'));
+  }
+  return [...out, ...checkUrls(file, code), ...checkHardcoded(file, code)];
+}
+
+function scanFile(file, source) {
+  if (/\.html$/.test(file)) return scanHtml(file, source);
+  if (/\.css$/.test(file)) return scanCss(file, source);
+  if (/\.jsx?$/.test(file)) return scanJs(file, source);
+  return [];
+}
+
+// ---------------------------------------------------------------------------
+// Check 7: resolver names
+// ---------------------------------------------------------------------------
+
+function parseDefinedResolvers(source) {
+  return [...source.matchAll(/resolver\.define\(\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+}
+
+/** Names passed to callResolver('name', ...). `nonLiteral` counts calls we cannot verify. */
+function parseCalledResolvers(source) {
+  const code = stripJsComments(source);
+  const names = [...code.matchAll(/\bcallResolver\s*\(\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+  const total = (code.match(/\bcallResolver\s*\(/g) || []).length;
+  return { names, nonLiteral: total - names.length };
+}
+
+const isDevResolver = (name) => DEV_NAMES.includes(name) || /^dev[A-Z]/.test(name);
+
+function findResolverViolations({ called, nonLiteral, defined }) {
+  const out = [];
+  for (const name of new Set(called)) {
+    if (isDevResolver(name)) out.push(`api/resolvers.js [check 7] calls a dev resolver: ${name}`);
+    else if (!defined.includes(name)) out.push(`api/resolvers.js [check 7] calls an undefined resolver: ${name}`);
+  }
+  if (nonLiteral > 0) {
+    out.push(`api/resolvers.js [check 7] ${nonLiteral} callResolver call(s) do not use a string literal name`);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// File discovery
+// ---------------------------------------------------------------------------
+
+/** Recursively lists .js/.jsx/.css files, skipping node_modules, build, and *.test.js. */
+function listSourceFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== 'node_modules' && entry.name !== 'build') out.push(...listSourceFiles(full));
+    } else if (/\.(jsx?|css)$/.test(entry.name) && !/\.test\.jsx?$/.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+const scannedFiles = [path.join(APP_DIR, 'index.html'), ...listSourceFiles(SRC_DIR)];
+
+// ---------------------------------------------------------------------------
+// Tests on the real files
+// ---------------------------------------------------------------------------
+
+describe('Global Page Custom UI static compliance (R-GP-3.11, R-GP-19.3)', () => {
+  test('scans index.html and the app source, but no test files', () => {
+    const names = scannedFiles.map(relName);
+    expect(names).toContain('index.html');
+    expect(names).toContain('src/main.jsx');
+    expect(names).toContain('src/App.jsx');
+    expect(names).toContain('src/shared/helpers.js');
+    expect(names.filter((n) => /\.test\.jsx?$/.test(n))).toEqual([]);
+    expect(names).not.toContain('src/static/customUiCompliance.test.js');
+  });
+
+  test('checks 1 to 6: no file breaks an import, API, DOM, URL, or hardcoding rule', () => {
+    const violations = scannedFiles.flatMap((file) => scanFile(file, fs.readFileSync(file, 'utf8')));
+    expect(violations).toEqual([]);
+  });
+
+  test('check 7 setup: the server resolvers file defines resolvers and dev ones are known', () => {
+    const defined = parseDefinedResolvers(fs.readFileSync(SERVER_RESOLVERS_FILE, 'utf8'));
+    expect(defined).toContain('getRoundState');
+    expect(defined).toContain('startRound');
+    // The dev resolvers exist on the server, which is why the UI must never name them.
+    expect(defined.filter(isDevResolver).sort()).toEqual(
+      ['devAddSimulatedPlayers', 'devAnswerAs', 'devSimulateAnswers'].sort()
+    );
+  });
+
+  // api/resolvers.js is created in task 3.3. Until then this check is skipped, not failed.
+  // Task 3.3 adds a test that the file exists, so it cannot stay skipped.
+  const resolversFileExists = fs.existsSync(API_RESOLVERS_FILE);
+  (resolversFileExists ? test : test.skip)(
+    'check 7: api/resolvers.js names only resolvers defined on the server, and no dev resolver',
+    () => {
+      const defined = parseDefinedResolvers(fs.readFileSync(SERVER_RESOLVERS_FILE, 'utf8'));
+      const { names, nonLiteral } = parseCalledResolvers(fs.readFileSync(API_RESOLVERS_FILE, 'utf8'));
+      expect(names.length).toBeGreaterThan(0);
+      expect(findResolverViolations({ called: names, nonLiteral, defined })).toEqual([]);
+    }
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Check 8: self-test with in-memory samples
+// ---------------------------------------------------------------------------
+
+describe('scanner self-test (in-memory samples)', () => {
+  const viewFile = (name) => path.join(SRC_DIR, 'views', name);
+  /** Sorted unique check numbers found in a list of violations. */
+  const checksOf = (violations) =>
+    [...new Set(violations.map((v) => Number(v.match(/\[check (\d+)\]/)[1])))].sort((a, b) => a - b);
+  const jsChecks = (source, file = viewFile('X.jsx')) => checksOf(scanJs(file, source));
+
+  test('main.jsx style code is clean (view from @forge/bridge is allowed)', () => {
+    const sample = [
+      "import React from 'react';",
+      "import { createRoot } from 'react-dom/client';",
+      "import { view } from '@forge/bridge';",
+      "import '@fontsource-variable/bricolage-grotesque/wght.css';",
+      "import './styles/base.css';",
+      "import App from './App.jsx';",
+      '// invoke, fetch( and localStorage in a comment are ignored',
+      'try { view.theme.enable(); } catch (error) { console.warn("x"); }',
+      "createRoot(document.getElementById('root')).render(<App />);",
+    ].join('\n');
+    expect(scanJs(path.join(SRC_DIR, 'main.jsx'), sample)).toEqual([]);
+  });
+
+  describe('check 1: imports', () => {
+    test('flags server code, other packages, and @forge packages other than bridge', () => {
+      expect(jsChecks("import s from '../../../../src/services/roundService';")).toContain(1);
+      expect(jsChecks("import api from '@forge/api';")).toContain(1);
+      expect(jsChecks("import _ from 'lodash';")).toContain(1);
+      expect(jsChecks("const x = require('../../../../src/resolvers');")).toContain(1);
+    });
+
+    test('flags a direct import of src/frontend outside the barrel', () => {
+      expect(jsChecks("import { pickView } from '../../../../src/frontend/pickView';")).toContain(1);
+    });
+
+    test('the barrel may import allow-listed helpers but not other src/frontend files', () => {
+      const ok = "export { pickView } from '../../../../src/frontend/pickView';";
+      const bad = "export { callResolver } from '../../../../src/frontend/callResolver';";
+      expect(scanJs(HELPERS_FILE, ok)).toEqual([]);
+      expect(checksOf(scanJs(HELPERS_FILE, bad))).toContain(1);
+    });
+
+    test('allows exactly the bundled Bricolage Grotesque font CSS (owner decision 7)', () => {
+      expect(jsChecks("import '@fontsource-variable/bricolage-grotesque/wght.css';")).toEqual([]);
+    });
+
+    test('rejects a different @fontsource package or font file, and other CSS packages', () => {
+      expect(jsChecks("import '@fontsource-variable/inter/wght.css';")).toContain(1);
+      expect(jsChecks("import '@fontsource/bricolage-grotesque';")).toContain(1);
+      expect(jsChecks("import '@fontsource-variable/bricolage-grotesque';")).toContain(1);
+      expect(jsChecks("import '@fontsource-variable/bricolage-grotesque/index.css';")).toContain(1);
+      expect(jsChecks("import 'normalize.css';")).toContain(1);
+    });
+
+    test('allows react, react-dom/client, and files inside the app', () => {
+      const ok = "import React from 'react';\nimport A from './A.jsx';\nimport h from '../shared/helpers';";
+      expect(jsChecks(ok)).toEqual([]);
+    });
+  });
+
+  describe('check 2: @forge/bridge', () => {
+    test('invoke is allowed only in api/client.js', () => {
+      const sample = "import { invoke } from '@forge/bridge';";
+      expect(jsChecks(sample)).toContain(2);
+      expect(scanJs(CLIENT_FILE, sample)).toEqual([]);
+    });
+
+    test('allows view and router, including renamed imports', () => {
+      expect(jsChecks("import { view, router } from '@forge/bridge';")).toEqual([]);
+      expect(jsChecks("import { view as v } from '@forge/bridge';")).toEqual([]);
+    });
+
+    test('flags other bridge names, default, namespace, and unverifiable forms', () => {
+      expect(jsChecks("import { requestJira } from '@forge/bridge';")).toContain(2);
+      expect(jsChecks("import { view, showFlag } from '@forge/bridge';")).toContain(2);
+      expect(jsChecks("import bridge from '@forge/bridge';")).toContain(2);
+      expect(jsChecks("import * as bridge from '@forge/bridge';")).toContain(2);
+      expect(jsChecks("import '@forge/bridge';")).toContain(2);
+      expect(jsChecks("export { view } from '@forge/bridge';")).toContain(2);
+      expect(jsChecks("const b = require('@forge/bridge');")).toContain(2);
+    });
+  });
+
+  describe('check 3: forbidden APIs', () => {
+    test.each([
+      'requestJira("/x")',
+      'requestConfluence("/x")',
+      'requestRemote("k")',
+      'invokeRemote("k")',
+      'fetch("/x")',
+      'window.fetch ("/x")',
+      'new XMLHttpRequest()',
+      'new WebSocket("x")',
+      'new EventSource("x")',
+      'navigator.sendBeacon("x")',
+      'localStorage.setItem("a", "b")',
+      'sessionStorage.getItem("a")',
+      'document.cookie = "a=b"',
+    ])('flags %s', (sample) => {
+      expect(jsChecks(sample)).toContain(3);
+    });
+
+    test('ignores the same words in comments', () => {
+      expect(jsChecks('// requestJira and fetch( here\n/* localStorage */ const a = 1;')).toEqual([]);
+    });
+  });
+
+  describe('check 4: unsafe DOM and styles', () => {
+    test.each([
+      '<div dangerouslySetInnerHTML={{ __html: x }} />',
+      'el.innerHTML = x;',
+      'el.insertAdjacentHTML("beforeend", x);',
+      'eval("1")',
+      'const f = new Function("return 1");',
+      'document.write("x");',
+      '<div style={{ color: "red" }} />',
+      "<div style='color:red' />",
+      'const css = "<style>a{}</style>";',
+      'el.style.color = "red";',
+      'el.setAttribute("style", "a:b");',
+    ])('flags %s', (sample) => {
+      expect(jsChecks(sample)).toContain(4);
+    });
+
+    test('does not flag a variable named style or a className', () => {
+      expect(jsChecks('const style = { a: 1 };\nconst x = <div className="sy-card" />;')).toEqual([]);
+    });
+
+    test('flags style, <style>, and inline script in index.html, but not a module script with src', () => {
+      const html = path.join(APP_DIR, 'index.html');
+      expect(checksOf(scanHtml(html, '<style>a{}</style>'))).toContain(4);
+      expect(checksOf(scanHtml(html, '<div style="color:red"></div>'))).toContain(4);
+      expect(checksOf(scanHtml(html, '<script>alert(1)</script>'))).toContain(4);
+      expect(scanHtml(html, '<script type="module" src="/src/main.jsx"></script><noscript>x</noscript>')).toEqual([]);
+    });
+  });
+
+  describe('check 5: external URLs', () => {
+    test('flags a host that is not allow-listed, including template and protocol-relative hosts', () => {
+      expect(jsChecks('const u = "https://evil.example.com/a.js";')).toContain(5);
+      expect(jsChecks('const u = "http://developer.atlassian.com.evil.io/";')).toContain(5);
+      expect(jsChecks('const u = `https://${host}/x`;')).toContain(5);
+      expect(jsChecks('const u = "//cdn.example.com/a.js";')).toContain(5);
+    });
+
+    test('allows the documented Atlassian hosts, with or without a path or port', () => {
+      expect(jsChecks('const a = "https://developer.atlassian.com/platform/forge/";')).toEqual([]);
+      expect(jsChecks('const b = `https://mcp.atlassian.com/forge/${appId}`;')).toEqual([]);
+      expect(jsChecks('const c = "https://support.atlassian.com:443/x";')).toEqual([]);
+    });
+
+    test('a URL in a comment is ignored', () => {
+      expect(jsChecks('// see https://evil.example.com\nconst a = 1;')).toEqual([]);
+    });
+
+    test('index.html: flags external or non-local src and href, allows local paths', () => {
+      const html = path.join(APP_DIR, 'index.html');
+      expect(checksOf(scanHtml(html, '<script src="https://cdn.example.com/a.js"></script>'))).toContain(5);
+      expect(checksOf(scanHtml(html, '<link rel="stylesheet" href="//cdn.example.com/a.css">'))).toContain(5);
+      expect(checksOf(scanHtml(html, '<img src="data:image/png;base64,AAAA">'))).toContain(5);
+      expect(scanHtml(html, '<script type="module" src="/src/main.jsx"></script>')).toEqual([]);
+      expect(scanHtml(html, '<link rel="icon" href="./icon.svg">')).toEqual([]);
+    });
+
+    test('CSS: flags @import and external or data: url()', () => {
+      const css = path.join(SRC_DIR, 'styles', 'x.css');
+      expect(checksOf(scanCss(css, '@import "other.css";'))).toContain(5);
+      expect(checksOf(scanCss(css, 'a { background: url(https://cdn.example.com/a.png); }'))).toContain(5);
+      expect(checksOf(scanCss(css, 'a { background: url("data:image/png;base64,AAAA"); }'))).toContain(5);
+      expect(scanCss(css, '/* url(https://x.com) */ a { color: var(--ds-text, #172b4d); }')).toEqual([]);
+    });
+  });
+
+  describe('check 6: hardcoded site, account, and dev names', () => {
+    test.each([
+      'const site = "acme.atlassian.net";',
+      'const id = "ari:cloud:jira::site/abc";',
+      'const a = "712020:0f1e2d3c-1234-4abc-8def-0123456789ab";',
+      'const a = "5b10ac8d82e05b22cc7d4ef5";',
+      'invoke("devAddSimulatedPlayers")',
+      'invoke("devSimulateAnswers")',
+      'invoke("devAnswerAs")',
+      'const on = SYMMETRY_DEV_TOOLS;',
+      'import { x } from "./devToolsPanel";',
+    ])('flags %s', (sample) => {
+      expect(jsChecks(sample)).toContain(6);
+    });
+
+    test('does not flag colors, short hex, or ordinary words', () => {
+      expect(jsChecks('const c = "#172b4d"; const w = "deadbeefdeadbeefdeadbeef";')).toEqual([]);
+    });
+  });
+
+  describe('check 7: resolver names', () => {
+    const defined = ['getRoundState', 'startRound', 'devAnswerAs'];
+
+    test('passes defined, non-dev names', () => {
+      expect(findResolverViolations({ called: ['getRoundState', 'startRound'], nonLiteral: 0, defined })).toEqual([]);
+    });
+
+    test('flags an undefined name, a dev name (even if defined), and a non-literal call', () => {
+      expect(findResolverViolations({ called: ['nope'], nonLiteral: 0, defined })).toHaveLength(1);
+      expect(findResolverViolations({ called: ['devAnswerAs'], nonLiteral: 0, defined })).toHaveLength(1);
+      expect(findResolverViolations({ called: [], nonLiteral: 1, defined })).toHaveLength(1);
+    });
+
+    test('parsers read names from source text', () => {
+      expect(parseDefinedResolvers("resolver.define('a', f);\nresolver.define(\"b\", g);")).toEqual(['a', 'b']);
+      const parsed = parseCalledResolvers(
+        "callResolver('x', {});\n// callResolver('ignored')\ncallResolver(name, {});"
+      );
+      expect(parsed.names).toEqual(['x']);
+      expect(parsed.nonLiteral).toBe(1);
+    });
+  });
+
+  test('check 8: a file with one violation per class reports every class', () => {
+    const all = scanJs(
+      viewFile('Bad.jsx'),
+      [
+        "import s from '../../../../src/services/s';",
+        "import { requestJira } from '@forge/bridge';",
+        'fetch("/x");',
+        'el.innerHTML = x;',
+        'const u = "https://evil.example.com";',
+        'const site = "acme.atlassian.net";',
+      ].join('\n')
+    );
+    expect(checksOf(all)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});

@@ -29,6 +29,11 @@ export const keys = {
   // startRound needs no extra write.
   activeRoundProjectPrefix: (mode, projectKey) => ['active-round', mode, `${projectKey}-`].join(SEP),
 
+  // Prefix that matches every active-round key of one mode across ALL
+  // projects, e.g. "active-round#LIVE#". Used by the global page's
+  // cross-project "my rounds" list.
+  activeRoundModePrefix: (mode) => ['active-round', mode, ''].join(SEP),
+
   // Comparison engine records. One comparison and one decision per question,
   // read by exact key (strictly consistent). Examples are one array per round.
   comparison: (roundId, questionId) => ['comparison', roundId, questionId].join(SEP),

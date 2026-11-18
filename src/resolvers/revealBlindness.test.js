@@ -8,9 +8,10 @@
  *
  * Every client-facing resolver that returns round-derived data is covered:
  * getRoundState, startRound (reuse path), getRiskPreview, approveQuestions,
- * regenerateQuestions, overrideVerdict and the dev-tools resolvers. The
- * placeholder MCP file (symmetry-mcp-tools.js) has no round tools yet; a
- * static check below keeps it that way until the MCP spec adds them.
+ * regenerateQuestions, overrideVerdict and the dev-tools resolvers. The MCP
+ * round tools live in src/mcp/*.js and have their own blindness tests in
+ * src/mcp/blindness.test.js. The static check below only keeps the Rovo
+ * handler file (symmetry-mcp-tools.js) a thin list of re-exports.
  */
 import fs from 'fs';
 import path from 'path';
@@ -325,7 +326,7 @@ describe('dev-tools resolvers return counts only', () => {
 });
 
 describe('MCP tools file', () => {
-  test('exposes no round data yet (the MCP spec must add privacy tests with its tools)', () => {
+  test('stays a thin re-export file: round data and storage access live in src/mcp (see mcp/blindness.test.js)', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'symmetry-mcp-tools.js'), 'utf8');
     expect(source).not.toMatch(/comparison|labelMap|getRepository|roundService/i);
   });

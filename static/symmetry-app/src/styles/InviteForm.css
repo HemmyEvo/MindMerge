@@ -1,0 +1,220 @@
+/* InviteForm and UserSearch: players list, invite form, people combobox. */
+
+/* ---- InviteForm ---- */
+.sy-invite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+  padding: var(--sy-space-5);
+  background: var(--sy-surface-raised);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius);
+  box-shadow: var(--sy-shadow-raised);
+}
+
+.sy-invite__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-3);
+}
+
+.sy-invite__title {
+  margin: 0;
+  font-size: var(--sy-text-lg);
+  line-height: var(--sy-leading-tight);
+}
+
+.sy-invite__count {
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text-subtle);
+}
+
+.sy-invite__subtitle {
+  margin: 0;
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-bold);
+  color: var(--sy-text-subtle);
+}
+
+.sy-invite__players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}
+
+.sy-invite__player {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+  padding: var(--sy-space-1) var(--sy-space-3);
+  font-size: var(--sy-text-sm);
+  background: var(--sy-surface-sunken);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius);
+}
+
+.sy-invite__player-name,
+.sy-invite__player-role {
+  font-weight: var(--sy-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.sy-invite__recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+}
+
+.sy-invite__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+  padding-top: var(--sy-space-4);
+  border-top: 1px solid var(--sy-border);
+}
+
+.sy-invite__form select {
+  width: 100%;
+  max-width: 20rem;
+}
+
+.sy-invite__hint {
+  margin: 0;
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text-subtle);
+}
+
+.sy-invite__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-3);
+}
+
+/* ---- UserSearch ---- */
+.sy-user-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+  max-width: 28rem;
+}
+
+.sy-user-search__label {
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-bold);
+  color: var(--sy-text-subtle);
+}
+
+/* The box is the positioning parent for the dropdown list. */
+.sy-user-search__box {
+  position: relative;
+}
+
+.sy-user-search__box input {
+  width: 100%;
+}
+
+.sy-user-search__spinner {
+  position: absolute;
+  top: 50%;
+  right: var(--sy-space-3);
+  transform: translateY(-50%);
+  display: inline-flex;
+}
+
+.sy-user-search__list {
+  position: absolute;
+  top: calc(100% + var(--sy-space-1));
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: var(--sy-space-1);
+  list-style: none;
+  max-height: 16rem;
+  overflow-y: auto;
+  background: var(--sy-surface-overlay);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius);
+  box-shadow: var(--sy-shadow-overlay);
+}
+
+/* Without this, the display rules above would override the hidden attribute. */
+.sy-user-search__list[hidden] {
+  display: none;
+}
+
+.sy-user-search__option {
+  display: flex;
+  align-items: center;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border-radius: var(--sy-radius);
+  cursor: pointer;
+}
+
+/* The highlighted option follows the arrow keys and the mouse. */
+.sy-user-search__option[aria-selected='true'] {
+  background: var(--sy-selected);
+  box-shadow: inset 3px 0 0 var(--sy-brand);
+}
+
+.sy-user-search__option-name,
+.sy-user-search__picked-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sy-user-search__avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+  color: var(--sy-text-selected);
+  background: var(--sy-selected);
+  border-radius: 50%;
+}
+
+.sy-user-search__picked {
+  display: flex;
+  align-items: center;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-2) var(--sy-space-3);
+  background: var(--sy-surface-sunken);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius);
+}
+
+.sy-user-search__picked-name {
+  flex: 1 1 auto;
+  font-weight: var(--sy-weight-medium);
+}
+
+.sy-user-search__empty {
+  margin: var(--sy-space-2) 0 0;
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text-subtle);
+}
+
+.sy-user-search__notice {
+  margin: 0;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  font-size: var(--sy-text-sm);
+  color: var(--sy-warning-text, var(--sy-text));
+  background: var(--sy-warning-bg, var(--sy-surface-sunken));
+  border: 1px solid var(--sy-warning-border, var(--sy-border));
+  border-radius: var(--sy-radius);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sy-user-search__option {
+    transition: background-color var(--sy-transition);
+  }
+}

@@ -114,6 +114,43 @@ describe('submitAnswer', () => {
     expect([...state.answers.keys()]).toEqual(['r1:q1:p-qa']);
   });
 
+  // R-MCP-4.1: one account, one human row and one AI row, kept apart by role.
+  describe('same account with a human role and an AI role', () => {
+    const twoRows = () => [
+      { id: 'r1:dev-1:DEV', accountId: 'dev-1', role: 'DEV', done: false },
+      { id: 'r1:dev-1:AI', accountId: 'dev-1', role: 'AI', done: false },
+    ];
+
+    test('no playerRole (panel) answers as the human role', async () => {
+      const { service, state } = setup({ players: twoRows() });
+      await service.submitAnswer(base);
+      expect([...state.answers.keys()]).toEqual(['r1:q1:r1:dev-1:DEV']);
+    });
+
+    test('playerRole AI answers as the AI row and does not touch the human row', async () => {
+      const { service, state } = setup({ players: twoRows() });
+      await service.submitAnswer({ ...base, playerRole: 'AI', text: 'agent view' });
+      await service.submitAnswer(base);
+      expect(state.answers.get('r1:q1:r1:dev-1:AI').text).toBe('agent view');
+      expect(state.answers.get('r1:q1:r1:dev-1:DEV').text).toBe('my answer');
+      expect(state.answers.size).toBe(2);
+    });
+
+    test('done is tracked per row', async () => {
+      const { service, state } = setup({ players: twoRows() });
+      await service.submitAnswer({ ...base, playerRole: 'AI' });
+      const result = await service.submitAnswer({ ...base, questionId: 'q2', playerRole: 'AI' });
+      expect(result.done).toBe(true);
+      expect(state.players.find((p) => p.role === 'AI').done).toBe(true);
+      expect(state.players.find((p) => p.role === 'DEV').done).toBe(false);
+    });
+
+    test('an account with only a human role cannot answer as AI', async () => {
+      const { service } = setup();
+      await expect(service.submitAnswer({ ...base, playerRole: 'AI' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    });
+  });
+
   test('done becomes true after the last question; round stays OPEN until all players finish', async () => {
     const { service, state, deps } = setup();
     expect((await service.submitAnswer(base)).done).toBe(false);

@@ -1,0 +1,135 @@
+/* Generating view (task 7.2). Tokens only; no external assets. */
+
+.sy-gen__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sy-space-4);
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: var(--sy-space-6) var(--sy-space-5);
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Thin decorative stripe along the top edge, as in the Start hero. */
+.sy-gen__card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--sy-accent-gradient);
+}
+
+/* Icon area: a solid dot with two rings that fade outward. */
+.sy-gen__icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.sy-gen__dot {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--sy-brand);
+}
+
+.sy-gen__pulse {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--sy-info-border);
+  border-radius: 50%;
+  opacity: 0;
+  animation: sy-gen-pulse 2.4s ease-out infinite;
+}
+
+.sy-gen__pulse--late {
+  animation-delay: 1.2s;
+}
+
+@keyframes sy-gen-pulse {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Failed state: static warning symbol instead of the pulse. */
+.sy-gen__icon--failed {
+  border-radius: 50%;
+  background: var(--sy-warning-bg);
+  color: var(--sy-warning-text);
+  font-size: var(--sy-text-xl);
+}
+
+.sy-gen__title {
+  margin: 0;
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-xl);
+  line-height: var(--sy-leading-tight);
+}
+
+.sy-gen__text {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-md);
+  line-height: var(--sy-leading-normal);
+}
+
+.sy-gen__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sy-space-3);
+}
+
+.sy-gen__key {
+  font-family: var(--sy-font-mono);
+  font-weight: var(--sy-weight-bold);
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text-subtle);
+}
+
+.sy-gen__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sy-space-3);
+}
+
+/* Banner and error panel use the full card width and read left aligned. */
+.sy-gen__card .sy-banner,
+.sy-gen__card .sy-error-panel {
+  width: 100%;
+  text-align: left;
+}
+
+/* Reduced motion: show static rings instead of animating them. */
+@media (prefers-reduced-motion: reduce) {
+  .sy-gen__pulse {
+    animation: none;
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+
+  .sy-gen__pulse--late {
+    display: none;
+  }
+}
+
+@media (max-width: 36rem) {
+  .sy-gen__card {
+    padding: var(--sy-space-5) var(--sy-space-4);
+  }
+}

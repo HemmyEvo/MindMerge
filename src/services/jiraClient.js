@@ -12,7 +12,29 @@
  * Each method returns `{ ok, status, data }` instead of throwing, so the
  * context service can treat a failed sub-fetch as a warning, not a crash.
  */
-import api, { route } from '@forge/api';
+import api, { route, assumeTrustedRoute } from '@forge/api';
+
+// Most users returned by one name lookup / search (R-GP-18.4, R-GP-18.5).
+const MAX_USER_RESULTS = 10;
+
+/*
+ * User reads (global-page-ui task 4.3, owner decision D2).
+ *
+ * Scope finding (Jira Cloud REST v3 docs, checked for task 4.3):
+ *   - GET /rest/api/3/user/search : classic scope `read:jira-user`
+ *     (granular: read:user:jira, read:user.property:jira,
+ *     read:application-role:jira, read:avatar:jira, read:group:jira).
+ *   - GET /rest/api/3/user/bulk   : classic scope `read:jira-user`
+ *     (granular: read:user:jira, read:application-role:jira,
+ *     read:group:jira, read:avatar:jira). The docs mark this operation
+ *     "Experimental". It needs one or more `accountId` query parameters and
+ *     returns a page object: `{ values: [...] }`.
+ * So the single scope `read:jira-user` covers both; no extra scope is needed.
+ * (Design "not confirmed" item 8 is settled.) manifest.yml is changed in
+ * task 4.6, not here.
+ * /user/search needs the "Browse users and groups" permission; without it,
+ * Jira returns an empty list, which callers treat as "no matches".
+ */
 
 async function toResult(response) {
   let data = null;
@@ -47,11 +69,17 @@ export function createJiraClient() {
     },
 
     /** Enhanced JQL search (POST keeps the JQL out of the URL). */
-    async searchJql(jql, fields, maxResults) {
+    async searchJql(jql, fields, maxResults, nextPageToken) {
+      const payload = { jql, fields, maxResults };
+      // Enhanced search pages by token. Send it only when it is a non-empty
+      // string, so existing callers produce the exact same body as before.
+      if (typeof nextPageToken === 'string' && nextPageToken !== '') {
+        payload.nextPageToken = nextPageToken;
+      }
       const response = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ jql, fields, maxResults }),
+        body: JSON.stringify(payload),
       });
       return toResult(response);
     },
@@ -67,6 +95,48 @@ export function createJiraClient() {
       const result = await toResult(response);
       const body = result.data || {};
       return { ok: result.ok, status: result.status, data: body.data || null, errors: body.errors || [] };
+    },
+
+    /**
+     * Find active users by name or email fragment (GET only).
+     * `route` URL-encodes the interpolated query, so odd characters cannot
+     * change the path. Returns the raw user array in `data` (whitelisting to
+     * accountId / displayName / active happens in the next task).
+     */
+    async searchUsers(query) {
+      const response = await api
+        .asUser()
+        .requestJira(route`/rest/api/3/user/search?query=${query}&maxResults=10`, {
+          headers: { Accept: 'application/json' },
+        });
+      return toResult(response);
+    },
+
+    /**
+     * Look up display names for up to 10 account IDs (GET only).
+     * The endpoint needs one `accountId` parameter per ID, so the count is
+     * variable and `route` cannot be used directly. Each ID is encoded with
+     * encodeURIComponent first, then the string is marked trusted.
+     * The bulk endpoint wraps results in `{ values: [...] }`; we unwrap it so
+     * `data` is a raw array like searchUsers (null when the call failed).
+     */
+    async getUsersByIds(accountIds) {
+      const ids = [...new Set(Array.isArray(accountIds) ? accountIds : [])]
+        .filter((id) => typeof id === 'string' && id.length > 0)
+        .slice(0, MAX_USER_RESULTS);
+      if (ids.length === 0) {
+        return { ok: true, status: 200, data: [] }; // nothing to ask Jira
+      }
+      const queryString = ids.map((id) => `accountId=${encodeURIComponent(id)}`).join('&');
+      const response = await api
+        .asUser()
+        .requestJira(
+          assumeTrustedRoute(`/rest/api/3/user/bulk?${queryString}&maxResults=${MAX_USER_RESULTS}`),
+          { headers: { Accept: 'application/json' } },
+        );
+      const result = await toResult(response);
+      const values = result.data && Array.isArray(result.data.values) ? result.data.values : null;
+      return { ...result, data: result.ok ? values || [] : null };
     },
 
     /** Confluence page body (storage format) for a short summary. */

@@ -149,6 +149,21 @@ describe('invitePlayers (R-RE-4.4)', () => {
     return { ...ctx, roundId };
   }
 
+  test('one account can hold a human role and an AI role as two rows (R-MCP-4.1)', async () => {
+    const { service, repo, roundId } = await withRound();
+    const result = await service.invitePlayers({
+      roundId,
+      accountId: 'pm-1',
+      invitees: [
+        { accountId: 'dev-1', role: 'DEV' },
+        { accountId: 'dev-1', role: 'AI' },
+      ],
+    });
+    expect(result).toMatchObject({ added: 2, total: 3 });
+    const rows = repo.players.get(roundId).filter((p) => p.accountId === 'dev-1');
+    expect(rows.map((p) => p.id)).toEqual([`${roundId}:dev-1:DEV`, `${roundId}:dev-1:AI`]);
+  });
+
   test('PM invites players with roles; response holds counts and roles only', async () => {
     const { service, repo, deps, roundId } = await withRound();
     const result = await service.invitePlayers({

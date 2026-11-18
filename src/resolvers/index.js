@@ -28,6 +28,8 @@ import { comparisonService } from '../services/comparisonService';
 import { resolutionService } from '../services/resolutionService';
 import { getRiskPreview as getRiskPreviewService } from '../services/riskPreview';
 import { getAgreedExamples as getAgreedExamplesService, pickIssueKey } from '../services/agreedExamplesReader';
+import { userDirectoryService } from '../services/userDirectoryService';
+import { storySearchService } from '../services/storySearchService';
 import { assertDevToolsEnabled, isDevToolsEnabled } from '../dev/devGate';
 import { simulatedTeammates } from '../dev/simulatedTeammates';
 import { getCallerAccountId, stripIdentityFields, toResolverError } from './identity';
@@ -146,6 +148,44 @@ export const listMyRounds = guarded(({ req, accountId, input }) => {
   const ext = req && req.context && req.context.extension;
   const fromContext = ext && ext.project ? ext.project.key : undefined;
   return roundService.listMyRounds({ projectKey: fromContext || input.projectKey, accountId });
+});
+
+/**
+ * Global page Home list (global-page-ui, D1): the caller's own LIVE rounds
+ * across all projects, as summaries only. The caller comes from the signed
+ * context; membership is checked per round inside the service.
+ */
+export const listAllMyRounds = guarded(({ accountId }) =>
+  roundService.listAllMyRounds({ accountId })
+);
+
+/**
+ * Global page invite form (global-page-ui, D2): look up users by name.
+ * Jira is called with asUser() inside the service, so Jira decides who the
+ * caller may see. Only { query } is passed on.
+ */
+export const searchUsers = guarded(({ input }) =>
+  userDirectoryService.searchUsers({ query: input.query })
+);
+
+/** Global page (D2): show display names for account IDs. Only { accountIds } is passed on. */
+export const getUsers = guarded(({ input }) =>
+  userDirectoryService.getUsers({ accountIds: input.accountIds })
+);
+
+/**
+ * Global page Start screen (global-page-ui, R-GP-22): search stories to start
+ * a round on. Jira is read with asUser() inside the service, so the caller
+ * sees only issues they may read. Only { text, projectKey, cursor } is passed
+ * on; the service returns only { stories, nextPageToken }. No AI is called.
+ */
+export const searchStories = guarded(async ({ input }) => {
+  const { stories, nextPageToken } = await storySearchService.searchStories({
+    text: input.text,
+    projectKey: input.projectKey,
+    cursor: input.cursor,
+  });
+  return { stories, nextPageToken };
 });
 
 /** An invited player saves or overwrites their private answer. */
@@ -350,6 +390,10 @@ resolver.define('getRiskPreview', getRiskPreview);
 resolver.define('invitePlayers', invitePlayers);
 resolver.define('getRoundState', getRoundState);
 resolver.define('listMyRounds', listMyRounds);
+resolver.define('listAllMyRounds', listAllMyRounds);
+resolver.define('searchUsers', searchUsers);
+resolver.define('getUsers', getUsers);
+resolver.define('searchStories', searchStories);
 resolver.define('submitAnswer', submitAnswer);
 resolver.define('closeRound', closeRound);
 resolver.define('retryComparison', retryComparison);

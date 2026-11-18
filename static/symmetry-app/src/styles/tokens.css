@@ -1,0 +1,155 @@
+/* Symmetry design tokens (task 5.1).
+ *
+ * Every visual decision lives here once, as a --sy-* alias. Components use
+ * only --sy-* names, never --ds-* directly.
+ *
+ * Each alias is var(--ds-<token>, <fallback>):
+ *  - Inside Jira, view.theme.enable() defines the --ds-* tokens and they follow
+ *    light and dark mode automatically.
+ *  - The fallback (after the comma) is a light-mode value used for the first
+ *    paint and when the page is opened outside Jira.
+ *
+ * Token name check: atlassian.design/foundations/tokens/design-tokens explains
+ * the naming scheme (foundation.property.modifier, written as --ds-<property>-
+ * <modifier> in CSS) but does not list names. The all-tokens page lists only
+ * descriptions. The names below follow that scheme and the Forge docs
+ * examples (--ds-surface-raised, --ds-space-100). Names confirmed by those
+ * docs: --ds-surface-raised, --ds-space-100, --ds-text, --ds-surface.
+ * NOT individually confirmed (a wrong name is harmless, the fallback is used,
+ * but it will not follow dark mode, so check these in the dark theme):
+ *   --ds-surface-sunken, --ds-surface-overlay, --ds-background-neutral(-hovered),
+ *   --ds-background-neutral-subtle(-hovered), --ds-background-input,
+ *   --ds-background-selected, --ds-background-brand-bold(-hovered),
+ *   --ds-background-{information,success,warning,danger,discovery},
+ *   --ds-text-{subtle,subtlest,inverse,selected,information,success,warning,
+ *   danger,discovery}, --ds-link, --ds-border, --ds-border-focused,
+ *   --ds-border-{information,success,warning,danger,discovery},
+ *   --ds-shadow-raised, --ds-shadow-overlay, --ds-border-radius(-medium|-large),
+ *   --ds-space-050 .. --ds-space-600, --ds-font-family-body.
+ * The two shadow tokens used are the ones for raised and overlay elevation.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- Surfaces ---- */
+  --sy-surface: var(--ds-surface, #ffffff);
+  --sy-surface-raised: var(--ds-surface-raised, #ffffff);
+  --sy-surface-overlay: var(--ds-surface-overlay, #ffffff);
+  --sy-surface-sunken: var(--ds-surface-sunken, #f7f8f9);
+  --sy-neutral: var(--ds-background-neutral, #091e420f);
+  --sy-neutral-hover: var(--ds-background-neutral-hovered, #091e4224);
+  --sy-subtle-hover: var(--ds-background-neutral-subtle-hovered, #091e420f);
+  --sy-input: var(--ds-background-input, #ffffff);
+  --sy-selected: var(--ds-background-selected, #e9f2ff);
+
+  /* ---- Text ---- */
+  --sy-text: var(--ds-text, #172b4d);
+  --sy-text-subtle: var(--ds-text-subtle, #44546f);
+  --sy-text-subtlest: var(--ds-text-subtlest, #626f86);
+  --sy-text-selected: var(--ds-text-selected, #0c66e4);
+  --sy-link: var(--ds-link, #0c66e4);
+
+  /* ---- Borders and focus ---- */
+  --sy-border: var(--ds-border, #091e4224);
+  --sy-border-strong: var(--ds-border-bold, #758195);
+  --sy-border-focus: var(--ds-border-focused, #388bff);
+
+  /* ---- Brand accent (primary actions, active nav item, accents) ---- */
+  --sy-brand: var(--ds-background-brand-bold, #0c66e4);
+  --sy-brand-hover: var(--ds-background-brand-bold-hovered, #0055cc);
+  --sy-brand-pressed: var(--ds-background-brand-bold-pressed, #09326c);
+  --sy-on-brand: var(--ds-text-inverse, #ffffff);
+  /* Soft brand-to-discovery stripe used as a decorative accent only. */
+  --sy-accent-gradient: linear-gradient(
+    90deg,
+    var(--ds-background-brand-bold, #0c66e4),
+    var(--ds-background-discovery-bold, #964ac0)
+  );
+
+  /* ---- Status roles: background, text, border for each tone ----
+     Chips and banners pick a tone and use these three. Text is always shown
+     next to the color, so color is never the only signal (R-GP-4.10). */
+  --sy-info-bg: var(--ds-background-information, #e9f2ff);
+  --sy-info-text: var(--ds-text-information, #0055cc);
+  --sy-info-border: var(--ds-border-information, #579dff);
+
+  --sy-success-bg: var(--ds-background-success, #dcfff1);
+  --sy-success-text: var(--ds-text-success, #216e4e);
+  --sy-success-border: var(--ds-border-success, #4bce97);
+
+  --sy-warning-bg: var(--ds-background-warning, #fff7d6);
+  --sy-warning-text: var(--ds-text-warning, #7f5f01);
+  --sy-warning-border: var(--ds-border-warning, #f5cd47);
+
+  --sy-danger-bg: var(--ds-background-danger, #ffeceb);
+  --sy-danger-text: var(--ds-text-danger, #ae2e24);
+  --sy-danger-border: var(--ds-border-danger, #f87168);
+
+  --sy-discovery-bg: var(--ds-background-discovery, #f8eefe);
+  --sy-discovery-text: var(--ds-text-discovery, #803fa5);
+  --sy-discovery-border: var(--ds-border-discovery, #c97cf4);
+
+  --sy-neutral-bg: var(--ds-background-neutral, #091e420f);
+  --sy-neutral-text: var(--ds-text-subtle, #44546f);
+  --sy-neutral-border: var(--ds-border, #091e4224);
+
+  /* ---- Spacing scale (4px base; fallbacks in rem) ---- */
+  --sy-space-1: var(--ds-space-050, 0.25rem);
+  --sy-space-2: var(--ds-space-100, 0.5rem);
+  --sy-space-3: var(--ds-space-150, 0.75rem);
+  --sy-space-4: var(--ds-space-200, 1rem);
+  --sy-space-5: var(--ds-space-300, 1.5rem);
+  --sy-space-6: var(--ds-space-400, 2rem);
+  --sy-space-7: var(--ds-space-600, 3rem);
+
+  /* ---- Radii ---- */
+  --sy-radius-sm: var(--ds-border-radius, 4px);
+  --sy-radius: var(--ds-border-radius-medium, 8px);
+  --sy-radius-lg: var(--ds-border-radius-large, 12px);
+  --sy-radius-pill: 999px;
+
+  /* ---- Elevation (subtle). Shadow tokens already carry the dark-mode look. ---- */
+  --sy-shadow-raised: var(--ds-shadow-raised, 0 1px 1px #091e4240, 0 0 1px #091e424f);
+  --sy-shadow-overlay: var(--ds-shadow-overlay, 0 8px 12px #091e4226, 0 0 1px #091e424f);
+
+  /* ---- Typography ---- */
+  /* Owner decision 7 (design.md, "Owner-approved changes", section C).
+     --sy-font-body: the system stack, for paragraphs, answers and form fields.
+     --sy-font-sans: Bricolage Grotesque (bundled, imported in main.jsx) for
+     headings, nav, buttons, chips and the brand. To change which font is used
+     where, edit these two lines and the selector lists in base.css. */
+  --sy-font-body: var(--ds-font-family-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif);
+  --sy-font-sans: "Bricolage Grotesque Variable", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Oxygen, Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  /* Kept so existing references keep working; same as the body stack. */
+  --sy-font: var(--sy-font-body);
+  --sy-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sy-text-xs: 0.75rem;
+  --sy-text-sm: 0.875rem;
+  --sy-text-md: 1rem;
+  --sy-text-lg: 1.25rem;
+  --sy-text-xl: 1.5rem;
+  --sy-text-2xl: 1.875rem;
+  --sy-text-3xl: 2.25rem;
+  --sy-tracking-display: -0.025em;
+  --sy-tracking-heading: -0.015em;
+  --sy-chip-height: 1.5rem;
+  --sy-border-soft: var(--ds-border, #091e4217);
+  --sy-weight-regular: 400;
+  --sy-weight-medium: 500;
+  --sy-weight-bold: 650;
+  --sy-leading-tight: 1.25;
+  --sy-leading-normal: 1.5;
+
+  /* ---- Layout ---- */
+  --sy-nav-width: 16rem;
+  --sy-page-max: 72rem;
+  --sy-tabbar-height: 3rem;
+
+  /* ---- Motion (zeroed under prefers-reduced-motion in base.css) ---- */
+  --sy-duration: 150ms;
+  --sy-ease: cubic-bezier(0.2, 0, 0, 1);
+  --sy-transition: var(--sy-duration) var(--sy-ease);
+}

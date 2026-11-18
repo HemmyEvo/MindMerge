@@ -1,0 +1,139 @@
+/* Agreed examples view (task 8.7). Uses --sy-* tokens only. */
+
+.sy-agreed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+}
+
+.sy-agreed__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-3);
+}
+
+.sy-agreed__heading {
+  margin: 0;
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-lg);
+  letter-spacing: var(--sy-tracking-heading);
+}
+
+.sy-agreed__meta,
+.sy-agreed__note {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-agreed__meta strong {
+  color: var(--sy-text);
+}
+
+.sy-agreed__fallback {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+}
+
+.sy-agreed__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-agreed__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-5);
+}
+
+.sy-agreed__question {
+  margin: 0 0 var(--sy-space-2);
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-md);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-agreed__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-agreed__card {
+  overflow: hidden;
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-raised);
+  box-shadow: var(--sy-shadow-raised);
+}
+
+.sy-agreed__gwt {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.sy-agreed__step {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-3) var(--sy-space-4);
+  border-left: 4px solid var(--sy-border-strong);
+}
+
+.sy-agreed__step + .sy-agreed__step {
+  border-top: 1px solid var(--sy-border-soft);
+}
+
+.sy-agreed__step dt {
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sy-text-subtle);
+}
+
+.sy-agreed__step dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: var(--sy-leading-normal);
+}
+
+.sy-agreed__step--given {
+  border-left-color: var(--sy-info-border);
+}
+
+.sy-agreed__step--when {
+  border-left-color: var(--sy-warning-border);
+}
+
+.sy-agreed__step--then {
+  border-left-color: var(--sy-success-border);
+}
+
+/* Compact empty state when shown under the Start screen. */
+.sy-agreed--empty .sy-empty {
+  padding: var(--sy-space-4);
+}
+
+@media (max-width: 36rem) {
+  .sy-agreed__step {
+    grid-template-columns: 1fr;
+    gap: var(--sy-space-1);
+  }
+}

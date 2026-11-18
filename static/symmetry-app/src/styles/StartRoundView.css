@@ -1,0 +1,192 @@
+/* Start round view (task 7.1). Tokens only; no external assets. */
+
+.sy-start__hero {
+  position: relative;
+  margin: 0 0 var(--sy-space-5);
+  padding: var(--sy-space-5);
+  border: 1px solid var(--sy-border-soft);
+  border-radius: var(--sy-radius-lg);
+  background: var(--sy-surface-sunken);
+  overflow: hidden;
+}
+
+/* Thin decorative stripe along the top edge of the hero. */
+.sy-start__hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--sy-accent-gradient);
+}
+
+.sy-start__title {
+  margin: 0 0 var(--sy-space-1);
+}
+
+.sy-start__intro {
+  margin: 0;
+  max-width: 44rem;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-md);
+  line-height: var(--sy-leading-normal);
+}
+
+/* Manual key box: field and button on one row, wrapping on narrow screens. */
+.sy-start__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sy-space-3);
+  max-width: 32rem;
+  margin: 0 0 var(--sy-space-5);
+}
+
+.sy-start__form .sy-field {
+  flex: 1 1 14rem;
+}
+
+/* Lines the button up with the input (below the label and hint). */
+.sy-start__form > button {
+  margin-top: var(--sy-space-5);
+}
+
+.sy-start__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--sy-space-5) 0;
+}
+
+.sy-start__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+  margin: 0 0 var(--sy-space-5);
+}
+
+.sy-start__card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-2);
+}
+
+.sy-start__issue {
+  font-family: var(--sy-font-mono);
+  font-weight: var(--sy-weight-bold);
+  font-size: var(--sy-text-lg);
+}
+
+.sy-start__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+}
+
+.sy-start__block + .sy-start__block {
+  padding-top: var(--sy-space-4);
+  border-top: 1px solid var(--sy-border-soft);
+}
+
+.sy-start__block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-start__block-title {
+  margin: 0;
+  font-size: var(--sy-text-md);
+}
+
+.sy-start__calm {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-start__flags {
+  margin: 0;
+  padding-left: var(--sy-space-5);
+  font-size: var(--sy-text-sm);
+  line-height: var(--sy-leading-normal);
+}
+
+.sy-start__examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-start__example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-1);
+  min-width: 0;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border-left: 3px solid var(--sy-success-border);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-sunken);
+}
+
+.sy-start__example-q {
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.sy-start__example-gwt {
+  font-size: var(--sy-text-xs);
+  color: var(--sy-text-subtle);
+  overflow-wrap: anywhere;
+}
+
+.sy-start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-3);
+  margin-top: var(--sy-space-4);
+}
+
+@media (max-width: 36rem) {
+  .sy-start__hero {
+    padding: var(--sy-space-4);
+  }
+
+  .sy-start__form > button {
+    margin-top: 0;
+  }
+}
+
+/* Story picker block (task 12.19), shown above the manual key box. */
+.sy-start__picker {
+  margin: 0 0 var(--sy-space-4);
+}
+
+.sy-start__picker-title {
+  margin: 0 0 var(--sy-space-2);
+  font-size: var(--sy-text-md);
+}
+
+/* "or type a key" divider: a line with a small centered label. */
+.sy-start__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--sy-space-3);
+  max-width: 32rem;
+  margin: 0 0 var(--sy-space-4);
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-start__divider::before,
+.sy-start__divider::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--sy-border-soft);
+}

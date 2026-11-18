@@ -69,6 +69,7 @@ export const AuditAction = Object.freeze({
   EXAMPLE_REMOVED: 'EXAMPLE_REMOVED', // R-CE-4.6: PM deleted an example; detail keeps the original given/when/then
   EXAMPLES_APPROVED: 'EXAMPLES_APPROVED', // R-CE-5.2: PM approved; detail has approver, timestamp, counts, supersedes, sandbox flag
   EXAMPLES_APPROVAL_FAILED: 'EXAMPLES_APPROVAL_FAILED', // R-CE-5.5: write-back failed; detail has stage and error code only
+  MCP_TOOL_CALLED: 'MCP_TOOL_CALLED', // R-MCP-2.5: one entry per MCP/Rovo tool call; detail has tool, outcome, code, ms. Never input text
 });
 
 // Detail keys that could hold what a player typed. They are dropped, not

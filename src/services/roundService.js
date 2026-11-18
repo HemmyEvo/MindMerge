@@ -590,6 +590,11 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
         if (!player) await reject('ROLE_NOT_INVITED', ErrorCodes.FORBIDDEN, 'You are not invited with that role.');
       } else if (own.length === 1) {
         player = own[0];
+      } else if (own.filter((p) => p.role !== 'AI').length === 1) {
+        // One account holding a human role plus an AI role (R-MCP-4.1): the
+        // panel sends no role and means the human one. Agent calls pass
+        // playerRole 'AI' explicitly, so they never land here.
+        player = own.find((p) => p.role !== 'AI');
       } else {
         // A viewer with several roles must say which one is answering.
         throw new AppError(ErrorCodes.INVALID_INPUT, 'You have several roles in this round. Say which role is answering.');
@@ -864,7 +869,65 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
     return { rounds: visible };
   }
 
-  return { startRound, invitePlayers, getRoundState, listMyRounds, submitAnswer, submitSimulatedAnswer, closeRound, retryComparison };
+  /**
+   * Lists the caller's own LIVE rounds across ALL projects, for the global
+   * page's Home screen (R-GP-18.1 to 18.3). listMyRounds is left unchanged.
+   *
+   * Privacy: same membership rule as listMyRounds (PM, or a NON-simulated
+   * invited player). JUDGE and DONE rounds are skipped. Each item is built
+   * field by field: no round id, answers, comparisons, questions, or other
+   * players. `viewerRoles` holds only the caller's own roles.
+   *
+   * Cost: at most 200 index entries are scanned (repository cap), read in
+   * parallel batches so the resolver stays fast.
+   *
+   * @param {object} args
+   * @param {string} args.accountId  From req.context.accountId, never the payload.
+   * @returns {Promise<{ rounds: object[], truncated: boolean }>}
+   */
+  async function listAllMyRounds({ accountId } = {}) {
+    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to view rounds.');
+
+    const listing = (await repo.listAllActiveRounds('LIVE')) || {};
+    const entries = Array.isArray(listing.entries) ? listing.entries : [];
+    const BATCH_SIZE = 25;
+
+    // Reads one index entry; returns a summary item or null. Never throws for a stale entry.
+    async function toItem(entry) {
+      if (!entry || typeof entry.issueKey !== 'string' || !entry.roundId) return null;
+      const round = await repo.getRound(entry.roundId); // strictly consistent read
+      if (!round || round.mode !== 'LIVE' || round.status === RoundStatus.DONE) return null;
+
+      const players = (await repo.getPlayers(round.id)) || [];
+      const own = players.filter((p) => !p.simulated && p.accountId === accountId);
+      const isPm = round.pmAccountId === accountId;
+      if (!isPm && own.length === 0) return null;
+
+      const cut = round.issueKey.lastIndexOf('-');
+      return {
+        issueKey: round.issueKey,
+        projectKey: cut > 0 ? round.issueKey.slice(0, cut) : '',
+        status: round.status,
+        mode: round.mode,
+        updatedAt: round.updatedAt || null,
+        timerEndsAt: round.timerEndsAt || null,
+        isPm,
+        viewerRoles: [...new Set(own.map((p) => p.role).filter(Boolean))],
+        needsMyAnswer: round.status === RoundStatus.OPEN && own.some((p) => p.done !== true),
+      };
+    }
+
+    const visible = [];
+    for (let i = 0; i < entries.length; i += BATCH_SIZE) {
+      const batch = await Promise.all(entries.slice(i, i + BATCH_SIZE).map(toItem));
+      for (const item of batch) if (item) visible.push(item);
+    }
+
+    visible.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+    return { rounds: visible, truncated: listing.truncated === true };
+  }
+
+  return { startRound, invitePlayers, getRoundState, listMyRounds, listAllMyRounds, submitAnswer, submitSimulatedAnswer, closeRound, retryComparison };
 }
 
 /** Default wiring with the real modules, used by resolvers. */

@@ -67,7 +67,7 @@ Notes:
 // validation, Judge exclusion, and audit rules. No tool can skip them.
 export function withToolGuard(toolName, schema, fn) {
   return async (payload, context) => {
-    const accountId = context?.principal?.accountId; // never from payload; verify field name in docs
+    const accountId = context?.accountId; // never from payload; field verified in "Verified Forge details"
     const started = Date.now();
     try {
       if (!accountId) throw new ToolError('FORBIDDEN', 'No user context');
@@ -131,3 +131,44 @@ The agent explains Symmetry in one sentence. It asks for an issue key if one is 
 - `get_agreed_examples` warning appears for every status except `DONE`.
 - Input limits: 4,000 characters, 50 tests, malformed `tests` JSON gives `INVALID_INPUT`.
 - Manual: connect Kiro to the MCP server on the dev site, answer a round as role `AI`, then fetch the examples.
+
+## Verified Forge details
+
+Checked against the Forge docs (rovo:mcp, action, rovo:agent module pages, and the Forge resolver reference). Task 1.1.
+
+**`rovo:mcp`** ([docs](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-mcp/))
+- Status: Preview. At most one `rovo:mcp` module per app.
+- Fields: `key` (`^[a-zA-Z0-9_-]+$`), `name` (max 30 chars), `tools` (list of **action keys**, each under 64 chars, max 50).
+- **No `description` property.** `forge lint` rejects it ("rovo:mcp should NOT have additional property 'description'"). Only `key`, `name`, `tools` are allowed.
+- Tools are references by action key, not inline definitions. This matches the existing manifest layout.
+- External MCP clients (Kiro, Claude Code) connect at `https://mcp.atlassian.com/forge/<appId>` (UUID after `ari:cloud:ecosystem::app/`) using OAuth 2.1. A site admin must first enable the app's tools under Atlassian Administration > Connected apps. Calls run with the invoking user's own permissions. Add this to the task 7.1 setup steps.
+
+**`action`** ([docs](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/))
+- Required: `key`, `name`, `function`, `actionVerb`, `description`, `inputs`.
+- `actionVerb` is one of `GET`, `CREATE`, `UPDATE`, `DELETE`, `TRIGGER`. Use `GET` for `get_open_questions`, `get_agreed_examples`, `get_test_check`; `CREATE` for `submit_answer` and `report_tests`. Automation-triggered agents skip non-GET verbs.
+- Each input needs `title`, `type`, `required`. `description` is listed as required in the inputs table (optional in the structure tree), so always set it.
+- **Input types: `string`, `integer`, `number`, `boolean` only.** There is no array or object type. `report_tests` must take `tests` as a JSON **string** and parse and validate it server side (matches R-MCP-6.1).
+- **String values in an action are limited to 255 characters** (lint: `must NOT have more than 255 characters`, MANIFEST_INVALID_RULE). The docs do not say so; found via `forge lint` in task 2.3. Keep every action `description` at or under 250 characters. An over-long description also makes lint report a misleading "action required properties are ..." error on the same action.
+- The action `description` is what the agent reads to decide when to call it, so write it for the agent.
+- Handler signature: `(payload, context)`. `payload` holds the declared inputs. In issue or page views it also has `payload.context` with `jira.issueKey` etc. Return a string or JSON object.
+- Size limit: 5 MB of data per action.
+- Not confirmed in docs: how the platform derives the tool name that MCP clients display (from action `key` or `name`). Docs examples use kebab-case keys. Use kebab-case keys (e.g. `get-open-questions`) and set `name` to the snake_case tool name. Check what Kiro displays during task 7.1.
+
+**Caller identity (R-MCP-2.1)**
+- Inputs are extracted by the LLM and can be hallucinated. The docs say never use them for authorization and to read the account ID from the **context**.
+- Field: **`context.accountId`** (second handler argument). The resolver reference `Context` type lists `accountId?: string` and `accountType`. The earlier design draft used `context.principal.accountId`; that is not documented for actions and has been replaced.
+- `accountId` is optional in the type, so `withToolGuard` must return `FORBIDDEN` when it is missing.
+- The docs warn that not every context value is guaranteed tamper-proof for authorization. Every Jira read is still checked by `asUser()`, so authorization does not rest on this value alone.
+- `payload.context.jira.issueKey` is only present when the call comes from an issue view. For MCP clients, `issueKey` must be a declared required input and be validated.
+
+**`rovo:agent`** ([docs](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-agent/))
+- Required: `key`, `name` (max 30 chars), `prompt`. Optional: `description`, `icon`, `conversationStarters` (string list), `actions` (list of action keys), `skills`, `followUpPrompt`.
+- `prompt` is an inline string or `resource:<resourceKey>;<relative path>` (Forge CLI 10.6.0 or above). Inline is fine for a short prompt.
+- `actions` lists action keys the agent may call. The agent's two actions (`start-round`, `get-round-result`) each need their own `action` module and `function` entry, separate from the five MCP actions.
+- Agent actions use the same `(payload, context)` signature and `context.accountId`.
+
+**Impact on later tasks**
+- 2.2: declare `report_tests.tests` as `type: string`. Use only `string`, `integer`, `number`, `boolean`.
+- 3.1: read the caller from `context.accountId`.
+- 6.1: add `rovo:agent` with inline `prompt`, `conversationStarters`, and `actions: [start-round, get-round-result]`, then run `forge lint`.
+- 7.1: an admin must enable the tools in Connected apps before Kiro can connect.

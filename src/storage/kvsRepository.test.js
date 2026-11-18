@@ -268,3 +268,31 @@ describe('kvsRepository comparison engine records (R-CE-1.3)', () => {
     expect([c.sandbox, d.sandbox, e.sandbox]).toEqual([true, true, true]);
   });
 });
+
+describe('kvsRepository.findActiveLiveRound (R-MCP-2.7)', () => {
+  test('returns the LIVE round for an issue while it is not DONE', async () => {
+    const { repo } = setup();
+    for (const status of ['DRAFT', 'OPEN', 'CLOSED', 'REVEALED', 'RESOLVING']) {
+      await repo.saveRound({ id: `live-${status}`, issueKey: 'SYM-1', mode: 'LIVE', status });
+      await repo.setActiveRoundId('LIVE', 'SYM-1', `live-${status}`);
+      expect((await repo.findActiveLiveRound('SYM-1')).id).toBe(`live-${status}`);
+    }
+  });
+
+  test('returns null when there is no round, or the round is DONE', async () => {
+    const { repo } = setup();
+    expect(await repo.findActiveLiveRound('SYM-1')).toBeNull();
+    await repo.saveRound({ id: 'r1', issueKey: 'SYM-1', mode: 'LIVE', status: 'DONE' });
+    await repo.setActiveRoundId('LIVE', 'SYM-1', 'r1');
+    expect(await repo.findActiveLiveRound('SYM-1')).toBeNull();
+  });
+
+  test('never returns a JUDGE round, even if the LIVE index wrongly points at one', async () => {
+    const { repo } = setup();
+    await repo.saveRound({ id: 'j1', issueKey: 'SYM-1', mode: 'JUDGE', status: 'OPEN' });
+    await repo.setActiveRoundId('JUDGE', 'SYM-1', 'j1');
+    expect(await repo.findActiveLiveRound('SYM-1')).toBeNull();
+    await repo.setActiveRoundId('LIVE', 'SYM-1', 'j1');
+    expect(await repo.findActiveLiveRound('SYM-1')).toBeNull();
+  });
+});

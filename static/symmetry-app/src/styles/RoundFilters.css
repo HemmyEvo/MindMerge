@@ -1,0 +1,42 @@
+/* Round filters toolbar (task 6.1). Tokens only; control look comes from Field. */
+
+.sy-round-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sy-space-3);
+  margin: 0 0 var(--sy-space-4);
+  padding: var(--sy-space-3);
+  border: 1px solid var(--sy-border-soft);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-sunken);
+}
+
+/* Selects share the row evenly; they wrap before getting too narrow. */
+.sy-round-filters__field {
+  flex: 1 1 9rem;
+  min-width: 8rem;
+  max-width: 100%;
+}
+
+/* The text box gets more room than the selects. */
+.sy-round-filters__field--text {
+  flex: 2 1 12rem;
+}
+
+.sy-round-filters__clear {
+  flex: 0 0 auto;
+}
+
+/* On narrow screens each control takes a full row. */
+@media (max-width: 36rem) {
+  .sy-round-filters__field,
+  .sy-round-filters__field--text,
+  .sy-round-filters__clear {
+    flex-basis: 100%;
+  }
+
+  .sy-round-filters__clear .sy-btn {
+    width: 100%;
+  }
+}

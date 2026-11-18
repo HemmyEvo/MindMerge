@@ -6,7 +6,10 @@
   "private": true,
   "scripts": {
     "lint": "eslint src/**/*",
-    "test": "jest"
+    "test": "jest",
+    "install:ui": "npm --prefix static/symmetry-app install",
+    "build:ui": "npm --prefix static/symmetry-app run build",
+    "dev:ui": "npm --prefix static/symmetry-app run dev"
   },
   "devDependencies": {
     "@babel/core": "7.29.13",
@@ -30,7 +33,15 @@
   "jest": {
     "testEnvironment": "node",
     "testMatch": [
-      "<rootDir>/src/**/*.test.js"
+      "<rootDir>/src/**/*.test.js",
+      "<rootDir>/static/symmetry-app/src/**/*.test.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "<rootDir>/static/symmetry-app/build/"
+    ],
+    "modulePathIgnorePatterns": [
+      "<rootDir>/static/symmetry-app/build/"
     ],
     "transform": {
       "\\.js$": [
