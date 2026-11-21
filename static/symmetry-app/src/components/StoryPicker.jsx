@@ -191,6 +191,11 @@ export default function StoryPicker({ onSelect, selectedKey }) {
                   <span className="sy-story-picker__key">{story.issueKey}</span>
                   <span className="sy-story-picker__summary">{story.summary}</span>
                   <span className="sy-story-picker__chips">
+                    {story.issueType ? (
+                      <Chip tone="neutral" symbol="">
+                        {story.issueType}
+                      </Chip>
+                    ) : null}
                     {story.status ? (
                       <Chip tone={statusTone(story.status)} symbol="">
                         {story.status}

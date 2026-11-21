@@ -37,6 +37,7 @@ function makeRepo({ status = 'RESOLVING', mode = 'LIVE' } = {}) {
       decisions.set(stored.id, stored);
       return stored;
     }),
+    saveExamples: jest.fn(async (_id, list) => list), // used by JUDGE rounds (template drafts)
     appendAudit: jest.fn(async (e) => { audits.push(e); return e; }),
   };
   return { repo, audits, decisions, getRound: () => round };

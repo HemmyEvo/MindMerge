@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { invoke } from '@forge/bridge';
 import { initialRoundState, roundStateReducer } from './roundStateReducer';
 import { toDisplayError } from './errorHelpers';
+import { pickRoundResolver } from './judgeRoutingHelpers';
 
 // If the resolver has not answered after this long, stop the spinner and
 // offer "Try again" (R-RE-5.6: never an endless spinner).
@@ -35,7 +36,10 @@ export const LOAD_TIMEOUT_MS = 15000;
  *   retry: () => Promise<void>,   // refetch from a clean loading state; never rejects
  * }}
  */
-export function useRoundState(issueKey) {
+export function useRoundState(issueKey, options) {
+  // Judge Mode loads the sandbox round through its own resolver.
+  const isJudge = !!(options && options.judge === true);
+  const resolverName = pickRoundResolver({ judge: isJudge });
   const [state, dispatch] = useReducer(roundStateReducer, initialRoundState);
   // Each load gets a number. A late answer from an older load (for example
   // one that already timed out) is ignored so it cannot overwrite newer state.
@@ -67,8 +71,9 @@ export function useRoundState(issueKey) {
       // On the full-page view (a project page) there is no context issue, so
       // the key is sent as a lookup hint. The server still checks PM / invited
       // player membership, so the hint grants nothing.
-      const payload = issueKey ? { issueKey } : {};
-      const result = await Promise.race([invoke('getRoundState', payload), timeout]);
+      // Judge Mode never sends an issue key: the sandbox is found by account.
+      const payload = issueKey && !isJudge ? { issueKey } : {};
+      const result = await Promise.race([invoke(resolverName, payload), timeout]);
       if (result && result.error) {
         failure = toDisplayError(result);
       } else if (isCurrent()) {
@@ -86,7 +91,7 @@ export function useRoundState(issueKey) {
       // are reported through `status === 'error'` instead.
       if (!showSpinner) throw failure;
     }
-  }, [issueKey]);
+  }, [issueKey, isJudge, resolverName]);
 
   // Load once when the panel mounts (and again if the issue key changes). `.catch` is only a safety net: spinner
   // loads already turn failures into state.

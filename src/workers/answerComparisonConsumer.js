@@ -268,6 +268,15 @@ const defaultWorker = createAnswerComparisonWorker({
 });
 
 /**
+ * Runs the default worker directly (no queue). Judge Mode calls this after a
+ * quick-pick round closes: every comparison is already stored, so no AI call
+ * happens and the worker just reveals the round.
+ */
+export function processComparison(payload) {
+  return defaultWorker.process(payload);
+}
+
+/**
  * Queue consumer handler. With @forge/events v2+ the payload arrives in
  * `event.body`; `event.payload` is accepted for older shapes and tests.
  * Task 3.5 repoints manifest.yml from the old stub to this handler.

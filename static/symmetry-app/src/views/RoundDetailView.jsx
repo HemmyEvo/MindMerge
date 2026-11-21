@@ -1,16 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { router } from '@forge/bridge';
 import '../styles/RoundDetailView.css';
 import { roleLabel, statusLabel } from '../shared/helpers';
 import { useRound } from '../hooks/useRound';
 import { useAnnounce } from '../hooks/useAnnounce';
 import { selectScreen } from '../lib/roundScreen';
+import { stepFor, stepLabelFor } from '../lib/phaseSteps';
+import { buildParticipants } from '../lib/participants';
+import { alignmentScore } from '../lib/readings';
+import { mergeUsers } from '../lib/userNames';
+import { getUsers } from '../api/resolvers';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
-import Chip from '../components/Chip';
+import Crumbs from '../components/Crumbs';
 import ErrorPanel from '../components/ErrorPanel';
+import ParticipantList from '../components/ParticipantList';
+import PhaseStepper from '../components/PhaseStepper';
+import SideCard from '../components/SideCard';
 import Spinner from '../components/Spinner';
-import StatusStepper from '../components/StatusStepper';
+import StoryBanner from '../components/StoryBanner';
 import StartRoundView from './StartRoundView';
 import GeneratingView from './GeneratingView';
 import QuestionReviewView from './QuestionReviewView';
@@ -20,30 +28,75 @@ import RevealView from './RevealView';
 import ResolveView from './ResolveView';
 import AgreedExamplesView from './AgreedExamplesView';
 
+/*
+ * Findings for task 13.10 (design risk 4), checked against
+ * src/services/roundService.js `getRoundState`:
+ *  - The result has NO story summary. `round` carries id, issueKey, mode,
+ *    status, timers, risk, and generation only. So the StoryBanner shows the
+ *    issue key and tags without a summary. If a later backend task adds
+ *    `round.summary`, it is picked up below with no other change.
+ *  - `round.risk` is `{ level, flags: [{ code, detail }] }` (the same shape
+ *    `getRiskPreview` returns). It is stored on the round when it starts, so
+ *    the "Why this needs a round" card reads it from the round state and makes
+ *    no extra resolver call. With no flags the card is hidden.
+ */
+
+/** Plain-language text for each risk flag code. Unknown codes are skipped. */
+const RISK_TEXT = {
+  VAGUE_WORDS: (detail) => {
+    const words = detail && Array.isArray(detail.words) ? detail.words.filter((w) => typeof w === 'string') : [];
+    return words.length > 0
+      ? `The story uses vague words (${words.slice(0, 5).join(', ')}) that people read differently.`
+      : 'The story uses vague words that people read differently.';
+  },
+  MISSING_ACCEPTANCE_CRITERIA: () => 'The story has no acceptance criteria.',
+  PAST_BUGS_IN_COMPONENT: (detail) => {
+    const count = detail && Array.isArray(detail.bugKeys) ? detail.bugKeys.length : 0;
+    return count > 0
+      ? `${count} past bug${count === 1 ? '' : 's'} touched the same area.`
+      : 'Past bugs touched the same area.';
+  },
+};
+
+/** Risk flags as readable sentences. Returns [] when there is nothing to show. */
+function riskLines(risk) {
+  if (!risk || !Array.isArray(risk.flags)) return [];
+  return risk.flags
+    .filter((flag) => flag && RISK_TEXT[flag.code])
+    .map((flag) => RISK_TEXT[flag.code](flag.detail));
+}
+
 /**
- * Round screen for one issue (R-GP-7.x, R-GP-9.8).
+ * Round screen for one issue (R-GP-7.x, R-GP-9.8, R-GP-25.19 to 25.22).
  *
- * This container only loads the round and chooses which child view to show.
- * The server owns the round state machine: `selectScreen` just names the
+ * This container only loads the round, draws the Story Check frame (crumbs,
+ * story banner, phase stepper, side column) and chooses which child view to
+ * show. The server owns the round state machine: `selectScreen` just names the
  * screen for the status the server returned. The issue key is a lookup hint;
  * the server still checks that the caller is the PM or an invited player.
  *
  * @param {object} props
  * @param {string} props.issueKey already validated by the router
  * @param {(name: string, params?: object) => void} props.navigate
+ * @param {(mode: string|null) => void} [props.onRoundMode] tells the app shell
+ *   the round's mode, so it can show the "Sandbox" tag for JUDGE rounds
  */
-export default function RoundDetailView({ issueKey, navigate }) {
+export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
   const { status, data, error, reload, retry } = useRound(issueKey);
   const announce = useAnnounce();
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState(null);
   const [openError, setOpenError] = useState(false);
+  // Account ID -> display name. Stays empty if getUsers fails; labels then
+  // fall back to the role (R-GP-10.4).
+  const [names, setNames] = useState({});
 
   // Only the loaded data decides the screen. While loading there is none.
   const state = status === 'data' ? data : null;
   const screen = status === 'loading' ? null : selectScreen(state, status === 'error' ? error : null);
   const round = state && state.round ? state.round : null;
   const roundStatus = round ? round.status : null;
+  const roundMode = round ? round.mode : null;
 
   // Tell screen readers when the round moves to a new status (R-GP-7.6).
   // The first value is not announced: nothing changed yet.
@@ -61,6 +114,34 @@ export default function RoundDetailView({ issueKey, navigate }) {
   useEffect(() => {
     lastStatus.current = undefined;
   }, [issueKey]);
+
+  // Pass the round's mode up to the shell (no extra resolver call: it is
+  // already in the round state). Cleared when this screen goes away.
+  useEffect(() => {
+    if (typeof onRoundMode !== 'function') return undefined;
+    onRoundMode(roundMode || null);
+    return () => onRoundMode(null);
+  }, [roundMode, onRoundMode]);
+
+  // Look up names for the real (non-simulated) players, once per set of IDs.
+  const players = useMemo(() => (state && Array.isArray(state.players) ? state.players : []), [state]);
+  const idKey = players
+    .map((p) => (p && !p.simulated && p.accountId ? p.accountId : ''))
+    .filter(Boolean)
+    .sort()
+    .join(',');
+  useEffect(() => {
+    if (!idKey) return undefined;
+    let cancelled = false;
+    getUsers(idKey.split(',')).then((res) => {
+      if (cancelled || !res || !res.ok) return;
+      const users = Array.isArray(res.result) ? res.result : res.result && res.result.users;
+      setNames((prev) => mergeUsers(prev, users));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [idKey]);
 
   /** Opens the Jira issue in the Jira UI (the page itself is not Jira). */
   async function openIssue() {
@@ -104,23 +185,28 @@ export default function RoundDetailView({ issueKey, navigate }) {
   const roles = state && Array.isArray(state.viewerRoles) ? state.viewerRoles : [];
   const isJudge = Boolean(round && round.mode === 'JUDGE');
 
+  // Tags for the story banner: status, the viewer's roles, and sandbox.
+  const tags = [];
+  if (roundStatus) tags.push({ text: statusLabel(roundStatus), tone: 'blue' });
+  if (state && state.isPm === true) tags.push({ text: 'Product manager', tone: 'ai' });
+  roles.forEach((role) => tags.push({ text: roleLabel(role), tone: 'grey' }));
+  if (isJudge) tags.push({ text: 'Sandbox', tone: 'amber' });
+
+  const crumbs = [{ label: 'Rounds', onClick: () => navigate('rounds') }, { label: issueKey }];
+
+  // The side column only exists once a round exists (the START screen has none).
+  const hasRound = Boolean(round) && status === 'data';
+  // buildParticipants reads only role, done, isYou, simulated and account IDs.
+  const participants = buildParticipants(players, names, roundStatus);
+
   return (
     <section className="sy-round">
       <header className="sy-round__header">
+        <Crumbs items={crumbs} />
         <div className="sy-round__title-row">
-          <div className="sy-round__title-group">
-            <h1 className="sy-round__title">{issueKey}</h1>
-            {roundStatus ? <Chip tone="brand">{statusLabel(roundStatus)}</Chip> : null}
-            {state && state.isPm === true ? <Chip tone="discovery">Product manager</Chip> : null}
-            {roles.length > 0 ? (
-              <span className="sy-round__roles">
-                {roles.map((role) => (
-                  <Chip key={role} tone="neutral">
-                    {roleLabel(role)}
-                  </Chip>
-                ))}
-              </span>
-            ) : null}
+          <h1 className="sy-sr-only">{`${issueKey} round`}</h1>
+          <div className="sy-round__banner">
+            <StoryBanner issueKey={issueKey} summary={round && round.summary ? round.summary : undefined} tags={tags} />
           </div>
           <div className="sy-round__actions">
             <Button variant="secondary" size="sm" onClick={openIssue}>
@@ -131,7 +217,13 @@ export default function RoundDetailView({ issueKey, navigate }) {
             </Button>
           </div>
         </div>
-        {round ? <StatusStepper status={roundStatus} /> : null}
+        {hasRound ? (
+          <PhaseStepper
+            current={stepFor(roundStatus)}
+            doneThrough={roundStatus === 'DONE' ? 4 : undefined}
+            currentLabel={roundStatus === 'DONE' ? undefined : stepLabelFor(roundStatus, screen)}
+          />
+        ) : null}
       </header>
 
       {isJudge ? (
@@ -142,22 +234,99 @@ export default function RoundDetailView({ issueKey, navigate }) {
       {openError ? (
         <Banner tone="warning">Could not open the issue in Jira. Open {issueKey} from Jira directly.</Banner>
       ) : null}
-      {refreshError ? (
-        <ErrorPanel error={refreshError} onRetry={refresh} />
+      {refreshError ? <ErrorPanel error={refreshError} onRetry={refresh} /> : null}
+
+      {status === 'loading' ? (
+        <div className="sy-round__center">
+          <Spinner label="Loading round" />
+        </div>
       ) : null}
 
-      <div className="sy-round__body">
-        {status === 'loading' ? (
-          <div className="sy-round__center">
-            <Spinner label="Loading round" />
-          </div>
-        ) : null}
+      {status === 'error' ? <ErrorPanel error={error} onRetry={retry} /> : null}
 
-        {status === 'error' ? <ErrorPanel error={error} onRetry={retry} /> : null}
-
-        {status === 'data' ? renderScreen(screen, { state, reload, issueKey, navigate }) : null}
-      </div>
+      {status === 'data' ? (
+        <div className={hasRound ? 'sy-layout' : 'sy-round__body'}>
+          <div className="sy-round__body">{renderScreen(screen, { state, reload, issueKey, navigate })}</div>
+          {hasRound ? (
+            <aside className="sy-round__side" aria-label="Round details">
+              {renderSide({ round, participants, screen, state })}
+            </aside>
+          ) : null}
+        </div>
+      ) : null}
     </section>
+  );
+}
+
+/**
+ * Side column content (310 px, task 13.10).
+ *
+ * EXTENSION POINT for task 13.13 (Reveal restyle): `renderRevealSide` below
+ * returns the extra cards for the Reveal screen ("Alignment score", AI agent
+ * card), or null on other screens. Those cards are drawn first, above the common
+ * cards. Privacy: nothing in this column may show answer text before the round
+ * is REVEALED. Participants carry only name, role, and a status tag.
+ */
+function renderSide({ round, participants, screen, state }) {
+  const lines = riskLines(round.risk);
+  // The privacy card is only true before the reveal.
+  const beforeReveal = ['DRAFT', 'OPEN', 'CLOSED'].includes(round.status);
+  return (
+    <>
+      {renderRevealSide({ screen, state })}
+      {lines.length > 0 ? (
+        <SideCard title="Why this needs a round" tone="info">
+          <ul className="sy-round__why">
+            {lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </SideCard>
+      ) : null}
+      <SideCard title="Participants">
+        <ParticipantList participants={participants} />
+      </SideCard>
+      {beforeReveal ? (
+        <SideCard title="Private until everyone answers">
+          <p className="sy-round__private">
+            Answers stay hidden until every player has answered or the round closes. Nobody sees another
+            person&apos;s answer before then.
+          </p>
+        </SideCard>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Side cards for the Reveal phase (task 13.13): "Alignment score" and, only
+ * when a player has role AI, an AI agent card. Answer text is never used here.
+ * `state.reveal` only exists once the server has revealed the round.
+ */
+function renderRevealSide({ screen, state }) {
+  if (screen !== 'REVEAL' || !state || !state.reveal) return null;
+  const questions = Array.isArray(state.reveal.questions) ? state.reveal.questions : [];
+  const { agreed, total } = alignmentScore(questions);
+  const players = Array.isArray(state.players) ? state.players : [];
+  const aiPlayers = players.filter((p) => p && p.role === 'AI');
+  return (
+    <>
+      {total > 0 ? (
+        <SideCard title="Alignment score">
+          <p className="sy-round__score">{`${agreed} of ${total}`}</p>
+          <p className="sy-round__private">questions the team agreed on.</p>
+        </SideCard>
+      ) : null}
+      {aiPlayers.length > 0 ? (
+        <SideCard title="AI agent" tone="ai">
+          <ul className="sy-round__why">
+            {aiPlayers.map((p, index) => (
+              <li key={`ai-${index}`}>{`${roleLabel('AI')}: ${p.done ? 'answered' : 'did not finish'}`}</li>
+            ))}
+          </ul>
+        </SideCard>
+      ) : null}
+    </>
   );
 }
 
@@ -186,7 +355,7 @@ function renderScreen(screen, { state, reload, issueKey, navigate }) {
     case 'RESOLVE':
       return <ResolveView state={state} reload={reload} />;
     case 'AGREED':
-      return <AgreedExamplesView issueKey={issueKey} state={state} />;
+      return <AgreedExamplesView issueKey={issueKey} state={state} navigate={navigate} />;
     default:
       return (
         <Banner tone="warning" title="Unknown round state">

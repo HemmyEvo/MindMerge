@@ -101,9 +101,11 @@ export function answerAuthor(answer) {
   if (a.accountId) {
     return { kind: 'user', accountId: a.accountId, role, isYou: !!a.isYou };
   }
+  // Judge Mode sends a friendly name for simulated teammates ("Sim PM").
+  const named = a.simulated && typeof a.displayLabel === 'string' && a.displayLabel.trim();
   return {
     kind: 'text',
-    label: a.simulated ? `${role} (simulated)` : role,
+    label: named ? a.displayLabel.trim() : a.simulated ? `${role} (simulated)` : role,
     role,
     isYou: !!a.isYou,
   };

@@ -1,0 +1,106 @@
+/* StoryBanner and PhaseStepper (task 13.7). Only --sy-* tokens. */
+
+.sy-story {
+  padding: var(--sy-space-4) var(--sy-space-5);
+  margin-bottom: var(--sy-space-4);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  background: var(--sy-surface-raised);
+  box-shadow: var(--sy-shadow-card);
+}
+
+.sy-story__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-story__key {
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-semibold);
+  color: var(--sy-blue);
+}
+
+.sy-story__summary {
+  margin: var(--sy-space-2) 0 0;
+  font-size: var(--sy-text-lg);
+  font-weight: 650;
+  letter-spacing: var(--sy-tracking-heading);
+}
+
+.sy-story__body {
+  margin-top: var(--sy-space-2);
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+/* ---- Stepper ---- */
+
+.sy-phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+  margin: 0 0 var(--sy-space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.sy-phases__step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+  flex: 1 1 8rem;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-surface-raised);
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-phases__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--sy-radius-pill);
+  background: var(--sy-neutral);
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-phases__step--current {
+  border-color: var(--sy-blue);
+  background: var(--sy-blue-bg);
+  color: var(--sy-text-selected);
+  font-weight: var(--sy-weight-semibold);
+}
+
+.sy-phases__step--current .sy-phases__mark {
+  background: var(--sy-blue);
+  color: var(--sy-on-brand);
+}
+
+.sy-phases__step--done {
+  color: var(--sy-text-subtle);
+}
+
+.sy-phases__step--done .sy-phases__mark {
+  background: var(--sy-success-bg);
+  color: var(--sy-success-text);
+}
+
+@media (max-width: 720px) {
+  .sy-story {
+    padding: var(--sy-space-3) var(--sy-space-4);
+  }
+
+  .sy-phases__step {
+    flex-basis: 100%;
+  }
+}

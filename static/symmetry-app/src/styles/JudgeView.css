@@ -1,0 +1,45 @@
+/* Judge Mode static preview. Uses only --sy-* tokens from tokens.css. */
+
+.sy-judge {
+  display: grid;
+  gap: var(--sy-space-5);
+  max-width: 52rem;
+}
+
+.sy-judge__card {
+  display: grid;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-5);
+  align-content: start;
+}
+
+.sy-judge__card h2,
+.sy-judge__card h3,
+.sy-judge__card p {
+  margin: 0;
+}
+
+.sy-judge__eyebrow {
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-judge__options {
+  display: grid;
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sy-judge__score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sy-space-2);
+}
+
+.sy-judge__score-value {
+  font-size: var(--sy-text-xl, 1.5rem);
+  font-weight: 600;
+}

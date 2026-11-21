@@ -101,6 +101,11 @@ describe('answerAuthor and groupTitle', () => {
     });
   });
 
+  test('simulated teammate with a displayLabel is shown by that name', () => {
+    const a = answerAuthor({ accountId: null, role: 'PM', simulated: true, displayLabel: 'Sim PM' });
+    expect(a).toMatchObject({ kind: 'text', label: 'Sim PM' });
+  });
+
   test('simulated teammate has no account', () => {
     const a = answerAuthor({ accountId: null, role: 'QA', simulated: true });
     expect(a.kind).toBe('text');

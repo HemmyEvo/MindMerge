@@ -451,3 +451,53 @@ A full-page Symmetry app in Jira's Apps menu. It is a new `jira:globalPage` modu
 32. R-GP-25.32: THE SYSTEM SHALL add the `/rounds` route to `lib/router.js` (`parsePath`, `buildPath`, `titleFor`) with tests, and SHALL keep every existing route.
 33. R-GP-25.33: THE SYSTEM SHALL provide a static jest test that scans the new component files and fails WHEN one uses a forbidden API from R-GP-25.15.
 34. R-GP-25.34: THE SYSTEM SHALL lay out without horizontal scrolling at 360, 720, 1050, and 1440 px in the light and dark themes, checked manually by the owner.
+
+## Owner decision 10 (approved by the owner)
+
+10. **Approved change F (separate pages, Lucide icons, connected checks):** the owner approved (A) separate `/connections`, `/help`, and `/settings` pages instead of one Settings page with anchors, (B) `lucide-react` icons replacing the plain-symbol and inline-SVG icons, and (C) real Test Check, Bug Check, and Judge Mode pages, built after the `test-and-bug-check` and `judge-mode` backend specs are implemented. Decision 10 extends decision 9 and changes none of the security, privacy, or accessibility rules. The owner runs `npm --prefix static/symmetry-app install lucide-react`.
+
+### Requirement 26: Separate Connections, Help and Settings pages with Lucide icons (decision 10)
+
+**User Story:** As a user, I want Connections, Help, and Settings on their own pages with clear icons, so that I find setup steps and guidance without scrolling a long page.
+
+#### Acceptance Criteria
+
+1. R-GP-26.1: THE SYSTEM SHALL provide the route `/connections` titled "Connections" with two cards: "Rovo agent" (id `connections-rovo`, the Rovo text from the current Settings view) and "MCP tools" (id `connections-mcp`, the MCP URL from `lib/mcpInfo.js`, a copy button, the admin step, and the tool list).
+2. R-GP-26.2: THE SYSTEM SHALL provide the route `/help` titled "Help" with the round steps and the documentation links moved from the Settings view.
+3. R-GP-26.3: THE SYSTEM SHALL limit `/settings` to the card "About and privacy" (tagline, privacy rules, version) as read-only rows, and SHALL NOT show a toggle or button that does nothing.
+4. R-GP-26.4: WHEN the route is `/settings` with `section=rovo` or `section=mcp`, THE router SHALL map it to `/connections` with the section kept, AND THE Connections view SHALL scroll the card `connections-rovo` or `connections-mcp` into view and move focus to its heading.
+5. R-GP-26.5: WHEN the route is `/settings` with `section=help`, THE router SHALL map it to `/help`; WHEN `section=about`, THE router SHALL map it to `/settings`.
+6. R-GP-26.6: THE SYSTEM SHALL implement the mapping in `lib/router.js` as a pure function with jest tests covering each section value, an unknown value, and no value.
+7. R-GP-26.7: THE SYSTEM SHALL show one "Connections" item in the sidebar CONNECTIONS group, SHALL keep the main items unchanged, and SHALL show "Settings" and "Help" as separate bottom items.
+8. R-GP-26.8: WHILE a route is active, THE SYSTEM SHALL set `aria-current="page"` on exactly one matching sidebar item.
+9. R-GP-26.9: THE SYSTEM SHALL render navigation, feature-card, metric-tile, and page-head action icons with `lucide-react` named imports, each with `aria-hidden="true"` and `focusable="false"`, and SHALL keep the `aria-label` or `title` on every icon-only button.
+10. R-GP-26.10: THE SYSTEM SHALL keep the text of every Chip and Banner, so that color or an icon is never the only signal.
+11. R-GP-26.11: THE SYSTEM SHALL add `lucide-react` to `ALLOWED_PACKAGES` in `customUiCompliance.test.js` with self-tests, and SHALL keep the check that fails on any other new package.
+12. R-GP-26.12: THE SYSTEM SHALL make no network request for icons, and SHALL add no inline style, `localStorage`, or external URL in the new or changed files.
+13. R-GP-26.13: THE SYSTEM SHALL keep `lib/redesignCompliance.test.js` passing.
+14. R-GP-26.14: THE SYSTEM SHALL record in the build task the bundle size before and after adding the icons.
+
+### Requirement 27: Connected Test Check, Bug Check and Judge Mode pages (decision 10)
+
+**User Story:** As a PM, developer, QA engineer, or evaluator, I want working Test Check, Bug Check, and Judge Mode pages, so that I use the full product from the global page.
+
+#### Acceptance Criteria
+
+1. R-GP-27.1: THE SYSTEM SHALL start group 15 only after the `test-and-bug-check` and `judge-mode` specs are implemented, and SHALL read the final resolver names and payloads from them.
+2. R-GP-27.2: THE SYSTEM SHALL call the new resolvers only through `api/resolvers.js` and `api/client.js` `callResolver`, with jest tests, and SHALL list them in the resolver allow-list checked by R-GP-19.3.
+3. R-GP-27.3: THE SYSTEM SHALL set `testCheck`, `bugCheck`, and `judgeMode` in `lib/capabilities.js` to `true` only WHEN the matching resolvers exist.
+4. R-GP-27.4: WHEN a user picks a story on Test Check, THE SYSTEM SHALL show the agreed-examples status, AND IF the round status is not `DONE`, THEN THE SYSTEM SHALL show a warning.
+5. R-GP-27.5: THE Test Check form SHALL accept at most 50 tests and 4,000 characters per test, and SHALL apply the backend's validation rules before calling the resolver.
+6. R-GP-27.6: THE Test Check result SHALL list each example and test as a table row with the text tag COVERED, MISSING, CONTRADICTS, or UNMATCHED, the reason, and the matched tests.
+7. R-GP-27.7: WHILE a test check is pending, THE SYSTEM SHALL poll using `lib/pollPolicy` and SHALL stop when the result is complete or the page is hidden.
+8. R-GP-27.8: WHEN a user overrides a label, THE SYSTEM SHALL call the override resolver, AND THE server SHALL enforce the Jira edit permission; IF the server refuses, THEN THE SYSTEM SHALL show the error text.
+9. R-GP-27.9: WHEN a user picks a bug linked to a story or opens a bug by key, THE Bug Check page SHALL show the developer's private reading form.
+10. R-GP-27.10: THE Bug Check page SHALL show the verdict SAME, DIFFERENT, or UNCLEAR as a text tag with the explanation and evidence, a "Clarify with QA before starting" prompt for DIFFERENT and UNCLEAR, and an override control.
+11. R-GP-27.11: THE SYSTEM SHALL show another person's reading only WHEN the server returns it, and SHALL NOT infer, cache, or reconstruct it on the client (server-enforced blindness).
+12. R-GP-27.12: WHEN a user starts Judge Mode, THE Judge page SHALL call `startJudgeRound` and show scripted questions as quick-pick choice cards, then reveal the readings, then offer approval with the text "Would be saved to Jira Issue Property", and a Reset control.
+13. R-GP-27.13: THE Judge page SHALL use sandbox records only, SHALL never write to a real Jira issue, and SHALL show the "Sandbox" tag in the topbar through `roundMode`.
+14. R-GP-27.14: THE Judge flow SHALL need at most 10 clicks and SHALL be completable in under 60 seconds.
+15. R-GP-27.15: THE SYSTEM SHALL render all server and user text as React text, and SHALL NOT use `dangerouslySetInnerHTML`, inline styles, `localStorage`, or external URLs.
+16. R-GP-27.16: WHILE a capability flag is `true`, THE SYSTEM SHALL NOT show the "Example, not real data" preview; WHILE a flag is `false`, THE SYSTEM SHALL show the preview as the fallback.
+17. R-GP-27.17: IF a resolver call fails, THEN THE SYSTEM SHALL show the existing error panel with a retry control.
+18. R-GP-27.18: THE SYSTEM SHALL add `testCheck`, `bugCheck`, and `judgeMode` manual checks to `GLOBAL-PAGE-UI-TESTING.md`, and SHALL list every Owner-run command in a task labelled "Owner runs".

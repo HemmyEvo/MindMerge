@@ -5,6 +5,7 @@ import Card from '../components/Card';
 import Chip from '../components/Chip';
 import ErrorPanel from '../components/ErrorPanel';
 import Field from '../components/Field';
+import PageHead from '../components/PageHead';
 import Spinner from '../components/Spinner';
 import StoryPicker from '../components/StoryPicker';
 import { getAgreedExamples, getRiskPreview, startRound } from '../api/resolvers';
@@ -199,28 +200,31 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
     selectKey(draft);
   }
 
-  const Heading = embedded ? 'h2' : 'h1';
   const starting = start.status === 'starting';
   const busy = starting || start.status === 'done';
+  const introText = 'Check the story first, then ask your team the same scenario questions in private.';
 
   return (
     <section className="sy-start">
-      <header className="sy-start__hero">
-        <Heading className="sy-start__title">Start a round</Heading>
-        <p className="sy-start__intro">
-          Check the story first, then ask your team the same scenario questions in private.
-        </p>
-      </header>
+      {embedded ? (
+        // Inside the round screen the page already has an h1, so use a plain h2 here.
+        <header className="sy-start__head">
+          <h2 className="sy-start__title">Start a round</h2>
+          <p className="sy-start__intro">{introText}</p>
+        </header>
+      ) : (
+        <PageHead eyebrow="Story check" title="Start a round" subtitle={introText} />
+      )}
 
       {embedded ? null : (
         <>
           {/* Story picker (task 12.19). `selectKey` stays the only way a key gets chosen. */}
-          <section className="sy-start__picker" aria-labelledby="sy-start-picker-title">
+          <Card className="sy-start__picker" as="section" aria-labelledby="sy-start-picker-title">
             <h2 id="sy-start-picker-title" className="sy-start__picker-title">
               Pick a story
             </h2>
             <StoryPicker onSelect={(issueKey) => selectKey(issueKey)} selectedKey={key} />
-          </section>
+          </Card>
           <div className="sy-start__divider" role="separator">
             <span>or type a key</span>
           </div>

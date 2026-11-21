@@ -13,6 +13,10 @@
  *   findActiveLiveRound(issueKey)             -> round | null (LIVE only, not DONE; JUDGE never returned)
  *   listActiveRounds(mode, projectKey)        -> [{ issueKey, roundId }] (index entries only)
  *   listAllActiveRounds(mode)                 -> { entries: [{ issueKey, roundId }], truncated } (all projects, max 200 entries)
+ *   getJudgeRoundId(accountId)                -> roundId | null (Judge Mode: the viewer's sandbox round)
+ *   setJudgeRoundId(accountId, roundId)
+ *   deleteJudgeRoundId(accountId)             -> removes the viewer's Judge index key
+ *   deleteJudgeRound(roundId)                 -> deletes every key of a JUDGE round; throws for LIVE or missing rounds
  *   getPlayers(roundId)                       -> player[]
  *   savePlayers(roundId, players)             -> player[]
  *   getQuestions(roundId)                     -> question[]
@@ -26,6 +30,15 @@
  *   getDecision / saveDecision / listDecisions   same shape, id "<roundId>:<questionId>"
  *   listExamples(roundId)                     -> example[]
  *   saveExamples(roundId, examples)           -> example[] (id "<roundId>:<questionId>:<position>")
+ *   getTestCheck(checkId) / saveTestCheck(check)            -> test check | null / check (upsert by check.id)
+ *   getReportedTests(checkId) / saveReportedTests(checkId, tests) -> test[] (one record per check)
+ *   getTestCheckResult(checkId) / saveTestCheckResult(checkId, result) -> result | null / result
+ *   getLatestTestCheckId(issueKey) / setLatestTestCheckId(issueKey, checkId) -> checkId | null
+ *   addTestCheckHistory(issueKey, entry)      -> entry ({ checkId, createdAt, status }; upsert)
+ *   listTestCheckHistory(issueKey, limit)     -> entry[] newest first (limit at most 100)
+ *   getWaitingTestChecks(issueKey) / setWaitingTestChecks(issueKey, checkIds) -> checkId[]
+ *   getBugCheck(bugIssueId) / saveBugCheck(check) -> bug check | null / check (upsert by check.bugIssueId)
+ *   getBugCheckIdByKey(bugKey) / setBugCheckIdByKey(bugKey, bugIssueId) -> bugIssueId | null
  *   appendAudit(entry)                        -> entry
  *   listAudit(roundId, limit)                 -> entry[]
  *

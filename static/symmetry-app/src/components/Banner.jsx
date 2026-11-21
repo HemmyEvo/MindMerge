@@ -1,11 +1,14 @@
 import '../styles/components.css';
+// Named lucide-react imports only, so the bundler keeps just these icons.
+import { CircleCheck, CircleX, Info, TriangleAlert } from 'lucide-react';
 
-// Leading symbol per tone, so the tone is never color only (R-GP-4.10).
+// Leading icon per tone, so the tone is never color only (R-GP-4.10).
 const SYMBOLS = {
-  info: '\u2139', // ℹ
-  success: '\u2713', // ✓
-  warning: '\u26A0', // ⚠
-  error: '\u2715', // ✕
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+  error: CircleX,
+  danger: CircleX, // v4 name for the error tone
 };
 
 // Visible word for the tone, read by screen readers too.
@@ -14,13 +17,15 @@ const TONE_WORDS = {
   success: 'Success',
   warning: 'Warning',
   error: 'Error',
+  danger: 'Error',
 };
 
 /**
  * Inline message strip.
  *
  * Props:
- *  - tone: 'info' | 'success' | 'warning' | 'error' (default 'info')
+ *  - tone: 'info' | 'success' | 'warning' | 'error' | 'danger' (default 'info';
+ *    'danger' is the same look as 'error')
  *  - title: optional bold first line
  *  - children: message text
  *  - action: optional node (for example a <Button size="sm">)
@@ -31,11 +36,12 @@ const TONE_WORDS = {
  */
 export default function Banner({ tone = 'info', title, children, action, className = '' }) {
   const safeTone = Object.prototype.hasOwnProperty.call(SYMBOLS, tone) ? tone : 'info';
+  const ToneIcon = SYMBOLS[safeTone];
   const classes = ['sy-banner', `sy-banner--${safeTone}`, className].filter(Boolean).join(' ');
   return (
-    <div className={classes} role={safeTone === 'error' ? 'alert' : 'status'}>
+    <div className={classes} role={safeTone === 'error' || safeTone === 'danger' ? 'alert' : 'status'}>
       <span className="sy-banner__symbol" aria-hidden="true">
-        {SYMBOLS[safeTone]}
+        <ToneIcon size={16} aria-hidden="true" focusable="false" />
       </span>
       <div className="sy-banner__content">
         <span className="sy-sr-only">{TONE_WORDS[safeTone]}: </span>

@@ -76,7 +76,8 @@
   border-radius: var(--sy-radius-sm);
   background: var(--sy-input);
   color: var(--sy-text);
-  font-family: var(--sy-font-body);
+  /* Monospace, like the saved Given / When / Then block in the v4 prototype. */
+  font-family: var(--sy-font-mono);
   font-size: var(--sy-text-sm);
   line-height: var(--sy-leading-normal);
   resize: vertical;
@@ -133,7 +134,7 @@
 
 .sy-examples__gwt-text {
   margin: 0;
-  font-family: var(--sy-font-body);
+  font-family: var(--sy-font-mono);
   font-size: var(--sy-text-sm);
   line-height: var(--sy-leading-normal);
   color: var(--sy-text);

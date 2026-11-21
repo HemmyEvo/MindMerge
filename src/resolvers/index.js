@@ -22,7 +22,9 @@
  * enqueue jobs through `@forge/events`.
  */
 import Resolver from '@forge/resolver';
-import { roundService } from '../services/roundService';
+import { roundService, MAX_ANSWER_LENGTH } from '../services/roundService';
+import { judgeService } from '../services/judgeService';
+import { AppError, ErrorCodes } from '../lib/errors';
 import { questionService } from '../services/questionService';
 import { comparisonService } from '../services/comparisonService';
 import { resolutionService } from '../services/resolutionService';
@@ -33,17 +35,21 @@ import { storySearchService } from '../services/storySearchService';
 import { assertDevToolsEnabled, isDevToolsEnabled } from '../dev/devGate';
 import { simulatedTeammates } from '../dev/simulatedTeammates';
 import { getCallerAccountId, stripIdentityFields, toResolverError } from './identity';
+import { guarded } from './guarded';
+import { testCheckResolverDefinitions } from './testCheckResolvers';
+import { bugCheckResolverDefinitions } from './bugCheckResolvers';
 
 /**
  * Picks the mode for a call.
  *
- * Judge Mode is owned by a later spec, so for now the default is always
- * 'LIVE' and 'JUDGE' is used only when the payload explicitly asks for it.
- * Any other value (missing, typo, 'live') falls back to 'LIVE', which is the
- * safe choice because LIVE is the only mode that is tied to a real issue.
+ * Always 'LIVE'. Judge Mode now has its own resolvers, so the generic
+ * resolvers must never create or read a JUDGE round, even if a caller sends
+ * `mode: 'JUDGE'`. The services still accept JUDGE when judgeService calls
+ * them directly. The function stays so the call sites do not change.
  */
+// eslint-disable-next-line no-unused-vars
 function resolveMode(input) {
-  return input.mode === 'JUDGE' ? 'JUDGE' : 'LIVE';
+  return 'LIVE';
 }
 
 /**
@@ -57,22 +63,6 @@ function resolveIssueKey(req, input) {
     ? req.context.extension.issue.key
     : undefined;
   return fromContext || input.issueKey;
-}
-
-/**
- * Wraps a resolver body so identity is read, the payload is cleaned, and
- * errors are mapped the same way everywhere.
- */
-function guarded(run) {
-  return async (req) => {
-    try {
-      const accountId = getCallerAccountId(req);
-      const input = stripIdentityFields(req && req.payload);
-      return await run({ req, accountId, input });
-    } catch (error) {
-      return toResolverError(error);
-    }
-  };
 }
 
 /** PM starts (or re-opens the existing) round for the current issue. */
@@ -376,6 +366,80 @@ export const devAnswerAs = guardedDev(({ accountId, input, roundId }) =>
   })
 );
 
+// ---------------------------------------------------------------------------
+// Judge Mode resolvers (judge-mode task 4.1).
+//
+// Why separate resolvers: the generic ones above are pinned to LIVE rounds
+// when they look a round up by issue key. The sandbox round is found by the
+// viewer's account instead, so judgeService owns that lookup. Resolution
+// actions (startResolution, saveDecisions, approveExamples, ...) work on a
+// Judge round by roundId and need no Judge twin.
+// ---------------------------------------------------------------------------
+
+/** Most answers one submit may carry (the sandbox round has 4 questions). */
+const MAX_JUDGE_ANSWERS = 10;
+/** Upper bound for ids coming from the browser, so junk cannot be huge. */
+const MAX_JUDGE_ID_LENGTH = 200;
+
+/** Returns `value` when it is a non-empty string within the id limit, else throws. */
+function requireJudgeId(value, label) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_JUDGE_ID_LENGTH) {
+    throw new AppError(ErrorCodes.INVALID_INPUT, `${label} is required.`);
+  }
+  return value;
+}
+
+/**
+ * Cleans the browser-supplied answers (trust boundary). Only the three known
+ * fields are copied, so nothing else reaches the service. Whether a pick key
+ * exists, or exactly one of pickKey/text is set, is judged by judgeService.
+ */
+function cleanJudgeAnswers(raw) {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_JUDGE_ANSWERS) {
+    throw new AppError(ErrorCodes.INVALID_INPUT, `Send between 1 and ${MAX_JUDGE_ANSWERS} answers.`);
+  }
+  return raw.map((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new AppError(ErrorCodes.INVALID_INPUT, 'Each answer must be an object.');
+    }
+    const clean = { questionId: requireJudgeId(item.questionId, 'questionId') };
+    if (item.pickKey !== undefined && item.pickKey !== null) {
+      clean.pickKey = requireJudgeId(item.pickKey, 'pickKey');
+    }
+    if (item.text !== undefined && item.text !== null) {
+      if (typeof item.text !== 'string' || item.text.length > MAX_ANSWER_LENGTH) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, `Answer text must be a string of at most ${MAX_ANSWER_LENGTH} characters.`);
+      }
+      clean.text = item.text;
+    }
+    return clean;
+  });
+}
+
+/** Viewer starts (or re-opens) their own sandbox round. No issue is involved. */
+export const startJudgeRound = guarded(({ accountId }) =>
+  judgeService.startJudgeRound({ accountId })
+);
+
+/** Viewer loads their sandbox round. The service redacts answers until REVEALED. */
+export const getJudgeRoundState = guarded(({ accountId }) =>
+  judgeService.getJudgeRoundState({ accountId })
+);
+
+/** Viewer submits all answers (quick picks or free text) in one call. */
+export const submitJudgeAnswers = guarded(({ accountId, input }) =>
+  judgeService.submitJudgeAnswers({
+    roundId: requireJudgeId(input.roundId, 'roundId'),
+    accountId,
+    answers: cleanJudgeAnswers(input.answers),
+  })
+);
+
+/** Viewer throws away their sandbox round and starts fresh. */
+export const resetJudgeRound = guarded(({ accountId }) =>
+  judgeService.resetJudgeRound({ accountId })
+);
+
 const resolver = new Resolver();
 
 // Placeholder from the template. The current UI still calls it; it is
@@ -410,6 +474,14 @@ resolver.define('addExample', addExample);
 resolver.define('removeExample', removeExample);
 resolver.define('approveExamples', approveExamples);
 resolver.define('getAgreedExamples', getAgreedExamples);
+resolver.define('startJudgeRound', startJudgeRound);
+resolver.define('getJudgeRoundState', getJudgeRoundState);
+resolver.define('submitJudgeAnswers', submitJudgeAnswers);
+resolver.define('resetJudgeRound', resetJudgeRound);
+// Test check resolvers (test-and-bug-check task 4.3).
+Object.entries(testCheckResolverDefinitions).forEach(([name, fn]) => resolver.define(name, fn));
+// Bug check resolvers (test-and-bug-check task 5.4).
+Object.entries(bugCheckResolverDefinitions).forEach(([name, fn]) => resolver.define(name, fn));
 resolver.define('devAddSimulatedPlayers', devAddSimulatedPlayers);
 resolver.define('devSimulateAnswers', devSimulateAnswers);
 resolver.define('devAnswerAs', devAnswerAs);

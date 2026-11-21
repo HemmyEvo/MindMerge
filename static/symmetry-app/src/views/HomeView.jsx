@@ -1,107 +1,79 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Chip from '../components/Chip';
 import EmptyState from '../components/EmptyState';
 import ErrorPanel from '../components/ErrorPanel';
-import FindByKey from '../components/FindByKey';
-import RoundFilters, { EMPTY_FILTERS } from '../components/RoundFilters';
+import FeatureCard from '../components/FeatureCard';
+import Hero from '../components/Hero';
+import MetricTile from '../components/MetricTile';
+// Named lucide-react imports only (decorative icons for the cards and tiles).
+import { Activity, ClipboardCheck, Eye, FlaskConical, Gavel, Hourglass, PenLine } from 'lucide-react';
 import Spinner from '../components/Spinner';
 import { listAllMyRounds } from '../api/resolvers';
 import { useNow } from '../hooks/useNow';
 import { useResolverCall } from '../hooks/useResolverCall';
+import { computeHomeMetrics, recentRounds } from '../lib/homeMetrics';
 import { formatUpdated } from '../lib/relativeTime';
-import { chipFor, filterRounds, projectOptions, sortRounds } from '../lib/roundList';
-import { roleLabel } from '../shared/helpers';
+import { chipFor } from '../lib/roundList';
 import '../styles/HomeView.css';
 
 /** Countdown text only needs a coarse refresh (it shows minutes and seconds left). */
 const TICK_MS = 30000;
 
-/**
- * Roles to show on a card: PM first (if the viewer is the PM), then the
- * invited player roles, without repeats.
- */
-function rolesOf(round) {
-  const roles = [];
-  if (round.isPm === true) roles.push('PM');
-  if (Array.isArray(round.viewerRoles)) {
-    for (const role of round.viewerRoles) {
-      if (!roles.includes(role)) roles.push(role);
-    }
-  }
-  return roles;
-}
+/** How many rounds the "Recent rounds" list shows (R-GP-25.17). */
+const RECENT_LIMIT = 5;
 
-/** One round as a card. The issue key is the main (keyboard friendly) button. */
-function RoundCard({ round, nowMs, onOpen }) {
+/** Short text for the "How it works" card. */
+const STEPS = [
+  { name: 'Prepare', text: 'The PM picks a story and Symmetry drafts scenario questions.' },
+  { name: 'Answer', text: 'Each player answers privately. Nobody sees other answers yet.' },
+  { name: 'Reveal', text: 'Answers are grouped by expected outcome, side by side.' },
+  { name: 'Agree', text: 'The team settles differences and the PM approves examples.' },
+  { name: 'Verify', text: 'Tests and bugs are checked against the agreed examples.' },
+];
+
+/** One recent round as a row. The issue key is the keyboard friendly button. */
+function RecentRow({ round, nowMs, onOpen }) {
   const chip = chipFor(round, nowMs);
-  const roles = rolesOf(round);
   const updated = formatUpdated(round.updatedAt, nowMs);
-  const timeIsUp = chip.remainingText === 'Time is up';
-
   return (
-    <Card
-      as="li"
-      className={['sy-home-card', chip.yourTurn ? 'sy-home-card--your-turn' : ''].filter(Boolean).join(' ')}
-    >
-      <div className="sy-home-card__top">
-        <Button
-          variant="subtle"
-          className="sy-home-card__key"
-          onClick={() => onOpen(round.issueKey)}
-          aria-label={`Open round ${round.issueKey}`}
-        >
-          {round.issueKey}
-        </Button>
-        <Chip tone={chip.tone}>{chip.label}</Chip>
-      </div>
-
-      <ul className="sy-home-card__chips" aria-label="Your involvement">
-        {chip.yourTurn ? (
-          <li>
-            <Chip tone="brand" symbol={'\u2605'} className="sy-home-card__turn">
-              Your turn
-            </Chip>
-          </li>
-        ) : null}
-        {roles.map((role) => (
-          <li key={role}>
-            <Chip tone="neutral" symbol="">
-              {roleLabel(role)}
-            </Chip>
-          </li>
-        ))}
-      </ul>
-
-      {chip.remainingText ? (
-        <p className={['sy-home-card__time', timeIsUp ? 'sy-home-card__time--up' : ''].filter(Boolean).join(' ')}>
-          {chip.remainingText}
-        </p>
+    <li className="sy-home-recent__row">
+      <Button
+        variant="subtle"
+        className="sy-home-recent__key"
+        onClick={() => onOpen(round.issueKey)}
+        aria-label={`Open round ${round.issueKey}`}
+      >
+        {round.issueKey}
+      </Button>
+      <Chip tone={chip.tone}>{chip.label}</Chip>
+      {chip.yourTurn ? (
+        <Chip tone="brand" symbol={'\u2605'}>
+          Your turn
+        </Chip>
       ) : null}
-
-      {updated ? <p className="sy-home-card__updated">{updated}</p> : null}
-    </Card>
+      {updated ? <span className="sy-home-recent__updated">{updated}</span> : null}
+    </li>
   );
 }
 
 /**
- * Home / My rounds (R-GP-5.x). Lists every round the viewer is part of,
- * "Your turn" rounds first, with filters, an open-by-key box, and loading,
- * empty and error states (R-GP-4.14).
+ * Home dashboard (R-GP-25.16 to 25.18): hero with three feature cards,
+ * "Team activity" counts, the 5 most recent rounds, and a short
+ * "How it works". The full list and filters live on the Rounds page.
  *
  * @param {object} props
  * @param {(name: string, params?: object) => void} props.navigate
- * @param {string} [props.notice] message shown above the heading, e.g. for an unknown route
+ * @param {string} [props.notice] message shown above the hero, e.g. for an unknown route
  */
 export default function HomeView({ navigate, notice }) {
   const { status, data, error, run, retry } = useResolverCall(listAllMyRounds);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
-  // Refreshes countdowns and "updated x min ago" text twice a minute.
+  // Refreshes "updated x min ago" text twice a minute.
   const now = useNow(TICK_MS);
 
-  // Load on open, and again whenever the tab becomes visible (R-GP-5.10).
+  // Load on open, and again whenever the tab becomes visible.
   useEffect(() => {
     run();
     const onVisible = () => {
@@ -113,99 +85,120 @@ export default function HomeView({ navigate, notice }) {
 
   const rounds = useMemo(() => (data && Array.isArray(data.rounds) ? data.rounds : []), [data]);
   const truncated = Boolean(data && data.truncated === true);
-  const projects = useMemo(() => projectOptions(rounds), [rounds]);
-  // Filter first, then sort, so "Your turn" rounds are always on top.
-  const visible = useMemo(() => sortRounds(filterRounds(rounds, filters)), [rounds, filters]);
-  const yourTurnCount = useMemo(() => rounds.filter((r) => chipFor(r, now).yourTurn).length, [rounds, now]);
+  const metrics = useMemo(() => computeHomeMetrics(rounds), [rounds]);
+  const recent = useMemo(() => recentRounds(rounds, RECENT_LIMIT), [rounds]);
 
   const openRound = (issueKey) => navigate('round', { issueKey });
-  const startRound = () => navigate('start');
 
-  // A reload keeps the old list on screen; the spinner is for the first load.
+  // A reload keeps the old data on screen; the spinner is for the first load.
   const hasData = data !== null && data !== undefined;
   const isLoading = (status === 'idle' || status === 'loading') && !hasData;
   const showError = status === 'error';
-  const showList = hasData && !showError;
+  const showData = hasData && !showError;
+
+  // No invented numbers: "-" until real counts exist.
+  const value = (n) => (showData ? n : '-');
 
   return (
     <section>
       {notice ? <Banner tone="info" className="sy-home__banner">{notice}</Banner> : null}
 
-      <header className="sy-home__hero">
-        <h1 className="sy-home__hero-title">My rounds</h1>
-        <p className="sy-home__intro">
-          Build the right thing, the right way. Answer scenario questions privately, then see where your team
-          really agrees.
-        </p>
-        {showList && rounds.length > 0 ? (
-          <p className="sy-home__summary">
-            <Chip tone="info" symbol="">
-              {rounds.length === 1 ? '1 round' : `${rounds.length} rounds`}
-            </Chip>
-            {yourTurnCount > 0 ? (
-              <Chip tone="brand" symbol={'\u2605'} className="sy-home-card__turn">
-                {yourTurnCount === 1 ? '1 needs your answer' : `${yourTurnCount} need your answer`}
-              </Chip>
-            ) : null}
-          </p>
-        ) : null}
-      </header>
+      <Hero title="Symmetry for Jira" lead="Align intent. Verify execution.">
+        <FeatureCard
+          icon={ClipboardCheck}
+          title="Story Check"
+          text="Start a blind round to find hidden disagreements before building."
+          onOpen={() => navigate('start')}
+        />
+        <FeatureCard
+          icon={FlaskConical}
+          title="Test Check"
+          text="Match reported tests against the agreed examples."
+          onOpen={() => navigate('testCheck')}
+        />
+        <FeatureCard
+          icon={Gavel}
+          title="Judge Mode"
+          text="Try a full round in under a minute. Nothing touches real issues."
+          onOpen={() => navigate('judge')}
+        />
+      </Hero>
 
-      {isLoading ? (
-        <div className="sy-home__loading">
-          <Spinner label="Loading your rounds" />
+      <section className="sy-home__section" aria-labelledby="sy-home-activity-title">
+        <h2 id="sy-home-activity-title" className="sy-home__section-title">
+          Team activity
+        </h2>
+        <div className="sy-home__metrics">
+          <MetricTile icon={Activity} label="In progress" value={value(metrics.inProgress)} />
+          <MetricTile icon={PenLine} label="Needs my answer" value={value(metrics.needsMyAnswer)} />
+          <MetricTile icon={Eye} label="Ready to review" value={value(metrics.readyToReview)} />
+          <MetricTile icon={Hourglass} label="Preparing" value={value(metrics.preparing)} />
         </div>
-      ) : null}
+      </section>
 
-      {showError ? <ErrorPanel error={error} onRetry={retry} /> : null}
-
-      {showList && truncated ? (
-        <Banner tone="warning" title="This list may be incomplete" className="sy-home__banner">
-          Some rounds may be missing. Use the issue key box below to open a round directly.
+      {showData && truncated ? (
+        <Banner tone="warning" title="This data may be incomplete" className="sy-home__banner">
+          Some rounds may be missing, so the counts and list can be low. Open the Rounds page to find a round by
+          its issue key.
         </Banner>
       ) : null}
 
-      {showList && rounds.length === 0 ? (
-        <EmptyState
-          title="No rounds yet"
-          symbol={'\u25C7'}
-          action={
-            <Button variant="primary" onClick={startRound}>
-              Start a round
-            </Button>
-          }
-        >
-          Rounds you start, or are invited to, appear here.
-        </EmptyState>
-      ) : null}
+      <section className="sy-home__section" aria-labelledby="sy-home-recent-title">
+        <div className="sy-home__section-head">
+          <h2 id="sy-home-recent-title" className="sy-home__section-title">
+            Recent rounds
+          </h2>
+          <Button variant="subtle" onClick={() => navigate('rounds')}>
+            View all rounds
+          </Button>
+        </div>
 
-      {showList && rounds.length > 0 ? (
-        <>
-          <RoundFilters filters={filters} projects={projects} onChange={setFilters} />
-          {visible.length > 0 ? (
-            <ul className="sy-home__grid" aria-label="Your rounds">
-              {visible.map((round) => (
-                <RoundCard key={round.issueKey} round={round} nowMs={now} onOpen={openRound} />
+        {isLoading ? (
+          <div className="sy-home__loading">
+            <Spinner label="Loading your rounds" />
+          </div>
+        ) : null}
+
+        {showError ? <ErrorPanel error={error} onRetry={retry} /> : null}
+
+        {showData && rounds.length === 0 ? (
+          <EmptyState
+            title="No rounds yet"
+            symbol={'\u25C7'}
+            action={
+              <Button variant="primary" onClick={() => navigate('start')}>
+                Start a round
+              </Button>
+            }
+          >
+            Rounds you start, or are invited to, appear here.
+          </EmptyState>
+        ) : null}
+
+        {showData && recent.length > 0 ? (
+          <Card as="div" className="sy-home-recent">
+            <ul className="sy-home-recent__list" aria-label="Recent rounds">
+              {recent.map((round) => (
+                <RecentRow key={round.issueKey} round={round} nowMs={now} onOpen={openRound} />
               ))}
             </ul>
-          ) : (
-            <div className="sy-home__no-match">
-              <p>No rounds match these filters.</p>
-              <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
-                Clear filters
-              </Button>
-            </div>
-          )}
-        </>
-      ) : null}
-
-      <section className="sy-home__find" aria-labelledby="sy-home-find-title">
-        <h2 id="sy-home-find-title" className="sy-home__find-title">
-          Open a round by issue key
-        </h2>
-        <p className="sy-home__find-text">Use this to reach a finished round or one that is not in the list.</p>
-        <FindByKey onOpen={openRound} label="Issue key" />
+          </Card>
+        ) : null}
       </section>
+
+      <Card as="section" className="sy-home__how" aria-labelledby="sy-home-how-title">
+        <h2 id="sy-home-how-title" className="sy-home__section-title">
+          How it works
+        </h2>
+        <ol className="sy-home__steps">
+          {STEPS.map((step) => (
+            <li key={step.name} className="sy-home__step">
+              <strong className="sy-home__step-name">{step.name}</strong>
+              <span className="sy-home__step-text">{step.text}</span>
+            </li>
+          ))}
+        </ol>
+      </Card>
     </section>
   );
 }

@@ -6,8 +6,25 @@
   gap: var(--sy-space-4);
   padding: var(--sy-space-5);
   border: 1px solid var(--sy-border);
-  border-radius: var(--sy-radius-lg);
+  border-radius: var(--sy-radius-card);
   background: var(--sy-surface-raised);
+  box-shadow: var(--sy-shadow-card);
+}
+
+.sy-approve select {
+  width: 100%;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-approve select:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 1px;
 }
 
 .sy-approve__title {

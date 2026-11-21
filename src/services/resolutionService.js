@@ -24,12 +24,23 @@ import { MAX_GIVEN_LENGTH, MAX_WHEN_LENGTH, MAX_THEN_LENGTH, MAX_EXAMPLES } from
 import { orderExamples, toClientExample } from '../storage/exampleRecords';
 import { writeAgreedExamples, readAgreedExamples, MAX_PROPERTY_CHARS } from './jiraWriter';
 import { exampleId } from '../storage/keys';
+import { draftsFor } from '../judge/fixtures';
 
 /** Version of the JSON stored in the `symmetry.agreedExamples` issue property (R-CE-5.3). */
 export const AGREED_EXAMPLES_SCHEMA_VERSION = 1;
 
 /** Default writer: the real Jira functions. Tests inject fakes. */
 const defaultWriter = { writeAgreedExamples, readAgreedExamples };
+
+/**
+ * Default "examples approved" hook: releases test checks that were waiting for
+ * examples (test-and-bug-check, R-TB-1.6). The import is lazy so this module
+ * does not import testCheckService at load time (avoids an import cycle).
+ */
+async function defaultOnExamplesApproved({ round, issueKey, examples }) {
+  const { testCheckService } = await import('./testCheckService');
+  return testCheckService.releaseWaitingChecks({ issueKey, examples, roundId: round.id });
+}
 
 /** Generic message when a non-AppError escapes the writer (never expose raw errors). */
 const WRITE_FAILED_MESSAGE = 'Could not save the agreed examples to Jira. Please try again.';
@@ -88,7 +99,14 @@ export const DraftingState = Object.freeze({
  *   The ONLY way this service touches Jira (approveExamples). Defaults to the
  *   real jiraWriter functions; tests inject fakes.
  */
-export function createResolutionService({ repo, audit, now, enqueue = defaultEnqueue, writer = defaultWriter }) {
+export function createResolutionService({
+  repo,
+  audit,
+  now,
+  enqueue = defaultEnqueue,
+  writer = defaultWriter,
+  onExamplesApproved = defaultOnExamplesApproved,
+}) {
   /**
    * Loads a round and makes sure the caller is its PM (R-CE-4.7).
    * Rejections are audited with a reason code only.
@@ -267,16 +285,36 @@ export function createResolutionService({ repo, audit, now, enqueue = defaultEnq
     };
     await repo.saveRound(updated);
 
-    // Same pattern as regenerateQuestions: an enqueue failure is recorded on
-    // the round (the PM can save again to retry) and never thrown, so the
-    // saved decisions are not lost. Only the error message is logged.
-    try {
-      await enqueue(EXAMPLE_DRAFTING_QUEUE, { roundId: round.id, generation });
-    } catch (error) {
-      console.error(`Could not enqueue ${EXAMPLE_DRAFTING_QUEUE} for round ${round.id}: ${error.message}`);
-      updated.drafting = { state: DraftingState.ENQUEUE_FAILED };
+    if (round.mode === 'JUDGE') {
+      // Judge Mode (R-JM-4.1): no queue and no AI. The sandbox gets the static
+      // template drafts right away, saved in the same shape the worker saves.
+      const drafts = draftsFor(prepared.map((p) => p.questionId));
+      await repo.saveExamples(
+        round.id,
+        drafts.map((d) => ({
+          questionId: d.questionId,
+          position: d.position,
+          given: d.given,
+          when: d.when,
+          then: d.then,
+          origin: 'TEMPLATE',
+        }))
+      );
+      updated.drafting = { state: 'READY', origin: 'TEMPLATE', generation };
       updated.updatedAt = now();
       await repo.saveRound(updated);
+    } else {
+      // Same pattern as regenerateQuestions: an enqueue failure is recorded on
+      // the round (the PM can save again to retry) and never thrown, so the
+      // saved decisions are not lost. Only the error message is logged.
+      try {
+        await enqueue(EXAMPLE_DRAFTING_QUEUE, { roundId: round.id, generation });
+      } catch (error) {
+        console.error(`Could not enqueue ${EXAMPLE_DRAFTING_QUEUE} for round ${round.id}: ${error.message}`);
+        updated.drafting = { state: DraftingState.ENQUEUE_FAILED };
+        updated.updatedAt = now();
+        await repo.saveRound(updated);
+      }
     }
 
     // Counts only: never answer or custom text in the audit trail.
@@ -681,6 +719,26 @@ export function createResolutionService({ repo, audit, now, enqueue = defaultEnq
       idempotencyKey: 'examples-approved',
       createdAt: approvedAt,
     });
+
+    // Best effort, LIVE only: let waiting test checks start. A failure here is
+    // logged by message and never fails the approval (JUDGE data is sandbox only).
+    if (!isJudge && typeof onExamplesApproved === 'function') {
+      try {
+        await onExamplesApproved({
+          round,
+          issueKey,
+          examples: examples.map((e) => ({
+            id: e.clientId,
+            questionId: e.questionId,
+            given: e.given,
+            when: e.when,
+            then: e.then,
+          })),
+        });
+      } catch (error) {
+        console.error(`onExamplesApproved failed for round ${round.id}: ${error.message}`);
+      }
+    }
 
     return { roundId: round.id, status: RoundStatus.DONE, approvedBy: accountId, approvedAt, supersedes, sandbox: isJudge };
   }

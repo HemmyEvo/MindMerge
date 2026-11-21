@@ -1,0 +1,496 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `src/judge/sampleStory.js` and make `src/judge/sampleContext.js` reuse it": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015952714
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015990306
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795016634524
+      }
+    ],
+    "1.2 Create `src/judge/scriptedQuestions.js`": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015953245
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015990657
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795016635063
+      }
+    ],
+    "1.3 Create `src/judge/simulatedAnswers.js`": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015954025
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795016709289
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795017263947
+      }
+    ],
+    "1.4 Create `src/judge/fixtures.js`": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015954946
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795016712908
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795017264579
+      }
+    ],
+    "1.5 Test the fixtures": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015955436
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795017336636
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795018501843
+      }
+    ],
+    "2.1 Implement `judgeService.startJudgeRound`": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015955894
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795017338656
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795018503132
+      }
+    ],
+    "2.2 Test: no AI, Jira, or Confluence call on start": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015956302
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795018620849
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795022338458
+      }
+    ],
+    "2.3 Test: an existing sandbox round is returned, not duplicated": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015956975
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795022418483
+      }
+    ],
+    "2.4 Implement `judgeService.submitJudgeAnswers`": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015957272
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795018603627
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795022491127
+      }
+    ],
+    "2.5 Quick-pick path: fixture comparison and instant reveal": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015957934
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795024261868
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795025106056
+      }
+    ],
+    "2.6 Free-text path with a 15 second fallback": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015958315
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795025403116
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795026520864
+      }
+    ],
+    "2.7 Resolution inside the sandbox": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015958640
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795017339905
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795018506575
+      }
+    ],
+    "2.8 Implement `resetJudgeRound`": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015959342
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795026599913
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795027287935
+      }
+    ],
+    "3.1 Verify `assertNotJudge` is the first line of every Jira write path": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015959800
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795024120826
+      }
+    ],
+    "3.2 Verify `jiraWriter` is the only module that writes to Jira": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015960300
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795022592486
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795024191355
+      }
+    ],
+    "3.3 Test: MCP and Rovo cannot see JUDGE rounds": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015960948
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795024272696
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795025186453
+      }
+    ],
+    "3.4 Test: LIVE queries exclude JUDGE and Judge rounds are viewer-scoped": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015961266
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795024284395
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795025261705
+      }
+    ],
+    "3.5 Test: a full Judge flow makes no Jira write and no `asApp` call": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015961669
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795027366502
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028473041
+      }
+    ],
+    "3.6 Test: only `jiraWriter` can reach Jira write routes": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015962256
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795027378664
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028546829
+      }
+    ],
+    "3.7 Verify audit rows are tagged `sandbox`": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015962646
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795027392443
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028620785
+      }
+    ],
+    "3.8 Stop the generic resolvers from creating or reading JUDGE rounds": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015963051
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015991612
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795016637008
+      }
+    ],
+    "4.1 Add the Judge resolvers": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015963260
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795027404336
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028700066
+      }
+    ],
+    "4.2 \"Try Judge Mode\" entry and Judge screen routing": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015963665
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795030637536
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795031677944
+      }
+    ],
+    "4.3 Persistent sandbox banner": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015964131
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028857043
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795030253015
+      }
+    ],
+    "4.4 Answer view with quick-pick buttons and free text": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015964314
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028871714
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795030332486
+      }
+    ],
+    "4.5 \"Your reading\" next to the simulated teammates": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015964548
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028886335
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795030406122
+      }
+    ],
+    "4.6 Final view and Reset": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015964891
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028897386
+      },
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795030483468
+      }
+    ],
+    "5.1 Owner runs: automated checks, then a timed walkthrough on the dev site": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015965091
+      }
+    ],
+    "5.2 Owner runs: real issue unchanged after a Judge run": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795015965612
+      }
+    ],
+    "1. Sample data": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795018505906
+      }
+    ],
+    "2. Sandbox service": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795027288982
+      }
+    ],
+    "3. Isolation": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795028621629
+      }
+    ],
+    "4. Resolvers and UI (UI Kit issue panel)": [
+      {
+        "executionId": "38dd828f-fcc0-4e86-b593-12ee515016f3",
+        "chatSessionId": "sess_b85d8aad-af59-4efe-9b88-76b32aa69ffc",
+        "timestamp": 1795031678586
+      }
+    ]
+  }
+}

@@ -3,18 +3,20 @@ import '../styles/RevealView.css';
 import {
   OVERRIDE_OPTIONS,
   aiSaidText,
-  answerAuthor,
-  groupTitle,
   overrideControls,
   shouldShowResolve,
   summaryItems,
   verdictLabel,
 } from '../shared/helpers';
 import { answerCoverage } from '../lib/roundScreen';
-import { labelFor, mergeUsers } from '../lib/userNames';
+import { buildReadings } from '../lib/readings';
+import { mergeUsers } from '../lib/userNames';
 import { getUsers, overrideVerdict, startResolution } from '../api/resolvers';
 import Card from '../components/Card';
-import Chip from '../components/Chip';
+import InsightBanner from '../components/InsightBanner';
+import StateStrip from '../components/StateStrip';
+import Readings from '../components/Readings';
+import EvidenceBox from '../components/EvidenceBox';
 import Button from '../components/Button';
 import Banner from '../components/Banner';
 import ErrorPanel from '../components/ErrorPanel';
@@ -125,19 +127,27 @@ export default function RevealView({ state, reload, hideResolutionAction = false
 
   const showStart = !hideResolutionAction && shouldShowResolve(state);
   const players = (state && state.players) || [];
+  // The orange insight banner points at the first question the team read differently.
+  const firstDifferent = questions.find((q) => q.verdict === 'DIFFERENT');
 
   return (
     <section className="sy-reveal" aria-labelledby="sy-reveal-title">
       <header className="sy-reveal__header">
         <h2 id="sy-reveal-title">Results</h2>
-        <ul className="sy-reveal__summary" aria-label="Verdict summary">
-          {summaryItems(reveal.summary).map((item) => (
-            <li key={item.verdict}>
-              <Chip tone={verdictTone(item.verdict)}>{item.text}</Chip>
-            </li>
-          ))}
-        </ul>
+        <StateStrip
+          label="Verdict summary"
+          chips={[
+            { text: 'Answers revealed', tone: 'blue' },
+            ...summaryItems(reveal.summary).map((item) => ({ text: item.text, tone: verdictTone(item.verdict) })),
+          ]}
+        />
       </header>
+
+      {firstDifferent ? (
+        <InsightBanner title={`Question ${firstDifferent.position} was read differently`}>
+          {firstDifferent.reason || 'The team gave answers that do not match. Compare the readings below.'}
+        </InsightBanner>
+      ) : null}
 
       <ol className="sy-reveal__list">
         {questions.map((q) => {
@@ -146,6 +156,21 @@ export default function RevealView({ state, reload, hideResolutionAction = false
           const coverage = answerCoverage(q, players);
           const busy = busyId === q.questionId;
           const selectId = `sy-reveal-override-${q.questionId}`;
+          const readings = buildReadings(q.groups, names);
+          // The viewer's own answers (the server marks them with isYou).
+          const ownAnswers = [];
+          for (const group of q.groups || []) {
+            for (const answer of group.answers || []) {
+              if (answer && answer.isYou) ownAnswers.push(answer);
+            }
+          }
+          const chips = [{ text: verdictLabel(q.verdict), tone: verdictTone(q.verdict) }];
+          if (coverage.total > 0) {
+            chips.push({
+              text: `${coverage.answered} of ${coverage.total} players answered`,
+              tone: coverage.partial ? 'amber' : 'grey',
+            });
+          }
           return (
             <li key={q.questionId}>
               <Card className="sy-reveal__card">
@@ -159,53 +184,40 @@ export default function RevealView({ state, reload, hideResolutionAction = false
                   </h3>
                 </div>
 
-                <div className="sy-reveal__verdict">
-                  <Chip tone={verdictTone(q.verdict)}>{verdictLabel(q.verdict)}</Chip>
-                  {aiSaid ? (
-                    <span className="sy-reveal__note">
-                      {`${aiSaid}, overridden by ${
-                        Object.prototype.hasOwnProperty.call(names, q.overriddenBy)
-                          ? names[q.overriddenBy]
-                          : 'a team member'
-                      }`}
-                    </span>
-                  ) : null}
-                  {coverage.total > 0 ? (
-                    <Chip tone={coverage.partial ? 'warning' : 'neutral'} symbol="">
-                      {`${coverage.answered} of ${coverage.total} players answered`}
-                    </Chip>
-                  ) : null}
-                </div>
-
-                {q.reason ? <p className="sy-reveal__reason">{q.reason}</p> : null}
+                <StateStrip label={`Question ${q.position} state`} chips={chips} />
+                {aiSaid ? (
+                  <p className="sy-reveal__note">
+                    {`${aiSaid}, overridden by ${
+                      Object.prototype.hasOwnProperty.call(names, q.overriddenBy)
+                        ? names[q.overriddenBy]
+                        : 'a team member'
+                    }`}
+                  </p>
+                ) : null}
                 {q.fallback ? (
                   <Banner tone="warning">
                     The AI judge could not decide, so this question needs a human to review it.
                   </Banner>
                 ) : null}
 
-                <div className="sy-reveal__groups">
-                  {(q.groups || []).map((group, index) => (
-                    <section
-                      key={`${q.questionId}-${index}`}
-                      className="sy-reveal__group"
-                      aria-label={groupTitle(group, index)}
-                    >
-                      <h4 className="sy-reveal__outcome">{groupTitle(group, index)}</h4>
-                      <ul className="sy-reveal__answers">
-                        {(group.answers || []).map((answer, i) => {
-                          const author = answerAuthor(answer);
-                          return (
-                            <li key={`${answer.accountId || answer.role}-${i}`} className="sy-reveal__answer">
-                              <span className="sy-reveal__author">{labelFor(author, names)}</span>
-                              <p className="sy-reveal__text">{answer.text}</p>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </section>
-                  ))}
-                </div>
+                <Readings readings={readings} />
+
+                {ownAnswers.length > 0 ? (
+                  <div className="sy-reveal__own">
+                    <h4 className="sy-reveal__own-title">Your answer</h4>
+                    {ownAnswers.map((answer, i) => (
+                      <p key={`${answer.role}-${i}`} className="sy-reveal__text">
+                        {answer.text}
+                      </p>
+                    ))}
+                  </div>
+                ) : null}
+
+                {q.reason ? (
+                  <EvidenceBox title="Why the AI judge decided this">
+                    <p className="sy-reveal__reason">{q.reason}</p>
+                  </EvidenceBox>
+                ) : null}
 
                 {controls.showActuallySame || controls.showPmOverride ? (
                   <div className="sy-reveal__controls">

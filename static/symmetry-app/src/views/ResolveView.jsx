@@ -26,6 +26,7 @@ import { usePolling } from '../hooks/usePolling';
 import { nextPollDelayMs } from '../lib/pollPolicy';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
+import ChoiceCard from '../components/ChoiceCard';
 import Chip from '../components/Chip';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ErrorPanel from '../components/ErrorPanel';
@@ -52,33 +53,19 @@ function DecisionCard({ question, options, entry, disabled, invalidReason, onCha
       </legend>
 
       <ul className="sy-decision__options">
-        {options.map((option) => {
-          const selected = entry.choice === option.value;
-          const isCustom = option.value === CUSTOM_CHOICE;
-          const classes = [
-            'sy-decision__option',
-            selected ? 'sy-decision__option--selected' : '',
-            isCustom ? 'sy-decision__option--custom' : '',
-            disabled ? 'sy-decision__option--disabled' : '',
-          ]
-            .filter(Boolean)
-            .join(' ');
-          return (
-            <li key={option.value}>
-              <label className={classes}>
-                <input
-                  type="radio"
-                  className="sy-decision__radio"
-                  name={name}
-                  value={option.value}
-                  checked={selected}
-                  onChange={() => onChange({ ...entry, choice: option.value })}
-                />
-                <span className="sy-decision__option-text">{option.label}</span>
-              </label>
-            </li>
-          );
-        })}
+        {options.map((option) => (
+          <li key={option.value}>
+            {/* ChoiceCard renders a native radio inside a label, same name for the group. */}
+            <ChoiceCard
+              name={name}
+              value={option.value}
+              checked={entry.choice === option.value}
+              label={option.label}
+              disabled={disabled}
+              onChange={() => onChange({ ...entry, choice: option.value })}
+            />
+          </li>
+        ))}
       </ul>
 
       {customSelected ? (

@@ -162,3 +162,18 @@
   padding-block-start: var(--sy-space-4);
   border-block-start: 1px solid var(--sy-border-soft);
 }
+
+/* Task 13.13: viewer's own answer block. */
+.sy-reveal__own {
+  padding: var(--sy-space-3);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-sunken);
+}
+
+.sy-reveal__own-title {
+  margin: 0;
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-bold);
+}
+

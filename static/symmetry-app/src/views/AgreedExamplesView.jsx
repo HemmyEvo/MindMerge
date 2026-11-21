@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import '../styles/AgreedExamplesView.css';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
+import CodeBlock from '../components/CodeBlock';
+import { ROUTES } from '../lib/router';
 import EmptyState from '../components/EmptyState';
 import ErrorPanel from '../components/ErrorPanel';
 import Spinner from '../components/Spinner';
@@ -13,6 +15,11 @@ import { READ_ONLY_NOTE, SANDBOX_DETAIL, SANDBOX_NOTICE, buildViewModel, needsFe
 
 const COPIED = 'Examples copied as Markdown.';
 const COPY_FAILED = 'Could not copy automatically. Select the text in the box below and copy it yourself.';
+
+/** One example as three lines of code-block text. */
+function rowToText(row) {
+  return `Given ${row.given}\nWhen  ${row.when}\nThen  ${row.then}`;
+}
 
 /** Groups rows by question, keeping first-appearance order. */
 function groupByQuestion(rows) {
@@ -35,8 +42,10 @@ function groupByQuestion(rows) {
  * @param {object} props
  * @param {string} [props.issueKey]
  * @param {object} [props.state] round state from useRound
+ * @param {(name: string, params?: object) => void} [props.navigate] when given,
+ *   a "Go to Test Check" button is shown
  */
-export default function AgreedExamplesView({ issueKey, state = null }) {
+export default function AgreedExamplesView({ issueKey, state = null, navigate }) {
   const announce = useAnnounce();
   const fetchNeeded = needsFetch({ state, agreed: null });
   const key = issueKey || (state && state.round && state.round.issueKey) || '';
@@ -119,6 +128,10 @@ export default function AgreedExamplesView({ issueKey, state = null }) {
         </Button>
       </div>
 
+      <Banner tone="success" title="Agreement saved">
+        The team agreed on these examples. Tests and bug reports are checked against them.
+      </Banner>
+
       {vm.sandbox ? (
         <Banner tone="info" title={SANDBOX_NOTICE}>
           {SANDBOX_DETAIL}.
@@ -153,29 +166,22 @@ export default function AgreedExamplesView({ issueKey, state = null }) {
         {groups.map((group) => (
           <div key={group.question} className="sy-agreed__group">
             <h3 className="sy-agreed__question">{group.question}</h3>
-            <ul className="sy-agreed__cards">
-              {group.items.map((row) => (
-                <li key={row.id} className="sy-agreed__card">
-                  <dl className="sy-agreed__gwt">
-                    <div className="sy-agreed__step sy-agreed__step--given">
-                      <dt>Given</dt>
-                      <dd>{row.given}</dd>
-                    </div>
-                    <div className="sy-agreed__step sy-agreed__step--when">
-                      <dt>When</dt>
-                      <dd>{row.when}</dd>
-                    </div>
-                    <div className="sy-agreed__step sy-agreed__step--then">
-                      <dt>Then</dt>
-                      <dd>{row.then}</dd>
-                    </div>
-                  </dl>
-                </li>
-              ))}
-            </ul>
+            {/* Dark block; the text is plain React text, never HTML. */}
+            <CodeBlock
+              label={`Saved examples for: ${group.question}`}
+              text={group.items.map(rowToText).join('\n\n')}
+            />
           </div>
         ))}
       </div>
+
+      {navigate ? (
+        <p className="sy-agreed__next">
+          <Button variant="secondary" onClick={() => navigate(ROUTES.testCheck)}>
+            Go to Test Check
+          </Button>
+        </p>
+      ) : null}
 
       {!vm.sandbox ? <p className="sy-agreed__note">{READ_ONLY_NOTE}</p> : null}
     </section>

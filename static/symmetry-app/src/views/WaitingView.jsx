@@ -6,6 +6,7 @@ import Chip from '../components/Chip';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ErrorPanel from '../components/ErrorPanel';
 import ProgressBar from '../components/ProgressBar';
+import StateStrip from '../components/StateStrip';
 import { closeRound, retryComparison } from '../api/resolvers';
 import { useAnnounce } from '../hooks/useAnnounce';
 import { useNow } from '../hooks/useNow';
@@ -177,16 +178,13 @@ export default function WaitingView({ state, reload }) {
 
         <div className="sy-wait__meta">
           {round.issueKey ? <span className="sy-wait__key">{round.issueKey}</span> : null}
-          {sinceClosed ? (
-            <Chip tone="info" symbol="">
-              Closed {sinceClosed} ago
-            </Chip>
-          ) : null}
-          {remaining ? (
-            <Chip tone="neutral" symbol="">
-              {remaining}
-            </Chip>
-          ) : null}
+          <StateStrip
+            label="Waiting state"
+            chips={[
+              sinceClosed ? { text: `Closed ${sinceClosed} ago`, tone: 'blue' } : null,
+              remaining ? { text: remaining, tone: 'grey' } : null,
+            ]}
+          />
         </div>
 
         {isClosed ? null : (

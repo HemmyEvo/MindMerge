@@ -1,0 +1,166 @@
+import React, { useState } from 'react';
+import {
+  Button,
+  DynamicTable,
+  Heading,
+  Inline,
+  List,
+  ListItem,
+  Lozenge,
+  SectionMessage,
+  Select,
+  Spinner,
+  Stack,
+  Text,
+} from '@forge/react';
+import ErrorPanel from './ErrorPanel';
+import { callResolver } from '../callResolver';
+import { EXAMPLE_OVERRIDE_LABELS, labelAppearance, orderExamplesForDisplay } from '../testCheckHelpers';
+
+const HEAD = {
+  cells: [
+    { key: 'example', content: 'Example' },
+    { key: 'label', content: 'Label' },
+    { key: 'tests', content: 'Matched tests' },
+    { key: 'reason', content: 'Reason' },
+    { key: 'override', content: 'Override' },
+  ],
+};
+
+const OVERRIDE_OPTIONS = EXAMPLE_OVERRIDE_LABELS.map((label) => ({ label, value: label }));
+
+/**
+ * Shows one test check result (R-TB-3.1, R-TB-3.2).
+ *
+ * Props:
+ *   result    {object|null} The `getTestCheck` resolver result (the
+ *                           testCheckService.getResult shape), or null when no
+ *                           check exists yet (renders nothing).
+ *   onRefresh {function}    Reloads the result. Used by "Refresh" while the
+ *                           check is PENDING and after an override.
+ *
+ * The AI work runs in a background queue, so a PENDING check has no rows yet
+ * and the user refreshes by hand.
+ */
+const TestCheckResult = ({ result, onRefresh }) => {
+  const [savingId, setSavingId] = useState(null);
+  const [error, setError] = useState(null);
+
+  if (!result) return null;
+
+  const refresh = () => {
+    if (typeof onRefresh === 'function') onRefresh();
+  };
+
+  // The override is checked again on the server (edit permission), so a
+  // failure is simply shown and the table keeps the old label.
+  const override = async (exampleId, label) => {
+    setSavingId(exampleId);
+    setError(null);
+    const outcome = await callResolver('overrideTestLabel', {
+      testCheckId: result.testCheckId,
+      targetType: 'EXAMPLE',
+      targetId: exampleId,
+      label,
+    });
+    setSavingId(null);
+    if (!outcome.ok) {
+      setError(outcome.error);
+      return;
+    }
+    refresh();
+  };
+
+  if (result.status === 'WAITING_FOR_EXAMPLES') {
+    return (
+      <SectionMessage appearance="information" title="Waiting for approved examples">
+        <Text>
+          {result.warning
+            || 'Your tests are saved. They will be checked once a PM approves the examples for this story.'}
+        </Text>
+      </SectionMessage>
+    );
+  }
+
+  if (result.status === 'PENDING') {
+    return (
+      <Stack space="space.100">
+        <Heading size="small">Test check results</Heading>
+        <Spinner label="Checking your tests against the agreed examples" />
+        <Text>Symmetry is checking your tests. This usually takes a short while.</Text>
+        <Inline>
+          <Button onClick={refresh}>Refresh</Button>
+        </Inline>
+      </Stack>
+    );
+  }
+
+  if (result.status === 'FAILED') {
+    return (
+      <SectionMessage appearance="error" title="The test check did not finish">
+        <Text>Submit your tests again to retry.</Text>
+      </SectionMessage>
+    );
+  }
+
+  if (result.status !== 'COMPLETE') return null;
+
+  const examples = orderExamplesForDisplay(result.examples);
+  const unmatched = Array.isArray(result.unmatched) ? result.unmatched : [];
+
+  const rows = examples.map((e) => ({
+    key: e.exampleId,
+    cells: [
+      {
+        key: `${e.exampleId}-example`,
+        content: `Given ${e.given || ''}, when ${e.when || ''}, then ${e.then || ''}`,
+      },
+      {
+        key: `${e.exampleId}-label`,
+        content: <Lozenge appearance={labelAppearance(e.label)}>{e.label}</Lozenge>,
+      },
+      { key: `${e.exampleId}-tests`, content: (e.testIds || []).join(', ') || 'None' },
+      { key: `${e.exampleId}-reason`, content: e.reason || '' },
+      {
+        key: `${e.exampleId}-override`,
+        content: (
+          <Select
+            inputId={`override-${e.exampleId}`}
+            options={OVERRIDE_OPTIONS}
+            placeholder={e.overriddenBy ? 'Changed by a person' : 'Override'}
+            isDisabled={savingId !== null}
+            onChange={(option) => option && override(e.exampleId, option.value)}
+          />
+        ),
+      },
+    ],
+  }));
+
+  return (
+    <Stack space="space.150">
+      <Heading size="small">Test check results</Heading>
+      {result.fallback ? (
+        <SectionMessage appearance="warning" title="AI matching was unavailable">
+          <Text>
+            These results come from a simple fallback, not from AI. Review each label and override
+            it where needed.
+          </Text>
+        </SectionMessage>
+      ) : null}
+      <DynamicTable caption="Test check results per agreed example" head={HEAD} rows={rows} />
+      {error ? <ErrorPanel error={error} title="Could not change the label" /> : null}
+      {unmatched.length > 0 ? (
+        <Stack space="space.050">
+          <Heading size="xsmall">Unmatched tests</Heading>
+          <List>
+            {unmatched.map((u) => (
+              <ListItem key={u.testId}>{u.testId}</ListItem>
+            ))}
+          </List>
+        </Stack>
+      ) : null}
+    </Stack>
+  );
+};
+
+export default TestCheckResult;

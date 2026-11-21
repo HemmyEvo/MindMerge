@@ -4,7 +4,9 @@ The "right way" half of Symmetry. **Test Check** matches reported tests against 
 
 **R-ID convention:** `R-TB-<requirement>.<criterion>`.
 
-**Depends on:** `round-engine` (storage, audit, context service), `question-writer` (AI Gateway), `comparison-engine` (agreed examples issue property), `mcp-tools` (`report_tests`, `get_test_check` adapters).
+**Depends on:** `round-engine` (storage, audit, context service), `question-writer` (AI Gateway), `comparison-engine` (agreed examples issue property), `mcp-tools` (`report_tests`, `get_test_check` adapters; `mcp-tools` tasks 5.1 to 5.3 are implemented by this spec's task 2.4).
+
+**Approved by the owner (decision 10).** The specs it depends on are implemented, except `mcp-tools` tasks 5.1 to 5.3.
 
 ## Requirement 1: Test report intake
 
@@ -17,6 +19,7 @@ The "right way" half of Symmetry. **Test Check** matches reported tests against 
 5. R-TB-1.5: WHEN a report is stored, THE SYSTEM SHALL enqueue a `test-match` job through `@forge/events` and return within 2 seconds with status `PENDING`.
 6. R-TB-1.6: IF no approved examples exist, THEN THE SYSTEM SHALL store the report with status `WAITING_FOR_EXAMPLES` and SHALL enqueue matching when examples are approved.
 7. R-TB-1.7: WHEN `report_tests` is called again for the same issue, THE SYSTEM SHALL create a new test check and keep earlier checks as history.
+8. R-TB-1.8: THE SYSTEM SHALL accept at most 60,000 characters of test text in total per report, so one report fits in one storage record and one AI prompt. The MCP `tests` JSON string is allowed up to the same 60,000 characters (an explicit exception to the 4,000 character input limit in R-MCP-2.9, which still applies to each text field inside the parsed tests).
 
 ## Requirement 2: Test matching
 

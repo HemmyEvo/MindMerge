@@ -151,6 +151,16 @@ modules:
           type: string
           required: true
           description: Jira issue key of the story, such as SHOP-123
+  # Runs when any Jira issue is created. The handler keeps only Bugs and uses
+  # the event payload alone (no Jira read: triggers have no user session).
+  # No `filter` is set because the Forge docs spell the issue type field both
+  # `issuetype` and `issueType`; the handler accepts both. No new scope: the
+  # event needs only read:jira-work, which is already declared below.
+  trigger:
+    - key: bug-created-trigger
+      function: bug-created
+      events:
+        - avi:jira:created:issue
   # Queue consumers (async events). Producers call `new Queue({ key })` from
   # @forge/events; the queue name here must match that key exactly.
   consumer:
@@ -164,6 +174,14 @@ modules:
     - key: example-drafting-consumer
       queue: example-drafting
       function: example-drafting-fn
+    # Must equal TEST_MATCH_QUEUE in src/services/testCheckService.js.
+    - key: test-match-consumer
+      queue: test-match
+      function: test-match-fn
+    # The queue name must equal BUG_COMPARISON_QUEUE in src/services/bugCheckService.js.
+    - key: bug-comparison-consumer
+      queue: bug-comparison
+      function: bug-comparison-fn
   # Forge built-in LLM (@forge/llm). Only one llm module is allowed per app;
   # `claude` is currently the only supported model family.
   llm:
@@ -201,6 +219,16 @@ modules:
     # the 55s async default is enough and no timeoutSeconds is set.
     - key: example-drafting-fn
       handler: workers/exampleDraftingConsumer.handler
+    # One matching job = at most 2 LLM calls (first try + one repair retry),
+    # so the 55s async default is enough and no timeoutSeconds is set.
+    - key: test-match-fn
+      handler: workers/testMatchConsumer.handler
+    # One comparison job = at most 2 LLM calls, so the 55s async default is enough.
+    - key: bug-comparison-fn
+      handler: workers/bugComparisonConsumer.handler
+    # Bug-created trigger: stores a NEW bug check from the event payload only.
+    - key: bug-created
+      handler: triggers/bugCreatedTrigger.handler
 resources:
   - key: main
     path: src/frontend/index.jsx

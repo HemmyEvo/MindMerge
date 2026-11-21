@@ -20,6 +20,11 @@
 }
 
 /* Only style the open state; a closed <dialog> stays display:none from the UA. */
+.sy-dialog:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+}
+
 .sy-dialog[open] {
   display: flex;
   flex-direction: column;
@@ -102,7 +107,7 @@
   min-height: 2.5rem;
   padding: var(--sy-space-2) var(--sy-space-4);
   border: 0;
-  border-radius: var(--sy-radius) var(--sy-radius) 0 0;
+  border-radius: var(--sy-radius-btn) var(--sy-radius-btn) 0 0;
   color: var(--sy-text-subtle);
   background: transparent;
   font: inherit;
@@ -117,6 +122,12 @@
 }
 
 /* The selected tab gets an underline bar plus bolder text, not color alone. */
+/* Keyboard focus ring drawn inside the tab so the scrolling list cannot clip it. */
+.sy-tabs__tab:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: -2px;
+}
+
 .sy-tabs__tab[aria-selected="true"] {
   color: var(--sy-text-selected);
   font-weight: var(--sy-weight-bold);

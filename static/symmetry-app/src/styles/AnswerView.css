@@ -47,7 +47,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--sy-space-3);
-  border-inline-start: 3px solid var(--sy-brand);
+  border-radius: var(--sy-radius-card);
+  box-shadow: var(--sy-shadow-card);
 }
 
 .sy-answer__qhead {
@@ -63,10 +64,10 @@
   justify-content: center;
   inline-size: 1.75rem;
   block-size: 1.75rem;
-  border-radius: var(--sy-radius-pill);
-  background: var(--sy-selected);
-  color: var(--sy-text-selected);
-  font-family: var(--sy-font-sans);
+  border-radius: var(--sy-radius-tag);
+  background: var(--sy-tag-blue-bg);
+  color: var(--sy-tag-blue-fg);
+  font-family: var(--sy-font-mono);
   font-weight: var(--sy-weight-bold);
   font-size: var(--sy-text-sm);
 }
@@ -100,7 +101,7 @@
   min-block-size: 6rem;
   padding: var(--sy-space-2) var(--sy-space-3);
   border: 1px solid var(--sy-border-strong);
-  border-radius: var(--sy-radius-sm);
+  border-radius: var(--sy-radius-btn);
   background: var(--sy-input);
   color: var(--sy-text);
   font: inherit;

@@ -80,12 +80,12 @@ describe('issueKey and mode', () => {
     expect(roundService.getRoundState.mock.calls[0][0].issueKey).toBe('KAN-9');
   });
 
-  test('mode defaults to LIVE and only an explicit JUDGE is honoured', async () => {
+  test('mode is always LIVE; a payload JUDGE is ignored', async () => {
     roundService.getRoundState.mockResolvedValue({});
     await getRoundState({ context: baseContext, payload: { mode: 'live' } });
     await getRoundState({ context: baseContext, payload: { mode: 'JUDGE' } });
     expect(roundService.getRoundState.mock.calls[0][0].mode).toBe('LIVE');
-    expect(roundService.getRoundState.mock.calls[1][0].mode).toBe('JUDGE');
+    expect(roundService.getRoundState.mock.calls[1][0].mode).toBe('LIVE');
   });
 });
 

@@ -27,7 +27,8 @@ import {
 import '../styles/QuestionReviewView.css';
 
 // Chip tone for each question origin (the label text always comes from the helper).
-const ORIGIN_TONE = { AI: 'discovery', CHECKLIST: 'neutral', PM: 'success' };
+// v4 tones: AI-written is purple ("ai"), the standard checklist is "grey".
+const ORIGIN_TONE = { AI: 'ai', CHECKLIST: 'grey', PM: 'success' };
 
 // Matches a Jira browse path such as "/browse/PROJ-123".
 const BROWSE_PATH_RE = /^\/browse\/([A-Z][A-Z0-9_]*-\d+)$/;

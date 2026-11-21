@@ -58,6 +58,22 @@ export function createJiraClient() {
       return toResult(response);
     },
 
+    /**
+     * Asks Jira which of `permissions` (e.g. ['EDIT_ISSUES']) the CURRENT user
+     * holds on an issue. asUser() makes Jira answer for the caller, not the app.
+     * `data.permissions.<KEY>.havePermission` is true or false. Covered by
+     * `read:jira-work`.
+     */
+    async getMyPermissions(issueKey, permissions) {
+      const list = (Array.isArray(permissions) ? permissions : []).join(',');
+      const response = await api
+        .asUser()
+        .requestJira(route`/rest/api/3/mypermissions?issueKey=${issueKey}&permissions=${list}`, {
+          headers: { Accept: 'application/json' },
+        });
+      return toResult(response);
+    },
+
     /** Remote links, used to find linked Confluence pages. */
     async getRemoteLinks(issueKey) {
       const response = await api

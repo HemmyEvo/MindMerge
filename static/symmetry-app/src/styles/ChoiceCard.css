@@ -1,0 +1,63 @@
+/* ChoiceCard (task 13.7). Native radio inside a label. */
+
+.sy-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-3) var(--sy-space-4);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  background: var(--sy-surface-raised);
+  cursor: pointer;
+  transition: border-color var(--sy-transition), background var(--sy-transition);
+}
+
+.sy-choice:hover {
+  border-color: var(--sy-border-strong);
+}
+
+.sy-choice__input {
+  flex: none;
+  margin: 3px 0 0;
+  accent-color: var(--sy-blue);
+}
+
+.sy-choice__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-1);
+  min-width: 0;
+}
+
+.sy-choice__label {
+  font-weight: var(--sy-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.sy-choice__detail {
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* Selected card. Browsers without :has() skip this rule and still show the radio. */
+.sy-choice:has(:checked) {
+  border-color: var(--sy-blue);
+  background: var(--sy-blue-bg);
+}
+
+/* Visible focus ring on the card when the radio has keyboard focus. */
+.sy-choice:has(:focus-visible) {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+}
+
+.sy-choice__input:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+}
+
+.sy-choice--disabled {
+  cursor: default;
+  opacity: 0.7;
+}

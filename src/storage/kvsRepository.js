@@ -165,6 +165,58 @@ export function createKvsRepository({ kvs, WhereConditions }) {
       };
     },
 
+    // ---- Judge Mode index (one sandbox round per viewer) -------------------
+    async getJudgeRoundId(accountId) {
+      const entry = await getOr(keys.judgeRound(accountId), null);
+      return entry ? entry.roundId : null;
+    },
+
+    /** Removes the viewer's Judge index key (used by reset). */
+    async deleteJudgeRoundId(accountId) {
+      await kvs.delete(keys.judgeRound(accountId));
+    },
+
+    /**
+     * Deletes every key of one Judge sandbox round (Judge Mode reset).
+     * Refuses anything that is not a JUDGE round, so LIVE data can never be
+     * removed by this path.
+     */
+    async deleteJudgeRound(roundId) {
+      const round = await getOr(keys.round(roundId), null);
+      if (!round) throw new Error('Cannot delete: round not found.');
+      if (round.mode !== 'JUDGE') throw new Error('Cannot delete: only JUDGE rounds can be deleted.');
+
+      // Build child keys from the stored question and player lists.
+      const questions = await getOr(keys.questions(roundId), []);
+      const players = await getOr(keys.players(roundId), []);
+      const toDelete = [keys.players(roundId), keys.questions(roundId), keys.examples(roundId)];
+      for (const q of questions) {
+        toDelete.push(keys.comparison(roundId, q.id), keys.decision(roundId, q.id));
+        for (const p of players) toDelete.push(keys.answer(roundId, q.id, p.id));
+      }
+
+      // Collect audit keys first, then delete, so deleting never disturbs paging.
+      let cursor;
+      do {
+        let query = kvs
+          .query()
+          .where('key', WhereConditions.beginsWith(keys.auditPrefix(roundId)))
+          .limit(KVS_PAGE_SIZE);
+        if (cursor !== undefined) query = query.cursor(cursor);
+        const page = await query.getMany();
+        for (const item of page.results || []) toDelete.push(item.key);
+        cursor = page.nextCursor;
+      } while (cursor);
+
+      for (const key of toDelete) await kvs.delete(key);
+      // The round record goes last: if a delete fails midway, a retry can still find the round.
+      await kvs.delete(keys.round(roundId));
+    },
+
+    async setJudgeRoundId(accountId, roundId) {
+      await kvs.set(keys.judgeRound(accountId), { roundId });
+    },
+
     // ---- Players ---------------------------------------------------------
     async getPlayers(roundId) {
       return getOr(keys.players(roundId), []);
@@ -302,6 +354,101 @@ export function createKvsRepository({ kvs, WhereConditions }) {
       }));
       await kvs.set(keys.examples(roundId), stored);
       return stored;
+    },
+
+    // ---- Test checks (test-and-bug-check spec) -----------------------------
+    // Every write is an upsert on a deterministic key, so a retry overwrites.
+    async getTestCheck(checkId) {
+      return getOr(keys.testCheck(checkId), null);
+    },
+
+    async saveTestCheck(check) {
+      await kvs.set(keys.testCheck(check.id), check);
+      return check;
+    },
+
+    /** One record per check: at most 50 tests and 60,000 characters (R-TB-1.8). */
+    async getReportedTests(checkId) {
+      return getOr(keys.testCheckTests(checkId), []);
+    },
+
+    async saveReportedTests(checkId, tests) {
+      await kvs.set(keys.testCheckTests(checkId), tests);
+      return tests;
+    },
+
+    async getTestCheckResult(checkId) {
+      return getOr(keys.testCheckResult(checkId), null);
+    },
+
+    async saveTestCheckResult(checkId, result) {
+      await kvs.set(keys.testCheckResult(checkId), result);
+      return result;
+    },
+
+    async getLatestTestCheckId(issueKey) {
+      const entry = await getOr(keys.testCheckLatest(issueKey), null);
+      return entry ? entry.checkId : null;
+    },
+
+    async setLatestTestCheckId(issueKey, checkId) {
+      await kvs.set(keys.testCheckLatest(issueKey), { checkId });
+    },
+
+    /** Upsert of one history entry: { checkId, createdAt, status }. */
+    async addTestCheckHistory(issueKey, entry) {
+      await kvs.set(keys.testCheckIssue(issueKey, entry.createdAt, entry.checkId), entry);
+      return entry;
+    },
+
+    /**
+     * Lists an issue's test check history, newest first. Keys sort oldest
+     * first, so this pages through the whole prefix (cursor paging, 100 per
+     * page) and keeps the newest `limit`. Display only (eventually consistent).
+     */
+    async listTestCheckHistory(issueKey, limit = 20) {
+      const wanted = Math.min(Math.max(Number(limit) || 0, 0), KVS_PAGE_SIZE);
+      if (wanted === 0) return [];
+      const prefix = keys.testCheckIssuePrefix(issueKey);
+      const all = [];
+      let cursor;
+      do {
+        let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(KVS_PAGE_SIZE);
+        if (cursor !== undefined) query = query.cursor(cursor);
+        const page = await query.getMany();
+        for (const item of page.results || []) if (item && item.value) all.push(item.value);
+        cursor = page.nextCursor;
+      } while (cursor);
+      return all.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, wanted);
+    },
+
+    async getWaitingTestChecks(issueKey) {
+      return getOr(keys.testCheckWaiting(issueKey), []);
+    },
+
+    async setWaitingTestChecks(issueKey, checkIds) {
+      await kvs.set(keys.testCheckWaiting(issueKey), checkIds);
+      return checkIds;
+    },
+
+    // ---- Bug checks (test-and-bug-check spec) ------------------------------
+    async getBugCheck(bugIssueId) {
+      return getOr(keys.bugCheck(bugIssueId), null);
+    },
+
+    /** Upsert keyed by the bug's issue ID. */
+    async saveBugCheck(check) {
+      await kvs.set(keys.bugCheck(check.bugIssueId), check);
+      return check;
+    },
+
+    async getBugCheckIdByKey(bugKey) {
+      const entry = await getOr(keys.bugCheckByKey(bugKey), null);
+      return entry ? entry.bugIssueId : null;
+    },
+
+    async setBugCheckIdByKey(bugKey, bugIssueId) {
+      await kvs.set(keys.bugCheckByKey(bugKey), { bugIssueId });
     },
 
     // ---- Audit -----------------------------------------------------------

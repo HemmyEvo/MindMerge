@@ -215,10 +215,10 @@ describe('payload tricks grant nothing', () => {
     expect(repo.listComparisons).not.toHaveBeenCalled();
   });
 
-  test('a forged mode cannot reach a LIVE round (JUDGE lookup finds nothing)', async () => {
+  test('a forged mode is ignored: the outsider is judged against the LIVE round', async () => {
     setRepository(makeRepo({ status: 'OPEN' }));
     const res = await getRoundState({ context: pageCtx('outsider'), payload: { issueKey: 'KAN-1', mode: 'JUDGE' } });
-    expect(res.round).toBeNull();
+    expect(res).toEqual(FORBIDDEN);
     expectNoRoundSecrets(res);
   });
 

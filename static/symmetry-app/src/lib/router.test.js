@@ -1,5 +1,5 @@
 /** Tests for lib/router.js (R-GP-4.2, R-GP-4.4). */
-import { ROUTES, parsePath, buildPath, titleFor } from './router';
+import { ROUTES, parsePath, buildPath, titleFor, resolveLegacyRoute } from './router';
 
 describe('parsePath: every route', () => {
   test.each([
@@ -9,9 +9,43 @@ describe('parsePath: every route', () => {
     ['/bug-check', 'bugCheck'],
     ['/judge', 'judge'],
     ['/settings', 'settings'],
+    ['/rounds', 'rounds'],
+    ['/rounds/', 'rounds'],
   ])('%s -> %s', (path, name) => {
     expect(parsePath(path)).toEqual({ name, params: {} });
   });
+
+  test.each(['/connections', '/help'])('new route %s', (path) => {
+    expect(parsePath(path)).toEqual({ name: path.slice(1), params: {} });
+  });
+
+  test.each(['rovo', 'mcp'])('/settings?section=%s maps to connections with the section', (section) => {
+    expect(parsePath(`/settings?section=${section}`)).toEqual({ name: 'connections', params: { section } });
+    expect(parsePath(`/settings/?section=${section}`)).toEqual({ name: 'connections', params: { section } });
+    expect(parsePath(`/connections?section=${section}`)).toEqual({ name: 'connections', params: { section } });
+  });
+
+  test('/settings?section=help maps to help', () => {
+    expect(parsePath('/settings?section=help')).toEqual({ name: 'help', params: {} });
+  });
+
+  test('/settings?section=about maps to settings with no section', () => {
+    expect(parsePath('/settings?section=about')).toEqual({ name: 'settings', params: {} });
+  });
+
+  test.each(['/settings?section=bad', '/settings?section=', '/settings?section=MCP', '/settings?x=1'])(
+    '%s stays settings with no section',
+    (path) => {
+      expect(parsePath(path)).toEqual({ name: 'settings', params: {} });
+    }
+  );
+
+  test.each(['/connections?section=bad', '/connections?section=help', '/connections?section=', '/connections?x=1'])(
+    '%s drops the section on connections',
+    (path) => {
+      expect(parsePath(path)).toEqual({ name: 'connections', params: {} });
+    }
+  );
 
   test('round with a valid key', () => {
     expect(parsePath('/round/SYM-12')).toEqual({ name: 'round', params: { issueKey: 'SYM-12' } });
@@ -79,6 +113,16 @@ describe('buildPath', () => {
     expect(buildPath('bugCheck')).toBe('/bug-check');
     expect(buildPath('judge')).toBe('/judge');
     expect(buildPath('settings')).toBe('/settings');
+    expect(buildPath('rounds')).toBe('/rounds');
+    expect(buildPath('connections')).toBe('/connections');
+    expect(buildPath('connections', { section: 'mcp' })).toBe('/connections?section=mcp');
+    expect(buildPath('connections', { section: 'help' })).toBe('/connections');
+    expect(buildPath('help')).toBe('/help');
+    expect(buildPath('settings', { section: 'about' })).toBe('/settings');
+    expect(buildPath('settings', { section: 'bad' })).toBe('/settings');
+    // Legacy callers keep working through the mapping.
+    expect(buildPath('settings', { section: 'mcp' })).toBe('/connections?section=mcp');
+    expect(buildPath('settings', { section: 'help' })).toBe('/help');
   });
 
   test('bad input falls back safely', () => {
@@ -98,6 +142,11 @@ describe('buildPath', () => {
     '/bug-check',
     '/judge',
     '/settings',
+    '/rounds',
+    '/connections',
+    '/connections?section=rovo',
+    '/connections?section=mcp',
+    '/help',
   ])('round trip %s', (path) => {
     const route = parsePath(path);
     expect(buildPath(route.name, route.params)).toBe(path);
@@ -118,6 +167,10 @@ describe('titleFor', () => {
     expect(titleFor(parsePath('/bug-check'))).toBe('Bug Check');
     expect(titleFor(parsePath('/judge'))).toBe('Judge Mode');
     expect(titleFor(parsePath('/settings'))).toBe('Settings');
+    expect(titleFor(parsePath('/rounds'))).toBe('Rounds');
+    expect(titleFor(parsePath('/connections'))).toBe('Connections');
+    expect(titleFor(parsePath('/help'))).toBe('Help');
+    expect(titleFor(parsePath('/settings?section=mcp'))).toBe('Connections');
     expect(titleFor(parsePath('/zzz'))).toBe('Page not found');
   });
 
@@ -132,7 +185,28 @@ describe('ROUTES', () => {
   test('is frozen and lists every name', () => {
     expect(Object.isFrozen(ROUTES)).toBe(true);
     expect(Object.keys(ROUTES).sort()).toEqual(
-      ['bugCheck', 'home', 'judge', 'round', 'settings', 'start', 'testCheck', 'unknown']
+      ['bugCheck', 'connections', 'help', 'home', 'judge', 'round', 'rounds', 'settings', 'start', 'testCheck', 'unknown']
     );
+  });
+});
+
+describe('resolveLegacyRoute', () => {
+  test.each([
+    [{ name: 'settings', params: { section: 'rovo' } }, { name: 'connections', params: { section: 'rovo' } }],
+    [{ name: 'settings', params: { section: 'mcp' } }, { name: 'connections', params: { section: 'mcp' } }],
+    [{ name: 'settings', params: { section: 'help' } }, { name: 'help', params: {} }],
+    [{ name: 'settings', params: { section: 'about' } }, { name: 'settings', params: {} }],
+    [{ name: 'settings', params: { section: 'zzz' } }, { name: 'settings', params: {} }],
+    [{ name: 'settings', params: {} }, { name: 'settings', params: {} }],
+    [{ name: 'connections', params: { section: 'mcp' } }, { name: 'connections', params: { section: 'mcp' } }],
+    [{ name: 'connections', params: { section: 'help' } }, { name: 'connections', params: {} }],
+    [{ name: 'home', params: {} }, { name: 'home', params: {} }],
+  ])('%j -> %j', (input, expected) => {
+    expect(resolveLegacyRoute(input)).toEqual(expected);
+  });
+
+  test('never throws on odd input', () => {
+    expect(resolveLegacyRoute(null)).toEqual({ name: 'unknown', params: {} });
+    expect(resolveLegacyRoute(undefined)).toEqual({ name: 'unknown', params: {} });
   });
 });

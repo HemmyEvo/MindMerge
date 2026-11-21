@@ -1,43 +1,4 @@
-/* Home / My rounds (task 6.3). Tokens only; no external assets. */
-
-.sy-home__hero {
-  position: relative;
-  margin: 0 0 var(--sy-space-5);
-  padding: var(--sy-space-5);
-  border: 1px solid var(--sy-border-soft);
-  border-radius: var(--sy-radius-lg);
-  background: var(--sy-surface-sunken);
-  overflow: hidden;
-}
-
-/* Thin decorative stripe along the top edge of the hero. */
-.sy-home__hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: var(--sy-accent-gradient);
-}
-
-.sy-home__hero-title {
-  margin: 0 0 var(--sy-space-1);
-}
-
-.sy-home__intro {
-  margin: 0;
-  max-width: 44rem;
-  color: var(--sy-text-subtle);
-  font-size: var(--sy-text-md);
-  line-height: var(--sy-leading-normal);
-}
-
-.sy-home__summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sy-space-2);
-  margin: var(--sy-space-3) 0 0;
-}
+/* Home dashboard (task 13.8). Tokens only; no external assets. */
 
 .sy-home__banner {
   margin-bottom: var(--sy-space-4);
@@ -49,115 +10,89 @@
   padding: var(--sy-space-6) 0;
 }
 
-/* ---- Card grid ---- */
-.sy-home__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--sy-space-4);
+.sy-home__section {
   margin: 0 0 var(--sy-space-5);
-  padding: 0;
-  list-style: none;
 }
 
-.sy-home-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sy-space-3);
-  min-width: 0;
-}
-
-/* A round waiting on the viewer stands out with a brand edge. */
-.sy-home-card--your-turn {
-  border-color: var(--sy-brand);
-  box-shadow: inset 4px 0 0 var(--sy-brand), var(--sy-shadow-raised);
-}
-
-.sy-home-card__top {
+.sy-home__section-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--sy-space-2);
+  margin-bottom: var(--sy-space-3);
 }
 
-.sy-home-card__key {
-  font-family: var(--sy-font-mono);
-  font-weight: var(--sy-weight-bold);
-  font-size: var(--sy-text-md);
-  letter-spacing: 0;
+.sy-home__section-title {
+  margin: 0 0 var(--sy-space-3);
+  font-size: var(--sy-text-lg);
 }
 
-.sy-home-card__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sy-space-2);
+.sy-home__section-head .sy-home__section-title {
+  margin: 0;
+}
+
+/* ---- Team activity ---- */
+.sy-home__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sy-space-3);
+}
+
+/* ---- Recent rounds ---- */
+.sy-home-recent__list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.sy-home-card__time {
-  margin: 0;
-  font-size: var(--sy-text-sm);
-  font-weight: var(--sy-weight-medium);
-  color: var(--sy-text);
+.sy-home-recent__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+  padding: var(--sy-space-2) 0;
+  border-bottom: 1px solid var(--sy-border-soft);
 }
 
-.sy-home-card__time--up {
-  color: var(--sy-warning-text);
+.sy-home-recent__row:last-child {
+  border-bottom: 0;
 }
 
-.sy-home-card__updated {
-  margin: auto 0 0;
+.sy-home-recent__key {
+  font-family: var(--sy-font-mono);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-home-recent__updated {
+  margin-left: auto;
   font-size: var(--sy-text-xs);
   color: var(--sy-text-subtlest);
 }
 
-/* "Your turn" chip is bolder than the other chips. */
-.sy-home-card__turn {
-  font-weight: var(--sy-weight-bold);
-  border-color: var(--sy-brand);
-  background: var(--sy-selected);
-  color: var(--sy-text-selected);
+/* ---- How it works ---- */
+.sy-home__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--sy-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: sy-step;
 }
 
-.sy-home__no-match {
-  margin: 0 0 var(--sy-space-5);
-  padding: var(--sy-space-5);
-  border: 1px dashed var(--sy-border);
-  border-radius: var(--sy-radius);
-  text-align: center;
-  color: var(--sy-text-subtle);
+.sy-home__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-1);
+  counter-increment: sy-step;
 }
 
-.sy-home__find {
-  margin-top: var(--sy-space-5);
-  padding-top: var(--sy-space-4);
-  border-top: 1px solid var(--sy-border);
+.sy-home__step-name::before {
+  content: counter(sy-step) ". ";
 }
 
-.sy-home__find-title {
-  margin: 0 0 var(--sy-space-1);
-  font-size: var(--sy-text-md);
-}
-
-.sy-home__find-text {
-  margin: 0 0 var(--sy-space-3);
-  color: var(--sy-text-subtle);
+.sy-home__step-text {
   font-size: var(--sy-text-sm);
-}
-
-@media (max-width: 36rem) {
-  .sy-home__hero {
-    padding: var(--sy-space-4);
-  }
-
-  .sy-home__grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Task 12.11: softer divider above the find-by-key section. */
-.sy-home__find {
-  border-top-color: var(--sy-border-soft);
+  color: var(--sy-text-subtle);
 }

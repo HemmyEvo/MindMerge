@@ -1,0 +1,69 @@
+/* SideCard and ParticipantList (task 13.7). Only --sy-* tokens. */
+
+.sy-side {
+  padding: var(--sy-space-4);
+  margin-bottom: var(--sy-space-4);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  background: var(--sy-surface-raised);
+  box-shadow: var(--sy-shadow-card);
+}
+
+.sy-side--ai {
+  border-color: var(--sy-discovery-border);
+  background: var(--sy-ai-bg);
+}
+
+.sy-side--info {
+  border-color: var(--sy-info-border);
+  background: var(--sy-blue-bg);
+}
+
+.sy-side__title {
+  margin: 0 0 var(--sy-space-2);
+  font-size: var(--sy-text-md);
+  font-weight: var(--sy-weight-semibold);
+}
+
+.sy-side__body {
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-people__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-2);
+}
+
+.sy-people__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sy-people__name {
+  color: var(--sy-text);
+  font-weight: var(--sy-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.sy-people__role {
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-xs);
+}
+
+.sy-people__empty {
+  margin: 0;
+  color: var(--sy-text-subtlest);
+}

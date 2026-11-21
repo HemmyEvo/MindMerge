@@ -1,94 +1,179 @@
-import ComingSoon, { DisabledField } from '../components/ComingSoon';
+import { useState } from 'react';
+import '../styles/ComingSoon.css';
+import Banner from '../components/Banner';
 import Chip from '../components/Chip';
+import PageHead from '../components/PageHead';
+import Tabs from '../components/Tabs';
 import { isEnabled } from '../lib/capabilities';
 
-// Static sample data for the placeholder. Sorted as the connected screen will
-// sort it: CONTRADICTS, MISSING, COVERED, then UNMATCHED tests (R-GP-14.2).
-const SAMPLE_EXAMPLES = [
+// Shared screen for Test Check and Bug Check. Both routes render ChecksScreen;
+// only the tab selected first differs, so Bug Check stays reachable from Test
+// Check as a sibling tab. It is static: the only state is the selected tab, and
+// it calls no resolver (R-GP-25.10, R-GP-25.27). Nothing here is real data.
+
+const TEST_ROWS = [
   {
-    label: 'CONTRADICTS',
+    tag: 'CONTRADICTS',
     tone: 'danger',
-    title: 'Expired coupon is rejected at checkout',
-    detail: 'Test "Expired coupon still applies" expects the opposite of the agreed Then.',
+    test: 'Expired coupon still applies',
+    example: 'Expired coupon is rejected at checkout',
   },
   {
-    label: 'MISSING',
+    tag: 'MISSING',
     tone: 'warning',
-    title: 'Two coupons in one order: only the larger one applies',
-    detail: 'No reported test covers this example.',
+    test: 'No reported test',
+    example: 'Two coupons in one order: only the larger one applies',
   },
   {
-    label: 'COVERED',
+    tag: 'COVERED',
     tone: 'success',
-    title: 'Valid coupon lowers the total by its percentage',
-    detail: 'Matched by "Apply 10% coupon to cart".',
+    test: 'Apply 10% coupon to cart',
+    example: 'Valid coupon lowers the total by its percentage',
   },
-];
-const SAMPLE_UNMATCHED = [
-  { title: 'Checkout page loads in under 2 seconds', detail: 'Matches no agreed example.' },
+  {
+    tag: 'UNMATCHED',
+    tone: 'neutral',
+    test: 'Checkout page loads in under 2 seconds',
+    example: 'No matching agreed example',
+  },
 ];
 
-/** Test Check screen (placeholder). Takes no props and calls no resolver. */
-export default function TestCheckView() {
-  // When the backend exists, flip `testCheck` in lib/capabilities.js and render
-  // the connected component here instead of the placeholder, for example:
-  //   if (isEnabled('testCheck')) return <TestCheckConnected />;
-  // The route, heading and layout stay the same (R-GP-13.4).
-  if (isEnabled('testCheck')) return null;
+const BUG_ROWS = [
+  {
+    source: 'Developer reading',
+    text: 'The discount code field is broken: it accepts a code but the total does not change.',
+  },
+  { source: 'QA report', text: 'An expired code is accepted at checkout.' },
+  { source: 'Agreed example', text: 'An expired code is rejected at checkout with a clear message.' },
+];
+const BUG_VERDICT = {
+  tag: 'DIFFERENT',
+  tone: 'warning',
+  text: 'The developer is looking at a different problem than QA reported. Talk before work starts.',
+};
+
+// The capability "Coming soon" notice stays visible while the flag is off.
+function SoonNotice({ text }) {
+  return (
+    <Banner tone="info" title="Coming soon">
+      {text}
+    </Banner>
+  );
+}
+
+function TestCheckPanel() {
+  return (
+    <div className="sy-checks__panel">
+      <SoonNotice text="The test matching backend is not built yet, so nothing here is saved or sent." />
+      <Banner tone="warning" title="Example, not real data">
+        This table shows how reported tests will be compared with the agreed examples.
+      </Banner>
+      <div className="sy-checks__tablewrap">
+        <table className="sy-checks__table">
+          <caption className="sy-checks__caption">
+            Example: reported tests compared with agreed examples
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Result</th>
+              <th scope="col">Reported test</th>
+              <th scope="col">Agreed example</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TEST_ROWS.map((row) => (
+              <tr key={row.tag} className={`sy-checks__row sy-checks__row--${row.tone}`}>
+                <th scope="row">
+                  <Chip tone={row.tone}>{row.tag}</Chip>
+                </th>
+                <td>{row.test}</td>
+                <td>{row.example}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="sy-checks__note">
+        AI agents will report tests with the <code>report_tests</code> tool and read results with{' '}
+        <code>get_test_check</code>.
+      </p>
+    </div>
+  );
+}
+
+function BugCheckPanel() {
+  return (
+    <div className="sy-checks__panel">
+      <SoonNotice text="The bug comparison backend is not built yet, so nothing here is saved or sent." />
+      <Banner tone="warning" title="Example, not real data">
+        This comparison shows how the developer&apos;s private reading will be checked against the QA
+        report and the agreed example.
+      </Banner>
+      <div className="sy-checks__tablewrap">
+        <table className="sy-checks__table">
+          <caption className="sy-checks__caption">
+            Example: developer reading compared with the QA report and the agreed example
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Source</th>
+              <th scope="col">Reading</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BUG_ROWS.map((row) => (
+              <tr key={row.source} className="sy-checks__row sy-checks__row--neutral">
+                <th scope="row">{row.source}</th>
+                <td>{row.text}</td>
+              </tr>
+            ))}
+            <tr className={`sy-checks__row sy-checks__row--${BUG_VERDICT.tone}`}>
+              <th scope="row">
+                <Chip tone={BUG_VERDICT.tone}>{BUG_VERDICT.tag}</Chip>
+              </th>
+              <td>{BUG_VERDICT.text}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="sy-checks__note">The result is SAME, DIFFERENT, or UNCLEAR.</p>
+    </div>
+  );
+}
+
+/**
+ * Test Check / Bug Check screen.
+ * Props:
+ *  - initialTab: 'test' (default) or 'bug'. The tab selected first.
+ * When a backend exists, flip its flag in lib/capabilities.js and render the
+ * connected panel instead of the static one (R-GP-13.4).
+ */
+export function ChecksScreen({ initialTab = 'test' }) {
+  const [tab, setTab] = useState(initialTab === 'bug' ? 'bug' : 'test');
+
+  // Connected panels do not exist yet, so a flag flipped early renders an empty panel.
+  const tabs = [
+    { id: 'test', label: 'Test Check', content: isEnabled('testCheck') ? null : <TestCheckPanel /> },
+    { id: 'bug', label: 'Bug Check', content: isEnabled('bugCheck') ? null : <BugCheckPanel /> },
+  ];
 
   return (
-    <ComingSoon
-      title="Test Check"
-      summary="Symmetry will match the tests your team reports against the agreed examples of a story."
-      bullets={[
-        'Each agreed example is marked COVERED, MISSING, or CONTRADICTS.',
-        'Each reported test that matches no example is marked UNMATCHED.',
-        'You can override any label, and every label shows its evidence.',
-      ]}
-      whatItNeeds="The test matching backend. It is not built yet, so nothing here is saved or sent."
-      example={
-        <ul className="sy-soon-sample">
-          <li>
-            <h3 className="sy-soon-sample__heading">Agreed examples</h3>
-          </li>
-          {SAMPLE_EXAMPLES.map((row) => (
-            <li key={row.title} className={`sy-soon-sample__row sy-soon-sample__row--${row.tone}`}>
-              <div className="sy-soon-sample__top">
-                <Chip tone={row.tone}>{row.label}</Chip>
-                <span className="sy-soon-sample__title">{row.title}</span>
-              </div>
-              <p className="sy-soon-sample__detail">{row.detail}</p>
-            </li>
-          ))}
-          <li>
-            <h3 className="sy-soon-sample__heading">Reported tests with no matching example</h3>
-          </li>
-          {SAMPLE_UNMATCHED.map((row) => (
-            <li key={row.title} className="sy-soon-sample__row sy-soon-sample__row--neutral">
-              <div className="sy-soon-sample__top">
-                <Chip tone="neutral">UNMATCHED</Chip>
-                <span className="sy-soon-sample__title">{row.title}</span>
-              </div>
-              <p className="sy-soon-sample__detail">{row.detail}</p>
-            </li>
-          ))}
-        </ul>
-      }
-      formTitle="Report a test (not available yet)"
-      form={
-        <>
-          <DisabledField label="Name" />
-          <DisabledField label="Description" multiline />
-          <DisabledField label="Steps" multiline />
-          <DisabledField label="Expected" multiline />
-        </>
-      }
-      note={
-        <>
-          AI agents will report tests with the <code>report_tests</code> tool and read results with{' '}
-          <code>get_test_check</code>.
-        </>
-      }
-    />
+    <div className="sy-checks">
+      <PageHead
+        eyebrow="Right way"
+        title={tab === 'bug' ? 'Bug Check' : 'Test Check'}
+        subtitle={
+          tab === 'bug'
+            ? 'Compare the developer reading with the QA report and the agreed examples.'
+            : 'Match reported tests against the agreed examples of a story.'
+        }
+      />
+      <Tabs tabs={tabs} label="Test Check and Bug Check" value={tab} onChange={setTab} />
+    </div>
   );
+}
+
+/** Test Check route. Takes no props and calls no resolver. */
+export default function TestCheckView() {
+  return <ChecksScreen initialTab="test" />;
 }

@@ -10,6 +10,7 @@
  *   { type: 'string' | 'integer' | 'number' | 'boolean',
  *     required: boolean,
  *     maxLength?: number,   // strings only, default MAX_INPUT_LENGTH
+ *     allowLong?: boolean,  // strings only, lets maxLength exceed MAX_INPUT_LENGTH
  *     pattern?: RegExp,     // strings only
  *     normalize?: (v) => v } // strings only, applied after trimming
  */
@@ -44,7 +45,11 @@ function parseField(name, spec, value) {
   switch (spec.type) {
     case 'string': {
       if (typeof value !== 'string') throw invalid(`"${name}" must be text.`);
-      const limit = Math.min(spec.maxLength || MAX_INPUT_LENGTH, MAX_INPUT_LENGTH);
+      // Normal fields never exceed 4,000 characters. Only a field that opts in with
+      // `allowLong: true` (the report_tests JSON list) may use its own larger maxLength.
+      const limit = spec.allowLong
+        ? spec.maxLength || MAX_INPUT_LENGTH
+        : Math.min(spec.maxLength || MAX_INPUT_LENGTH, MAX_INPUT_LENGTH);
       let text = value.trim();
       if (text.length === 0) {
         if (spec.required) throw invalid(`"${name}" is required.`);

@@ -69,6 +69,18 @@ export const AuditAction = Object.freeze({
   EXAMPLE_REMOVED: 'EXAMPLE_REMOVED', // R-CE-4.6: PM deleted an example; detail keeps the original given/when/then
   EXAMPLES_APPROVED: 'EXAMPLES_APPROVED', // R-CE-5.2: PM approved; detail has approver, timestamp, counts, supersedes, sandbox flag
   EXAMPLES_APPROVAL_FAILED: 'EXAMPLES_APPROVAL_FAILED', // R-CE-5.5: write-back failed; detail has stage and error code only
+  JUDGE_ROUND_STARTED: 'JUDGE_ROUND_STARTED', // Judge Mode: sandbox round seeded for a viewer; detail has issueKey only
+  JUDGE_ROUND_RESET: 'JUDGE_ROUND_RESET', // Judge Mode: viewer reset their sandbox round
+  // Test check and bug check. Detail holds ids, labels, and counts only, never test or reading text.
+  TEST_CHECK_CREATED: 'TEST_CHECK_CREATED',
+  TEST_CHECK_RELEASED: 'TEST_CHECK_RELEASED', // a waiting check was released when examples were approved
+  TEST_CHECK_COMPLETED: 'TEST_CHECK_COMPLETED',
+  TEST_LABEL_OVERRIDDEN: 'TEST_LABEL_OVERRIDDEN',
+  BUG_CHECK_CREATED: 'BUG_CHECK_CREATED',
+  BUG_STORY_LINKED: 'BUG_STORY_LINKED',
+  BUG_READING_SUBMITTED: 'BUG_READING_SUBMITTED',
+  BUG_CHECK_COMPLETED: 'BUG_CHECK_COMPLETED',
+  BUG_VERDICT_OVERRIDDEN: 'BUG_VERDICT_OVERRIDDEN',
   MCP_TOOL_CALLED: 'MCP_TOOL_CALLED', // R-MCP-2.5: one entry per MCP/Rovo tool call; detail has tool, outcome, code, ms. Never input text
 });
 

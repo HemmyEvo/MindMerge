@@ -68,14 +68,19 @@ const BARREL_ALLOW_LIST = [
 ];
 
 // Packages the app may import. Anything else needs an owner decision.
-// Owner decision 7 (global-page-ui): bundled Bricolage Grotesque font, SIL OFL 1.1, served from the same origin.
-// Only this one exact specifier is allowed. Check 1 compares the whole string, so any other
+// Owner decision 9 (global-page-ui): bundled Inter and JetBrains Mono fonts, SIL OFL 1.1, served from the same origin.
+// Only these two exact specifiers are allowed. Check 1 compares the whole string, so any other
 // @fontsource package, another file in the same package, or any other CSS package still fails.
 const ALLOWED_PACKAGES = [
   'react',
   'react-dom/client',
   '@forge/bridge',
-  '@fontsource-variable/bricolage-grotesque/wght.css',
+  '@fontsource-variable/inter/wght.css',
+  '@fontsource-variable/jetbrains-mono/wght.css',
+  // Owner decision 10 (global-page-ui): lucide-react icons. ISC licence, inline SVG React
+  // components, no network access. Named imports only (see checkLucide) so the bundler can
+  // tree-shake to the icons we use. Subpaths such as 'lucide-react/dynamic' stay disallowed.
+  'lucide-react',
 ];
 // The only names the app may take from @forge/bridge.
 const ALLOWED_BRIDGE_NAMES = ['invoke', 'view', 'router'];
@@ -159,6 +164,26 @@ function checkImports(file, code) {
     } else if (!ALLOWED_PACKAGES.includes(spec)) {
       out.push(violation(file, 1, `imports a package that is not allowed: ${spec}`));
     }
+  }
+  return out;
+}
+
+// lucide-react must be imported with named imports only: import { Home } from 'lucide-react'.
+// A namespace or default import would pull in the whole icon set. Reported as check 1.
+const LUCIDE_IMPORT = /import\s+([^'"]*?)\s*from\s*['"]lucide-react['"]\s*;?/g;
+
+function checkLucide(file, code) {
+  const out = [];
+  for (const match of code.matchAll(LUCIDE_IMPORT)) {
+    const clause = match[1].trim();
+    if (!(clause.startsWith('{') && clause.endsWith('}'))) {
+      out.push(violation(file, 1, `lucide-react must use named imports only, found: import ${clause}`));
+    }
+  }
+  // Side-effect import, re-export, require, or dynamic import: forms we cannot verify.
+  const rest = code.replace(LUCIDE_IMPORT, '');
+  if (/['"]lucide-react['"]/.test(rest)) {
+    out.push(violation(file, 1, "lucide-react used in an unsupported form (use `import { ... } from 'lucide-react'`)"));
   }
   return out;
 }
@@ -286,6 +311,7 @@ function scanJs(file, source) {
   const code = stripJsComments(source);
   return [
     ...checkImports(file, code),
+    ...checkLucide(file, code),
     ...checkBridge(file, code),
     ...checkPatterns(file, code, FORBIDDEN_APIS, 3),
     ...checkPatterns(file, code, UNSAFE_DOM, 4),
@@ -443,7 +469,8 @@ describe('scanner self-test (in-memory samples)', () => {
       "import React from 'react';",
       "import { createRoot } from 'react-dom/client';",
       "import { view } from '@forge/bridge';",
-      "import '@fontsource-variable/bricolage-grotesque/wght.css';",
+      "import '@fontsource-variable/inter/wght.css';",
+      "import '@fontsource-variable/jetbrains-mono/wght.css';",
       "import './styles/base.css';",
       "import App from './App.jsx';",
       '// invoke, fetch( and localStorage in a comment are ignored',
@@ -472,16 +499,43 @@ describe('scanner self-test (in-memory samples)', () => {
       expect(checksOf(scanJs(HELPERS_FILE, bad))).toContain(1);
     });
 
-    test('allows exactly the bundled Bricolage Grotesque font CSS (owner decision 7)', () => {
-      expect(jsChecks("import '@fontsource-variable/bricolage-grotesque/wght.css';")).toEqual([]);
+    test('allows exactly the bundled Inter and JetBrains Mono font CSS (owner decision 9)', () => {
+      expect(jsChecks("import '@fontsource-variable/inter/wght.css';")).toEqual([]);
+      expect(jsChecks("import '@fontsource-variable/jetbrains-mono/wght.css';")).toEqual([]);
     });
 
-    test('rejects a different @fontsource package or font file, and other CSS packages', () => {
-      expect(jsChecks("import '@fontsource-variable/inter/wght.css';")).toContain(1);
-      expect(jsChecks("import '@fontsource/bricolage-grotesque';")).toContain(1);
-      expect(jsChecks("import '@fontsource-variable/bricolage-grotesque';")).toContain(1);
-      expect(jsChecks("import '@fontsource-variable/bricolage-grotesque/index.css';")).toContain(1);
+    test('rejects the old Bricolage font, a different @fontsource package or font file, and other CSS packages', () => {
+      expect(jsChecks("import '@fontsource-variable/bricolage-grotesque/wght.css';")).toContain(1);
+      expect(jsChecks("import '@fontsource-variable/roboto/wght.css';")).toContain(1);
+      expect(jsChecks("import '@fontsource/inter';")).toContain(1);
+      expect(jsChecks("import '@fontsource-variable/inter';")).toContain(1);
+      expect(jsChecks("import '@fontsource-variable/inter/index.css';")).toContain(1);
       expect(jsChecks("import 'normalize.css';")).toContain(1);
+    });
+
+    test('allows named lucide-react imports (owner decision 10)', () => {
+      expect(jsChecks("import { Home } from 'lucide-react';")).toEqual([]);
+      expect(jsChecks("import { Home, Check as Tick } from 'lucide-react';")).toEqual([]);
+    });
+
+    test('an unlisted package and lucide-react subpaths still fail', () => {
+      expect(jsChecks("import { Home } from 'react-icons';")).toContain(1);
+      expect(jsChecks("import { Home } from 'lucide-react/dynamic';")).toContain(1);
+      expect(jsChecks("import { Home } from 'lucide';")).toContain(1);
+    });
+
+    test('rejects namespace, default, side-effect, and require forms of lucide-react', () => {
+      expect(jsChecks("import * as Icons from 'lucide-react';")).toContain(1);
+      expect(jsChecks("import Icons from 'lucide-react';")).toContain(1);
+      expect(jsChecks("import 'lucide-react';")).toContain(1);
+      expect(jsChecks("export { Home } from 'lucide-react';")).toContain(1);
+      expect(jsChecks("const i = require('lucide-react');")).toContain(1);
+    });
+
+    test('lucide icon code in our own source is clean; xmlns URLs inside node_modules are not scanned', () => {
+      const sample = "import { Home } from 'lucide-react';\nconst x = <Home size={16} aria-hidden />;";
+      expect(jsChecks(sample)).toEqual([]);
+      expect(listSourceFiles(SRC_DIR).some((f) => f.includes('node_modules'))).toBe(false);
     });
 
     test('allows react, react-dom/client, and files inside the app', () => {

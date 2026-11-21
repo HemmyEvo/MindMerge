@@ -209,3 +209,141 @@ Check each width: 360, 768, 899, 900, 1099, 1100 and 1600 px. Below 900 px the M
 ## 8. After testing
 
 This guide does not change any task status. Tell me which items passed and I can update `.kiro/specs/global-page-ui/tasks.md`.
+
+## 9. Redesign (decision 9)
+
+Checks for the v4 prototype redesign (task 13.20). Build and deploy first (sections 2 and 3). Use a PM account with a round, plus a second account for the privacy checks. Write what you saw next to any item that fails.
+
+### Theme and fonts
+- [ ] In dark mode, the `html` element has the `data-color-mode` attribute (open DevTools > Elements). Note the value you saw: ______
+- [ ] Switch light and dark without a reload. The page follows Jira's theme
+- [ ] Text, chips, banners and borders are readable in light mode on every screen (Home, Rounds, Start, each round phase, Verify, Test Check, Bug Check, Judge Mode, Settings)
+- [ ] The same screens are readable in dark mode
+- [ ] The Inter and JetBrains Mono `.woff2` requests come from the app's own origin with status 200
+- [ ] No CSP error appears in the console for the fonts
+- [ ] Headings and body text use Inter. Code and Given / When / Then text use JetBrains Mono
+
+### Sidebar and topbar
+- [ ] The current page is highlighted in the sidebar
+- [ ] The active item has `aria-current="page"` (check in DevTools). No other item has it
+- [ ] At 1050 px the sidebar shrinks to an icon rail
+- [ ] At 720 px the icon rail is narrower and the page has one column
+- [ ] In the rail, each item shows its label on hover
+- [ ] In the rail, a screen reader still reads each item's label
+- [ ] Every sidebar item works with the keyboard and shows a visible focus ring
+- [ ] The topbar shows the label for the current page
+- [ ] The Sandbox tag shows in the topbar only on a JUDGE round
+- [ ] The Sandbox tag does not show on a normal round, Home or Settings
+
+### Home and Rounds
+- [ ] The Home metrics (counts) match the counts you get by filtering the Rounds list
+- [ ] The Home recent rounds list shows the newest rounds first
+- [ ] `/rounds` lists every round you can see
+- [ ] The `/rounds` status filter narrows the list
+- [ ] The `/rounds` role filter narrows the list
+- [ ] The `/rounds` project filter narrows the list
+- [ ] The `/rounds` text search narrows the list
+- [ ] A card on `/rounds` opens `/round/<KEY>`
+- [ ] Reload `/rounds` directly. The page opens on the Rounds list
+
+### Story Check phases
+For each phase, check the stepper, the side column, and privacy.
+- [ ] Preparing (DRAFT): the stepper marks the right step and the side column shows
+- [ ] Generating questions: the stepper and progress show
+- [ ] Question review: the stepper is right. You can edit and add a question, and invite players
+- [ ] Answer (OPEN): the stepper is right. The side column lists players with no answer text
+- [ ] Waiting: the stepper is right. The "n of m answered" count matches
+- [ ] Before `REVEALED`, no screen shows another player's answer (page, side column, network tab)
+- [ ] Reveal: the stepper is right. The side column shows the alignment score
+- [ ] Agree (resolve): the stepper is right
+- [ ] Verify (DONE): the stepper is right
+- [ ] Open the same round as a non-PM. The phase screens show and no PM control appears
+
+### Reveal and Agree
+- [ ] Reveal shows the readings labelled A, B and C, with no player names
+- [ ] The "vs" separator sits between the readings
+- [ ] Your own answer block shows only your answer
+- [ ] The evidence box shows for each verdict
+- [ ] An override of a verdict still works
+- [ ] In Agree, tab to the behavior choice. The radios work with the arrow keys and Space
+- [ ] The selected radio card is clear in light and dark mode
+- [ ] The Given / When / Then box is editable and uses the mono font
+
+### Verify and Settings
+- [ ] The Verify screen shows the agreed examples in a code block
+- [ ] "Copy as Markdown" still works
+- [ ] The "Go to Test Check" button opens the Test Check screen
+- [ ] In Settings, the sidebar link for Rovo agent scrolls to the Rovo agent section
+- [ ] The sidebar link for MCP tools scrolls to the MCP tools section
+- [ ] The sidebar link for Help scrolls to the Help section
+- [ ] `/settings?section=bad` opens Settings with no error
+- [ ] A reload of `/settings?section=mcp` opens on the MCP tools section
+
+### Placeholders
+- [ ] Test Check shows the Test Check and Bug Check tabs
+- [ ] You can reach Bug Check from the Test Check tabs
+- [ ] Test Check and Bug Check show the "Example, not real data" banner
+- [ ] Each tinted example row also carries a text tag
+- [ ] Judge Mode shows the "Example, not real data" label
+- [ ] Judge Mode has no working button
+- [ ] The three placeholder screens make no resolver call (network tab)
+
+### Widths
+Check each width in light mode and in dark mode. At each width, the page has no horizontal scroll.
+
+| Width (px) | Light | Dark |
+|---|---|---|
+| 360 | [ ] | [ ] |
+| 720 | [ ] | [ ] |
+| 1050 | [ ] | [ ] |
+| 1440 | [ ] | [ ] |
+
+Requirements: R-GP-19.5, R-GP-25.3, R-GP-25.34.
+
+## 10. Separate pages and icons (decision 10)
+
+Checks for the separate Connections, Help and Settings pages and the Lucide icons (task 14.10). Build and deploy first (sections 2 and 3). Write what you saw next to any item that fails.
+
+### Connections (`/connections`)
+- [ ] `/connections` shows the Rovo agent card
+- [ ] `/connections` shows the MCP tools card with the MCP URL, the admin step and the tool list
+- [ ] "Copy URL" works and the copy message is announced by a screen reader
+- [ ] The MCP URL holds the real app ID
+
+### Help (`/help`)
+- [ ] `/help` shows the round steps
+- [ ] The doc links show and open with the confirmation prompt
+
+### Settings (`/settings`)
+- [ ] `/settings` shows only About and privacy (tagline, privacy rules, version)
+- [ ] `/settings` has no Rovo, MCP or Help card
+- [ ] `/settings` has no toggle or button that does nothing
+
+### Old links
+- [ ] `/settings?section=rovo` lands on `/connections`, at the Rovo agent card
+- [ ] `/settings?section=mcp` lands on `/connections`, at the MCP tools card
+- [ ] `/settings?section=help` lands on `/help`
+- [ ] `/settings?section=about` lands on `/settings`
+- [ ] `/settings?section=bad` opens Settings with no error
+
+### Sidebar
+- [ ] The sidebar has one Connections item (no Rovo agent or MCP tools sub-items)
+- [ ] Settings and Help are separate items
+- [ ] Exactly one item has `aria-current="page"` on Home (check in DevTools)
+- [ ] Exactly one item has `aria-current="page"` on `/rounds`
+- [ ] Exactly one item has `aria-current="page"` on `/start`
+- [ ] Exactly one item has `aria-current="page"` on `/round/<KEY>`
+- [ ] Exactly one item has `aria-current="page"` on `/connections`
+- [ ] Exactly one item has `aria-current="page"` on `/help`
+- [ ] Exactly one item has `aria-current="page"` on `/settings`
+- [ ] In the icon rail, each item keeps its label on hover and for a screen reader
+
+### Icons
+- [ ] Lucide icons show in light mode in the sidebar, page heads, metric tiles and feature cards
+- [ ] The same icons show in dark mode
+- [ ] Icons are hidden from screen readers (`aria-hidden="true"` in DevTools, and the screen reader does not read them)
+- [ ] Chips and banners keep their text
+- [ ] Icon-only buttons keep their `aria-label` and `title`
+- [ ] No network request for icons (DevTools Network tab, filter by Img and Fetch/XHR, then reload)
+
+Requirements: R-GP-19.5, R-GP-26.1, R-GP-26.4, R-GP-26.8.

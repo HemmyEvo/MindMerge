@@ -195,8 +195,16 @@ describe('src/mcp tool files only return whitelisted fields (static check)', () 
     .filter((f) => f.endsWith('.js') && !f.endsWith('.test.js'))
     .filter((f) => /export function create\w+Tool\(/.test(fs.readFileSync(path.join(dir, f), 'utf8')));
 
-  test('the three round tool files are found', () => {
-    expect([...toolFiles].sort()).toEqual(['getAgreedExamples.js', 'getOpenQuestions.js', 'submitAnswer.js']);
+  // The test check tools (test-and-bug-check task 2.4) hold no answers, but they
+  // are held to the same static rules so nothing raw can slip out later.
+  test('the round and test check tool files are found', () => {
+    expect([...toolFiles].sort()).toEqual([
+      'getAgreedExamples.js',
+      'getOpenQuestions.js',
+      'getTestCheck.js',
+      'reportTests.js',
+      'submitAnswer.js',
+    ]);
   });
 
   test.each(toolFiles)('%s never spreads or returns raw round state, answers or players', (file) => {

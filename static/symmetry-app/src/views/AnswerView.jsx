@@ -21,6 +21,8 @@ import Field from '../components/Field';
 import Button from '../components/Button';
 import Chip from '../components/Chip';
 import Banner from '../components/Banner';
+import ProgressBar from '../components/ProgressBar';
+import StateStrip from '../components/StateStrip';
 import ErrorPanel from '../components/ErrorPanel';
 import ConfirmDialog from '../components/ConfirmDialog';
 
@@ -184,10 +186,23 @@ export default function AnswerView({ state, reload }) {
           </p>
         </div>
         <div className="sy-answer__meta">
-          {remaining ? <Chip tone={timeIsUp ? 'danger' : 'info'}>{remaining}</Chip> : null}
-          <Chip tone="neutral" symbol="">{`${filled} of ${questions.length} answered`}</Chip>
+          <StateStrip
+            label="Answer state"
+            chips={[
+              remaining ? { text: remaining, tone: timeIsUp ? 'red' : 'blue' } : null,
+              { text: `${filled} of ${questions.length} answered`, tone: 'grey' },
+            ]}
+          />
         </div>
       </header>
+
+      <ProgressBar
+        value={filled}
+        max={Math.max(questions.length, 1)}
+        label="Questions answered"
+        showCount={false}
+        className="sy-answer__progress"
+      />
 
       {timeIsUp ? (
         <Banner tone="warning" title="Time is up">

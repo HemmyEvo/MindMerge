@@ -776,3 +776,57 @@ Typography variables: `--sy-font-sans` (Inter Variable + system stack), `--sy-fo
 4. Whether `getRoundState` returns an issue summary and risk context (task 13.10 reads it).
 5. `:has()` support in the Jira-supported browsers (fallback: native radios stay visible and focusable).
 6. Build size grows by two variable fonts; the Owner-run check in task 13.21 compares file count and size against the quotas under "Verified Forge facts".
+
+## Separate pages, Lucide icons, and connected checks (decision 10)
+
+### Routes and router mapping
+
+| Path | Title | Notes |
+|---|---|---|
+| `/connections` | Connections | cards `connections-rovo`, `connections-mcp`; optional `section` param |
+| `/help` | Help | round steps and doc links |
+| `/settings` | Settings | About and privacy only |
+
+`lib/router.js` gets a pure `resolveLegacyRoute(route)`. It maps `/settings?section=rovo` and `mcp` to `/connections?section=…`, `help` to `/help`, `about` to `/settings`, and leaves unknown or missing values on `/settings`. `parsePath` calls it, so old links work with no effect or flash. `parsePath`, `buildPath`, and `titleFor` learn the two new routes. Tests cover each section, an unknown value, and no value.
+
+### AppShell navigation
+
+Main items stay. The CONNECTIONS group shows one "Connections" item (`/connections`). Reason: two items pointing at one route would both be active and break the one-`aria-current` rule, and the page already shows both cards. The bottom has "Settings" (`/settings`) and "Help" (`/help`), each active only on its own route. The sidebar highlights by route name, not by `section`.
+
+### Lucide usage and allow-list
+
+- Owner installs `lucide-react`. It is ISC-licensed, its icons are inline SVG React components bundled by Vite, and it makes no network request.
+- **Risk:** the app uses React `^19.3.1`. The agent must read the installed `lucide-react` `peerDependencies` after install and report whether React 19 is accepted. If not, stop and ask the owner.
+- Named imports only (`import { House } from 'lucide-react'`), so Vite tree-shakes. A small `components/Icon.jsx` wrapper may set `aria-hidden="true"`, `focusable="false"`, `size`, and `strokeWidth`; icon-only buttons keep `aria-label` and `title`.
+- Used in: sidebar items, `FeatureCard`, `MetricTile`, `PageHead` actions. `Chip` and `Banner` icons are optional and their text stays.
+- `ALLOWED_PACKAGES` in `customUiCompliance.test.js` gets `lucide-react`, with self-tests (allowed passes, an unlisted package still fails). Lucide's internal `xmlns` lives in `node_modules`, not in our source, so `redesignCompliance.test.js` still passes.
+- The build task compares `build/assets` size before and after.
+
+### Page layouts
+
+- **Connections:** `PageHead`, then two `Card`s. Rovo agent: current text. MCP tools: MCP URL in a mono row, copy button (`aria-live` toast), admin step, tool list. With `section`, scroll the card into view and focus its heading on mount.
+- **Help:** `PageHead`, round steps as a numbered list, doc links through `router.open`.
+- **Settings:** one "About and privacy" card with read-only rows.
+- **Test Check:** `StoryPicker`, agreed-examples status (warning unless `DONE`), report form (max 50 tests, 4,000 chars, same rules as the backend), result table with text tags and a per-row override select.
+- **Bug Check:** pick a bug linked to a story, or open by key; reading form; verdict card with tag, explanation, evidence, clarify prompt, and override.
+- **Judge Mode:** Start demo, scripted questions as `ChoiceCard`s, reveal, approve (label "Would be saved to Jira Issue Property"), Reset. Target at most 10 clicks and under 60 s.
+
+### Data flow per page
+
+Components call `api/resolvers.js` functions, which call `api/client.js` `callResolver`. Resolver names come from the backend specs (`overrideTestLabel`, `submitReading`, bug `getView`, bug override, `startJudgeRound`, `submitJudgeAnswers`, `approveJudgeExamples`, `resetJudgeRound`, plus the test-report and get-test-check resolvers). The agent reads the final names and payloads from `.kiro/specs/test-and-bug-check/` and `.kiro/specs/judge-mode/` before writing code. The capability flags are flipped once the pages work, and each view renders `isEnabled(flag) ? <Connected/> : <Preview/>`.
+
+### Polling
+
+Pending test checks and bug comparisons use `lib/pollPolicy` (interval, back-off, stop on hidden tab, stop on terminal status). A request counter drops stale responses.
+
+### Privacy and safety
+
+The server decides what is visible. The UI shows a bug reading, answer, or Judge reading only when the resolver returns it and never keeps it between views. Override and approval are enforced server-side (edit permission, PM only). Judge uses sandbox records and `roundMode` shows the Sandbox tag. All text is React text. No inline styles, `localStorage`, `dangerouslySetInnerHTML`, or external URLs.
+
+### Risks
+
+1. `lucide-react` may not list React 19 in its peers (verify after install).
+2. Bundle growth if a namespace import slips in (the compliance test and the size check catch it).
+3. Backend resolver names or payloads may differ from this plan (read the specs first).
+4. Judge Mode must not touch real issues (backend rule; the UI never passes an issue key to it).
+5. Old `/settings?section=` bookmarks rely on the router mapping tests.

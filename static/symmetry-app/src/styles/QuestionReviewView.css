@@ -42,7 +42,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--sy-space-3);
-  border-left: 4px solid var(--sy-brand);
+  padding: var(--sy-space-5);
+  /* Prototype question card: 14 px radius, soft shadow, no side stripe. */
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  box-shadow: var(--sy-shadow-card);
 }
 
 .sy-qr__card-head {
@@ -56,11 +60,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--sy-selected);
-  color: var(--sy-text-selected);
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-tag-blue-bg);
+  color: var(--sy-tag-blue-fg);
   font-family: var(--sy-font-sans);
   font-size: var(--sy-text-sm);
   font-weight: var(--sy-weight-bold);
@@ -90,7 +95,7 @@
 .sy-qr__why {
   margin: 0;
   padding: var(--sy-space-2) var(--sy-space-3);
-  border-radius: var(--sy-radius-sm);
+  border-radius: var(--sy-radius-btn);
   background: var(--sy-surface-sunken);
   color: var(--sy-text-subtle);
   font-size: var(--sy-text-sm);
@@ -126,11 +131,11 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--sy-chip-height);
-  padding: 0 var(--sy-space-3);
-  border: 1px solid var(--sy-border);
-  border-radius: var(--sy-radius-pill);
-  background: var(--sy-neutral);
-  color: var(--sy-text-subtle);
+  padding: 0 var(--sy-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--sy-radius-tag);
+  background: var(--sy-tag-grey-bg);
+  color: var(--sy-tag-grey-fg);
   font-family: var(--sy-font-mono);
   font-size: var(--sy-text-xs);
   text-decoration: none;
@@ -139,8 +144,8 @@
 /* Link chips are <button>s (router.open), so reset button defaults to keep the chip look. */
 button.sy-qr__chip--link {
   margin: 0;
-  border: 1px solid var(--sy-border);
-  background: var(--sy-neutral);
+  border: 1px solid transparent;
+  background: var(--sy-tag-blue-bg);
   font: inherit;
   font-family: var(--sy-font-mono);
   font-size: var(--sy-text-xs);
@@ -149,7 +154,7 @@ button.sy-qr__chip--link {
 }
 
 .sy-qr__chip--link {
-  color: var(--sy-link);
+  color: var(--sy-tag-blue-fg);
   transition: background-color var(--sy-transition);
 }
 
@@ -192,7 +197,7 @@ button.sy-qr__chip--link:hover {
   width: 100%;
   padding: var(--sy-space-2) var(--sy-space-3);
   border: 1px solid var(--sy-border-strong);
-  border-radius: var(--sy-radius-sm);
+  border-radius: var(--sy-radius-btn);
   background: var(--sy-input);
   color: var(--sy-text);
   font-family: var(--sy-font-body);
@@ -211,6 +216,13 @@ button.sy-qr__chip--link:hover {
 
 .sy-qr__add {
   border: 1px dashed var(--sy-border-strong);
+  border-radius: var(--sy-radius-card);
+}
+
+.sy-qr__textarea:focus-visible,
+.sy-qr__input:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 1px;
 }
 
 .sy-qr__add-row {
@@ -229,8 +241,9 @@ button.sy-qr__chip--link:hover {
   gap: var(--sy-space-3);
   padding: var(--sy-space-4);
   border: 1px solid var(--sy-border);
-  border-radius: var(--sy-radius);
-  background: var(--sy-surface-sunken);
+  border-radius: var(--sy-radius-card);
+  background: var(--sy-surface-raised);
+  box-shadow: var(--sy-shadow-card);
 }
 
 .sy-qr__regen-text {

@@ -1,0 +1,87 @@
+/* Help page. Uses only --sy-* tokens from tokens.css. */
+
+.sy-help {
+  display: grid;
+  gap: var(--sy-space-5);
+  max-width: 52rem;
+}
+
+.sy-help__card {
+  display: grid;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-5);
+  align-content: start;
+}
+
+.sy-help__card h2,
+.sy-help__card p {
+  margin: 0;
+}
+
+/* Numbered steps */
+.sy-help__steps,
+.sy-help__links {
+  display: grid;
+  gap: var(--sy-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-help__steps {
+  counter-reset: sy-help-step;
+}
+
+.sy-help__step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  column-gap: var(--sy-space-3);
+  align-items: start;
+  counter-increment: sy-help-step;
+}
+
+.sy-help__step::before {
+  content: counter(sy-help-step);
+  grid-row: span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--sy-radius-pill);
+  background: var(--sy-brand);
+  color: var(--sy-on-brand);
+  font-family: var(--sy-font-sans);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-help__step-title {
+  font-family: var(--sy-font-sans);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-help__step-text {
+  color: var(--sy-text-subtle);
+}
+
+/* A button that looks like a link, because router.open needs a click handler. */
+.sy-help__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sy-link);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sy-help__link:hover {
+  color: var(--sy-brand-hover);
+}
+
+.sy-help__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-3);
+}

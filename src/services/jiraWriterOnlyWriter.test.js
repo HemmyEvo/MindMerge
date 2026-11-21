@@ -45,6 +45,35 @@ describe('jiraWriter is the only Jira writer', () => {
     expect(violations).toEqual([]);
   });
 
+  test('scan covers src/judge/ and judgeService.js (R-JM-6.2)', () => {
+    const files = listSourceFiles(SRC).map((f) => path.relative(SRC, f).replace(/\\/g, '/'));
+    expect(files).toContain('services/judgeService.js');
+    expect(files.some((f) => f.startsWith('judge/'))).toBe(true);
+  });
+
+  test('scanner catches asApp() product requests outside jiraWriter (self-check)', () => {
+    const bad = "api.asApp()\n  .requestJira(route`/x`)";
+    expect(findViolations('judgeService.js', bad)).toHaveLength(1);
+  });
+
+  // Catches aliased use (`const a = asApp(); a.requestJira(...)`) that the
+  // regex above misses. Today only jiraWriter.js calls asApp() in code.
+  const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const findAsAppCalls = (file, source) =>
+    path.basename(file) !== 'jiraWriter.js' && /\basApp\s*\(/.test(stripComments(source))
+      ? [`${path.basename(file)}: asApp() call outside jiraWriter`]
+      : [];
+
+  test('no code outside jiraWriter.js calls asApp()', () => {
+    const violations = listSourceFiles(SRC).flatMap((f) => findAsAppCalls(f, fs.readFileSync(f, 'utf8')));
+    expect(violations).toEqual([]);
+  });
+
+  test('asApp() scanner catches an aliased call but ignores comments (self-check)', () => {
+    expect(findAsAppCalls('x.js', 'const a = api.asApp();\na.requestJira(r);')).toHaveLength(1);
+    expect(findAsAppCalls('x.js', '// uses asApp() semantics\n/* asApp() */')).toHaveLength(0);
+  });
+
   test('scanner catches a writer (self-check)', () => {
     const bad = "api.asUser().requestJira(route`/x`, { method: 'PUT' })";
     expect(findViolations('evil.js', bad)).toHaveLength(1);

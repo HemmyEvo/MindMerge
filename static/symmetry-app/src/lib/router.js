@@ -19,9 +19,15 @@ export const ROUTES = Object.freeze({
   testCheck: 'testCheck',
   bugCheck: 'bugCheck',
   judge: 'judge',
+  rounds: 'rounds',
   settings: 'settings',
+  connections: 'connections',
+  help: 'help',
   unknown: 'unknown',
 });
+
+// Connections cards that may be deep-linked with `?section=`. Anything else is dropped.
+const CONNECTIONS_SECTIONS = Object.freeze(['rovo', 'mcp']);
 
 // Fixed paths (routes without params in the path itself).
 const STATIC_PATHS = Object.freeze({
@@ -30,7 +36,10 @@ const STATIC_PATHS = Object.freeze({
   '/test-check': ROUTES.testCheck,
   '/bug-check': ROUTES.bugCheck,
   '/judge': ROUTES.judge,
+  '/rounds': ROUTES.rounds,
   '/settings': ROUTES.settings,
+  '/connections': ROUTES.connections,
+  '/help': ROUTES.help,
 });
 
 const ROUND_PREFIX = '/round/';
@@ -41,7 +50,10 @@ const TITLES = Object.freeze({
   [ROUTES.testCheck]: 'Test Check',
   [ROUTES.bugCheck]: 'Bug Check',
   [ROUTES.judge]: 'Judge Mode',
+  [ROUTES.rounds]: 'Rounds',
   [ROUTES.settings]: 'Settings',
+  [ROUTES.connections]: 'Connections',
+  [ROUTES.help]: 'Help',
   [ROUTES.unknown]: 'Page not found',
 });
 
@@ -51,6 +63,30 @@ const UNKNOWN = () => ({ name: ROUTES.unknown, params: {} });
 function stripTrailingSlashes(pathname) {
   const trimmed = pathname.replace(/\/+$/, '');
   return trimmed === '' ? '/' : trimmed;
+}
+
+/**
+ * Maps old Settings deep links onto the separate pages (R-GP-26.4, 26.5).
+ * Pure: takes `{ name, params }` and returns a new `{ name, params }`.
+ *   settings + section rovo|mcp -> connections with that section
+ *   settings + section help     -> help
+ *   settings + section about    -> settings (no section)
+ *   settings + anything else    -> settings (no section)
+ *   connections                 -> section kept only for rovo|mcp
+ * Other routes pass through unchanged.
+ */
+export function resolveLegacyRoute(route) {
+  const name = route && route.name;
+  const section = route && route.params && typeof route.params.section === 'string' ? route.params.section : '';
+  if (name === ROUTES.settings) {
+    if (CONNECTIONS_SECTIONS.includes(section)) return { name: ROUTES.connections, params: { section } };
+    if (section === 'help') return { name: ROUTES.help, params: {} };
+    return { name: ROUTES.settings, params: {} };
+  }
+  if (name === ROUTES.connections) {
+    return { name, params: CONNECTIONS_SECTIONS.includes(section) ? { section } : {} };
+  }
+  return route && typeof route === 'object' ? route : UNKNOWN();
 }
 
 /**
@@ -77,6 +113,11 @@ export function parsePath(path) {
         // `issue` only pre-fills the form. Invalid values are dropped.
         const issue = (new URLSearchParams(query).get('issue') || '').trim();
         return { name, params: isValidIssueKey(issue) ? { issue } : {} };
+      }
+      if (name === ROUTES.settings || name === ROUTES.connections) {
+        // Read `section` as a string; resolveLegacyRoute decides what to keep.
+        const section = (new URLSearchParams(query).get('section') || '').trim();
+        return resolveLegacyRoute({ name, params: section ? { section } : {} });
       }
       return { name, params: {} };
     }
@@ -114,8 +155,17 @@ export function buildPath(name, params) {
       return '/bug-check';
     case ROUTES.judge:
       return '/judge';
-    case ROUTES.settings:
-      return '/settings';
+    case ROUTES.rounds:
+      return '/rounds';
+    case ROUTES.settings: {
+      // Settings keeps no section. A legacy `section` is mapped to its new page.
+      const mapped = resolveLegacyRoute({ name, params: p });
+      return mapped.name === ROUTES.settings ? '/settings' : buildPath(mapped.name, mapped.params);
+    }
+    case ROUTES.connections:
+      return CONNECTIONS_SECTIONS.includes(p.section) ? `/connections?section=${p.section}` : '/connections';
+    case ROUTES.help:
+      return '/help';
     default:
       return '/';
   }

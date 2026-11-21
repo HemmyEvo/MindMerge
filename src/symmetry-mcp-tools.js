@@ -33,8 +33,9 @@ export { getOpenQuestionsHandler } from './mcp/getOpenQuestions';
 export { submitAnswerHandler } from './mcp/submitAnswer';
 // Real tool (task 4.4).
 export { getAgreedExamplesHandler } from './mcp/getAgreedExamples';
-export const reportTestsHandler = createStubHandler('report_tests');
-export const getTestCheckHandler = createStubHandler('get_test_check');
+// Real tools (test-and-bug-check task 2.4).
+export { reportTestsHandler } from './mcp/reportTests';
+export { getTestCheckHandler } from './mcp/getTestCheck';
 
 // Generic fallback handler (not referenced by the manifest). Always reports
 // NOT_IMPLEMENTED because it cannot know which tool was called.

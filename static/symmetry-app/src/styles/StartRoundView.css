@@ -1,22 +1,8 @@
 /* Start round view (task 7.1). Tokens only; no external assets. */
 
-.sy-start__hero {
-  position: relative;
+/* Embedded heading (the full page uses PageHead instead). */
+.sy-start__head {
   margin: 0 0 var(--sy-space-5);
-  padding: var(--sy-space-5);
-  border: 1px solid var(--sy-border-soft);
-  border-radius: var(--sy-radius-lg);
-  background: var(--sy-surface-sunken);
-  overflow: hidden;
-}
-
-/* Thin decorative stripe along the top edge of the hero. */
-.sy-start__hero::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 4px;
-  background: var(--sy-accent-gradient);
 }
 
 .sy-start__title {
@@ -153,10 +139,6 @@
 }
 
 @media (max-width: 36rem) {
-  .sy-start__hero {
-    padding: var(--sy-space-4);
-  }
-
   .sy-start__form > button {
     margin-top: 0;
   }
@@ -165,6 +147,7 @@
 /* Story picker block (task 12.19), shown above the manual key box. */
 .sy-start__picker {
   margin: 0 0 var(--sy-space-4);
+  max-width: 44rem;
 }
 
 .sy-start__picker-title {

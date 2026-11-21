@@ -1,6 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { invoke } from '@forge/bridge';
-import ForgeReconciler, { SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import ForgeReconciler, {
+  Button,
+  SectionMessage,
+  Spinner,
+  Stack,
+  Text,
+  useProductContext,
+} from '@forge/react';
+import BugCheckView from './views/BugCheckView';
+import { isBugIssueType } from './bugCheckHelpers';
+import JudgeEntry from './components/JudgeEntry';
+import JudgeBanner from './components/JudgeBanner';
+import JudgeDoneNotice from './components/JudgeDoneNotice';
+import JudgeAnswerForm from './views/JudgeAnswerForm';
 import { useRoundState } from './useRoundState';
 import ErrorPanel from './components/ErrorPanel';
 import { pickView } from './pickView';
@@ -26,6 +39,7 @@ import FullViewLink from './components/FullViewLink';
 import ResolveControl from './components/ResolveControl';
 import AgreedExamplesView from './views/AgreedExamplesView';
 import DoneScreen from './views/DoneScreen';
+import TestCheckSection from './components/TestCheckSection';
 
 /**
  * "No round yet" screen. It lives in its own component because hooks (like
@@ -35,7 +49,7 @@ import DoneScreen from './views/DoneScreen';
  * the lightweight `getRiskPreview` resolver. The start button does not wait
  * for the preview; if the preview fails the risk block is simply hidden.
  */
-const StartScreen = ({ state, onStarted }) => {
+const StartScreen = ({ state, onStarted, onTryJudge }) => {
   const [risk, setRisk] = useState(null);
 
   useEffect(() => {
@@ -57,8 +71,56 @@ const StartScreen = ({ state, onStarted }) => {
           (R-CE-6.1). `whenNotFound={null}` renders nothing when none exist.
           A PM can still start a new round; the next approval supersedes. */}
       <AgreedExamplesView whenNotFound={null} />
+      {/* Test check (R-TB-1.1, R-TB-3.1): real issues only, never the sandbox. */}
+      <TestCheckSection />
       <RiskSummary risk={risk} />
       <StartRound state={state} onStarted={onStarted} />
+      {/* Judge Mode sandbox: never touches this issue (R-JM-1.1). */}
+      {onTryJudge ? <JudgeEntry onStarted={onTryJudge} /> : null}
+    </Stack>
+  );
+};
+
+/**
+ * Judge Mode screen (sandbox round, R-JM-1.1, R-JM-1.6).
+ *
+ * It loads through `getJudgeRoundState` with NO issue key, so the panel's real
+ * issue is never passed to a Judge resolver. The normal views are reused;
+ * only the answer view is swapped for the quick-pick form.
+ */
+const JudgeScreen = ({ onExit }) => {
+  const { status, data, error, reload, retry } = useRoundState(undefined, { judge: true });
+
+  const backButton = <Button onClick={onExit}>Back to the story</Button>;
+
+  if (status === 'loading') {
+    return <Spinner label="Loading Judge Mode" />;
+  }
+  if (status === 'error') {
+    return (
+      <Stack space="space.100">
+        <ErrorPanel error={error} title="Judge Mode could not load" onRetry={retry} />
+        {backButton}
+      </Stack>
+    );
+  }
+
+  // No sandbox round yet (or it was removed): offer to start one.
+  if (!data || !data.round) {
+    return (
+      <Stack space="space.200">
+        <JudgeEntry onStarted={reload} />
+        {backButton}
+      </Stack>
+    );
+  }
+
+  return (
+    <Stack space="space.200">
+      <JudgeBanner onRefresh={reload} />
+      {data.round.status === 'DONE' ? <JudgeDoneNotice round={data.round} /> : null}
+      {renderView(data, reload, { judge: true })}
+      {backButton}
     </Stack>
   );
 };
@@ -73,6 +135,12 @@ const StartScreen = ({ state, onStarted }) => {
  */
 const App = () => {
   const { status, data, error, reload, retry } = useRoundState();
+  // Local switch to the sandbox. Judge Mode state lives in its own screen.
+  const [inJudge, setInJudge] = useState(false);
+
+  if (inJudge) {
+    return <JudgeScreen onExit={() => setInJudge(false)} />;
+  }
 
   // 1. First load: show a spinner.
   if (status === 'loading') {
@@ -89,15 +157,16 @@ const App = () => {
   //    `data.devTools`) are added below it only for DRAFT / OPEN rounds.
   const showDevTools =
     data && data.devTools === true && data.round && ['DRAFT', 'OPEN'].includes(data.round.status);
+  const enterJudge = () => setInJudge(true);
   if (showDevTools) {
     return (
       <Stack space="space.200">
-        {renderView(data, reload)}
+        {renderView(data, reload, { onTryJudge: enterJudge })}
         <DevToolsPanel state={data} onRefresh={reload} />
       </Stack>
     );
   }
-  return renderView(data, reload);
+  return renderView(data, reload, { onTryJudge: enterJudge });
 };
 
 /**
@@ -132,7 +201,7 @@ const ReviewScreen = ({ data, reload }) => {
 };
 
 /** Picks the view for the current state (see pickView). */
-const renderView = (data, reload) => {
+const renderView = (data, reload, options = {}) => {
   // PM in DRAFT with saved questions: show the review list (R-QW-3.1).
   // Everyone else (players, or a PM still waiting for generation) keeps
   // the existing "Generating questions" view.
@@ -141,15 +210,28 @@ const renderView = (data, reload) => {
   }
   switch (pickView(data)) {
     case 'START':
-      return <StartScreen state={data} onStarted={reload} />;
+      return <StartScreen state={data} onStarted={reload} onTryJudge={options.onTryJudge} />;
     case 'GENERATING':
       return <GeneratingView state={data} onRefresh={reload} />;
     case 'ANSWER':
-      return <AnswerForm state={data} onRefresh={reload} />;
+      // Judge Mode swaps in the quick-pick form (same props).
+      return options.judge ? (
+        <JudgeAnswerForm state={data} onRefresh={reload} />
+      ) : (
+        <AnswerForm state={data} onRefresh={reload} />
+      );
     case 'WAITING':
       return <WaitingView state={data} onRefresh={reload} />;
     case 'DONE':
-      return <DoneScreen state={data} onRefresh={reload} />;
+      // Judge Mode rounds are sandbox only: no test check there (R-JM-1.1).
+      return options.judge ? (
+        <DoneScreen state={data} onRefresh={reload} />
+      ) : (
+        <Stack space="space.200">
+          <DoneScreen state={data} onRefresh={reload} />
+          <TestCheckSection />
+        </Stack>
+      );
     case 'REVEAL':
       // REVEALED / RESOLVING. The PM's Resolve button only renders on REVEALED.
       // RESOLVING gets tabs: "Resolution" (task 5.6) and the "Results" reveal view.
@@ -179,8 +261,23 @@ const renderView = (data, reload) => {
   }
 };
 
+/**
+ * Chooses the panel by issue type (R-TB-4.8). Bugs get the Bug check; every
+ * other issue keeps the round view (including the Judge Mode entry).
+ *
+ * This wrapper exists so `App`'s round-loading hook never runs for a Bug.
+ * `useProductContext` is undefined until Forge has loaded the context.
+ */
+const Root = () => {
+  const context = useProductContext();
+  if (!context) {
+    return <Spinner label="Loading Symmetry" />;
+  }
+  return isBugIssueType(context) ? <BugCheckView /> : <App />;
+};
+
 ForgeReconciler.render(
   <React.StrictMode>
-    <App />
+    <Root />
   </React.StrictMode>
 );

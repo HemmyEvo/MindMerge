@@ -106,6 +106,7 @@ export default function GeneratingView({ state, reload, readOnly = false }) {
           {title}
         </h2>
         <p className="sy-gen__text">{text}</p>
+        {enqueueFailed ? null : <div className="sy-gen__progress" aria-hidden="true" />}
 
         {enqueueFailed ? null : (
           <div className="sy-gen__meta">

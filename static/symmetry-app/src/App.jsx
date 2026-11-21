@@ -1,26 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useRoute } from './hooks/useRoute';
 import { ROUTES } from './lib/router';
 import AppShell from './components/AppShell';
 import Spinner from './components/Spinner';
 import HomeView from './views/HomeView';
+import RoundsView from './views/RoundsView';
 import StartRoundView from './views/StartRoundView';
 import RoundDetailView from './views/RoundDetailView';
 import TestCheckView from './views/TestCheckView';
 import BugCheckView from './views/BugCheckView';
 import JudgeView from './views/JudgeView';
 import SettingsView from './views/SettingsView';
+import ConnectionsView from './views/ConnectionsView';
+import HelpView from './views/HelpView';
 
 const NOT_FOUND_NOTICE = 'That page does not exist.';
 
 // Picks the screen for the current route. An unknown route shows Home with a
 // notice instead of an error page (R-GP-4.4).
-function renderScreen(route, navigate) {
+function renderScreen(route, navigate, setRoundMode) {
   switch (route.name) {
+    case ROUTES.rounds:
+      return <RoundsView navigate={navigate} />;
     case ROUTES.start:
       return <StartRoundView initialKey={route.params.issue} navigate={navigate} embedded={false} />;
     case ROUTES.round:
-      return <RoundDetailView issueKey={route.params.issueKey} navigate={navigate} />;
+      return <RoundDetailView issueKey={route.params.issueKey} navigate={navigate} onRoundMode={setRoundMode} />;
     case ROUTES.testCheck:
       return <TestCheckView />;
     case ROUTES.bugCheck:
@@ -29,6 +34,10 @@ function renderScreen(route, navigate) {
       return <JudgeView />;
     case ROUTES.settings:
       return <SettingsView />;
+    case ROUTES.connections:
+      return <ConnectionsView section={route.params.section} />;
+    case ROUTES.help:
+      return <HelpView navigate={navigate} />;
     case ROUTES.unknown:
       return <HomeView navigate={navigate} notice={NOT_FOUND_NOTICE} />;
     case ROUTES.home:
@@ -39,6 +48,8 @@ function renderScreen(route, navigate) {
 
 export default function App() {
   const { ready, route, navigate } = useRoute();
+  // Mode of the open round, reported by the round screen, for the shell's "Sandbox" tag.
+  const [roundMode, setRoundMode] = useState(null);
 
   // Do not render screens until the first path is known, so a deep link such as
   // /settings never flashes Home first (R-GP-4.2).
@@ -51,8 +62,8 @@ export default function App() {
   }
 
   return (
-    <AppShell route={route} navigate={navigate}>
-      {renderScreen(route, navigate)}
+    <AppShell route={route} navigate={navigate} roundMode={roundMode}>
+      {renderScreen(route, navigate, setRoundMode)}
     </AppShell>
   );
 }

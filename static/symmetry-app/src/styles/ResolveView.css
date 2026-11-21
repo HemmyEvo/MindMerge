@@ -81,60 +81,6 @@
   list-style: none;
 }
 
-.sy-decision__option {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sy-space-3);
-  padding: var(--sy-space-3) var(--sy-space-4);
-  border: 1px solid var(--sy-border);
-  border-radius: var(--sy-radius);
-  background: var(--sy-surface);
-  cursor: pointer;
-  transition:
-    border-color var(--sy-transition),
-    background-color var(--sy-transition);
-}
-
-.sy-decision__option:hover {
-  background: var(--sy-subtle-hover);
-}
-
-.sy-decision__option--selected {
-  border-color: var(--sy-brand);
-  background: var(--sy-selected);
-}
-
-.sy-decision__option--custom {
-  border-style: dashed;
-}
-
-.sy-decision__option--disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-/* Keyboard focus lands on the radio, so ring the whole card. */
-.sy-decision__option:focus-within {
-  outline: 2px solid var(--sy-border-focus);
-  outline-offset: 2px;
-}
-
-.sy-decision__radio {
-  flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
-  margin: 0.125rem 0 0;
-  accent-color: var(--sy-brand);
-}
-
-.sy-decision__option-text {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-family: var(--sy-font-body);
-  line-height: var(--sy-leading-normal);
-}
-
 .sy-decision__textarea {
   box-sizing: border-box;
   width: 100%;

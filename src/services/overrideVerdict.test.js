@@ -131,6 +131,14 @@ describe('overrideVerdict behaviour', () => {
     expect(auditRows[0].mode).toBe('JUDGE');
   });
 
+  test('JUDGE round: "Actually the same" turns DIFFERENT into AGREED, sandbox-tagged and audited', async () => {
+    const { service, getComparison, auditRows } = setup({ mode: 'JUDGE', aiVerdict: 'DIFFERENT' });
+    const result = await call(service, 'dev-1', 'AGREED');
+    expect(result).toMatchObject({ changed: true, verdict: 'AGREED', aiVerdict: 'DIFFERENT', overriddenBy: 'dev-1' });
+    expect(getComparison()).toMatchObject({ verdict: 'AGREED', overriddenBy: 'dev-1' });
+    expect(auditRows[0]).toMatchObject({ action: 'VERDICT_OVERRIDDEN', mode: 'JUDGE', roundId: 'r1' });
+  });
+
   test('a second override uses the already-overridden verdict as "from"', async () => {
     const { service, auditRows } = setup({ aiVerdict: 'DIFFERENT' });
     await call(service, 'dev-1', 'AGREED');

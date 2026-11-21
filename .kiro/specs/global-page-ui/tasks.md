@@ -228,7 +228,7 @@ Build a `jira:globalPage` Custom UI app (React + Vite) in `static/symmetry-app/`
     - Owner runs `npm run build:ui` and deploys. As a PM: start a round from `/start`, watch generating, edit and add a question, invite a DEV and QA (and yourself as AI), pick a time limit, approve. Check the same on `/round/<KEY>` for a round started in the issue panel. As a second user: see "The PM is preparing this round" while in DRAFT. Also try a key you cannot read and a key that does not exist.
     - _Requirements: R-GP-6.3, R-GP-6.7, R-GP-6.8, R-GP-6.11, R-GP-19.6_
 
-- [ ] 8. Round detail: answer, wait, reveal, resolve, agreed
+- [x] 8. Round detail: answer, wait, reveal, resolve, agreed
   - [x] 8.1 Round detail container and status stepper
     - Replace `views/RoundDetailView.jsx` and create `components/StatusStepper.jsx` (Preparing, Answering, Comparing, Revealed, Resolving, Done, current step marked with text and `aria-current="step"`). The container uses `useRound(issueKey)`, shows the header (issue key as `h1`, stepper, role chips, "Open issue in Jira" via `router.open({ target: 'issue', issueKey })`, "Refresh", sandbox banner when `mode === 'JUDGE'`), and switches on `selectScreen(state, error)` to the views in the `design.md` table, passing `{ state, reload }`. `START` renders `StartRoundView` with `embedded` plus the agreed examples view when examples exist. `NOT_PART` shows "You are not part of this round" with a link home. Announce status changes with `useAnnounce`.
     - _Requirements: R-GP-7.1, R-GP-7.2, R-GP-7.3, R-GP-7.4, R-GP-7.5, R-GP-7.6, R-GP-7.7, R-GP-9.8_
@@ -258,7 +258,7 @@ Build a `jira:globalPage` Custom UI app (React + Vite) in `static/symmetry-app/`
     - Replace `views/AgreedExamplesView.jsx`. Use `state` when given, else call `getAgreedExamples(issueKey)`; render `buildViewModel` rows (given, when, then per question), approver, `formatApprovalDate`, `supersedes`, `READ_ONLY_NOTE`, the server `warning`, an empty state "This story has not been aligned yet", and "Copy as Markdown" using `examplesToMarkdown` and `navigator.clipboard.writeText` with an `aria-live` confirmation and a failure message. Read `src/frontend/views/AgreedExamplesView.jsx` first.
     - _Requirements: R-GP-12.1, R-GP-12.2, R-GP-12.3, R-GP-12.4, R-GP-12.5_
 
-  - [ ] 8.8 Owner runs: build and check the whole round
+  - [x] 8.8 Owner runs: build and check the whole round
     - Owner runs `npm run build:ui` and deploys. With three accounts (PM, DEV, QA) run a round to DONE on the page, mixing the issue panel and the page: answer, check waiting counts and the PM close button on the answer screen, reveal, an override, resolution, drafted examples, approval, agreed examples, and "Copy as Markdown". Confirm in Jira that the issue property holds the examples.
     - _Requirements: R-GP-8.1, R-GP-9.1, R-GP-10.1, R-GP-11.5, R-GP-12.1, R-GP-19.6_
 
@@ -275,16 +275,16 @@ Build a `jira:globalPage` Custom UI app (React + Vite) in `static/symmetry-app/`
     - Replace `views/JudgeView.jsx` per R-GP-16 using `ComingSoon`: the explanation, the text "Sandbox, nothing is written to Jira", disabled "Start demo" and "Reset" actions, and a static labelled preview of the five steps. Gate with `isEnabled('judgeMode')`. Send no `mode: 'JUDGE'` and call no resolver.
     - _Requirements: R-GP-13.2, R-GP-13.4, R-GP-16.1, R-GP-16.2, R-GP-16.3, R-GP-3.10_
 
-- [ ] 10. Settings / About
+- [x] 10. Settings / About
   - [x] 10.1 Settings view
     - Replace `views/SettingsView.jsx` per R-GP-17: name, tagline, five-step description, the MCP URL from `buildMcpUrl(__APP_ID__)` with "Copy URL" (clipboard, `aria-live` confirmation) or the `<appId>` pattern when invalid, the admin step text, the tool list from `MCP_TOOLS` with "not active yet" on two, the Rovo agent text, plain privacy rules, the version from `__APP_VERSION__`, and documentation links opened with `router.open`. Guard the build constants with `typeof __APP_ID__ !== 'undefined'`. Read the Connected apps steps in `MCP-TOOLS-TESTING.md` section 2 and keep the wording consistent.
     - _Requirements: R-GP-17.1, R-GP-17.2, R-GP-17.3, R-GP-17.4, R-GP-17.5, R-GP-17.6, R-GP-17.7, R-GP-17.8, R-GP-17.9_
 
-  - [ ] 10.2 Owner runs: build and check placeholders and Settings
+  - [x] 10.2 Owner runs: build and check placeholders and Settings
     - Owner runs `npm run build:ui` and deploys. Check the three placeholders (disabled controls are not focusable, the preview is labelled), Settings shows the real app ID in the MCP URL, "Copy URL" works, and links open with the confirmation prompt.
     - _Requirements: R-GP-14.3, R-GP-17.2, R-GP-19.6_
 
-- [ ] 11. Documentation and manual verification
+- [x] 11. Documentation and manual verification
   - [x] 11.1 Manual checklist file
     - Create `GLOBAL-PAGE-UI-TESTING.md` in the repository root in the style of `MCP-TOOLS-TESTING.md`: prerequisites, build and deploy order, tunnel steps (two terminals), the not-confirmed items from `design.md` each as a check box, and result check boxes for tasks 11.4 to 11.8. Include the installed `@forge/bridge` version line (open item D6).
     - _Requirements: R-GP-19.5, R-GP-2.7_
@@ -293,31 +293,31 @@ Build a `jira:globalPage` Custom UI app (React + Vite) in `static/symmetry-app/`
     - Append a "Global page UI" section to `README.md`: what it is, the folder, `install:ui`, `build:ui`, `dev:ui`, "run `npm run build:ui` before `forge lint` and `forge deploy`", and a link to `GLOBAL-PAGE-UI-TESTING.md`.
     - _Requirements: R-GP-2.5, R-GP-2.7_
 
-  - [ ] 11.3 Owner runs: final automated checks
+  - [x] 11.3 Owner runs: final automated checks
     - Owner runs `npx jest` (all green, compare with the count from task 2.4), `npm run build:ui`, `forge lint`, `forge deploy --non-interactive -e development`. Open `build/assets` and confirm there is no `.map` file and the folder is small (note total size and file count against the quotas in `design.md`).
     - _Requirements: R-GP-19.2, R-GP-2.3, R-GP-1.7, R-GP-19.6_
 
-  - [ ] 11.4 Manual check: theme, keyboard, responsive
+  - [x] 11.4 Manual check: theme, keyboard, responsive
     - Owner follows `GLOBAL-PAGE-UI-TESTING.md`: light and dark theme switch without reload, tab through every screen with no mouse (focus visible, dialogs trap and restore focus, Escape closes), widths 360, 768, 1280, and 1600 px with no horizontal scroll, reduced-motion setting, color contrast in both themes with the browser tools, screen reader announcements for save, status change, and copy.
     - _Requirements: R-GP-4.5, R-GP-4.6, R-GP-4.7, R-GP-4.8, R-GP-4.9, R-GP-4.10, R-GP-4.11, R-GP-4.12_
 
-  - [ ] 11.5 Manual check: privacy and roles
+  - [x] 11.5 Manual check: privacy and roles
     - Owner uses two or three accounts: while a round is `OPEN` or `CLOSED`, no screen shows another Player's answer (also check the browser network tab responses for `getRoundState`), a non-PM sees no PM controls, a non-member opening `/round/<KEY>` sees "You are not part of this round", a user who cannot read an issue cannot start a round on it, changing the key in the URL grants nothing.
     - _Requirements: R-GP-3.4, R-GP-3.5, R-GP-3.6, R-GP-7.5_
 
-  - [ ] 11.6 Manual check: placeholders and capability flags
+  - [x] 11.6 Manual check: placeholders and capability flags
     - Owner confirms the three placeholder screens make no resolver call (network tab), the "Soon" chips show, and that setting a flag to `true` in `capabilities.js` without the resolvers makes `npx jest` fail (then reverts the change).
     - _Requirements: R-GP-13.2, R-GP-13.3, R-GP-13.5_
 
-  - [ ] 11.7 Manual check: existing modules unchanged
+  - [x] 11.7 Manual check: existing modules unchanged
     - Owner opens the issue panel and the project page on a story with a round and confirms they work as before (answer, wait, reveal, resolve, full-view link), and that the Rovo agent and an MCP client still work.
     - _Requirements: R-GP-1.4, R-GP-20.1, R-GP-20.2_
 
-  - [ ] 11.8 Manual check: tunnel and a clean second site
+  - [x] 11.8 Manual check: tunnel and a clean second site
     - Owner runs `npm run dev:ui` and `forge tunnel` in Chrome or Firefox, changes a heading, rebuilds, and sees the change after a refresh. Then installs the deployed app on a second site (or a fresh demo site) that never had dev tools enabled: Apps menu entry appears, Home loads, a round can be started and answered, and no dev-only control appears.
     - _Requirements: R-GP-2.7, R-GP-1.5, R-GP-1.6, R-GP-19.5_
 
-- [ ] 12. Owner-approved changes (decisions 5 to 8)
+- [x] 12. Owner-approved changes (decisions 5 to 8)
 
   Order: A (bug fix, runs first), C (font), D (responsive nav), B backend, B UI, then Owner-run checks. Design: "Owner-approved changes (decisions 5 to 8)" in `design.md`. Tasks 12.1 to 12.4 do not depend on any other group 12 task.
 
@@ -333,11 +333,11 @@ Build a `jira:globalPage` Custom UI app (React + Vite) in `static/symmetry-app/`
     - Read `src/storage/sqlRepository.js` `listAllActiveRounds` (around line 271): it runs `SELECT ... LIMIT 201` and returns 200 entries with `truncated`. Confirm that this is correct and leave the logic unchanged. Add one sentence to the existing comment saying the 100-value limit applies to KVS queries only.
     - _Requirements: R-GP-21.6_
 
-  - [ ] 12.4 Owner runs: jest, deploy, and reload Home
+  - [x] 12.4 Owner runs: jest, deploy, and reload Home
     - Owner runs `npx jest src/storage` (all green), then `npx jest` (full suite), `forge lint`, and `forge deploy --non-interactive -e development`. Then reloads Home in the Symmetry global page and confirms the round list loads with no error, and that `forge logs -e development -n 50 --since 15m` shows no KVS "limit" error. Record the jest count.
     - _Requirements: R-GP-21.1, R-GP-21.3, R-GP-19.6_
 
-  - [ ] 12.5 Owner runs: install the font package
+  - [x] 12.5 Owner runs: install the font package
     - Owner runs `npm --prefix static/symmetry-app install @fontsource-variable/bricolage-grotesque`, confirms the package appears under `dependencies` in `static/symmetry-app/package.json` and that `static/symmetry-app/node_modules/@fontsource-variable/bricolage-grotesque/wght.css` exists. This must happen before the build in task 12.21.
     - _Requirements: R-GP-2.10, R-GP-23.1, R-GP-19.6_
 
@@ -401,40 +401,40 @@ Build a `jira:globalPage` Custom UI app (React + Vite) in `static/symmetry-app/`
     - Append a section "Owner-approved changes" to `GLOBAL-PAGE-UI-TESTING.md` (if task 11.1 has not run yet, create the file with a title and this section only) with check boxes for: Home loads with no KVS limit error, and a note that the SQL repository was checked in task 12.3; the font loads from the build folder with no console CSP error, headings use it and body text uses the system font; the Menu button at 360, 768, 899, 900, 1099, 1100, and 1600 px (opens, Escape closes and returns focus, selecting an item closes, `aria-expanded` toggles, no horizontal scroll); the story picker (search, project filter, "Round running" chip, select fills the key and shows the risk preview, manual key still works, Load more, a story title containing `<b>` renders as text); `standardIssueTypes()` accepted by Jira and epics and bugs not listed; a user who cannot see a project does not see its stories.
     - _Requirements: R-GP-19.5, R-GP-21.6, R-GP-22.2, R-GP-23.7, R-GP-24.7_
 
-  - [ ] 12.21 Owner runs: jest, build, lint, deploy
+  - [x] 12.21 Owner runs: jest, build, lint, deploy
     - Owner runs `npx jest` (all green; the new tests in tasks 12.2, 12.8, 12.12, 12.14, 12.15, 12.16, and 12.17 included), `npm run build:ui`, `forge lint`, and `forge deploy --non-interactive -e development`. After the build, open `static/symmetry-app/build/assets` and confirm the `.woff2` files are present as separate files, no `.map` file exists, and note the total size and file count against the quotas in `design.md`. No `forge install --upgrade` is needed (no scope change). Record the jest count.
     - _Requirements: R-GP-23.4, R-GP-23.5, R-GP-2.3, R-GP-1.7, R-GP-19.6_
 
-  - [ ] 12.22 Owner runs: check fonts and responsive navigation
+  - [x] 12.22 Owner runs: check fonts and responsive navigation
     - Owner opens the deployed page in Jira, opens the browser console and the network tab: the `.woff2` request is served from the app's own origin with status 200 and no CSP error appears, headings, navigation, and buttons use Bricolage Grotesque, and long body text uses the system font. Then resizes the Jira window and the browser through the widths in the checklist (task 12.20), and checks the Menu button by keyboard only. Tick the boxes in `GLOBAL-PAGE-UI-TESTING.md`.
     - _Requirements: R-GP-23.7, R-GP-24.1, R-GP-24.2, R-GP-24.3, R-GP-24.4, R-GP-24.5, R-GP-24.6, R-GP-24.7, R-GP-24.8_
 
-  - [ ] 12.23 Owner runs: check the story picker
+  - [x] 12.23 Owner runs: check the story picker
     - Owner opens `/start`: stories load (the `standardIssueTypes()` JQL is accepted; if Jira returns a JQL error, copy the `forge logs` line and report it), epics and bugs are not listed, search and the project filter narrow the list, "Load more" appends, a story with a running round shows "Round running", selecting a story shows the risk preview and "Start round", and typing a key still works. Test with a second account that cannot see one project and confirm its stories are absent. Tick the boxes in `GLOBAL-PAGE-UI-TESTING.md`.
     - _Requirements: R-GP-22.2, R-GP-22.3, R-GP-22.10, R-GP-22.13, R-GP-22.14, R-GP-22.15_
 
-- [ ] 13. Redesign to the v4 prototype (decision 9)
+- [x] 13. Redesign to the v4 prototype (decision 9)
 
   Conventions for this group (in addition to "Conventions for every task"): files under `static/symmetry-app/` are exempt from the workspace "UI Kit components only" PreToolUse hook checklist (owner decisions 2 and 9). If the hook blocks a write, the coding agent notes the exemption and retries the same write. Every new component follows `design.md` "Redesign to the v4 prototype (decision 9)": no `style=`, `<style>`, `innerHTML`, `dangerouslySetInnerHTML`, inline handler attributes, external URL, `localStorage`, or `sessionStorage` (R-GP-25.15). No resolver, scope, or manifest change. Pure helpers go in `lib/` with a `.test.js` beside them.
 
-  - [ ] 13.1 Tokens, dark mode, typography, and shell grid CSS
+  - [x] 13.1 Tokens, dark mode, typography, and shell grid CSS
     - Read first: `styles/tokens.css`, `styles/base.css`, design sections "Dark mode (decision)", "Token values and typography", "Shell".
     - In `tokens.css` set the light values of the existing `--sy-*` tokens to the prototype palette, using `var(--ds-<token>, <prototype value>)` for surface and text tokens, add `html[data-color-mode="dark"]` overrides for the fixed brand colors and tag tones, add the tag-tone pairs (blue, green, red, amber, ai, grey), radii, card shadow, `--sy-font-sans` (Inter Variable plus system stack), `--sy-font-body` as an alias, `--sy-font-mono`, `--sy-topbar-h: 64px`, `--sy-sidebar-w: 240px`, and `--sy-content-max: 1490px`. Add a comment for any Jira token name that is not confirmed.
     - In `base.css` set body, headings, and mono classes from the tokens, add the grid shell classes (`.sy-app`, `.sy-sidebar`, `.sy-topbar`, `.sy-content`, `.sy-footer`) with the content padding `32px 40px 56px`, and media queries: `max-width: 1050px` sets the sidebar to 74 px, `max-width: 720px` sets 56 px and a single column. No `prefers-color-scheme` rule. Keep every existing class name that a view uses.
     - The `data-color-mode` attribute name is checked in the browser in task 13.22; leave a comment that says so.
     - _Requirements: R-GP-25.1, R-GP-25.2, R-GP-25.3, R-GP-25.11, R-GP-25.13_
 
-  - [ ] 13.2 Font imports and allow-list
+  - [x] 13.2 Font imports and allow-list
     - Read first: `main.jsx`, `static/customUiCompliance.test.js` (its `ALLOWED_PACKAGES` and font self-tests from task 12.7), design section "Fonts (supersedes section C)".
     - In `main.jsx` replace the Bricolage import with `@fontsource-variable/inter/wght.css` and `@fontsource-variable/jetbrains-mono/wght.css` (comment: owner decision 9, OFL 1.1, same-origin files). The packages are installed in task 13.3. If the agent can read `static/symmetry-app/node_modules/@fontsource-variable/*/package.json` and the CSS, it confirms the path and family names and corrects `tokens.css`. If not, it leaves a comment "confirm in task 13.3 / 13.21" and keeps the design values.
     - In `customUiCompliance.test.js` set `ALLOWED_PACKAGES` to exactly those two specifiers (Bricolage removed), update the comment to cite decision 9, and update the self-tests: the two new specifiers pass; the old Bricolage specifier and a different `@fontsource` package are rejected.
     - _Requirements: R-GP-25.4, R-GP-25.5, R-GP-23.4_
 
-  - [ ] 13.3 Owner runs: install the two font packages
+  - [x] 13.3 Owner runs: install the two font packages
     - Owner runs `npm --prefix static/symmetry-app install @fontsource-variable/inter @fontsource-variable/jetbrains-mono`, then `npm --prefix static/symmetry-app uninstall @fontsource-variable/bricolage-grotesque`. Confirm both new packages are under `dependencies` in `static/symmetry-app/package.json`, and that `node_modules/@fontsource-variable/inter/wght.css` and `.../jetbrains-mono/wght.css` exist. If a file name differs, tell the coding agent so it can fix task 13.2. This must happen before the build in task 13.21.
     - _Requirements: R-GP-25.4, R-GP-19.6_
 
-  - [ ] 13.4 Logo and AppShell rebuild
+  - [x] 13.4 Logo and AppShell rebuild
     - Read first: `components/AppShell.jsx`, `lib/capabilities.js`, `lib/menuState.js` (keep untouched), `hooks/useAnnounce.jsx`, `lib/router.js`, design section "Shell".
     - Create `components/Logo.jsx` (inline SVG circle, light left half, blue right half, `aria-hidden="true"`, `size` prop) and `styles/AppShell.css` for the new shell rules.
     - Rebuild `AppShell.jsx`: skip link first, top bar (64 px; "◈" mark; workspace label from `view.getContext()` `siteUrl` host, fallback "Jira", plus " / " and the project key on `/round/<KEY>`; amber "Sandbox" tag only when the open round has `mode === 'JUDGE'`; no user name or initials), dark sidebar with the Logo, the wordmark "Symmetry" and "for Jira", main items Home, Story Check, Test Check, Bug Check, Judge Mode, Rounds, a "CONNECTIONS" group with "Rovo agent" (`/settings?section=rovo`) and "MCP tools" (`/settings?section=mcp`), then Settings and Help (`/settings?section=help`) at the bottom. Each item is a native `button`, has an icon (inline SVG or plain symbol), `aria-label` and `title` equal to the label, `aria-current="page"` when active, and the "Soon" tag where the capability flag is off. The active item uses the `#23395B` background and the 3 px `#8DAEFF` inset bar through a CSS class. Footer bar: "Symmetry for Jira · <version>" with a `typeof __APP_VERSION__` guard. Keep `main`, the polite live region, and the heading focus behavior.
@@ -442,100 +442,195 @@ Build a `jira:globalPage` Custom UI app (React + Vite) in `static/symmetry-app/`
     - Use the route names from `router.js` (task 13.5 adds `rounds` and `section`).
     - _Requirements: R-GP-25.6, R-GP-25.7, R-GP-25.8, R-GP-25.9, R-GP-25.10, R-GP-25.11, R-GP-25.12, R-GP-25.13, R-GP-25.15_
 
-  - [ ] 13.5 Router: `/rounds` and `/settings?section=`
+  - [x] 13.5 Router: `/rounds` and `/settings?section=`
     - Read first: `lib/router.js`, `lib/router.test.js`, design section "Router change".
     - Add the route `rounds` to `parsePath`, `buildPath`, and `titleFor`. Add the optional `section` param to `settings`, kept only for `rovo`, `mcp`, `help`, `about`, dropped otherwise, and round-tripping through `buildPath` and `parsePath`. Keep all existing routes and the `/start?issue=` handling.
     - Extend `router.test.js` with table cases: `/rounds`, `/rounds/` (trailing slash, same behavior as other routes), `/settings`, each valid section, `/settings?section=bad`, `/settings?section=` (empty), a round-trip for every route, and the title for `rounds`.
     - _Requirements: R-GP-25.32, R-GP-25.8_
 
-  - [ ] 13.6 Restyle shared primitives without prop changes
+  - [x] 13.6 Restyle shared primitives without prop changes
     - Read first: `components/Button.jsx`, `Chip.jsx`, `Card.jsx`, `Banner.jsx`, `EmptyState.jsx`, `ErrorPanel.jsx`, `Field.jsx`, `ProgressBar.jsx`, `ConfirmDialog.jsx`, `Tabs.jsx`, `styles/components.css`, `styles/dialog.css`.
     - Restyle with CSS and class names only. `Chip` gains the tones `ai` and `grey` (existing tones keep working), `Banner` gains the alert tones info, success, warning, and danger by class only. Button radius 8 px, card radius 14 px with the card shadow, tag radius 6 px, and a visible `:focus-visible` ring on every control. Do not change any component's props or exported names. Tag and banner text stay present (color is never the only signal).
     - _Requirements: R-GP-25.14, R-GP-25.30, R-GP-25.31, R-GP-25.26_
 
-  - [ ] 13.7 New presentational components, helpers, and the forbidden-API test
+  - [x] 13.7 New presentational components, helpers, and the forbidden-API test
     - Read first: design sections "Component inventory", "Data mapping", "New pure helpers", "Accessibility and safety carried over"; `lib/roundList.js`, `lib/userNames.js`, `shared/helpers.js`.
     - Create in `components/` (each with a CSS file in `styles/`, named after the component group): `PageHead`, `Crumbs`, `Hero`, `FeatureCard`, `MetricTile`, `StoryBanner`, `PhaseStepper` (ordered list, `aria-current="step"`, check mark and text on done steps), `ReadingCard` and `Readings` (stack below 720 px, "vs" separator), `InsightBanner`, `StateStrip`, `EvidenceBox`, `CodeBlock`, `ChoiceCard` (native radio inside a `label`, `:has(:checked)` plus `:focus-visible`), `SideCard`, `ParticipantList`. Props as in the design table; all text as React text; no data fetching.
     - Create pure helpers with table tests: `lib/phaseSteps.js` (`PHASE_STEPS`, `stepFor`, `stepStates`), `lib/homeMetrics.js` (`computeHomeMetrics`, `recentRounds`), `lib/readings.js` (`buildReadings`, `alignmentScore`), `lib/participants.js` (`buildParticipants`). Cover unknown status, non-array input, empty lists, more than five groups, and that no helper returns answer text it was not given.
     - Create `lib/redesignCompliance.test.js`: scan every `.jsx` in `components/` and every file in `styles/` for `style=`, `<style`, `innerHTML`, `dangerouslySetInnerHTML`, `localStorage`, `sessionStorage`, `http://`, `https://`, inline `on...=` attributes, and `url(` values that are not relative. Include a self-test with a hostile string for each pattern so the test proves it can fail. Strip comments before scanning.
     - _Requirements: R-GP-25.14, R-GP-25.15, R-GP-25.17, R-GP-25.20, R-GP-25.21, R-GP-25.23, R-GP-25.30, R-GP-25.31, R-GP-25.33_
 
-  - [ ] 13.8 Home dashboard
+  - [x] 13.8 Home dashboard
     - Read first: `views/HomeView.jsx`, `styles/HomeView.css`, `lib/homeMetrics.js`, `api/resolvers.js` (`listAllMyRounds`). Needs task 13.9 done first (the list and filters move to Rounds).
     - Rebuild Home: `Hero` ("Symmetry for Jira", "Align intent. Verify execution."), three `FeatureCard`s that navigate to Story Check (Start), Test Check, and Judge Mode, a "Team activity" row of four `MetricTile`s from `computeHomeMetrics` (in progress, needs my answer, ready to review, preparing), a "Recent rounds" list of at most 5 with a link to `/rounds`, and a "How it works" card. Keep the loading, error (with retry), and fallback states. No invented numbers; show "-" while loading or on error.
     - _Requirements: R-GP-25.16, R-GP-25.17, R-GP-25.18_
 
-  - [ ] 13.9 Rounds view and route wiring
+  - [x] 13.9 Rounds view and route wiring
     - Read first: `views/HomeView.jsx`, `components/RoundFilters.jsx`, `lib/roundList.js`, `App.jsx`, `lib/router.js`.
     - Create `views/RoundsView.jsx` (and `styles/RoundsView.css` if needed) by copying the full list, `RoundFilters`, loading, error, and empty states from Home, with a `PageHead`. Wire the route `rounds` in `App.jsx`. Behavior and resolver calls are unchanged. Task 13.8 then removes the list and filters from Home.
     - _Requirements: R-GP-25.18, R-GP-25.32_
 
-  - [ ] 13.10 Story Check layout in the round detail
+  - [x] 13.10 Story Check layout in the round detail
     - Read first: `views/RoundDetailView.jsx`, `styles/RoundDetailView.css`, `components/StatusStepper.jsx`, `lib/roundScreen.js`, `lib/phaseSteps.js`, `hooks/useRound.js`, and the `getRoundState` resolver output in `src/resolvers/index.js` and its service (read only; no backend change).
     - Rebuild the layout: `Crumbs`, `StoryBanner` (issue key, status tags, and the summary only if `getRoundState` already returns one), `PhaseStepper` fed by `stepFor(status, screen)` (labels Prepare, Answer, Reveal, Agree, Verify; "Comparing" while `CLOSED`), the phase body in a two-column `sy-layout` with a 310 px side column holding "Why this needs a round" (round context or `getRiskPreview` data when present, hidden otherwise), `ParticipantList` (tags from `buildParticipants`, names through `getUsers` and `lib/userNames.js`), and the "Private until everyone answers" card. Reserve a slot where the Reveal phase can add cards (task 13.13). No answer text in the side column before `REVEALED`. Stop importing `StatusStepper`; leave its file and tests.
     - Record in a code comment what the agent found about the summary and risk context (design risk 4).
     - _Requirements: R-GP-25.19, R-GP-25.20, R-GP-25.21, R-GP-25.22, R-GP-25.6_
 
-  - [ ] 13.11 Prepare screens restyle
+  - [x] 13.11 Prepare screens restyle
     - Read first: `views/GeneratingView.jsx`, `views/QuestionReviewView.jsx`, `components/InviteForm.jsx`, `components/ApprovePanel.jsx`, and their `styles/*.css`.
     - Restyle to the prototype question cards, form fields, alerts, and progress bar using the new classes and components. Do not change props, state, resolver calls, validation, or text that tests depend on.
     - _Requirements: R-GP-25.26, R-GP-25.14, R-GP-25.30_
 
-  - [ ] 13.12 Answer and Waiting restyle
+  - [x] 13.12 Answer and Waiting restyle
     - Read first: `views/AnswerView.jsx`, `views/WaitingView.jsx`, `styles/AnswerView.css`, `styles/WaitingView.css`, `shared/helpers.js`.
     - Restyle to prototype question cards, `ProgressBar`, `StateStrip`, and `Banner`. Show only the Viewer's own answers. No behavior, prop, or resolver change.
     - _Requirements: R-GP-25.26, R-GP-25.22, R-GP-25.30_
 
-  - [ ] 13.13 Reveal restyle
+  - [x] 13.13 Reveal restyle
     - Read first: `views/RevealView.jsx`, `styles/RevealView.css`, `lib/readings.js`, `components/ErrorPanel.jsx`, the Reveal slot in `views/RoundDetailView.jsx` (task 13.10), and the `reveal` response shape in `src/resolvers/index.js` (read only).
     - Render: `InsightBanner` for the first `DIFFERENT` question, `StateStrip`, `Readings` built by `buildReadings` (labels A, B, C), the "vs" separator, the Viewer's own answer block, `EvidenceBox`, and the resolve call to action. In the side column add an "Alignment score" `SideCard` ("N of M" from `alignmentScore`) and an AI agent card only when a player has role `AI`. Existing override and resolve controls keep working.
     - _Requirements: R-GP-25.23, R-GP-25.24, R-GP-25.30, R-GP-25.31_
 
-  - [ ] 13.14 Agree (Resolve) and ExamplesEditor restyle
+  - [x] 13.14 Agree (Resolve) and ExamplesEditor restyle
     - Read first: `views/ResolveView.jsx`, `components/ExamplesEditor.jsx`, `styles/ResolveView.css`, `styles/ExamplesEditor.css`, `components/ApprovePanel.jsx` (approve control, no change).
     - Use `ChoiceCard` (native radios) for the agreed-behavior choice and an editable monospace box (`--sy-font-mono`) for the Given / When / Then text. The approve control and all payload builders stay unchanged.
     - _Requirements: R-GP-25.25, R-GP-25.30_
 
-  - [ ] 13.15 Verify (AgreedExamplesView) restyle
+  - [x] 13.15 Verify (AgreedExamplesView) restyle
     - Read first: `views/AgreedExamplesView.jsx`, `styles/AgreedExamplesView.css`, `lib/examplesMarkdown.js`.
     - Show a success `Banner` "Agreement saved", a dark `CodeBlock` of the saved examples, and a link to Test Check. Keep the PM-only and warning-when-not-`DONE` behavior as is.
     - _Requirements: R-GP-25.25_
 
-  - [ ] 13.16 Start and StoryPicker restyle
+  - [x] 13.16 Start and StoryPicker restyle
     - Read first: `views/StartRoundView.jsx`, `components/StoryPicker.jsx`, `styles/StartRoundView.css`, `styles/StoryPicker.css`.
     - Restyle with `PageHead`, `Card`, and prototype list rows. Debounce, paging, request counter, manual key box, and `embedded` behavior stay unchanged.
     - _Requirements: R-GP-25.26, R-GP-22.13_
 
-  - [ ] 13.17 Test Check and Bug Check placeholders
+  - [x] 13.17 Test Check and Bug Check placeholders
     - Read first: `components/ComingSoon.jsx`, `styles/ComingSoon.css`, `views/BugCheckView.jsx`, `App.jsx` (how Test Check is rendered), `lib/capabilities.js`.
     - Render both in the prototype layouts: `PageHead`, `Tabs` (Test Check and Bug Check, so Bug Check stays reachable from Test Check), and a static example table or comparison with an "Example, not real data" `Banner`. Each tinted row carries a text tag. Call no resolver. If Test Check has no view file, create `views/TestCheckView.jsx` and change only that one route line in `App.jsx`.
     - _Requirements: R-GP-25.10, R-GP-25.27, R-GP-25.31_
 
-  - [ ] 13.18 Judge Mode placeholder (non-interactive)
+  - [x] 13.18 Judge Mode placeholder (non-interactive)
     - Read first: `views/JudgeView.jsx`, `lib/capabilities.js`.
     - Render the prototype layout as a static preview: prompt card, option cards as disabled native radios, example readings, and a score, labelled "Example, not real data". No state, no resolver, no `mode: 'JUDGE'`.
     - _Requirements: R-GP-25.27, R-GP-25.28_
 
-  - [ ] 13.19 Settings restyle with section anchors
+  - [x] 13.19 Settings restyle with section anchors
     - Read first: `views/SettingsView.jsx`, `styles/SettingsView.css`, `lib/mcpInfo.js`, `lib/router.js` (`section` param), `hooks/useRoute.js`.
     - Render the settings grid with one `Card` per section (Rovo agent, MCP tools, Help, About and privacy) with ids `settings-rovo`, `settings-mcp`, `settings-help`, `settings-about`. When the route has `section`, scroll that card into view and move focus to its heading. Read-only rows only (MCP URL, tool list, Rovo text, privacy rules, version); no toggle or button that does nothing. Links use `router.open`.
     - _Requirements: R-GP-25.8, R-GP-25.29_
 
-  - [ ] 13.20 Extend the manual checklist
+  - [x] 13.20 Extend the manual checklist
     - Read first: `GLOBAL-PAGE-UI-TESTING.md`.
     - Append a section "Redesign (decision 9)" with check boxes for: the `data-color-mode` attribute on `html` in dark mode; light and dark readability on every screen; the sidebar (active state, `aria-current`, icon rail at 1050 px and 720 px with labels on hover and by screen reader); the topbar label and Sandbox tag; Home metrics match the Rounds list counts; `/rounds` filters; each Story Check phase (stepper, side column, no other player's answer before `REVEALED`); Reveal readings and the "vs" stack; Agree radios by keyboard; Verify code block; Settings anchors from the sidebar; placeholders labelled "Example, not real data"; fonts load from the app origin with no CSP error; no horizontal scroll at 360, 720, 1050, and 1440 px in light and dark.
     - _Requirements: R-GP-19.5, R-GP-25.3, R-GP-25.34_
 
-  - [ ] 13.21 Owner runs: jest, build, lint, deploy
+  - [x] 13.21 Owner runs: jest, build, lint, deploy
     - Owner runs `npx jest` (all green; the new tests from tasks 13.2, 13.5, and 13.7 included), `npm run build:ui`, `forge lint`, and `forge deploy --non-interactive -e development`. After the build, open `static/symmetry-app/build/assets` and confirm the Inter and JetBrains Mono `.woff2` files are separate files, no Bricolage file remains, and note the total size and file count against the quotas in `design.md`. No `forge install --upgrade` is needed (no scope change). Record the jest count.
     - _Requirements: R-GP-19.6, R-GP-25.4, R-GP-25.5, R-GP-25.33_
 
-  - [ ] 13.22 Owner checks the redesign at 360, 720, 1050, and 1440 px, light and dark
+  - [x] 13.22 Owner checks the redesign at 360, 720, 1050, and 1440 px, light and dark
     - Owner opens the deployed page and goes through the "Redesign (decision 9)" section of `GLOBAL-PAGE-UI-TESTING.md` at 360, 720, 1050, and 1440 px, in Jira light and dark themes. Confirm in the browser that `html` has `data-color-mode="dark"` in dark mode (if the attribute has a different name, tell the coding agent so `tokens.css` can be fixed), that the workspace label shows the site or "Jira", and that tag text is readable in both themes. Report any screen that scrolls horizontally.
     - _Requirements: R-GP-25.3, R-GP-25.11, R-GP-25.34_
 
+- [x] 14. Separate pages and Lucide icons (decision 10)
+
+  - [x] 14.1 Owner runs: install lucide-react
+    - Owner runs `npm --prefix static/symmetry-app install lucide-react`. The coding agent then reads the installed `lucide-react` `package.json` `peerDependencies` and reports whether React 19 (`^19.3.1`) is accepted. If not, stop and ask the owner.
+    - _Requirements: R-GP-26.9, R-GP-26.12, R-GP-19.6_
+
+  - [x] 14.2 Allow `lucide-react` in the compliance test
+    - Read first: `static/symmetry-app/src/static/customUiCompliance.test.js`.
+    - Add `lucide-react` to `ALLOWED_PACKAGES`. Add self-tests: `lucide-react` passes, an unlisted package still fails, and `import * as` from `lucide-react` is rejected (named imports only).
+    - _Requirements: R-GP-26.11, R-GP-26.9_
+
+  - [x] 14.3 Router: `/connections`, `/help`, and legacy section mapping
+    - Read first: `lib/router.js`, `lib/router.test.js`, `hooks/useRoute.js`.
+    - Add the two routes to `parsePath`, `buildPath`, and `titleFor`. Add the pure `resolveLegacyRoute` (`/settings?section=rovo|mcp` to `/connections`, `help` to `/help`, `about` to `/settings`) and call it inside `parsePath`. Tests: each section value, an unknown value, no value, and the `section` kept for Connections.
+    - _Requirements: R-GP-26.4, R-GP-26.5, R-GP-26.6_
+
+  - [x] 14.4 `ConnectionsView`
+    - Read first: `views/SettingsView.jsx`, `lib/mcpInfo.js`, `styles/SettingsView.css`.
+    - Create `views/ConnectionsView.jsx` with cards `connections-rovo` (Rovo text) and `connections-mcp` (MCP URL, copy button with the `aria-live` toast, admin step, tool list). Scroll the card named by `section` into view and focus its heading. Add a small CSS file with class names only.
+    - _Requirements: R-GP-26.1, R-GP-26.4, R-GP-26.12_
+
+  - [x] 14.5 `HelpView`
+    - Read first: `views/SettingsView.jsx` (help section).
+    - Create `views/HelpView.jsx` with the round steps and doc links (`router.open`) moved from Settings.
+    - _Requirements: R-GP-26.2_
+
+  - [x] 14.6 Trim `SettingsView` to "About and privacy"
+    - Read first: `views/SettingsView.jsx`, `views/SettingsView.test.js` if present, `styles/SettingsView.css`.
+    - Keep only tagline, privacy rules, and version as read-only rows. Remove the Rovo, MCP, and Help cards and the section-scroll code. No toggle or inert button. Update any test that expects the removed cards.
+    - _Requirements: R-GP-26.3_
+
+  - [x] 14.7 Wire the routes in `App.jsx`
+    - Read first: `App.jsx`.
+    - Render `ConnectionsView` for `connections` and `HelpView` for `help`. Change only those route lines.
+    - _Requirements: R-GP-26.1, R-GP-26.2_
+
+  - [x] 14.8 `AppShell` navigation and Lucide icons
+    - Read first: `components/AppShell.jsx`, `components/Icon.jsx` if present, `styles/AppShell.css`.
+    - Main items unchanged. CONNECTIONS group shows one "Connections" item (`/connections`); the two sub-items are removed. Bottom items "Settings" and "Help" are separate routes. Replace the nav symbols or inline SVGs with named `lucide-react` imports (`aria-hidden="true"`, `focusable="false"`). Exactly one item has `aria-current="page"`. Collapsed rail keeps `aria-label` and `title`.
+    - _Requirements: R-GP-26.7, R-GP-26.8, R-GP-26.9_
+
+  - [x] 14.9 Lucide icons in other components
+    - Read first: `components/FeatureCard.jsx`, `components/MetricTile.jsx`, `components/PageHead.jsx`, `components/Chip.jsx`, `components/Banner.jsx`.
+    - Replace decorative symbols with named `lucide-react` icons. Keep all Chip and Banner text. Icon-only buttons keep `aria-label` and `title`. Add no inline style.
+    - _Requirements: R-GP-26.9, R-GP-26.10, R-GP-26.12_
+
+  - [x] 14.10 Extend the manual checklist
+    - Read first: `GLOBAL-PAGE-UI-TESTING.md`.
+    - Append a section "Separate pages and icons (decision 10)": `/connections` cards and copy button; `/help`; `/settings` shows only About and privacy; old `/settings?section=rovo|mcp|help|about` links land correctly; one `aria-current` in the sidebar on each route; icons visible in light and dark, hidden from screen readers; no network request for icons.
+    - _Requirements: R-GP-19.5, R-GP-26.1, R-GP-26.4, R-GP-26.8_
+
+  - [x] 14.11 Owner runs: jest, build, lint
+    - Owner runs `npx jest`, `npm run build:ui`, and `forge lint`. Note the `build/assets` size before and after the icons (R-GP-26.14) and that `redesignCompliance.test.js` passes. No scope change, so no `forge install --upgrade`.
+    - _Requirements: R-GP-19.6, R-GP-26.13, R-GP-26.14_
+
+- [ ] 15. Connected Test Check, Bug Check and Judge Mode (decision 10)
+
+  > **Run this group only after the `test-and-bug-check` and `judge-mode` specs are implemented and deployed.** Read their `requirements.md`, `design.md`, and the resolvers in `src/resolvers/index.js` for the final names and payloads.
+
+  - [~] 15.1 Resolver functions in `api/resolvers.js`
+    - Read first: `api/resolvers.js`, `api/client.js`, `api/resolvers.test.js`, `src/resolvers/index.js`, `.kiro/specs/test-and-bug-check/design.md`, `.kiro/specs/judge-mode/design.md`.
+    - Add one function per backend resolver, through `callResolver` only: test report and get test check, `overrideTestLabel`; bug check `submitReading`, `getView`, and verdict override (plus link or list if the backend adds them); `startJudgeRound`, `submitJudgeAnswers`, `approveJudgeExamples`, `resetJudgeRound`. Add tests for payload shape and error pass-through. Update the resolver allow-list so R-GP-19.3 passes.
+    - _Requirements: R-GP-27.1, R-GP-27.2_
+
+  - [~] 15.2 Test Check page
+    - Read first: `views/TestCheckView.jsx`, `components/StoryPicker.jsx`, `lib/pollPolicy.js`, `components/ErrorPanel.jsx`.
+    - Pick a story (`StoryPicker`); show agreed-examples status with a warning unless `DONE`; report form (max 50 tests, 4,000 chars each, validation helper in `lib/` with tests mirroring the backend); result table with text tags COVERED, MISSING, CONTRADICTS, UNMATCHED, reason, and matched tests; pending state polled with `lib/pollPolicy`; override control (server enforces edit permission; show its error text). All text as React text. Keep the Bug Check tab.
+    - _Requirements: R-GP-27.4, R-GP-27.5, R-GP-27.6, R-GP-27.7, R-GP-27.8, R-GP-27.15, R-GP-27.17_
+
+  - [~] 15.3 Bug Check page
+    - Read first: `views/BugCheckView.jsx`, `components/StoryPicker.jsx`, `lib/pollPolicy.js`.
+    - Pick a bug linked to a story, or open by key. Show the developer's private reading form, then the verdict tag (SAME, DIFFERENT, UNCLEAR), explanation, evidence, the "Clarify with QA before starting" prompt for DIFFERENT and UNCLEAR, and an override. Show another person's reading only when the server returns it; keep no copy after leaving the view.
+    - _Requirements: R-GP-27.9, R-GP-27.10, R-GP-27.11, R-GP-27.15, R-GP-27.17_
+
+  - [~] 15.4 Judge Mode page
+    - Read first: `views/JudgeView.jsx`, `components/ChoiceCard.jsx`, `components/AppShell.jsx` (`roundMode`), `src/dev/`.
+    - Real sandbox flow: Start demo (`startJudgeRound`), answer scripted questions with quick-pick `ChoiceCard`s (`submitJudgeAnswers`), reveal readings, approve examples with the text "Would be saved to Jira Issue Property" (`approveJudgeExamples`), and Reset (`resetJudgeRound`). Never pass a real issue key. Set `roundMode` to `JUDGE` so the topbar shows the Sandbox tag. Keep the flow within 10 clicks.
+    - _Requirements: R-GP-27.12, R-GP-27.13, R-GP-27.14, R-GP-27.15, R-GP-27.17_
+
+  - [~] 15.5 Flip capability flags and drop connected previews
+    - Read first: `lib/capabilities.js`, `lib/capabilities.test.js`, the three view files.
+    - Set `testCheck`, `bugCheck`, and `judgeMode` to `true`. Each view renders the connected page when its flag is on and the "Example, not real data" preview only when it is off. Update the capability tests.
+    - _Requirements: R-GP-27.3, R-GP-27.16_
+
+  - [~] 15.6 Extend the manual checklist
+    - Read first: `GLOBAL-PAGE-UI-TESTING.md`.
+    - Append "Connected checks (decision 10)": Test Check report, pending, labels, override as a user with and without edit permission; Bug Check reading privacy before the server allows it, verdict, clarify prompt, override; Judge flow in under 60 s and at most 10 clicks, Sandbox tag, no change to any real issue, Reset; no "Example, not real data" banner when connected.
+    - _Requirements: R-GP-27.18_
+
+  - [~] 15.7 Owner runs: jest, build, lint, deploy
+    - Owner runs `npx jest`, `npm run build:ui`, `forge lint`, and `forge deploy --non-interactive -e development`. Run `forge install --non-interactive --upgrade ...` only if the backend specs added scopes. Then the owner works through the new checklist sections.
+    - _Requirements: R-GP-19.6, R-GP-27.18_
+
 ## Notes
 
+- Group 14 (decision 10, A and B): 14.1 (install) and 14.3 (router) come first; 14.2 needs 14.1; views 14.4 to 14.6 need 14.3; 14.7 and 14.8 need the views and 14.2.
+- Group 15 (decision 10, C) must run after the `test-and-bug-check` and `judge-mode` specs are implemented. Order: API functions 15.1, the three pages 15.2 to 15.4, then flags 15.5, checklist 15.6, owner checks 15.7.
 - Group 13 (owner decision 9, v4 redesign) order: foundations 13.1 to 13.7, then the screens 13.8 to 13.19, then the checks 13.20 to 13.22. Task 13.8 needs 13.9, and 13.13 needs 13.10.
 - Group 12 (owner decisions 5 to 8) runs the KVS paging fix first (12.1 to 12.4), then the font (12.5 to 12.7), the responsive shell (12.8 to 12.11), the story picker backend (12.12 to 12.16) and UI (12.17 to 12.19), and the checks (12.20 to 12.23). Task 12.19 needs task 7.1; task 12.9 needs task 5.x.
 - Tasks 4.1, 4.2, and 4.5 (the `listAllMyRounds` part) depend on owner decision D1. Tasks 4.3, 4.4, 4.5 (the user part), and 4.6 depend on D2. If D1 or D2 is declined, drop those tasks and the matching functions in task 3.3, and Home or the invite form use their fallbacks (R-GP-18.8).
@@ -593,7 +688,18 @@ Build a `jira:globalPage` Custom UI app (React + Vite) in `static/symmetry-app/`
     { "id": 41, "tasks": ["13.8", "13.13", "13.17"] },
     { "id": 42, "tasks": ["13.20"] },
     { "id": 43, "tasks": ["13.21"] },
-    { "id": 44, "tasks": ["13.22"] }
+    { "id": 44, "tasks": ["13.22"] },
+    { "id": 45, "tasks": ["14.1", "14.3"] },
+    { "id": 46, "tasks": ["14.2", "14.4", "14.5", "14.6"] },
+    { "id": 47, "tasks": ["14.7", "14.8"] },
+    { "id": 48, "tasks": ["14.9"] },
+    { "id": 49, "tasks": ["14.10"] },
+    { "id": 50, "tasks": ["14.11"] },
+    { "id": 51, "tasks": ["15.1"] },
+    { "id": 52, "tasks": ["15.2", "15.3", "15.4"] },
+    { "id": 53, "tasks": ["15.5"] },
+    { "id": 54, "tasks": ["15.6"] },
+    { "id": 55, "tasks": ["15.7"] }
   ]
 }
 ```

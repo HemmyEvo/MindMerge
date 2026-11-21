@@ -100,6 +100,26 @@ describe('buildRevealView', () => {
     expect(json).not.toMatch(/labelMap|"labels"|p-pm|p-dev|p-sim/);
   });
 
+  test('Judge Mode: simulated teammates carry displayLabel, never an account id', () => {
+    const judgePlayers = [
+      { id: 'p-pm', accountId: 'acc-pm', role: 'PM', displayLabel: 'You', done: true },
+      { id: 'p-sim', accountId: 'sim:DEV', role: 'DEV', displayLabel: 'Sim Dev', done: true, simulated: true },
+    ];
+    const view = buildRevealView({
+      revealed: true,
+      questions: [questions[0]],
+      comparisons: [cmp('q1', { groups: [{ outcome: 'same', labels: ['A', 'B'] }], labelMap: { A: 'p-pm', B: 'p-sim' } })],
+      answers: [ans('p-pm', 'q1', 'mine'), ans('p-sim', 'q1', 'theirs')],
+      players: judgePlayers,
+      viewerAccountId: 'acc-pm',
+    });
+    const [mine, sim] = view.questions[0].groups[0].answers;
+    expect(mine).toMatchObject({ isYou: true, accountId: 'acc-pm' });
+    expect(mine.displayLabel).toBeUndefined(); // real users keep using <User accountId>
+    expect(sim).toMatchObject({ simulated: true, accountId: null, displayLabel: 'Sim Dev' });
+    expect(JSON.stringify(view)).not.toContain('sim:');
+  });
+
   test('a missing viewer never matches isYou', () => {
     const view = build({ viewerAccountId: undefined });
     const all = view.questions.flatMap((q) => q.groups.flatMap((g) => g.answers));

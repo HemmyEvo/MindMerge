@@ -1,7 +1,9 @@
-// Owner decision 7: bundled font (SIL OFL 1.1). Vite emits the .woff2 files
-// into the build folder, so they load from the same origin as the page (no CSP
-// change needed). Loaded first so the @font-face rules exist before other CSS.
-import '@fontsource-variable/bricolage-grotesque/wght.css';
+// Owner decision 9: bundled fonts Inter and JetBrains Mono (SIL OFL 1.1). Vite
+// emits the .woff2 files into the build folder, so they load from the same
+// origin as the page (no CSP change needed). Loaded first so the @font-face
+// rules exist before other CSS.
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { view } from '@forge/bridge';

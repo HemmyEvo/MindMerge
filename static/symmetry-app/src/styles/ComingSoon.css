@@ -197,3 +197,81 @@
   font-size: var(--sy-text-sm);
   color: var(--sy-text-subtle);
 }
+
+/* ---- Test Check / Bug Check static example screen (TestCheckView.jsx) ---- */
+
+.sy-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-5);
+}
+
+.sy-checks__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4);
+  padding-top: var(--sy-space-4);
+}
+
+/* Dashed border so the example is not mistaken for real data. */
+.sy-checks__tablewrap {
+  overflow-x: auto;
+  border: 1px dashed var(--sy-border-strong);
+  border-radius: var(--sy-radius-lg);
+  background: var(--sy-surface-raised);
+}
+
+.sy-checks__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text);
+}
+
+.sy-checks__caption {
+  padding: var(--sy-space-3) var(--sy-space-4);
+  text-align: left;
+  font-weight: var(--sy-weight-bold);
+  color: var(--sy-text-subtle);
+}
+
+.sy-checks__table th,
+.sy-checks__table td {
+  padding: var(--sy-space-3) var(--sy-space-4);
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--sy-border);
+}
+
+.sy-checks__table thead th {
+  font-size: var(--sy-text-xs);
+  color: var(--sy-text-subtle);
+}
+
+/* Row tint is a hint only; every tinted row also carries a text tag. */
+.sy-checks__row--danger {
+  background: var(--sy-danger-bg);
+}
+
+.sy-checks__row--warning {
+  background: var(--sy-warning-bg);
+}
+
+.sy-checks__row--success {
+  background: var(--sy-success-bg);
+}
+
+.sy-checks__row--neutral {
+  background: var(--sy-surface-sunken);
+}
+
+.sy-checks__note {
+  margin: 0;
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text-subtle);
+}
+
+.sy-checks__note code {
+  font-family: var(--sy-font-mono);
+  font-size: 0.95em;
+}

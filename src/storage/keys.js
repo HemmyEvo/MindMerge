@@ -34,11 +34,35 @@ export const keys = {
   // cross-project "my rounds" list.
   activeRoundModePrefix: (mode) => ['active-round', mode, ''].join(SEP),
 
+  // Judge Mode: one sandbox round per viewer. Holds { roundId }. It is keyed by
+  // account (not issue) so two viewers never share the JUDGE-SAMPLE round.
+  judgeRound: (accountId) => ['judge-round', accountId].join(SEP),
+
   // Comparison engine records. One comparison and one decision per question,
   // read by exact key (strictly consistent). Examples are one array per round.
   comparison: (roundId, questionId) => ['comparison', roundId, questionId].join(SEP),
   decision: (roundId, questionId) => ['decision', roundId, questionId].join(SEP),
   examples: (roundId) => ['examples', roundId].join(SEP),
+
+  // Test check records (test-and-bug-check spec). One record per check id, so
+  // a retried worker overwrites instead of duplicating.
+  testCheck: (checkId) => ['test-check', checkId].join(SEP),
+  testCheckTests: (checkId) => ['test-check-tests', checkId].join(SEP),
+  testCheckResult: (checkId) => ['test-check-result', checkId].join(SEP),
+  // Pointer { checkId } to the newest check of an issue.
+  testCheckLatest: (issueKey) => ['test-check-latest', issueKey].join(SEP),
+  // History entry, listed by prefix (display only, eventually consistent).
+  testCheckIssue: (issueKey, createdAt, checkId) =>
+    ['test-check-issue', issueKey, createdAt, checkId].join(SEP),
+  // Trailing separator stops "SYM-1" matching "SYM-10".
+  testCheckIssuePrefix: (issueKey) => ['test-check-issue', issueKey, ''].join(SEP),
+  // Check ids waiting for approved examples, read by exact key.
+  testCheckWaiting: (issueKey) => ['test-check-waiting', issueKey].join(SEP),
+
+  // Bug check records: keyed by the bug's issue ID so trigger retries are no-ops.
+  bugCheck: (bugIssueId) => ['bug-check', bugIssueId].join(SEP),
+  // Pointer { bugIssueId } so the panel, which knows the bug key, can find the record.
+  bugCheckByKey: (bugKey) => ['bug-check-key', bugKey].join(SEP),
 
   // Audit entries are append-only and listed by prefix. Eventual consistency
   // is acceptable here because audit reads never drive a decision.

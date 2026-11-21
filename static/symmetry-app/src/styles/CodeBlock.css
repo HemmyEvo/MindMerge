@@ -1,0 +1,34 @@
+/* CodeBlock (task 13.7). Dark by design in both themes (see tokens.css). */
+
+.sy-code {
+  margin: var(--sy-space-3) 0;
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-code-bg);
+  color: var(--sy-code-text);
+  overflow: hidden;
+}
+
+.sy-code__label {
+  padding: var(--sy-space-2) var(--sy-space-4);
+  color: var(--sy-sidebar-muted);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sy-code__pre {
+  margin: 0;
+  padding: var(--sy-space-3) var(--sy-space-4) var(--sy-space-4);
+  overflow-x: auto;
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sy-code__pre:focus-visible {
+  outline: 2px solid var(--sy-sidebar-active-bar);
+  outline-offset: -2px;
+}

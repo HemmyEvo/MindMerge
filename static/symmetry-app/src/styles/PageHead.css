@@ -1,0 +1,100 @@
+/* PageHead and Crumbs (task 13.7). Only --sy-* tokens, no inline styles. */
+
+.sy-pagehead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sy-space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--sy-space-5);
+}
+
+.sy-pagehead__text {
+  min-width: 0;
+}
+
+.sy-pagehead__eyebrow {
+  margin: 0 0 var(--sy-space-1);
+  color: var(--sy-blue);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sy-pagehead__title {
+  margin: 0;
+  font-size: var(--sy-text-2xl);
+  font-weight: var(--sy-weight-bold);
+  letter-spacing: var(--sy-tracking-display);
+  line-height: var(--sy-leading-tight);
+}
+
+.sy-pagehead__subtitle {
+  margin: var(--sy-space-2) 0 0;
+  max-width: 70ch;
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-pagehead__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+  flex-wrap: wrap;
+}
+
+.sy-crumbs {
+  margin-bottom: var(--sy-space-3);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-crumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-crumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-crumbs__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sy-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sy-crumbs__link:hover {
+  text-decoration: underline;
+}
+
+.sy-crumbs__link:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--sy-radius-sm);
+}
+
+.sy-crumbs__current {
+  color: var(--sy-text-subtlest);
+  font-family: var(--sy-font-mono);
+}
+
+.sy-crumbs__sep {
+  color: var(--sy-text-quiet);
+}
+
+@media (max-width: 720px) {
+  .sy-pagehead__title {
+    font-size: var(--sy-text-xl);
+  }
+}

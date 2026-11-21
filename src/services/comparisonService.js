@@ -38,7 +38,7 @@ const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj || {}, key
 function toRevealAnswer(answer, player, viewerAccountId) {
   if (!answer || !player) return null;
   const simulated = player.simulated === true;
-  return {
+  const entry = {
     text: answer.text,
     role: player.role,
     // Simulated players have no Atlassian account: the UI shows the role only.
@@ -47,6 +47,13 @@ function toRevealAnswer(answer, player, viewerAccountId) {
     // Never match a simulated player or a missing viewer id.
     isYou: Boolean(viewerAccountId) && !simulated && player.accountId === viewerAccountId,
   };
+  // Judge Mode: simulated teammates are shown by their friendly name ("Sim PM").
+  // Only that name is sent. The `sim:<ROLE>` account id is never exposed, and
+  // real players keep using <User accountId> in the UI.
+  if (simulated && typeof player.displayLabel === 'string' && player.displayLabel.trim()) {
+    entry.displayLabel = player.displayLabel.trim();
+  }
+  return entry;
 }
 
 /**

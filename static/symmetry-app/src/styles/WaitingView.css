@@ -9,6 +9,8 @@
   margin: 0 auto;
   padding: var(--sy-space-5);
   overflow: hidden;
+  border-radius: var(--sy-radius-card);
+  box-shadow: var(--sy-shadow-card);
 }
 
 /* Thin decorative stripe along the top edge, as in the other hero cards. */
@@ -96,8 +98,8 @@
   padding: 0;
   list-style: none;
   border: 1px solid var(--sy-border-soft);
-  border-radius: var(--sy-radius);
-  background: var(--sy-surface-sunken);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-tag-grey-bg);
 }
 
 .sy-wait__role {

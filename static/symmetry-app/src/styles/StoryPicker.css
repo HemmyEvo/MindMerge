@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sy-space-3);
-  max-width: 40rem;
+  max-width: 100%;
 }
 
 .sy-story-picker__filters {
@@ -66,8 +66,7 @@
   color: var(--sy-text);
   background: var(--sy-surface-raised);
   border: 1px solid var(--sy-border);
-  border-radius: var(--sy-radius);
-  box-shadow: var(--sy-shadow-raised);
+  border-radius: var(--sy-radius-btn);
   cursor: pointer;
   transition:
     background-color var(--sy-transition),
@@ -76,6 +75,7 @@
 
 .sy-story-picker__row:hover {
   background: var(--sy-subtle-hover);
+  border-color: var(--sy-border-strong);
 }
 
 .sy-story-picker__row:focus-visible {

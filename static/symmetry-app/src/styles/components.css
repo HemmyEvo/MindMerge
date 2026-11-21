@@ -36,6 +36,13 @@
   transform: translateY(1px);
 }
 
+/* Visible keyboard focus ring on every button, outside the border. */
+.sy-btn:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--sy-radius-btn);
+}
+
 /* Variants: each defines rest, hover, and active (pressed) colors. */
 .sy-btn--primary {
   color: var(--sy-on-brand);
@@ -146,7 +153,7 @@
   height: var(--sy-chip-height);
   padding: 0 var(--sy-space-2);
   border: 1px solid var(--sy-neutral-border);
-  border-radius: var(--sy-radius-pill);
+  border-radius: var(--sy-radius-tag);
   color: var(--sy-neutral-text);
   background: var(--sy-neutral-bg);
   font-size: var(--sy-text-xs);
@@ -158,6 +165,8 @@
 
 .sy-chip__symbol {
   flex: none;
+  display: inline-flex;
+  align-items: center;
   font-size: 0.85em;
   line-height: 1;
 }
@@ -204,11 +213,37 @@
   border-color: var(--sy-brand);
 }
 
+/* v4 tones: AI purple and plain grey. Text is always shown with the symbol. */
+.sy-chip--ai {
+  color: var(--sy-tag-ai-fg);
+  background: var(--sy-tag-ai-bg);
+  border-color: var(--sy-discovery-border);
+}
+
+.sy-chip--grey {
+  color: var(--sy-tag-grey-fg);
+  background: var(--sy-tag-grey-bg);
+  border-color: var(--sy-neutral-border);
+}
+
 /* ======================================================================
    Card extras (.sy-card itself is in base.css)
    ====================================================================== */
 .sy-card > :last-child {
   margin-bottom: 0;
+}
+
+/* v4 card: 14 px radius and the soft card shadow (also set in base.css).
+   The ring shows when a card is itself a focus target. */
+.sy-card {
+  border-radius: var(--sy-radius-card);
+  box-shadow: var(--sy-shadow-card);
+}
+
+.sy-card:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--sy-radius-card);
 }
 
 /* ======================================================================
@@ -263,7 +298,7 @@
   gap: var(--sy-space-2);
   padding: var(--sy-space-6) var(--sy-space-4);
   border: 1px dashed var(--sy-border);
-  border-radius: var(--sy-radius-lg);
+  border-radius: var(--sy-radius-card);
   background: var(--sy-surface-sunken);
   text-align: center;
 }
@@ -374,6 +409,16 @@
   color: var(--sy-danger-text);
 }
 
+/* v4 alert tones. "danger" looks like "error"; info is the base style. */
+.sy-banner--danger {
+  background: var(--sy-danger-bg);
+  border-color: var(--sy-danger-border);
+}
+
+.sy-banner--danger .sy-banner__symbol {
+  color: var(--sy-danger-text);
+}
+
 @media (max-width: 599px) {
   .sy-banner {
     flex-wrap: wrap;
@@ -394,9 +439,9 @@
   padding: var(--sy-space-4);
   border: 1px solid var(--sy-danger-border);
   border-left-width: 4px;
-  border-radius: var(--sy-radius);
+  border-radius: var(--sy-radius-card);
   background: var(--sy-danger-bg);
-  box-shadow: var(--sy-shadow-raised);
+  box-shadow: var(--sy-shadow-card);
 }
 
 .sy-error-panel__symbol {
@@ -503,7 +548,7 @@
 .sy-field__control textarea:focus-visible,
 .sy-field__control select:focus-visible {
   border-color: var(--sy-border-focus);
-  box-shadow: 0 0 0 1px var(--sy-border-focus);
+  box-shadow: 0 0 0 2px var(--sy-border-focus);
   outline: 2px solid transparent;
 }
 
