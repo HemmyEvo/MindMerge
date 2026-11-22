@@ -17,23 +17,18 @@
   line-height: var(--sy-leading-normal);
 }
 
-/* Manual key box: field and button on one row, wrapping on narrow screens. */
-.sy-start__form {
+/* Round status block: the notice text and the Start / Open / View buttons. */
+.sy-start__status {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-direction: column;
   gap: var(--sy-space-3);
-  max-width: 32rem;
-  margin: 0 0 var(--sy-space-5);
+  margin: 0 0 var(--sy-space-4);
 }
 
-.sy-start__form .sy-field {
-  flex: 1 1 14rem;
-}
-
-/* Lines the button up with the input (below the label and hint). */
-.sy-start__form > button {
-  margin-top: var(--sy-space-5);
+.sy-start__status-text {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-md);
 }
 
 .sy-start__loading {
@@ -138,13 +133,7 @@
   margin-top: var(--sy-space-4);
 }
 
-@media (max-width: 36rem) {
-  .sy-start__form > button {
-    margin-top: 0;
-  }
-}
-
-/* Story picker block (task 12.19), shown above the manual key box. */
+/* Story picker block, shown above the round status. */
 .sy-start__picker {
   margin: 0 0 var(--sy-space-4);
   max-width: 44rem;
@@ -153,23 +142,4 @@
 .sy-start__picker-title {
   margin: 0 0 var(--sy-space-2);
   font-size: var(--sy-text-md);
-}
-
-/* "or type a key" divider: a line with a small centered label. */
-.sy-start__divider {
-  display: flex;
-  align-items: center;
-  gap: var(--sy-space-3);
-  max-width: 32rem;
-  margin: 0 0 var(--sy-space-4);
-  color: var(--sy-text-subtle);
-  font-size: var(--sy-text-sm);
-}
-
-.sy-start__divider::before,
-.sy-start__divider::after {
-  content: "";
-  flex: 1 1 auto;
-  height: 1px;
-  background: var(--sy-border-soft);
 }

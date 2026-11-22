@@ -9,6 +9,8 @@ import {
   DEFAULT_TIME_LIMIT_MINUTES,
   INVITE_ROLES,
   MAX_PLAYERS,
+  MAX_TIME_LIMIT_MINUTES,
+  MIN_TIME_LIMIT_MINUTES,
   TIME_LIMIT_OPTIONS_MINUTES,
 } from './constants';
 
@@ -56,6 +58,54 @@ export function timeLimitOption(minutes) {
 export function minutesFromOption(option) {
   const value = option && typeof option === 'object' ? option.value : option;
   return TIME_LIMIT_OPTIONS_MINUTES.includes(value) ? value : DEFAULT_TIME_LIMIT_MINUTES;
+}
+
+const MINUTES_PER_UNIT = { minutes: 1, hours: 60, days: 1440 };
+
+/** Converts a value in 'minutes' | 'hours' | 'days' to minutes. NaN for a bad value or unit. */
+export function toMinutes(value, unit) {
+  const factor = MINUTES_PER_UNIT[unit];
+  if (!factor) return NaN;
+  // Number('') and Number(null) are 0, so reject blanks explicitly.
+  if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) return NaN;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return NaN;
+  return n * factor;
+}
+
+/**
+ * Checks what the PM typed for the time limit.
+ * Only whole positive numbers whose minute value is in range are accepted.
+ *
+ * @param {{ value: *, unit: string }} entry
+ * @returns {{ ok: true, minutes: number } | { ok: false, message: string }}
+ */
+export function timeLimitFromEntry(entry) {
+  const { value, unit } = entry || {};
+  const rangeText = `from ${MIN_TIME_LIMIT_MINUTES} minutes to ${MAX_TIME_LIMIT_MINUTES} minutes (30 days)`;
+  const n = typeof value === 'string' || typeof value === 'number' ? Number(value) : NaN;
+  if (!Number.isInteger(n) || n <= 0) {
+    return { ok: false, message: `Enter a whole number. The time limit can be ${rangeText}.` };
+  }
+  const minutes = toMinutes(n, unit);
+  if (!Number.isInteger(minutes) || minutes < MIN_TIME_LIMIT_MINUTES || minutes > MAX_TIME_LIMIT_MINUTES) {
+    return { ok: false, message: `The time limit must be ${rangeText}.` };
+  }
+  return { ok: true, minutes };
+}
+
+/** Words for a duration, e.g. 210 -> '3 hours 30 minutes', 1500 -> '1 day 1 hour'. */
+export function describeDuration(minutes) {
+  if (!Number.isInteger(minutes) || minutes <= 0) return '';
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  const mins = minutes % 60;
+  const parts = [];
+  if (days) parts.push(plural(days, 'day'));
+  if (hours) parts.push(plural(hours, 'hour'));
+  if (mins) parts.push(plural(mins, 'minute'));
+  return parts.join(' ');
 }
 
 /**

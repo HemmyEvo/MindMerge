@@ -21,7 +21,7 @@ import { getRepository } from '../storage/repository';
 import { roundService as defaultRoundService } from '../services/roundService';
 import { RoundStatus } from '../storage/stateMachine';
 import { AppError, ErrorCodes } from '../lib/errors';
-import { withToolGuard } from './withToolGuard';
+import { withMcpGuard } from './withMcpGuard';
 import { issueKeySchema } from './schemas';
 
 /** Status reported when the issue has no active LIVE round. */
@@ -92,4 +92,4 @@ export function createGetOpenQuestionsTool({ getRepo = getRepository, roundServi
 }
 
 /** Production handler: the tool wrapped in the shared guard. */
-export const getOpenQuestionsHandler = withToolGuard('get_open_questions', issueKeySchema, createGetOpenQuestionsTool());
+export const getOpenQuestionsHandler = withMcpGuard('get_open_questions', issueKeySchema, createGetOpenQuestionsTool());

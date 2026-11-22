@@ -380,7 +380,7 @@ function Regenerate({ state, reload }) {
  * @param {object} props.state round state from useRound
  * @param {() => (void | Promise<any>)} props.reload refetches the round state
  */
-export default function QuestionReviewView({ state, reload }) {
+export default function QuestionReviewView({ state, reload, navigate }) {
   const questions = sortByPosition(state && state.questions);
 
   return (
@@ -415,7 +415,7 @@ export default function QuestionReviewView({ state, reload }) {
         <h2 id="sy-qr-invite" className="sy-qr__step-title">
           Invite players
         </h2>
-        <InviteForm state={state} reload={reload} />
+        <InviteForm state={state} reload={reload} navigate={navigate} />
       </section>
 
       <section className="sy-qr__step" aria-labelledby="sy-qr-approve">

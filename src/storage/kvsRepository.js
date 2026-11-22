@@ -451,6 +451,17 @@ export function createKvsRepository({ kvs, WhereConditions }) {
       await kvs.set(keys.bugCheckByKey(bugKey), { bugIssueId });
     },
 
+    // ---- MCP connection (one record per account) -----------------------------
+    async getMcpConnection(accountId) {
+      return getOr(keys.mcpConnection(accountId), null);
+    },
+
+    /** Upsert keyed by record.accountId. */
+    async saveMcpConnection(record) {
+      await kvs.set(keys.mcpConnection(record.accountId), record);
+      return record;
+    },
+
     // ---- Audit -----------------------------------------------------------
     /** Idempotent: the key is built from the entry id and time, so a retry overwrites itself. */
     async appendAudit(entry) {

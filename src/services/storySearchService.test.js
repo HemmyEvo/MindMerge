@@ -1,6 +1,6 @@
 /**
- * Tests for storySearchService (global-page-ui R-GP-22). A fake Jira client
- * and a fake repository are used, so no network or storage is touched.
+ * Tests for storySearchService (global-page-ui R-GP-22, global-page-improvements D2).
+ * A fake Jira client and a fake repository are used, so no network or storage is touched.
  */
 import {
   buildStoryJql,
@@ -8,6 +8,7 @@ import {
   toStory,
   createStorySearchService,
   STORY_FIELDS,
+  roundStateOf,
 } from './storySearchService';
 import { AppError, ErrorCodes } from '../lib/errors';
 
@@ -28,12 +29,22 @@ function issue(key, { name = 'Story', level = 0, summary = `Summary ${key}`, ext
   };
 }
 
-function setup({ issues = [], nextPageToken, clientResult, repoImpl } = {}) {
+/**
+ * `rounds` maps issue key -> round record (or an Error to throw on read).
+ * The fake round id is derived from the key.
+ */
+function setup({ issues = [], nextPageToken, clientResult, rounds = {} } = {}) {
   const client = {
     searchJql: jest.fn(async () => clientResult || { ok: true, status: 200, data: { issues, nextPageToken } }),
   };
   const repo = {
-    listAllActiveRounds: jest.fn(repoImpl || (async () => ({ entries: [], truncated: false }))),
+    getActiveRoundId: jest.fn(async (mode, key) => {
+      const r = rounds[key];
+      if (r instanceof Error) throw r;
+      return r ? `round-${key}` : null;
+    }),
+    getRound: jest.fn(async (id) => rounds[id.replace('round-', '')] || null),
+    listAllActiveRounds: jest.fn(),
   };
   return { client, repo, service: createStorySearchService({ client, repo }) };
 }
@@ -60,6 +71,11 @@ describe('buildStoryJql', () => {
 
   it('ignores an invalid project key in the builder', () => {
     expect(buildStoryJql({ projectKey: 'abc"; DROP' })).not.toContain('project');
+  });
+
+  it('uses the exact Bug clause for BUG and the story clause for STORY', () => {
+    expect(buildStoryJql({ issueType: 'BUG' })).toBe('issuetype = "Bug" ORDER BY updated DESC');
+    expect(buildStoryJql({ issueType: 'STORY' })).toBe(`${BASE} ORDER BY updated DESC`);
   });
 
   it('escapes quotes and backslashes and strips JQL special characters', () => {
@@ -93,8 +109,16 @@ describe('buildStoryJql', () => {
 });
 
 describe('validateStorySearchInput', () => {
-  it('returns empty strings for missing input', () => {
-    expect(validateStorySearchInput()).toEqual({ text: '', projectKey: '', cursor: '' });
+  it('returns empty strings and the STORY default for missing input', () => {
+    expect(validateStorySearchInput()).toEqual({ text: '', projectKey: '', cursor: '', issueType: 'STORY' });
+  });
+
+  it('accepts STORY and BUG only', () => {
+    expect(validateStorySearchInput({ issueType: 'BUG' }).issueType).toBe('BUG');
+    expect(validateStorySearchInput({ issueType: 'STORY' }).issueType).toBe('STORY');
+    for (const t of ['EPIC', 'bug', '', 5, {}]) {
+      expect(() => validateStorySearchInput({ issueType: t })).toThrow(AppError);
+    }
   });
 
   it('rejects 101 characters of text', () => {
@@ -114,6 +138,18 @@ describe('validateStorySearchInput', () => {
   });
 });
 
+describe('roundStateOf', () => {
+  it('maps a round to a chip state', () => {
+    expect(roundStateOf(null)).toBeNull();
+    expect(roundStateOf(undefined)).toBeNull();
+    expect(roundStateOf({ mode: 'JUDGE', status: 'DONE' })).toBeNull();
+    expect(roundStateOf({ mode: 'LIVE', status: 'DONE' })).toBe('DONE');
+    for (const status of ['OPEN', 'ANSWERING', 'REVEALED']) {
+      expect(roundStateOf({ mode: 'LIVE', status })).toBe('ACTIVE');
+    }
+  });
+});
+
 describe('searchStories', () => {
   it('rejects over-long text with INVALID_INPUT and does not call Jira', async () => {
     const { service, client } = setup();
@@ -129,6 +165,14 @@ describe('searchStories', () => {
       code: ErrorCodes.INVALID_INPUT,
     });
     await expect(service.searchStories({ projectKey: 'abc' })).rejects.toMatchObject({
+      code: ErrorCodes.INVALID_INPUT,
+    });
+    expect(client.searchJql).not.toHaveBeenCalled();
+  });
+
+  it('rejects an unknown issueType and does not call Jira', async () => {
+    const { service, client } = setup();
+    await expect(service.searchStories({ issueType: 'EPIC' })).rejects.toMatchObject({
       code: ErrorCodes.INVALID_INPUT,
     });
     expect(client.searchJql).not.toHaveBeenCalled();
@@ -165,6 +209,23 @@ describe('searchStories', () => {
     expect(stories.map((s) => s.issueKey)).toEqual(['ABC-1', 'ABC-5']);
   });
 
+  it('BUG search uses the Bug clause and keeps only types named exactly Bug', async () => {
+    const { service, client } = setup({
+      issues: [issue('ABC-1', { name: 'Bug' }), issue('ABC-2', { name: 'bug' }), issue('ABC-3', { name: 'Story' })],
+    });
+    const { stories } = await service.searchStories({ issueType: 'BUG' });
+    expect(client.searchJql.mock.calls[0][0]).toContain('issuetype = "Bug"');
+    expect(stories.map((s) => s.issueKey)).toEqual(['ABC-1']);
+  });
+
+  it('BUG search treats HTTP 400 as an empty list, but a STORY search still fails', async () => {
+    const bad = { ok: false, status: 400, data: {} };
+    const bug = setup({ clientResult: bad });
+    expect(await bug.service.searchStories({ issueType: 'BUG' })).toEqual({ stories: [], nextPageToken: null });
+    const story = setup({ clientResult: bad });
+    await expect(story.service.searchStories({})).rejects.toMatchObject({ code: ErrorCodes.INTERNAL });
+  });
+
   it('returns exactly the whitelisted keys and no hostile extras', async () => {
     const hostile = issue('ABC-1', {
       extra: {
@@ -178,7 +239,7 @@ describe('searchStories', () => {
     const { service } = setup({ issues: [hostile] });
     const { stories } = await service.searchStories({});
     expect(Object.keys(stories[0]).sort()).toEqual(
-      ['hasActiveRound', 'issueKey', 'issueType', 'projectKey', 'status', 'summary', 'updatedAt'].sort(),
+      ['hasActiveRound', 'issueKey', 'issueType', 'projectKey', 'roundState', 'status', 'summary', 'updatedAt'].sort(),
     );
     const text = JSON.stringify(stories);
     expect(text).not.toContain('SECRET');
@@ -198,33 +259,39 @@ describe('searchStories', () => {
     expect(stories[0].summary).toHaveLength(255);
   });
 
-  it('marks hasActiveRound only for live-index keys and asks for LIVE only', async () => {
+  it('reads each story round by exact key and sets roundState and hasActiveRound', async () => {
     const { service, repo } = setup({
-      issues: [issue('ABC-1'), issue('ABC-2')],
-      repoImpl: async () => ({
-        entries: [{ issueKey: 'ABC-2', roundId: 'r2', status: 'OPEN', players: ['x'] }, { issueKey: 'ZZZ-9' }],
-        truncated: false,
-      }),
-    });
-    const { stories } = await service.searchStories({});
-    expect(stories.map((s) => [s.issueKey, s.hasActiveRound])).toEqual([
-      ['ABC-1', false],
-      ['ABC-2', true],
-    ]);
-    expect(repo.listAllActiveRounds).toHaveBeenCalledTimes(1);
-    expect(repo.listAllActiveRounds).toHaveBeenCalledWith('LIVE');
-  });
-
-  it('still returns stories with hasActiveRound false when the repo fails', async () => {
-    const { service } = setup({
-      issues: [issue('ABC-1')],
-      repoImpl: async () => {
-        throw new Error('storage down');
+      issues: [issue('ABC-1'), issue('ABC-2'), issue('ABC-3'), issue('ABC-4')],
+      rounds: {
+        'ABC-2': { mode: 'LIVE', status: 'OPEN', players: ['x'] },
+        'ABC-3': { mode: 'LIVE', status: 'DONE' },
+        'ABC-4': { mode: 'JUDGE', status: 'OPEN' },
       },
     });
     const { stories } = await service.searchStories({});
-    expect(stories).toHaveLength(1);
-    expect(stories[0].hasActiveRound).toBe(false);
+    expect(stories.map((s) => [s.issueKey, s.roundState, s.hasActiveRound])).toEqual([
+      ['ABC-1', null, false],
+      ['ABC-2', 'ACTIVE', true],
+      ['ABC-3', 'DONE', false],
+      ['ABC-4', null, false],
+    ]);
+    expect(repo.getActiveRoundId).toHaveBeenCalledTimes(4);
+    expect(repo.getActiveRoundId).toHaveBeenCalledWith('LIVE', 'ABC-2');
+    expect(JSON.stringify(stories)).not.toContain('players');
+    // The capped listing query is no longer used.
+    expect(repo.listAllActiveRounds).not.toHaveBeenCalled();
+  });
+
+  it('gives roundState null for a story whose round read fails', async () => {
+    const { service } = setup({
+      issues: [issue('ABC-1'), issue('ABC-2')],
+      rounds: { 'ABC-1': new Error('storage down'), 'ABC-2': { mode: 'LIVE', status: 'OPEN' } },
+    });
+    const { stories } = await service.searchStories({});
+    expect(stories.map((s) => [s.issueKey, s.roundState, s.hasActiveRound])).toEqual([
+      ['ABC-1', null, false],
+      ['ABC-2', 'ACTIVE', true],
+    ]);
   });
 
   it('maps 401 and 403 to FORBIDDEN and returns no stories', async () => {
@@ -246,7 +313,7 @@ describe('searchStories', () => {
 
   it('maps a thrown client error to INTERNAL', async () => {
     const client = { searchJql: jest.fn(async () => { throw new Error('network'); }) };
-    const repo = { listAllActiveRounds: jest.fn() };
+    const repo = { getActiveRoundId: jest.fn(), getRound: jest.fn() };
     const service = createStorySearchService({ client, repo });
     await expect(service.searchStories({})).rejects.toMatchObject({ code: ErrorCodes.INTERNAL });
   });

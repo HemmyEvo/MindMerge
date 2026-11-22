@@ -181,6 +181,23 @@ describe('titleFor', () => {
   });
 });
 
+describe('Connections ?section= handling (Requirement 9.4)', () => {
+  test.each(['rovo', 'mcp'])('keeps section=%s and rebuilds the same path', (section) => {
+    const route = parsePath(`/connections?section=${section}`);
+    expect(route).toEqual({ name: 'connections', params: { section } });
+    expect(buildPath(route.name, route.params)).toBe(`/connections?section=${section}`);
+  });
+
+  test.each(['bad', 'MCP', 'help', ''])('drops invalid section %p', (section) => {
+    expect(parsePath(`/connections?section=${section}`)).toEqual({ name: 'connections', params: {} });
+    expect(buildPath('connections', { section })).toBe('/connections');
+  });
+
+  test('the title ignores the section', () => {
+    expect(titleFor(parsePath('/connections?section=mcp'))).toBe('Connections');
+  });
+});
+
 describe('ROUTES', () => {
   test('is frozen and lists every name', () => {
     expect(Object.isFrozen(ROUTES)).toBe(true);

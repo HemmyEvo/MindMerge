@@ -8,8 +8,17 @@ import {
   roleFromOption,
   summarizePlayers,
   timeLimitOption,
+  toMinutes,
+  timeLimitFromEntry,
+  describeDuration,
 } from './playerInviteHelpers';
-import { TIME_LIMIT_OPTIONS_MINUTES, DEFAULT_TIME_LIMIT_MINUTES } from '../services/questionService';
+import * as barrel from '../../static/symmetry-app/src/shared/helpers';
+import {
+  TIME_LIMIT_OPTIONS_MINUTES,
+  DEFAULT_TIME_LIMIT_MINUTES,
+  MIN_TIME_LIMIT_MINUTES,
+  MAX_TIME_LIMIT_MINUTES,
+} from '../services/questionService';
 import { MAX_PLAYERS } from '../services/roundService';
 
 describe('frontend invite limits match the server', () => {
@@ -17,6 +26,68 @@ describe('frontend invite limits match the server', () => {
     expect(clientLimits.TIME_LIMIT_OPTIONS_MINUTES).toEqual([...TIME_LIMIT_OPTIONS_MINUTES]);
     expect(clientLimits.DEFAULT_TIME_LIMIT_MINUTES).toBe(DEFAULT_TIME_LIMIT_MINUTES);
     expect(clientLimits.MAX_PLAYERS).toBe(MAX_PLAYERS);
+  });
+
+  test('min, max and default time limit are equal on server, frontend and barrel', () => {
+    expect(clientLimits.MIN_TIME_LIMIT_MINUTES).toBe(MIN_TIME_LIMIT_MINUTES);
+    expect(clientLimits.MAX_TIME_LIMIT_MINUTES).toBe(MAX_TIME_LIMIT_MINUTES);
+    expect(clientLimits.DEFAULT_TIME_LIMIT_MINUTES).toBe(DEFAULT_TIME_LIMIT_MINUTES);
+    expect(barrel.MIN_TIME_LIMIT_MINUTES).toBe(MIN_TIME_LIMIT_MINUTES);
+    expect(barrel.MAX_TIME_LIMIT_MINUTES).toBe(MAX_TIME_LIMIT_MINUTES);
+    expect(barrel.DEFAULT_TIME_LIMIT_MINUTES).toBe(DEFAULT_TIME_LIMIT_MINUTES);
+    expect(barrel.toMinutes).toBe(toMinutes);
+    expect(barrel.timeLimitFromEntry).toBe(timeLimitFromEntry);
+    expect(barrel.describeDuration).toBe(describeDuration);
+  });
+});
+
+describe('toMinutes', () => {
+  test('converts units and flags bad input as NaN', () => {
+    expect(toMinutes(30, 'minutes')).toBe(30);
+    expect(toMinutes('2', 'hours')).toBe(120);
+    expect(toMinutes(1, 'days')).toBe(1440);
+    expect(toMinutes('', 'minutes')).toBeNaN();
+    expect(toMinutes('abc', 'hours')).toBeNaN();
+    expect(toMinutes(5, 'weeks')).toBeNaN();
+  });
+});
+
+describe('timeLimitFromEntry', () => {
+  test('accepts values in range, boundaries included', () => {
+    expect(timeLimitFromEntry({ value: 5, unit: 'minutes' })).toEqual({ ok: true, minutes: 5 });
+    expect(timeLimitFromEntry({ value: '3', unit: 'hours' })).toEqual({ ok: true, minutes: 180 });
+    expect(timeLimitFromEntry({ value: 30, unit: 'days' })).toEqual({ ok: true, minutes: 43200 });
+  });
+
+  test('rejects out of range, fractional, blank and non-positive values with the range in the message', () => {
+    const bad = [
+      { value: 4, unit: 'minutes' },
+      { value: 31, unit: 'days' },
+      { value: 43201, unit: 'minutes' },
+      { value: 1.5, unit: 'hours' },
+      { value: '', unit: 'minutes' },
+      { value: 0, unit: 'hours' },
+      { value: -10, unit: 'minutes' },
+      { value: 10, unit: 'weeks' },
+      undefined,
+    ];
+    for (const entry of bad) {
+      const result = timeLimitFromEntry(entry);
+      expect(result.ok).toBe(false);
+      expect(result.message).toMatch(/5 minutes to 43200 minutes/);
+    }
+  });
+});
+
+describe('describeDuration', () => {
+  test('writes durations in words', () => {
+    expect(describeDuration(210)).toBe('3 hours 30 minutes');
+    expect(describeDuration(1500)).toBe('1 day 1 hour');
+    expect(describeDuration(15)).toBe('15 minutes');
+    expect(describeDuration(60)).toBe('1 hour');
+    expect(describeDuration(1440)).toBe('1 day');
+    expect(describeDuration(43200)).toBe('30 days');
+    expect(describeDuration(NaN)).toBe('');
   });
 });
 

@@ -3,6 +3,8 @@ import { view } from '@forge/bridge';
 import '../styles/components.css';
 import '../styles/InviteForm.css';
 import { invitePlayers } from '../api/resolvers';
+import { useMcpStatus } from '../hooks/useMcpStatus';
+import { mcpGate } from '../lib/mcpGate';
 import { useAnnounce } from '../hooks/useAnnounce';
 import { INVITE_ROLE_OPTIONS, inviteRule, roleFromOption, roleLabel, summarizePlayers } from '../shared/helpers';
 import Banner from './Banner';
@@ -20,13 +22,18 @@ import UserSearch from './UserSearch';
  *    flags (the server never sends other people's account IDs), so names can
  *    only be shown for people invited from this form.
  *  - reload: () => Promise|void, refreshes the round state after an invite.
+ *  - navigate: (name, params?) => void, used by the "Go to Connections" button.
  *
  * Only the round ID, the invitee's account ID and the role are sent. The
  * caller's identity is read on the server, which also re-checks that the
  * caller is the PM. `inviteRule` here is just quick feedback.
  */
-export default function InviteForm({ state, reload }) {
+export default function InviteForm({ state, reload, navigate }) {
   const announce = useAnnounce();
+  // The AI role needs a confirmed MCP connection (R-GP-8.4 to 8.6).
+  // PM, DEV and QA are never gated.
+  const mcp = useMcpStatus();
+  const gate = mcpGate(mcp.state);
 
   const [person, setPerson] = useState(null); // { accountId, displayName } | null
   const [role, setRole] = useState('');
@@ -41,6 +48,9 @@ export default function InviteForm({ state, reload }) {
   const players = summarizePlayers(state);
   const accountId = person ? person.accountId : '';
   const rule = inviteRule(state, accountId, role, invitedHere);
+  // Only the AI role is blocked by the gate; other roles are unaffected.
+  const aiBlocked = role === 'AI' && !gate.aiAllowed;
+  const canSubmit = rule.allowed && !aiBlocked;
   // The "round is full" case matters straight away; other reasons are shown
   // only once the PM has started filling in the form.
   const isFull = rule.reason !== null && rule.reason.startsWith('A round');
@@ -72,7 +82,7 @@ export default function InviteForm({ state, reload }) {
 
   const onInvite = async (event) => {
     event.preventDefault();
-    if (!rule.allowed || sending) return;
+    if (!canSubmit || sending) return;
     const ok = await sendInvite(person, role);
     if (ok) {
       setPerson(null);
@@ -84,7 +94,7 @@ export default function InviteForm({ state, reload }) {
   // "Invite me as my AI agent": the viewer's account ID comes from the Forge
   // view context and is used only as the invitee value (R-GP-6.9).
   const onInviteMe = async () => {
-    if (sending) return;
+    if (sending || !gate.aiAllowed) return;
     setError(null);
     let myId = '';
     try {
@@ -104,7 +114,8 @@ export default function InviteForm({ state, reload }) {
   };
 
   const meInvited = invitedHere.some((p) => p.isMe);
-  const canInviteMe = inviteRule(state, 'me', 'AI', []).allowed && !meInvited;
+  // The shortcut always invites as AI, so it follows the MCP gate too.
+  const canInviteMe = gate.aiAllowed && inviteRule(state, 'me', 'AI', []).allowed && !meInvited;
 
   return (
     <section className="sy-invite" aria-labelledby="sy-invite-title">
@@ -166,19 +177,45 @@ export default function InviteForm({ state, reload }) {
           >
             <option value="">Choose a role</option>
             {INVITE_ROLE_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
+              <option key={option.value} value={option.value} disabled={option.value === 'AI' && !gate.aiAllowed}>
                 {option.label}
               </option>
             ))}
           </select>
         </Field>
 
+        {/* Explains why the AI role is unavailable and how to fix it (R-GP-8.5, 8.11, 8.12). */}
+        {/* A load error uses the error tone and offers Retry; otherwise it is an info note. */}
+        {!gate.aiAllowed ? (
+          <Banner
+            tone={mcp.state === 'error' ? 'error' : 'info'}
+            action={
+              mcp.state === 'loading' ? null : (
+                <>
+                  {mcp.state === 'error' ? (
+                    <Button size="sm" variant="secondary" onClick={mcp.refresh}>
+                      Retry
+                    </Button>
+                  ) : null}
+                  {gate.showConnectionsButton && typeof navigate === 'function' ? (
+                    <Button size="sm" variant="secondary" onClick={() => navigate('connections', { section: 'mcp' })}>
+                      Open Connections
+                    </Button>
+                  ) : null}
+                </>
+              )
+            }
+          >
+            {gate.message}
+          </Banner>
+        ) : null}
+
         {!rule.allowed && !isFull && (accountId || role) ? (
           <p className="sy-invite__hint">{rule.reason}</p>
         ) : null}
 
         <div className="sy-invite__actions">
-          <Button type="submit" variant="primary" loading={sending} disabled={!rule.allowed}>
+          <Button type="submit" variant="primary" loading={sending} disabled={!canSubmit}>
             Invite player
           </Button>
           <Button variant="secondary" disabled={sending || !canInviteMe} onClick={onInviteMe}>

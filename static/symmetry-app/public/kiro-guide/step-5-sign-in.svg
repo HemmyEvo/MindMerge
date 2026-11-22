@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">Sign in and approve</title>
+<desc id="svg-desc">A browser window asks to choose a site and shows an Approve access button.</desc>
+<rect x="0" y="0" width="960" height="540" fill="#F4F5F7"/>
+<text x="40" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Step 5 of 7: Sign in and approve</text>
+<rect x="60" y="70" width="840" height="440" rx="8" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<rect x="61" y="71" width="838" height="36" rx="7" fill="#EBECF0"/>
+<circle cx="82" cy="89" r="6" fill="#8993A4"/>
+<circle cx="102" cy="89" r="6" fill="#8993A4"/>
+<circle cx="122" cy="89" r="6" fill="#8993A4"/>
+<text x="144" y="95" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Browser</text>
+<rect x="100" y="122" width="760" height="36" rx="18" fill="#F1F2F4"/>
+<text x="124" y="146" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Atlassian sign-in</text>
+<rect x="240" y="190" width="480" height="280" rx="8" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<text x="480" y="232" font-family="system-ui, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#172B4D">Approve access</text>
+<text x="264" y="276" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">Choose a site</text>
+<rect x="264" y="290" width="432" height="44" rx="6" fill="#CFE1FD" stroke="#0C66E4" stroke-width="2"/>
+<text x="284" y="318" font-family="system-ui, sans-serif" font-size="18" fill="#172B4D">Your Jira site</text>
+<text x="264" y="372" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Symmetry asks to use your Atlassian access.</text>
+<rect x="264" y="400" width="160" height="46" rx="6" fill="#0C66E4"/>
+<text x="344" y="429" font-family="system-ui, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#FFFFFF">Approve</text>
+<rect x="440" y="400" width="120" height="46" rx="6" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<text x="500" y="430" font-family="system-ui, sans-serif" font-size="18" text-anchor="middle" fill="#172B4D">Cancel</text>
+<rect x="820" y="12" width="124" height="30" rx="15" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<text x="882" y="33" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#44546F">Illustration</text>
+</svg>

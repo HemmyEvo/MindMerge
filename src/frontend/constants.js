@@ -31,6 +31,10 @@ export const MAX_REGENERATIONS = 3;
  */
 /** Allowed round time limits in minutes: 15 minutes, 1 hour, 24 hours. */
 export const TIME_LIMIT_OPTIONS_MINUTES = [15, 60, 1440];
+/** Allowed range for a time limit: 5 minutes to 30 days. */
+export const MIN_TIME_LIMIT_MINUTES = 5;
+export const MAX_TIME_LIMIT_MINUTES = 43200;
+
 /** Default time limit: 24 hours. */
 export const DEFAULT_TIME_LIMIT_MINUTES = 1440;
 /** A round holds at most five players, the PM included (A to E anonymization). */

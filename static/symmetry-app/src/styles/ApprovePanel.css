@@ -58,3 +58,75 @@
   color: var(--sy-text-subtle);
   font-size: var(--sy-text-sm);
 }
+
+/* Number field and unit select side by side. */
+.sy-approve__limit-row {
+  display: flex;
+  gap: var(--sy-space-2);
+}
+
+.sy-approve__limit-row input {
+  flex: 1 1 6rem;
+  min-width: 0;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-approve__limit-row input:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 1px;
+}
+
+.sy-approve__limit-row select {
+  flex: 1 1 7rem;
+  width: auto;
+}
+
+/* Quick choice buttons: 15 minutes, 1 hour, 24 hours. */
+.sy-approve__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}
+
+.sy-approve__quick .sy-btn[aria-pressed='true'] {
+  border-color: var(--sy-border-focus);
+}
+
+.sy-approve__limit-row {
+  display: flex;
+  gap: var(--sy-space-2);
+}
+
+.sy-approve__limit-row input {
+  flex: 1 1 6rem;
+  min-width: 0;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-approve__limit-row input:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 1px;
+}
+
+.sy-approve__limit-row select {
+  flex: 1 1 7rem;
+  width: auto;
+}
+
+.sy-approve__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}

@@ -32,6 +32,9 @@ export const MAX_CURSOR_LENGTH = 2000;
 export const PAGE_SIZE = 20;
 export const MAX_SUMMARY_LENGTH = 255;
 
+/** Allowed values of the optional `issueType` input. STORY is the default. */
+export const ISSUE_TYPES = ['STORY', 'BUG'];
+
 /** Only these fields are requested from Jira (no description, comments, assignee). */
 export const STORY_FIELDS = ['summary', 'status', 'issuetype', 'project', 'updated'];
 
@@ -45,11 +48,20 @@ const CONTROL_CHARS = /[\u0000-\u001f\u007f]/g;
  * Checks the caller input before anything is sent to Jira (R-GP-22.8).
  * Throws AppError(INVALID_INPUT). Returns the cleaned values.
  *
- * @param {{ text?: any, projectKey?: any, cursor?: any }} [input]
- * @returns {{ text: string, projectKey: string, cursor: string }} empty string = not given
+ * @param {{ text?: any, projectKey?: any, cursor?: any, issueType?: any }} [input]
+ * @returns {{ text: string, projectKey: string, cursor: string, issueType: string }} empty string = not given
  */
 export function validateStorySearchInput(input) {
-  const { text, projectKey, cursor } = input || {};
+  const { text, projectKey, cursor, issueType } = input || {};
+
+  // issueType: only STORY (default) or BUG. Anything else is rejected before Jira is called.
+  let cleanType = 'STORY';
+  if (issueType !== undefined && issueType !== null) {
+    if (typeof issueType !== 'string' || !ISSUE_TYPES.includes(issueType)) {
+      throw new AppError(ErrorCodes.INVALID_INPUT, 'The issue type must be STORY or BUG.');
+    }
+    cleanType = issueType;
+  }
 
   let cleanText = '';
   if (text !== undefined && text !== null) {
@@ -76,18 +88,19 @@ export function validateStorySearchInput(input) {
     cleanCursor = cursor;
   }
 
-  return { text: cleanText, projectKey: cleanProject, cursor: cleanCursor };
+  return { text: cleanText, projectKey: cleanProject, cursor: cleanCursor, issueType: cleanType };
 }
 
 /**
  * Builds the JQL string. Pure function. Caller input only ever appears inside
  * double quotes, after escaping (R-GP-22.7).
  *
- * @param {{ text?: string, projectKey?: string }} [parts] already validated
+ * @param {{ text?: string, projectKey?: string, issueType?: string }} [parts] already validated
  * @returns {string}
  */
-export function buildStoryJql({ text, projectKey } = {}) {
-  const clauses = ['issuetype in standardIssueTypes()'];
+export function buildStoryJql({ text, projectKey, issueType } = {}) {
+  // BUG asks Jira for bugs directly, because a mixed page of 20 could hold none.
+  const clauses = [issueType === 'BUG' ? 'issuetype = "Bug"' : 'issuetype in standardIssueTypes()'];
 
   // Project: the key matched PROJECT_KEY_PATTERN, so it holds no quote or space.
   if (typeof projectKey === 'string' && PROJECT_KEY_PATTERN.test(projectKey)) {
@@ -119,17 +132,36 @@ function isStoryLevel(issue) {
   return typeof type.name === 'string' && type.name.trim().toLowerCase() !== 'bug';
 }
 
+/** True for an issue whose type name is exactly `Bug` (what bugCheckService.startManual accepts). */
+function isBugType(issue) {
+  const type = issue && issue.fields && issue.fields.issuetype;
+  return Boolean(type) && type.name === 'Bug';
+}
+
+/**
+ * Round chip state of a story: null (no LIVE round), 'DONE' or 'ACTIVE'.
+ * Pure. Sandbox (JUDGE) rounds never show a chip.
+ *
+ * @param {object|null|undefined} round
+ * @returns {'ACTIVE'|'DONE'|null}
+ */
+export function roundStateOf(round) {
+  if (!round || round.mode !== 'LIVE') return null;
+  return round.status === 'DONE' ? 'DONE' : 'ACTIVE';
+}
+
 /**
  * Converts one Jira issue into the whitelisted story shape (R-GP-22.9).
  * Built field by field, so nothing else from Jira can leak through.
  *
  * @param {object} issue Jira issue from the enhanced search
- * @param {Set<string>} [activeKeys] issue keys that have a live round
+ * @param {Map<string, string|null>} [roundStates] issue key -> 'ACTIVE' | 'DONE' | null
  * @returns {object|null} null when the issue has no usable key
  */
-export function toStory(issue, activeKeys) {
+export function toStory(issue, roundStates) {
   if (!issue || typeof issue.key !== 'string' || !issue.key) return null;
   const fields = issue.fields || {};
+  const roundState = (roundStates && roundStates.get(issue.key)) || null;
   const summary = typeof fields.summary === 'string' ? fields.summary : '';
   return {
     issueKey: issue.key,
@@ -138,7 +170,8 @@ export function toStory(issue, activeKeys) {
     status: typeof (fields.status && fields.status.name) === 'string' ? fields.status.name : '',
     issueType: typeof (fields.issuetype && fields.issuetype.name) === 'string' ? fields.issuetype.name : '',
     updatedAt: typeof fields.updated === 'string' ? fields.updated : null,
-    hasActiveRound: Boolean(activeKeys && activeKeys.has(issue.key)),
+    hasActiveRound: roundState === 'ACTIVE',
+    roundState,
   };
 }
 
@@ -154,7 +187,7 @@ function toUpstreamError(status) {
 /**
  * @param {object} [options]
  * @param {object} [options.client] needs searchJql(jql, fields, maxResults, nextPageToken)
- * @param {object} [options.repo]   needs listAllActiveRounds(mode)
+ * @param {object} [options.repo]   needs getActiveRoundId(mode, key) and getRound(id)
  */
 export function createStorySearchService({ client, repo } = {}) {
   // Created lazily so importing this module (and the default instance below)
@@ -162,21 +195,29 @@ export function createStorySearchService({ client, repo } = {}) {
   const getClient = () => client || createJiraClient();
   const getRepo = () => repo || getRepository();
   /**
-   * Reads the keys of live rounds. Any failure means "no chips" (R-GP-22.11).
-   * Only issue keys are read: no status, players, or answers (R-GP-22.10).
+   * Reads the round of each story by exact key (no capped listing query).
+   * Reads run in parallel (at most one per returned story, so at most 20).
+   * A failed read gives null, which means "no chip". Only the phase is kept,
+   * never players or answers.
    */
-  async function loadActiveKeys() {
-    try {
-      const listing = await getRepo().listAllActiveRounds('LIVE');
-      const entries = listing && Array.isArray(listing.entries) ? listing.entries : [];
-      return new Set(entries.map((e) => e && e.issueKey).filter((k) => typeof k === 'string'));
-    } catch {
-      return new Set();
-    }
+  async function loadRoundStates(keys) {
+    const repository = getRepo();
+    const entries = await Promise.all(
+      keys.map(async (key) => {
+        try {
+          const roundId = await repository.getActiveRoundId('LIVE', key);
+          if (!roundId) return [key, null];
+          return [key, roundStateOf(await repository.getRound(roundId))];
+        } catch {
+          return [key, null];
+        }
+      })
+    );
+    return new Map(entries);
   }
 
   /**
-   * @param {{ text?: string, projectKey?: string, cursor?: string }} [input]
+   * @param {{ text?: string, projectKey?: string, cursor?: string, issueType?: string }} [input]
    * @returns {Promise<{ stories: object[], nextPageToken: string|null }>}
    * @throws {AppError} INVALID_INPUT, FORBIDDEN, or INTERNAL
    */
@@ -190,14 +231,17 @@ export function createStorySearchService({ client, repo } = {}) {
     } catch {
       throw toUpstreamError(0); // network failure: generic error
     }
+    // A site with no issue type called Bug answers 400 to the BUG clause: show an empty list.
+    if (clean.issueType === 'BUG' && result && result.status === 400) {
+      return { stories: [], nextPageToken: null };
+    }
     if (!result || !result.ok || !result.data) throw toUpstreamError(result && result.status);
 
     const issues = Array.isArray(result.data.issues) ? result.data.issues : [];
-    const activeKeys = await loadActiveKeys();
-    const stories = issues
-      .filter(isStoryLevel)
-      .map((issue) => toStory(issue, activeKeys))
-      .filter(Boolean);
+    const kept = issues.filter(clean.issueType === 'BUG' ? isBugType : isStoryLevel);
+    const keys = kept.map((i) => i && i.key).filter((k) => typeof k === 'string');
+    const roundStates = await loadRoundStates(keys);
+    const stories = kept.map((issue) => toStory(issue, roundStates)).filter(Boolean);
 
     const token = result.data.nextPageToken;
     return { stories, nextPageToken: typeof token === 'string' && token ? token : null };

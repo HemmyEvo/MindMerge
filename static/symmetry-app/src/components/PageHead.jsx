@@ -12,7 +12,8 @@ import '../styles/PageHead.css';
  */
 export default function PageHead({ eyebrow, title, subtitle, children }) {
   return (
-    <header className="sy-pagehead">
+    // data-tour lets the Help tour highlight the page head of any screen.
+    <header className="sy-pagehead" data-tour="page-head">
       <div className="sy-pagehead__text">
         {eyebrow ? <p className="sy-pagehead__eyebrow">{eyebrow}</p> : null}
         <h1 className="sy-pagehead__title">{title}</h1>

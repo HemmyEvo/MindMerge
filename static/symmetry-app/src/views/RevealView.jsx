@@ -54,7 +54,8 @@ function collectAccountIds(questions) {
  * @param {() => void} props.reload refetches the round state
  * @param {boolean} [props.hideResolutionAction] hide "Start resolution" when embedded
  */
-export default function RevealView({ state, reload, hideResolutionAction = false }) {
+// `readOnly` (Judge Mode): results only, with no override controls and no "Start resolution".
+export default function RevealView({ state, reload, hideResolutionAction = false, readOnly = false }) {
   const reveal = state && state.reveal;
   const questions = useMemo(() => (reveal && reveal.questions) || [], [reveal]);
   const roundId = state && state.round ? state.round.id : undefined;
@@ -125,7 +126,7 @@ export default function RevealView({ state, reload, hideResolutionAction = false
     setStarting(false);
   }
 
-  const showStart = !hideResolutionAction && shouldShowResolve(state);
+  const showStart = !readOnly && !hideResolutionAction && shouldShowResolve(state);
   const players = (state && state.players) || [];
   // The orange insight banner points at the first question the team read differently.
   const firstDifferent = questions.find((q) => q.verdict === 'DIFFERENT');
@@ -151,7 +152,10 @@ export default function RevealView({ state, reload, hideResolutionAction = false
 
       <ol className="sy-reveal__list">
         {questions.map((q) => {
-          const controls = overrideControls(state, q);
+          // Read-only: no override controls at all.
+          const controls = readOnly
+            ? { showActuallySame: false, showPmOverride: false }
+            : overrideControls(state, q);
           const aiSaid = aiSaidText(q);
           const coverage = answerCoverage(q, players);
           const busy = busyId === q.questionId;

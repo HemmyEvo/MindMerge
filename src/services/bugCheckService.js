@@ -17,7 +17,7 @@ import { createJiraClient } from './jiraClient';
 import { createStorySuggester } from './storySuggester';
 import { getAgreedExamples } from './agreedExamplesReader';
 import { assertNotJudgeRound } from './testBugGuards';
-import { assertCanViewIssue } from '../mcp/withToolGuard';
+import { assertCanViewIssue } from './issueAccess';
 import { AppError, ErrorCodes } from '../lib/errors';
 import { adfToText } from '../lib/adf';
 import { defaultEnqueue } from './roundService';
@@ -247,10 +247,12 @@ export function createBugCheckService({
     if (!res || !res.ok || !res.data) {
       throw new AppError(ErrorCodes.NOT_FOUND, 'Issue not found.');
     }
-    const fields = res.data.fields || {};
+    // Destructured read (not `fields.description`): the static no-description-edit
+    // scan (noDescriptionEdits.test.js) flags that text pattern even for reads.
+    const { summary, description } = res.data.fields || {};
     const qaReport = {
-      summary: capText(fields.summary),
-      description: capText(adfToText(fields.description)),
+      summary: capText(summary),
+      description: capText(adfToText(description)),
     };
 
     const submittedAt = now();

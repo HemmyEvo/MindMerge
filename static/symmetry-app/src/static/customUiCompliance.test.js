@@ -85,7 +85,8 @@ const ALLOWED_PACKAGES = [
 // The only names the app may take from @forge/bridge.
 const ALLOWED_BRIDGE_NAMES = ['invoke', 'view', 'router'];
 // Hosts that may appear in links or text.
-const ALLOWED_HOSTS = ['developer.atlassian.com', 'support.atlassian.com', 'mcp.atlassian.com'];
+// kiro.dev is the Kiro documentation site named in the MCP walkthrough (global-page-improvements, Req 10).
+const ALLOWED_HOSTS = ['developer.atlassian.com', 'support.atlassian.com', 'mcp.atlassian.com', 'kiro.dev'];
 // Dev-only names (R-GP-1.6). Matched as plain text, so devToolsPanel is caught too.
 const DEV_NAMES = [
   'devTools',
@@ -244,6 +245,16 @@ const FORBIDDEN_APIS = [
   ['document.cookie', /\bdocument\s*\.\s*cookie\b/],
 ];
 
+// The walkthrough saves its step in the browser's localStorage (R-GP-10.6, 10.8).
+// Exactly one file may name it: the hook that hands it to the guarded store in
+// lib/tourProgress.js. Every other file stays under the full rule.
+const LOCAL_STORAGE_ALLOWED_FILE = 'src/hooks/useTourEngine.js';
+
+function forbiddenApisFor(file) {
+  if (relName(file) !== LOCAL_STORAGE_ALLOWED_FILE) return FORBIDDEN_APIS;
+  return FORBIDDEN_APIS.filter(([label]) => label !== 'localStorage');
+}
+
 const UNSAFE_DOM = [
   ['dangerouslySetInnerHTML', /\bdangerouslySetInnerHTML\b/],
   ['innerHTML/outerHTML', /\b(?:inner|outer)HTML\b/],
@@ -313,7 +324,7 @@ function scanJs(file, source) {
     ...checkImports(file, code),
     ...checkLucide(file, code),
     ...checkBridge(file, code),
-    ...checkPatterns(file, code, FORBIDDEN_APIS, 3),
+    ...checkPatterns(file, code, forbiddenApisFor(file), 3),
     ...checkPatterns(file, code, UNSAFE_DOM, 4),
     ...checkUrls(file, code),
     ...checkHardcoded(file, code),
@@ -364,6 +375,29 @@ function scanFile(file, source) {
 
 function parseDefinedResolvers(source) {
   return [...source.matchAll(/resolver\.define\(\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+}
+
+/**
+ * All resolver names the server defines. index.js registers the test check and
+ * bug check resolvers in a loop, so their names are read from the definition
+ * objects in testCheckResolvers.js and bugCheckResolvers.js as well.
+ */
+function readDefinedResolverNames() {
+  const names = new Set(parseDefinedResolvers(fs.readFileSync(SERVER_RESOLVERS_FILE, 'utf8')));
+  const dir = path.dirname(SERVER_RESOLVERS_FILE);
+  ['testCheckResolvers.js', 'bugCheckResolvers.js'].forEach((file) => {
+    const full = path.join(dir, file);
+    if (!fs.existsSync(full)) return;
+    const block = /ResolverDefinitions\s*=\s*\{([^}]*)\}/.exec(fs.readFileSync(full, 'utf8'));
+    if (block) {
+      block[1]
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .forEach((n) => names.add(n));
+    }
+  });
+  return [...names];
 }
 
 /** Names passed to callResolver('name', ...). `nonLiteral` counts calls we cannot verify. */
@@ -445,7 +479,7 @@ describe('Global Page Custom UI static compliance (R-GP-3.11, R-GP-19.3)', () =>
   (resolversFileExists ? test : test.skip)(
     'check 7: api/resolvers.js names only resolvers defined on the server, and no dev resolver',
     () => {
-      const defined = parseDefinedResolvers(fs.readFileSync(SERVER_RESOLVERS_FILE, 'utf8'));
+      const defined = readDefinedResolverNames();
       const { names, nonLiteral } = parseCalledResolvers(fs.readFileSync(API_RESOLVERS_FILE, 'utf8'));
       expect(names.length).toBeGreaterThan(0);
       expect(findResolverViolations({ called: names, nonLiteral, defined })).toEqual([]);
@@ -714,4 +748,303 @@ describe('scanner self-test (in-memory samples)', () => {
     );
     expect(checksOf(all)).toEqual([1, 2, 3, 4, 5, 6]);
   });
+});
+
+// ---------------------------------------------------------------------------
+// global-page-improvements (task 17.1): text scans, committed images, build budget
+// ---------------------------------------------------------------------------
+// Same style as above: the source is read as TEXT (comments stripped first) and never run.
+
+const VIEWS_DIR = path.join(SRC_DIR, 'views');
+const COMPONENTS_DIR = path.join(SRC_DIR, 'components');
+const BUILD_DIR = path.join(APP_DIR, 'build');
+const GUIDE_PUBLIC_DIR = path.join(APP_DIR, 'public', 'kiro-guide');
+const MANIFEST_FILE = path.join(ROOT, 'manifest.yml');
+
+// The three page views and the capability whose REQUIRED_RESOLVERS list covers each of them.
+const CHECK_PAGES = [
+  { file: path.join(VIEWS_DIR, 'TestCheckView.jsx'), capability: 'testCheck' },
+  { file: path.join(VIEWS_DIR, 'BugCheckView.jsx'), capability: 'bugCheck' },
+  { file: path.join(VIEWS_DIR, 'JudgeView.jsx'), capability: 'judgeMode' },
+];
+
+// Files that make up the tour engine and the Help tour. None may call the backend.
+const TOUR_FILES = [
+  path.join(COMPONENTS_DIR, 'TourCard.jsx'),
+  path.join(COMPONENTS_DIR, 'TourEngine.jsx'),
+  path.join(SRC_DIR, 'hooks', 'useTourEngine.js'),
+  path.join(SRC_DIR, 'lib', 'tourEngine.js'),
+  path.join(SRC_DIR, 'lib', 'tourProgress.js'),
+];
+
+// Files of the demo walkthrough (R-GP-15.8, 15.16): the host, the guide, the
+// hooks, the pure libraries and every demo scene. They show made-up data only.
+const WALKTHROUGH_FILES = [
+  path.join(COMPONENTS_DIR, 'WalkthroughHost.jsx'),
+  path.join(COMPONENTS_DIR, 'GuideAvatar.jsx'),
+  path.join(SRC_DIR, 'hooks', 'useWalkthrough.js'),
+  path.join(SRC_DIR, 'hooks', 'useTyping.js'),
+  path.join(SRC_DIR, 'lib', 'walkthroughPhases.js'),
+  path.join(SRC_DIR, 'lib', 'typing.js'),
+  path.join(SRC_DIR, 'styles', 'Walkthrough.css'),
+  ...fs.readdirSync(path.join(COMPONENTS_DIR, 'demo')).map((name) => path.join(COMPONENTS_DIR, 'demo', name)),
+];
+
+const readCode = (file) => stripJsComments(fs.readFileSync(file, 'utf8'));
+
+/** Names a file imports from api/resolvers.js (the only file that names backend resolvers). */
+function namesImportedFromResolvers(code) {
+  const names = [];
+  for (const match of code.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]\.\.\/api\/resolvers(?:\.js)?['"]/g)) {
+    match[1]
+      .split(',')
+      .map((part) => part.trim().split(/\s+as\s+/)[0])
+      .filter(Boolean)
+      .forEach((name) => names.push(name));
+  }
+  return names;
+}
+
+/** True when the file imports anything from api/resolvers, in any form. */
+function importsApiResolvers(code) {
+  return moduleSpecifiers(code).some((spec) => /(^|\/)api\/resolvers(\.js)?$/.test(spec));
+}
+
+/** Text of one top-level `function Name(...) { ... }`, up to the closing brace at column 0. */
+function functionBody(code, name) {
+  const start = code.search(new RegExp(`^(?:export\\s+default\\s+)?function\\s+${name}\\b`, 'm'));
+  if (start < 0) return null;
+  const end = code.indexOf('\n}', start);
+  return end < 0 ? code.slice(start) : code.slice(start, end + 2);
+}
+
+/** Violations of the placeholder-text rule for one page source. */
+function findPlaceholderText(code) {
+  const out = [];
+  if (/\bSoon\b/.test(code)) out.push('Soon');
+  if (/coming soon/i.test(code)) out.push('Coming soon');
+  if (/Example, not real data/i.test(code)) out.push('Example, not real data');
+  return out;
+}
+
+/** Sorted unique check numbers of the violations scanJs finds in a sample. */
+function checkNumbersOf(source) {
+  const found = scanJs(path.join(VIEWS_DIR, 'X.jsx'), source);
+  return [...new Set(found.map((v) => Number(v.match(/\[check (\d+)\]/)[1])))];
+}
+
+describe('global-page-improvements compliance (task 17.1)', () => {
+  test('the three check pages name only resolvers from their REQUIRED_RESOLVERS list (R-5.4)', () => {
+    const { REQUIRED_RESOLVERS } = require('../lib/capabilities');
+    CHECK_PAGES.forEach(({ file, capability }) => {
+      const used = namesImportedFromResolvers(readCode(file));
+      expect(used.length).toBeGreaterThan(0);
+      const outside = used.filter((name) => !REQUIRED_RESOLVERS[capability].includes(name));
+      expect({ page: relName(file), outside }).toEqual({ page: relName(file), outside: [] });
+    });
+  });
+
+  test('missingResolvers is empty for the resolvers the real pages use, against the real server (R-5.5)', () => {
+    const { CAPABILITIES, missingResolvers } = require('../lib/capabilities');
+    const defined = readDefinedResolverNames();
+    const usedByCapability = {};
+    CHECK_PAGES.forEach(({ file, capability }) => {
+      usedByCapability[capability] = namesImportedFromResolvers(readCode(file));
+    });
+    expect(missingResolvers(CAPABILITIES, usedByCapability, defined)).toEqual([]);
+  });
+
+  test('the three check pages have no "Soon", "Coming soon" or "Example, not real data" text (R-5.6)', () => {
+    CHECK_PAGES.forEach(({ file }) => {
+      expect({ page: relName(file), found: findPlaceholderText(readCode(file)) }).toEqual({
+        page: relName(file),
+        found: [],
+      });
+    });
+  });
+
+  test('no ChecksScreen anywhere in the app source (R-1.10, R-2.9)', () => {
+    const offenders = scannedFiles.filter((file) => /ChecksScreen/.test(readCode(file))).map(relName);
+    expect(offenders).toEqual([]);
+  });
+
+  test('StartRoundView.jsx has no <input and no FindByKey (R-6.1)', () => {
+    const code = readCode(path.join(VIEWS_DIR, 'StartRoundView.jsx'));
+    expect(/<input\b/.test(code)).toBe(false);
+    expect(/FindByKey/.test(code)).toBe(false);
+  });
+
+  test('the tour files import nothing from api/resolvers (R-11.14)', () => {
+    TOUR_FILES.forEach((file) => {
+      expect(fs.existsSync(file)).toBe(true);
+      expect({ file: relName(file), imports: importsApiResolvers(readCode(file)) }).toEqual({
+        file: relName(file),
+        imports: false,
+      });
+    });
+  });
+
+  test('the demo walkthrough files exist and import nothing from api/resolvers (R-15.8)', () => {
+    expect(WALKTHROUGH_FILES.length).toBeGreaterThan(10);
+    WALKTHROUGH_FILES.filter((file) => /\.jsx?$/.test(file)).forEach((file) => {
+      expect(fs.existsSync(file)).toBe(true);
+      expect({ file: relName(file), imports: importsApiResolvers(readCode(file)) }).toEqual({
+        file: relName(file),
+        imports: false,
+      });
+    });
+  });
+
+  test('the demo walkthrough has no inline style, no storage, no network call and no bridge import (R-15.8, 15.16)', () => {
+    const banned = [
+      ['JSX style attribute', /\sstyle=[{"']/],
+      ['element.style', /\.style\s*(?:\.|=(?!=))/],
+      ['localStorage', /\blocalStorage\b/],
+      ['sessionStorage', /\bsessionStorage\b/],
+      ['fetch', /\bfetch\s*\(/],
+      ['@forge/bridge', /@forge\/bridge/],
+      ['url()', /\burl\s*\(/],
+      ['http link', /https?:\/\//],
+    ];
+    WALKTHROUGH_FILES.forEach((file) => {
+      const raw = fs.readFileSync(file, 'utf8');
+      const code = file.endsWith('.css') ? stripCssComments(raw) : stripJsComments(raw);
+      const found = banned.filter(([, pattern]) => pattern.test(code)).map(([label]) => label);
+      expect({ file: relName(file), found }).toEqual({ file: relName(file), found: [] });
+    });
+  });
+
+  test('the walkthrough CSS animates only inside the no-preference media query (R-15.16)', () => {
+    const css = stripCssComments(fs.readFileSync(path.join(SRC_DIR, 'styles', 'Walkthrough.css'), 'utf8'));
+    // Remove the no-preference block (it ends at the first line holding only "}" at column 0).
+    const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/, '');
+    expect(/animation\s*:/.test(outside.replace(/@keyframes[\s\S]*$/, ''))).toBe(false);
+    expect(/transition\s*:/.test(outside)).toBe(false);
+  });
+
+  test('the old highlight tour is gone and the Help page uses the walkthrough (R-15.17)', () => {
+    ['components/TourHost.jsx', 'hooks/useTour.jsx', 'lib/tourSteps.js'].forEach((name) => {
+      expect({ name, exists: fs.existsSync(path.join(SRC_DIR, name)) }).toEqual({ name, exists: false });
+    });
+    const help = readCode(path.join(VIEWS_DIR, 'HelpView.jsx'));
+    expect(help).toContain('Start the guided walkthrough');
+    expect(help).toContain('WalkthroughHost');
+    // The Kiro walkthrough keeps the inline Tour_Engine.
+    expect(readCode(path.join(COMPONENTS_DIR, 'KiroGuide.jsx'))).toContain('TourEngine');
+  });
+
+  test('RouteEffects.jsx has no "smooth" scrolling (R-12.5)', () => {
+    expect(/smooth/i.test(readCode(path.join(COMPONENTS_DIR, 'RouteEffects.jsx')))).toBe(false);
+  });
+
+  test('round cards in RoundsView.jsx and HomeView.jsx have no Start button (R-13.12)', () => {
+    const cards = [
+      { file: path.join(VIEWS_DIR, 'RoundsView.jsx'), name: 'RoundCard' },
+      { file: path.join(VIEWS_DIR, 'HomeView.jsx'), name: 'RecentRow' },
+    ];
+    cards.forEach(({ file, name }) => {
+      const body = functionBody(readCode(file), name);
+      expect({ card: name, found: body !== null }).toEqual({ card: name, found: true });
+      expect({ card: name, hasStart: /Start/.test(body) || /navigate\(\s*['"]start['"]/.test(body) }).toEqual({
+        card: name,
+        hasStart: false,
+      });
+    });
+  });
+
+  describe('scan self-test (in-memory samples)', () => {
+    test('placeholder text is found, and ordinary words are not', () => {
+      expect(findPlaceholderText('<p>Coming soon</p>')).toEqual(['Coming soon']);
+      expect(findPlaceholderText('<span>Soon</span> Example, not real data')).toEqual(['Soon', 'Example, not real data']);
+      expect(findPlaceholderText('as soon as the PM is ready')).toEqual([]);
+    });
+
+    test('resolver imports are parsed, and an api/resolvers import is detected', () => {
+      const code = "import { a, b as c } from '../api/resolvers';\nimport x from './x';";
+      expect(namesImportedFromResolvers(code)).toEqual(['a', 'b']);
+      expect(importsApiResolvers(code)).toBe(true);
+      expect(importsApiResolvers("import { useTour } from '../hooks/useTour';")).toBe(false);
+    });
+
+    test('functionBody returns only the named function', () => {
+      const code = 'function A() {\n  return 1;\n}\n\nfunction B() {\n  return "Start";\n}\n';
+      expect(functionBody(code, 'A')).not.toMatch(/Start/);
+      expect(functionBody(code, 'B')).toMatch(/Start/);
+      expect(functionBody(code, 'C')).toBeNull();
+    });
+
+    test('kiro.dev is an allowed host and a lookalike host is not', () => {
+      expect(checkNumbersOf('const u = "https://kiro.dev/docs/mcp/";')).toEqual([]);
+      expect(checkNumbersOf('const u = "https://kiro.dev.evil.io/";')).toContain(5);
+    });
+  });
+});
+
+describe('Kiro guide images and build budget (task 17.1)', () => {
+  const script = require(path.join(ROOT, 'scripts', 'generate-kiro-guide-images.js'));
+  const { KIRO_GUIDE_STEPS } = require('../lib/kiroGuide');
+  const { evaluateBuild } = require('../lib/buildBudget');
+  const expectedFiles = KIRO_GUIDE_STEPS.map((step) => step.image.file);
+
+  test('the expected file names equal the script GUIDE_FILES', () => {
+    expect(expectedFiles).toEqual(script.GUIDE_FILES);
+    expect(expectedFiles).toHaveLength(7);
+  });
+
+  test('committed images are current: the seven files equal the script output byte for byte (R-10.24)', () => {
+    const uuid = script.parseAppId(fs.readFileSync(MANIFEST_FILE, 'utf8'));
+    const mcpUrl = script.buildMcpUrl(uuid);
+    const rendered = script.renderAll({ mcpUrl, configText: script.buildConfigSnippet(mcpUrl) });
+    expect(rendered).toHaveLength(7);
+    const stale = rendered
+      .filter(({ file, content }) => {
+        const target = path.join(GUIDE_PUBLIC_DIR, file);
+        return !fs.existsSync(target) || !fs.readFileSync(target).equals(Buffer.from(content, 'utf8'));
+      })
+      .map(({ file }) => file);
+    // On failure the list names the files to regenerate with "npm run guide:images".
+    expect(stale).toEqual([]);
+  });
+
+  test('public/kiro-guide holds exactly the seven expected files (R-10.26)', () => {
+    expect(fs.readdirSync(GUIDE_PUBLIC_DIR).sort()).toEqual([...expectedFiles].sort());
+  });
+
+  /** Counts every file under a folder and adds up their sizes. */
+  function measureFolder(dir) {
+    let fileCount = 0;
+    let totalBytes = 0;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        const inner = measureFolder(full);
+        fileCount += inner.fileCount;
+        totalBytes += inner.totalBytes;
+      } else {
+        fileCount += 1;
+        totalBytes += fs.statSync(full).size;
+      }
+    }
+    return { fileCount, totalBytes };
+  }
+
+  const buildExists = fs.existsSync(BUILD_DIR);
+  if (!buildExists) {
+    // Skipped, not failed, so a plain jest run on a fresh checkout passes. Run "npm run build:ui" first to enable it.
+    console.warn(
+      'build budget test skipped: static/symmetry-app/build does not exist. Run "npm run build:ui" and run jest again.'
+    );
+  }
+  (buildExists ? test : test.skip)(
+    'the build folder stays within the file and size budget and holds every guide image (R-10.26, R-10.27)',
+    () => {
+      const { fileCount, totalBytes } = measureFolder(BUILD_DIR);
+      const guideDir = path.join(BUILD_DIR, 'kiro-guide');
+      const present = fs.existsSync(guideDir) ? fs.readdirSync(guideDir) : [];
+      const missingImages = expectedFiles.filter((file) => !present.includes(file));
+      const result = evaluateBuild({ fileCount, totalBytes, missingImages });
+      expect(result.problems).toEqual([]);
+      expect(result.ok).toBe(true);
+    }
+  );
 });

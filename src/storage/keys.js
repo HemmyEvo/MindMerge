@@ -64,6 +64,9 @@ export const keys = {
   // Pointer { bugIssueId } so the panel, which knows the bug key, can find the record.
   bugCheckByKey: (bugKey) => ['bug-check-key', bugKey].join(SEP),
 
+  // MCP connection record: one per account, read by exact key.
+  mcpConnection: (accountId) => ['mcp-connection', accountId].join(SEP),
+
   // Audit entries are append-only and listed by prefix. Eventual consistency
   // is acceptable here because audit reads never drive a decision.
   audit: (roundId, createdAt, entryId) => ['audit', roundId, createdAt, entryId].join(SEP),

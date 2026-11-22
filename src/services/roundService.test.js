@@ -54,6 +54,8 @@ function build(overrides = {}) {
     audit: jest.fn(async () => ({})),
     now: () => '2024-01-01T00:00:00.000Z',
     newId: () => `round-${++n}`,
+    // Every account counts as MCP-connected unless a test overrides this.
+    isMcpConnected: jest.fn(async () => true),
     ...overrides,
   };
   return { service: createRoundService(deps), deps, repo };
@@ -164,6 +166,46 @@ describe('invitePlayers (R-RE-4.4)', () => {
     expect(rows.map((p) => p.id)).toEqual([`${roundId}:dev-1:DEV`, `${roundId}:dev-1:AI`]);
   });
 
+  test('an unconnected AI invitee rejects the whole batch with INVALID_STATE and one audit row (R-8.3)', async () => {
+    const isMcpConnected = jest.fn(async (id) => id !== 'ai-2');
+    const { service, repo, deps, roundId } = await withRound({ isMcpConnected });
+    await expect(
+      service.invitePlayers({
+        roundId,
+        accountId: 'pm-1',
+        invitees: [
+          { accountId: 'dev-1', role: 'DEV' },
+          { accountId: 'ai-1', role: 'AI' },
+          { accountId: 'ai-2', role: 'AI' },
+        ],
+      })
+    ).rejects.toMatchObject({
+      code: 'INVALID_STATE',
+      message: 'That person has not connected an AI agent to Symmetry MCP yet. Set up MCP on the Connections page first.',
+    });
+    expect(repo.players.get(roundId)).toHaveLength(1); // nothing saved
+    expect(deps.audit).toHaveBeenCalledTimes(1);
+    expect(deps.audit).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'PLAYER_INVITE_REJECTED', detail: { reason: 'AI_NOT_CONNECTED' } })
+    );
+  });
+
+  test('PM, DEV and QA invitees are never checked for MCP connection', async () => {
+    const isMcpConnected = jest.fn(async () => false);
+    const { service, roundId } = await withRound({ isMcpConnected });
+    await expect(
+      service.invitePlayers({
+        roundId,
+        accountId: 'pm-1',
+        invitees: [
+          { accountId: 'dev-1', role: 'DEV' },
+          { accountId: 'qa-1', role: 'QA' },
+        ],
+      })
+    ).resolves.toMatchObject({ added: 2 });
+    expect(isMcpConnected).not.toHaveBeenCalled();
+  });
+
   test('PM invites players with roles; response holds counts and roles only', async () => {
     const { service, repo, deps, roundId } = await withRound();
     const result = await service.invitePlayers({
@@ -265,5 +307,49 @@ describe('invitePlayers (R-RE-4.4)', () => {
     await expect(
       service.invitePlayers({ roundId, accountId: 'pm-1', invitees: [{ accountId: 'dev-1', role: 'DEV' }] })
     ).resolves.toMatchObject({ added: 1 });
+  });
+});
+
+describe('startRound with an active round (Requirement 13.10)', () => {
+  test('returns the existing round with reused: true and does not create or enqueue again', async () => {
+    const { service, repo, deps } = build();
+    const first = await service.startRound({ issueKey: 'KAN-5', accountId: 'pm-1' });
+    const again = await service.startRound({ issueKey: 'KAN-5', accountId: 'pm-1' });
+    expect(again).toMatchObject({ roundId: first.roundId, reused: true });
+    expect(repo.rounds.size).toBe(1);
+    expect(deps.enqueue).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('summarizeStoryRound / getStoryRoundSummary (Requirements 13.1, 13.7, 13.13, 14.1)', () => {
+  const { summarizeStoryRound } = require('./roundService');
+
+  test('no round and JUDGE rounds are NONE', () => {
+    expect(summarizeStoryRound(null, 'a', [])).toEqual({ phase: 'NONE', status: null, isMember: false });
+    expect(summarizeStoryRound({ mode: 'JUDGE', status: 'OPEN', pmAccountId: 'a' }, 'a', [])).toEqual({
+      phase: 'NONE',
+      status: null,
+      isMember: false,
+    });
+  });
+
+  test('ACTIVE vs DONE and membership (simulated players do not count)', () => {
+    const round = { mode: 'LIVE', status: 'OPEN', pmAccountId: 'pm', id: 'r1', answers: ['secret'] };
+    const players = [{ accountId: 'dev', simulated: false }, { accountId: 'sim', simulated: true }];
+    expect(summarizeStoryRound(round, 'pm', players)).toEqual({ phase: 'ACTIVE', status: 'OPEN', isMember: true });
+    expect(summarizeStoryRound(round, 'dev', players).isMember).toBe(true);
+    expect(summarizeStoryRound(round, 'sim', players).isMember).toBe(false);
+    expect(summarizeStoryRound(round, 'other', players).isMember).toBe(false);
+    expect(summarizeStoryRound({ ...round, status: 'DONE' }, 'pm', players)).toEqual({ phase: 'DONE', status: 'DONE', isMember: true });
+  });
+
+  test('service reads the LIVE active round and returns only the three fields', async () => {
+    const { service } = build();
+    expect(await service.getStoryRoundSummary({ issueKey: 'KAN-9', accountId: 'pm-1' })).toEqual({ phase: 'NONE', status: null, isMember: false });
+    await service.startRound({ issueKey: 'KAN-9', accountId: 'pm-1' });
+    const summary = await service.getStoryRoundSummary({ issueKey: 'KAN-9', accountId: 'pm-1' });
+    expect(Object.keys(summary).sort()).toEqual(['isMember', 'phase', 'status']);
+    expect(summary).toEqual({ phase: 'ACTIVE', status: 'DRAFT', isMember: true });
+    await expect(service.getStoryRoundSummary({ issueKey: 'KAN-9' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });

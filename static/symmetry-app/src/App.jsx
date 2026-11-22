@@ -3,6 +3,7 @@ import { useRoute } from './hooks/useRoute';
 import { ROUTES } from './lib/router';
 import AppShell from './components/AppShell';
 import Spinner from './components/Spinner';
+import RouteEffects from './components/RouteEffects';
 import HomeView from './views/HomeView';
 import RoundsView from './views/RoundsView';
 import StartRoundView from './views/StartRoundView';
@@ -27,11 +28,11 @@ function renderScreen(route, navigate, setRoundMode) {
     case ROUTES.round:
       return <RoundDetailView issueKey={route.params.issueKey} navigate={navigate} onRoundMode={setRoundMode} />;
     case ROUTES.testCheck:
-      return <TestCheckView />;
+      return <TestCheckView navigate={navigate} initialKey={route.params.issue} />;
     case ROUTES.bugCheck:
-      return <BugCheckView />;
+      return <BugCheckView initialKey={route.params.issue} />;
     case ROUTES.judge:
-      return <JudgeView />;
+      return <JudgeView onRoundMode={setRoundMode} />;
     case ROUTES.settings:
       return <SettingsView />;
     case ROUTES.connections:
@@ -63,6 +64,8 @@ export default function App() {
 
   return (
     <AppShell route={route} navigate={navigate} roundMode={roundMode}>
+      {/* Inside AppShell, so it sits inside the announcer provider. */}
+      <RouteEffects route={route} />
       {renderScreen(route, navigate, setRoundMode)}
     </AppShell>
   );

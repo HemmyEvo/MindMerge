@@ -20,7 +20,7 @@
 import { getRepository } from '../storage/repository';
 import { roundService as defaultRoundService, MAX_ANSWER_LENGTH } from '../services/roundService';
 import { AppError, ErrorCodes } from '../lib/errors';
-import { withToolGuard } from './withToolGuard';
+import { withMcpGuard } from './withMcpGuard';
 import { defineSchema, issueKeyField } from './schemas';
 
 /** Role recorded for every agent submission (R-MCP-4.1). */
@@ -72,4 +72,4 @@ export function createSubmitAnswerTool({ getRepo = getRepository, roundService =
 }
 
 /** Production handler: the tool wrapped in the shared guard. */
-export const submitAnswerHandler = withToolGuard('submit_answer', submitAnswerSchema, createSubmitAnswerTool());
+export const submitAnswerHandler = withMcpGuard('submit_answer', submitAnswerSchema, createSubmitAnswerTool());

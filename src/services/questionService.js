@@ -43,9 +43,17 @@ export const PM_ORIGIN = 'PM';
 /** The PM may ask for a fresh question set at most this many times per round (R-QW-3.4). */
 export { MAX_REGENERATIONS };
 
-/** Allowed round time limits in minutes: 15 min, 1 hour, 24 hours; default 24 hours (R-QW-3.7). */
+/** Quick choices in the picker: 15 min, 1 hour, 24 hours. Any whole number in range is also valid. */
 export const TIME_LIMIT_OPTIONS_MINUTES = Object.freeze([15, 60, 1440]);
 export const DEFAULT_TIME_LIMIT_MINUTES = 1440;
+/** Allowed range for a round time limit: 5 minutes to 30 days (Requirement 7). */
+export const MIN_TIME_LIMIT_MINUTES = 5;
+export const MAX_TIME_LIMIT_MINUTES = 43200;
+
+/** True when v is a whole number of minutes from MIN to MAX (inclusive). */
+export function isValidTimeLimitMinutes(v) {
+  return Number.isInteger(v) && v >= MIN_TIME_LIMIT_MINUTES && v <= MAX_TIME_LIMIT_MINUTES;
+}
 
 // Text limits come straight from the AI schema so there is one source of truth.
 const TEXT_LIMITS = QUESTION_SCHEMA.properties.questions.items.properties.text;
@@ -372,8 +380,8 @@ export function createQuestionService({
 
     // Collect every problem so the PM sees them all at once.
     const reasons = [];
-    if (!TIME_LIMIT_OPTIONS_MINUTES.includes(limit)) {
-      reasons.push(`The time limit must be one of: ${TIME_LIMIT_OPTIONS_MINUTES.join(', ')} minutes.`);
+    if (!isValidTimeLimitMinutes(limit)) {
+      reasons.push('The time limit must be a whole number of minutes from 5 to 43200 (30 days).');
     }
     // Do not approve while the worker may still replace the question list.
     if (round.generation && round.generation.state === GenerationState.QUEUED) {

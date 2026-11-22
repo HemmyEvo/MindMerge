@@ -15,6 +15,7 @@ function setup() {
     saveTestCheck: jest.fn(async (c) => { s.checks[c.id] = { ...c }; }),
     getTestCheck: jest.fn(async (id) => s.checks[id] || null),
     saveReportedTests: jest.fn(async (id, t) => { s.tests[id] = t; }),
+    getReportedTests: jest.fn(async (id) => s.tests[id] || []),
     setLatestTestCheckId: jest.fn(async (k, id) => { s.latest[k] = id; }),
     getLatestTestCheckId: jest.fn(async (k) => s.latest[k] || null),
     addTestCheckHistory: jest.fn(async (k, e) => {
@@ -75,6 +76,20 @@ describe('test check history', () => {
     expect(res.unmatched[0].testId).toBe('c1:t2');
     // History shows the current status, not the stale entry.
     expect((await service.listHistory({ issueKey: 'SYM-1' }))[0].status).toBe('COMPLETE');
+  });
+
+  test('includeTestNames adds names only; without it the result has no tests field (MCP shape)', async () => {
+    const { service, s } = setup();
+    await report(service);
+    const withNames = await service.getResult({ testCheckId: 'c1', includeTestNames: true });
+    const stored = s.tests.c1;
+    expect(withNames.tests).toEqual(stored.map((t) => ({ testId: t.id, name: t.name })));
+    expect(withNames.tests[0]).toEqual({ testId: expect.any(String), name: 'n' });
+    // No description, steps or expected text leak through.
+    expect(Object.keys(withNames.tests[0]).sort()).toEqual(['name', 'testId']);
+
+    const plain = await service.getResult({ testCheckId: 'c1' });
+    expect(plain).not.toHaveProperty('tests');
   });
 
   test('returns null for unknown ids and ids that belong to another issue', async () => {

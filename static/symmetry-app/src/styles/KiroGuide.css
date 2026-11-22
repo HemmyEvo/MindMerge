@@ -1,0 +1,178 @@
+/*
+ * "Connect Kiro to Symmetry" walkthrough (R-GP-10; design D10).
+ * Classes only: no inline styles, no external URLs.
+ */
+
+.sy-kiro-guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3, 0.75rem);
+}
+
+.sy-kiro-guide__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2, 0.5rem);
+}
+
+.sy-kiro-guide__note {
+  margin: 0;
+  padding: var(--sy-space-2, 0.5rem) var(--sy-space-3, 0.75rem);
+  background: var(--sy-surface-sunken, transparent);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-kiro-guide__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-4, 1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-kiro-guide__step {
+  padding: var(--sy-space-3, 0.75rem);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+}
+
+.sy-kiro-guide__step-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2, 0.5rem);
+  margin: 0 0 var(--sy-space-2, 0.5rem);
+  font-size: var(--sy-text-md, 1rem);
+}
+
+.sy-kiro-guide__instructions {
+  margin: 0 0 var(--sy-space-3, 0.75rem);
+  padding-left: var(--sy-space-5, 1.25rem);
+}
+
+.sy-kiro-guide__done {
+  display: inline-block;
+  padding: 0 var(--sy-space-2, 0.5rem);
+  border: 1px solid var(--sy-border);
+  border-radius: 999px;
+  color: var(--sy-text);
+  font-size: var(--sy-text-xs);
+  font-weight: 600;
+}
+
+.sy-kiro-guide__url,
+.sy-kiro-guide__code {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0 0 var(--sy-space-2, 0.5rem);
+  padding: var(--sy-space-2, 0.5rem) var(--sy-space-3, 0.75rem);
+  overflow-x: auto;
+  background: var(--sy-surface-sunken, transparent);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  color: var(--sy-text);
+  font-family: var(--sy-font-mono, monospace);
+  font-size: var(--sy-text-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.sy-kiro-guide__code {
+  white-space: pre-wrap;
+}
+
+.sy-kiro-guide__copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2, 0.5rem);
+  margin: 0 0 var(--sy-space-3, 0.75rem);
+}
+
+.sy-kiro-guide__figure {
+  margin: 0;
+}
+
+.sy-kiro-guide__image-button {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  cursor: zoom-in;
+}
+
+.sy-kiro-guide__image-button:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+}
+
+.sy-kiro-guide__image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--sy-radius-card);
+}
+
+.sy-kiro-guide__caption {
+  margin: var(--sy-space-1, 0.25rem) 0 0;
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-xs);
+  font-weight: 600;
+}
+
+/* ---- Full-size image dialog ---- */
+.sy-image-dialog {
+  max-width: min(96vw, 1000px);
+  padding: var(--sy-space-3, 0.75rem);
+  background: var(--sy-surface-overlay);
+  color: var(--sy-text);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+}
+
+.sy-image-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sy-image-dialog__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sy-space-2, 0.5rem);
+}
+
+.sy-image-dialog__img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.sy-image-dialog__label {
+  margin: 0;
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-xs);
+  font-weight: 600;
+}
+
+/*
+ * Hidden textarea used by lib/clipboard.js for the execCommand fallback.
+ * It must stay in the layout (not display: none), or select() and copy fail.
+ */
+.sy-visually-hidden-copy {
+  position: fixed;
+  top: 0;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

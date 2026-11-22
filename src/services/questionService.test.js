@@ -2,7 +2,21 @@
  * Unit tests for questionService update/add/remove (R-QW-3.2, 3.3, 3.10).
  * In-memory fakes only: no Forge runtime or network.
  */
-import { createQuestionService, MIN_TEXT_LENGTH, MAX_TEXT_LENGTH } from './questionService';
+import {
+  createQuestionService, MIN_TEXT_LENGTH, MAX_TEXT_LENGTH,
+  MIN_TIME_LIMIT_MINUTES, MAX_TIME_LIMIT_MINUTES, isValidTimeLimitMinutes,
+} from './questionService';
+import * as clientConstants from '../frontend/constants';
+
+describe('isValidTimeLimitMinutes', () => {
+  test.each([5, 15, 60, 1440, 43200])('accepts %p', (v) => expect(isValidTimeLimitMinutes(v)).toBe(true));
+  test.each([4, 43201, 0, -5, 7.5, NaN, '60', null, undefined])('rejects %p', (v) =>
+    expect(isValidTimeLimitMinutes(v)).toBe(false));
+  test('frontend constants mirror the server range', () => {
+    expect(clientConstants.MIN_TIME_LIMIT_MINUTES).toBe(MIN_TIME_LIMIT_MINUTES);
+    expect(clientConstants.MAX_TIME_LIMIT_MINUTES).toBe(MAX_TIME_LIMIT_MINUTES);
+  });
+});
 
 const NOW = '2024-01-01T12:00:00.000Z';
 
@@ -288,7 +302,7 @@ describe('approveQuestions (R-QW-3.3, 3.6, 3.7, 3.8)', () => {
     });
   });
 
-  test.each([[15, '2024-01-01T12:15:00.000Z'], [60, '2024-01-01T13:00:00.000Z']])(
+  test.each([[15, '2024-01-01T12:15:00.000Z'], [60, '2024-01-01T13:00:00.000Z'], [1440, '2024-01-02T12:00:00.000Z']])(
     'time limit %i minutes sets the deadline', async (minutes, expected) => {
       const { service, state } = setupApprove();
       await service.approveQuestions({ roundId: 'r1', accountId: PM, timeLimitMinutes: minutes });
@@ -302,12 +316,13 @@ describe('approveQuestions (R-QW-3.3, 3.6, 3.7, 3.8)', () => {
     });
     let error;
     try {
-      await service.approveQuestions({ roundId: 'r1', accountId: PM, timeLimitMinutes: 30 });
+      await service.approveQuestions({ roundId: 'r1', accountId: PM, timeLimitMinutes: 4 });
     } catch (e) {
       error = e;
     }
     expect(error).toMatchObject({ code: 'INVALID_INPUT' });
     expect(error.details).toHaveLength(4); // time limit, generating, count, players
+    expect(error.details).toContain('The time limit must be a whole number of minutes from 5 to 43200 (30 days).');
     expect(repo.saveRound).not.toHaveBeenCalled();
     expect(audit.mock.calls[0][0]).toMatchObject({ action: 'QUESTIONS_APPROVAL_REJECTED', detail: { reasonCount: 4 } });
   });

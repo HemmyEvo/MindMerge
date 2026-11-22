@@ -341,7 +341,7 @@ function renderScreen(screen, { state, reload, issueKey, navigate }) {
         </>
       );
     case 'REVIEW':
-      return <QuestionReviewView state={state} reload={reload} />;
+      return <QuestionReviewView state={state} reload={reload} navigate={navigate} />;
     case 'GENERATING':
       return <GeneratingView state={state} reload={reload} />;
     case 'PM_PREPARING':

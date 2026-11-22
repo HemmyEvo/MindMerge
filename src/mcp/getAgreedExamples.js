@@ -23,7 +23,7 @@
 import { getRepository } from '../storage/repository';
 import { getAgreedExamples as defaultReadExamples } from '../services/agreedExamplesReader';
 import { RoundStatus } from '../storage/stateMachine';
-import { withToolGuard } from './withToolGuard';
+import { withMcpGuard } from './withMcpGuard';
 import { issueKeySchema } from './schemas';
 
 /** Status reported when the issue has no LIVE round at all. */
@@ -94,4 +94,4 @@ export function createGetAgreedExamplesTool({ getRepo = getRepository, readExamp
 }
 
 /** Production handler: the tool wrapped in the shared guard. */
-export const getAgreedExamplesHandler = withToolGuard('get_agreed_examples', issueKeySchema, createGetAgreedExamplesTool());
+export const getAgreedExamplesHandler = withMcpGuard('get_agreed_examples', issueKeySchema, createGetAgreedExamplesTool());

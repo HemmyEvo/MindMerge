@@ -88,14 +88,70 @@ export const approveExamples = (roundId) => callResolver('approveExamples', { ro
 
 // --- Story search (resolver added in task 12.15) ---------------------------
 
-/** Story picker on the Start screen. Sends only non-empty string fields. */
-export const searchStories = ({ text, projectKey, cursor } = {}) => {
+/**
+ * Story picker. Sends only non-empty string fields. `issueType` is 'STORY' or
+ * 'BUG'; the server defaults to STORY when it is left out.
+ */
+export const searchStories = ({ text, projectKey, cursor, issueType } = {}) => {
   const payload = {};
   if (typeof text === 'string' && text) payload.text = text;
   if (typeof projectKey === 'string' && projectKey) payload.projectKey = projectKey;
   if (typeof cursor === 'string' && cursor) payload.cursor = cursor;
+  if (typeof issueType === 'string' && issueType) payload.issueType = issueType;
   return callResolver('searchStories', payload);
 };
+
+/** Round phase of one story for the viewer: { phase, status, isMember }. */
+export const getStoryRoundSummary = (issueKey) => callResolver('getStoryRoundSummary', { issueKey });
+
+// --- MCP connection status ----------------------------------------------------
+
+/** No payload: the server reads the caller from the Forge context. */
+export const getMcpStatus = () => callResolver('getMcpStatus', {});
+
+// --- Test Check (issueKey is sent because the global page has no issue context) ---
+
+export const reportTests = (issueKey, tests) => callResolver('reportTests', { issueKey, tests });
+
+/** `testCheckId` is optional; without it the server returns the latest check. */
+export const getTestCheck = (issueKey, testCheckId) => {
+  const payload = { issueKey };
+  if (typeof testCheckId === 'string' && testCheckId) payload.testCheckId = testCheckId;
+  return callResolver('getTestCheck', payload);
+};
+
+export const listTestChecks = (issueKey) => callResolver('listTestChecks', { issueKey });
+
+export const overrideTestLabel = (issueKey, { testCheckId, targetType, targetId, label }) =>
+  callResolver('overrideTestLabel', { issueKey, testCheckId, targetType, targetId, label });
+
+// --- Bug Check (issueKey is the BUG key) -------------------------------------
+
+export const startBugCheck = (issueKey) => callResolver('startBugCheck', { issueKey });
+
+export const suggestStories = (issueKey) => callResolver('suggestStories', { issueKey });
+
+export const linkStory = (issueKey, storyKey) => callResolver('linkStory', { issueKey, storyKey });
+
+export const getBugCheck = (issueKey) => callResolver('getBugCheck', { issueKey });
+
+export const submitReading = (issueKey, reading) =>
+  callResolver('submitReading', { issueKey, reading });
+
+export const overrideBugVerdict = (issueKey, verdict) =>
+  callResolver('overrideBugVerdict', { issueKey, verdict });
+
+// --- Judge Mode (sandbox: no issueKey and no mode are ever sent) --------------
+
+export const getJudgeRoundState = () => callResolver('getJudgeRoundState', {});
+
+export const startJudgeRound = () => callResolver('startJudgeRound', {});
+
+/** @param {object[]} answers quick picks or free text, one per question */
+export const submitJudgeAnswers = (roundId, answers) =>
+  callResolver('submitJudgeAnswers', { roundId, answers });
+
+export const resetJudgeRound = () => callResolver('resetJudgeRound', {});
 
 // --- People lookup (resolvers added in task 4.5) ------------------------------
 

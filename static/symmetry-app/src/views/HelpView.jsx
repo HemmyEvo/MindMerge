@@ -1,8 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { router } from '@forge/bridge';
 import Card from '../components/Card.jsx';
 import Button from '../components/Button.jsx';
 import PageHead from '../components/PageHead.jsx';
+import WalkthroughHost from '../components/WalkthroughHost.jsx';
 import { ROUTES } from '../lib/router.js';
 import '../styles/HelpView.css';
 
@@ -50,11 +51,63 @@ function DocLink({ url, children }) {
  *    "Where to find things" card shows buttons for Connections and Settings.
  */
 export default function HelpView({ navigate }) {
+  // The walkthrough is local state: it opens from the button below and uses
+  // only made-up demo screens (R-GP-15.8). Nothing is saved or fetched.
+  const [walkthroughOpen, setWalkthroughOpen] = useState(false);
+  const startWrapRef = useRef(null);
+  const wasOpen = useRef(false);
+
+  // After the dialog has closed, hand focus back to the button that opened it
+  // (R-GP-15.13). Doing it in an effect means the dialog is already gone.
+  useEffect(() => {
+    if (wasOpen.current && !walkthroughOpen) {
+      const button = startWrapRef.current && startWrapRef.current.querySelector('button');
+      if (button) button.focus();
+    }
+    wasOpen.current = walkthroughOpen;
+  }, [walkthroughOpen]);
+
+  const closeWalkthrough = useCallback(() => setWalkthroughOpen(false), []);
+
+  // The final screen can send the user to another page.
+  const goTo = useCallback(
+    (name) => {
+      setWalkthroughOpen(false);
+      if (navigate) navigate(name);
+    },
+    [navigate],
+  );
+
   return (
     <section className="sy-help">
       <PageHead title="Help" subtitle="How a round works and where to find things." />
 
-      <Card as="section" aria-labelledby="help-steps-title" className="sy-help__card">
+      <Card as="section" aria-labelledby="help-tour-title" className="sy-help__card">
+        <h2 id="help-tour-title">Guided walkthrough</h2>
+        <p>
+          A friendly guide explains Symmetry phase by phase, using made-up demo screens. It shows none of your Jira
+          data and changes nothing.
+        </p>
+        <div className="sy-help__actions">
+          {/* Button has no ref prop, so this wrapper holds the ref and the
+              focus code finds the real <button> inside it. */}
+          <span ref={startWrapRef}>
+            <Button variant="primary" onClick={() => setWalkthroughOpen(true)} data-tour="help-start">
+              Start the guided walkthrough
+            </Button>
+          </span>
+        </div>
+      </Card>
+
+      {walkthroughOpen ? (
+        <WalkthroughHost
+          onClose={closeWalkthrough}
+          onGoStart={navigate ? () => goTo(ROUTES.start) : undefined}
+          onGoConnect={navigate ? () => goTo(ROUTES.connections) : undefined}
+        />
+      ) : null}
+
+      <Card as="section" aria-labelledby="help-steps-title" className="sy-help__card" data-tour="round-phases">
         <h2 id="help-steps-title">How a round works</h2>
         <ol className="sy-help__steps">
           {ROUND_STEPS.map((step) => (

@@ -5,9 +5,14 @@
 import { AppError, ErrorCodes } from '../lib/errors';
 import { roundService } from '../services/roundService';
 import { getRiskPreview as getRiskPreviewService } from '../services/riskPreview';
-import { startRound, invitePlayers, getRoundState, submitAnswer, closeRound, getRiskPreview } from './index';
+import { mcpConnectionService } from '../services/mcpConnectionService';
+import { startRound, invitePlayers, getRoundState, submitAnswer, closeRound, getRiskPreview, getMcpStatus } from './index';
 
 jest.mock('../services/riskPreview', () => ({ getRiskPreview: jest.fn() }));
+
+jest.mock('../services/mcpConnectionService', () => ({
+  mcpConnectionService: { getStatus: jest.fn() },
+}));
 
 jest.mock('../services/roundService', () => ({
   roundService: {
@@ -35,6 +40,14 @@ describe('identity', () => {
       payload: { roundId: 'r1', accountId: 'evil', pmAccountId: 'evil', actorAccountId: 'evil' },
     });
     expect(roundService.closeRound).toHaveBeenCalledWith({ roundId: 'r1', accountId: 'ctx-user' });
+  });
+
+  test('getMcpStatus reads only the caller from context, never a payload account id (R-8.7)', async () => {
+    const status = { connected: true, firstCallAt: 't1', lastCallAt: 't2' };
+    mcpConnectionService.getStatus.mockResolvedValue(status);
+    const result = await getMcpStatus({ context: baseContext, payload: { accountId: 'evil' } });
+    expect(mcpConnectionService.getStatus).toHaveBeenCalledWith({ accountId: 'ctx-user' });
+    expect(result).toEqual(status);
   });
 
   test('submitAnswer never passes a payload account id', async () => {

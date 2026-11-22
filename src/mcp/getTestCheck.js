@@ -11,7 +11,8 @@
 import { AppError, ErrorCodes } from '../lib/errors';
 import { testCheckService as defaultService } from '../services/testCheckService';
 import { createJiraClient } from '../services/jiraClient';
-import { withToolGuard, assertCanViewIssue } from './withToolGuard';
+import { assertCanViewIssue } from './withToolGuard';
+import { withMcpGuard } from './withMcpGuard';
 import { defineSchema, issueKeyField } from './schemas';
 
 export const getTestCheckSchema = defineSchema({
@@ -48,4 +49,4 @@ export function createGetTestCheckTool({ service = defaultService, getJiraClient
 }
 
 /** Production handler: the tool wrapped in the shared guard. */
-export const getTestCheckHandler = withToolGuard('get_test_check', getTestCheckSchema, createGetTestCheckTool());
+export const getTestCheckHandler = withMcpGuard('get_test_check', getTestCheckSchema, createGetTestCheckTool());

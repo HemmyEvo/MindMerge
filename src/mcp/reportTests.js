@@ -11,7 +11,7 @@
  */
 import { AppError, ErrorCodes } from '../lib/errors';
 import { testCheckService as defaultService } from '../services/testCheckService';
-import { withToolGuard } from './withToolGuard';
+import { withMcpGuard } from './withMcpGuard';
 import { defineSchema, issueKeyField } from './schemas';
 
 export const reportTestsSchema = defineSchema({
@@ -36,4 +36,4 @@ export function createReportTestsTool({ service = defaultService } = {}) {
 }
 
 /** Production handler: the tool wrapped in the shared guard. */
-export const reportTestsHandler = withToolGuard('report_tests', reportTestsSchema, createReportTestsTool());
+export const reportTestsHandler = withMcpGuard('report_tests', reportTestsSchema, createReportTestsTool());

@@ -1,0 +1,729 @@
+/*
+ * Demo walkthrough (R-GP-15; design D16).
+ * Classes and --sy-* tokens only. No inline styles, no url(), no images.
+ * Motion lives inside prefers-reduced-motion: no-preference, so a user who
+ * asked for less motion gets a still avatar and no animation at all.
+ */
+
+/* ---- Full-screen dialog ---- */
+.sy-walk {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--sy-text);
+  background: var(--sy-surface);
+  font-family: var(--sy-font-body);
+  overflow: hidden;
+}
+
+.sy-walk[open] {
+  display: flex;
+}
+
+.sy-walk::backdrop {
+  background: rgba(9, 30, 66, 0.54);
+}
+
+.sy-walk__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.sy-walk__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-3) var(--sy-space-4);
+  border-bottom: 1px solid var(--sy-border);
+  background: var(--sy-surface-raised);
+}
+
+.sy-walk__heading {
+  min-width: 0;
+}
+
+.sy-walk__title {
+  margin: 0;
+  font-size: var(--sy-text-lg);
+}
+
+.sy-walk__count {
+  margin: 0;
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-semibold);
+}
+
+/* ---- Phase stepper: one dot per phase ---- */
+.sy-walk__stepper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sy-space-1);
+  margin: 0;
+  padding: var(--sy-space-2) var(--sy-space-4);
+  list-style: none;
+  border-bottom: 1px solid var(--sy-border-soft);
+}
+
+.sy-walk__stepper-item {
+  min-width: 0;
+}
+
+.sy-walk__dot-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+  min-height: 2rem;
+  padding: var(--sy-space-1) var(--sy-space-2);
+  border: 0;
+  border-radius: var(--sy-radius-pill);
+  color: var(--sy-text-subtle);
+  background: transparent;
+  font: inherit;
+  font-size: var(--sy-text-xs);
+  cursor: pointer;
+}
+
+.sy-walk__dot-button:hover {
+  background: var(--sy-subtle-hover);
+}
+
+.sy-walk__dot-button:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+}
+
+.sy-walk__dot {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-pill);
+  background: transparent;
+}
+
+.sy-walk__dot-button.is-done .sy-walk__dot {
+  border-color: var(--sy-brand);
+  background: var(--sy-brand);
+}
+
+.sy-walk__dot-button.is-current .sy-walk__dot {
+  border-color: var(--sy-brand);
+  background: var(--sy-brand);
+  outline: 2px solid var(--sy-blue-bg);
+  outline-offset: 2px;
+}
+
+.sy-walk__dot-button.is-current {
+  color: var(--sy-text);
+  font-weight: var(--sy-weight-semibold);
+}
+
+/* Narrow screens: only the dots. Each still has a full aria-label. */
+@media (max-width: 900px) {
+  .sy-walk__dot-label {
+    display: none;
+  }
+}
+
+/* ---- Body: guide on one side, demo screen on the other ---- */
+.sy-walk__body,
+.sy-walk__final {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--sy-space-4);
+}
+
+.sy-walk__body {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  gap: var(--sy-space-5);
+  align-items: start;
+}
+
+/* Stacked at narrow widths (R-GP-15.15). minmax(0, ...) lets long words wrap
+   instead of widening the page, so there is no horizontal scroll at 360 px. */
+@media (max-width: 720px) {
+  .sy-walk__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sy-space-4);
+  }
+}
+
+.sy-walk__guide,
+.sy-walk__stage {
+  min-width: 0;
+}
+
+.sy-walk__phase {
+  margin: 0;
+  color: var(--sy-text-selected);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sy-walk__beat-title {
+  margin: var(--sy-space-1) 0 var(--sy-space-3);
+  font-size: var(--sy-text-lg);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.sy-walk__final {
+  display: grid;
+  align-content: start;
+  gap: var(--sy-space-4);
+  max-width: 36rem;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.sy-walk__final-actions,
+.sy-walk__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}
+
+.sy-walk__controls {
+  flex: none;
+  justify-content: flex-end;
+  padding: var(--sy-space-3) var(--sy-space-4);
+  border-top: 1px solid var(--sy-border);
+  background: var(--sy-surface-raised);
+}
+
+/* ---- Guide: avatar and speech bubble ---- */
+.sy-guide {
+  display: grid;
+  gap: var(--sy-space-3);
+  min-width: 0;
+}
+
+.sy-guide__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sy-avatar {
+  display: block;
+  width: 7.5rem;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sy-avatar__stem {
+  stroke: var(--sy-ai);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.sy-avatar__bulb {
+  fill: var(--sy-brand);
+}
+
+.sy-avatar__head {
+  fill: var(--sy-ai-bg);
+  stroke: var(--sy-ai);
+  stroke-width: 3;
+}
+
+.sy-avatar__face {
+  fill: var(--sy-surface-raised);
+}
+
+.sy-avatar__eye {
+  fill: var(--sy-text);
+}
+
+.sy-avatar__cheek {
+  fill: var(--sy-danger-border);
+  opacity: 0.35;
+}
+
+.sy-avatar__smile {
+  fill: none;
+  stroke: var(--sy-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* The open mouth only shows while talking. */
+.sy-avatar__mouth {
+  display: none;
+  fill: var(--sy-text);
+}
+
+.sy-avatar[data-state="talking"] .sy-avatar__smile {
+  display: none;
+}
+
+.sy-avatar[data-state="talking"] .sy-avatar__mouth {
+  display: inline;
+}
+
+.sy-avatar__torso {
+  fill: var(--sy-blue-bg);
+  stroke: var(--sy-brand);
+  stroke-width: 3;
+}
+
+.sy-avatar__chest {
+  fill: var(--sy-brand);
+}
+
+.sy-avatar__arm line {
+  stroke: var(--sy-ai);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+/* Arms turn around the shoulder. transform-box: fill-box makes the origin
+   relative to the arm's own box. The line runs from the shoulder, so the
+   shoulder is the top corner of that box. */
+.sy-avatar__arm {
+  transform-box: fill-box;
+}
+
+.sy-avatar__arm--left {
+  transform-origin: 100% 0;
+}
+
+.sy-avatar__arm--right {
+  transform-origin: 0 0;
+}
+
+.sy-avatar[data-state="pointing"] .sy-avatar__arm--right {
+  transform: rotate(-65deg);
+}
+
+.sy-avatar[data-state="thinking"] .sy-avatar__arm--right {
+  transform: rotate(-110deg);
+}
+
+.sy-avatar[data-state="thinking"] .sy-avatar__eyes {
+  transform: translateY(-2px);
+}
+
+.sy-avatar[data-state="celebrating"] .sy-avatar__arm--left {
+  transform: rotate(130deg);
+}
+
+.sy-avatar[data-state="celebrating"] .sy-avatar__arm--right {
+  transform: rotate(-130deg);
+}
+
+.sy-avatar__thought,
+.sy-avatar__sparks {
+  opacity: 0;
+}
+
+.sy-avatar__thought {
+  fill: var(--sy-ai);
+}
+
+.sy-avatar__sparks {
+  fill: var(--sy-warning-border);
+}
+
+.sy-avatar[data-state="thinking"] .sy-avatar__thought,
+.sy-avatar[data-state="celebrating"] .sy-avatar__sparks {
+  opacity: 1;
+}
+
+/* Speech bubble. The ghost text holds the final height; the typed text sits
+   on top of it, so the bubble never grows while it types. */
+.sy-bubble {
+  position: relative;
+  padding: var(--sy-space-4);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-card);
+  background: var(--sy-surface-raised);
+  color: var(--sy-text);
+  font-size: var(--sy-text-md);
+  line-height: 1.55;
+}
+
+.sy-bubble::before {
+  content: "";
+  position: absolute;
+  top: -0.45rem;
+  left: 2.5rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-top: 1px solid var(--sy-border-strong);
+  border-left: 1px solid var(--sy-border-strong);
+  background: var(--sy-surface-raised);
+  transform: rotate(45deg);
+}
+
+.sy-bubble__ghost,
+.sy-bubble__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sy-bubble__ghost {
+  visibility: hidden;
+}
+
+.sy-bubble__text {
+  position: absolute;
+  top: var(--sy-space-4);
+  right: var(--sy-space-4);
+  left: var(--sy-space-4);
+}
+
+.sy-bubble__caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: currentColor;
+}
+
+/* ---- Demo screens ---- */
+.sy-demo {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  background: var(--sy-surface-raised);
+  overflow: hidden;
+}
+
+.sy-demo__badge {
+  padding: var(--sy-space-2) var(--sy-space-4);
+  border-bottom: 1px solid var(--sy-warning-border);
+  color: var(--sy-warning-text);
+  background: var(--sy-warning-bg);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-semibold);
+}
+
+.sy-demo__screen {
+  padding: var(--sy-space-4);
+  font-size: var(--sy-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.sy-demo__stack {
+  display: grid;
+  gap: var(--sy-space-3);
+  min-width: 0;
+}
+
+.sy-demo__stack p {
+  margin: 0;
+}
+
+.sy-demo__story {
+  font-size: var(--sy-text-md);
+}
+
+.sy-demo__label {
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sy-demo__field-label {
+  font-weight: var(--sy-weight-semibold);
+}
+
+.sy-demo__muted {
+  color: var(--sy-text-subtlest);
+}
+
+.sy-demo__note,
+.sy-demo__lock {
+  line-height: 1.6;
+}
+
+/* A named part of a scene. The outline is always there (transparent), so
+   highlighting never moves anything. */
+.sy-demo__part {
+  display: grid;
+  gap: var(--sy-space-2);
+  min-width: 0;
+  padding: var(--sy-space-1);
+  border-radius: var(--sy-radius-btn);
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+}
+
+.sy-demo__part.is-highlight {
+  outline-color: var(--sy-blue);
+  background: var(--sy-selected);
+}
+
+.sy-demo__card {
+  padding: var(--sy-space-3);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-surface-raised);
+}
+
+.sy-demo__input {
+  min-height: 2.25rem;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-input);
+  box-sizing: border-box;
+}
+
+.sy-demo__input--short {
+  min-width: 4rem;
+  text-align: center;
+}
+
+.sy-demo__input--area {
+  min-height: 3.5rem;
+}
+
+.sy-demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-demo__list,
+.sy-demo__options,
+.sy-demo__tags {
+  display: grid;
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-demo__options li {
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-input);
+}
+
+.sy-demo__options li.is-selected {
+  border-color: var(--sy-brand);
+  background: var(--sy-selected);
+  font-weight: var(--sy-weight-semibold);
+}
+
+.sy-demo__tags li {
+  padding: var(--sy-space-1) var(--sy-space-2);
+  border-radius: var(--sy-radius-tag);
+  background: var(--sy-neutral);
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-xs);
+}
+
+.sy-demo__code {
+  padding: var(--sy-space-3);
+  color: var(--sy-code-text);
+  background: var(--sy-code-bg);
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-xs);
+}
+
+.sy-demo__code.is-highlight {
+  background: var(--sy-code-bg);
+}
+
+.sy-demo__chip {
+  display: inline-block;
+  padding: 0 var(--sy-space-2);
+  border-radius: var(--sy-radius-tag);
+  background: var(--sy-neutral-bg);
+  color: var(--sy-neutral-text);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-semibold);
+  line-height: var(--sy-chip-height);
+}
+
+.sy-demo__chip--blue {
+  background: var(--sy-tag-blue-bg);
+  color: var(--sy-tag-blue-fg);
+}
+
+.sy-demo__chip--green {
+  background: var(--sy-tag-green-bg);
+  color: var(--sy-tag-green-fg);
+}
+
+.sy-demo__chip--red {
+  background: var(--sy-tag-red-bg);
+  color: var(--sy-tag-red-fg);
+}
+
+.sy-demo__chip--amber {
+  background: var(--sy-tag-amber-bg);
+  color: var(--sy-tag-amber-fg);
+}
+
+.sy-demo__chip--ai {
+  background: var(--sy-tag-ai-bg);
+  color: var(--sy-tag-ai-fg);
+}
+
+.sy-demo__button {
+  display: inline-block;
+  padding: var(--sy-space-2) var(--sy-space-4);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-surface-raised);
+  font-weight: var(--sy-weight-semibold);
+}
+
+.sy-demo__button--primary {
+  border-color: var(--sy-brand);
+  color: var(--sy-on-brand);
+  background: var(--sy-brand);
+}
+
+.sy-demo__meter {
+  height: 0.5rem;
+  border-radius: var(--sy-radius-pill);
+  background: var(--sy-neutral);
+  overflow: hidden;
+}
+
+.sy-demo__meter-fill {
+  display: block;
+  width: 60%;
+  height: 100%;
+  background: var(--sy-brand);
+}
+
+/* ---- Motion: only for people who have not asked for less ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .sy-avatar__arm,
+  .sy-avatar__eyes,
+  .sy-avatar__thought,
+  .sy-avatar__sparks {
+    transition: transform 220ms ease, opacity 220ms ease;
+  }
+
+  .sy-avatar__bob {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .sy-avatar[data-state="talking"] .sy-avatar__bob {
+    animation: sy-avatar-bob 900ms ease-in-out infinite;
+  }
+
+  .sy-avatar[data-state="talking"] .sy-avatar__mouth {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: sy-avatar-talk 240ms ease-in-out infinite alternate;
+  }
+
+  .sy-avatar[data-state="idle"] .sy-avatar__eyes {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: sy-avatar-blink 4s ease-in-out infinite;
+  }
+
+  .sy-avatar[data-state="celebrating"] .sy-avatar__sparks {
+    animation: sy-avatar-twinkle 900ms ease-in-out infinite alternate;
+  }
+
+  .sy-bubble__caret {
+    animation: sy-caret-blink 800ms steps(1) infinite;
+  }
+
+  .sy-demo__part {
+    transition: outline-color 200ms ease, background-color 200ms ease;
+  }
+
+  .sy-walk[open] {
+    animation: sy-walk-in 180ms ease-out;
+  }
+}
+
+@keyframes sy-avatar-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes sy-avatar-talk {
+  from {
+    transform: scaleY(0.3);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes sy-avatar-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes sy-avatar-twinkle {
+  from {
+    opacity: 0.5;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sy-caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes sy-walk-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

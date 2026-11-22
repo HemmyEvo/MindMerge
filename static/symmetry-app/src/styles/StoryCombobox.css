@@ -1,0 +1,107 @@
+/* StoryCombobox: text input with a popup list of stories. */
+.sy-combobox {
+  position: relative;
+  max-width: 100%;
+}
+
+.sy-combobox__input {
+  width: 100%;
+}
+
+.sy-combobox__popup {
+  margin-top: var(--sy-space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+  background: var(--sy-surface-raised);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-btn);
+  padding: var(--sy-space-2);
+}
+
+.sy-combobox__state,
+.sy-combobox__empty {
+  margin: 0;
+  padding: var(--sy-space-3);
+  font-size: var(--sy-text-sm);
+  color: var(--sy-text);
+}
+
+.sy-combobox__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.sy-combobox__list[hidden] {
+  display: none;
+}
+
+/* Key and project on the first line, round chip at the end, summary below. */
+.sy-combobox__option {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  grid-template-areas:
+    'key project chips'
+    'summary summary summary';
+  align-items: center;
+  gap: var(--sy-space-1) var(--sy-space-3);
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border-radius: var(--sy-radius-btn);
+  color: var(--sy-text);
+  cursor: pointer;
+}
+
+.sy-combobox__option:hover,
+.sy-combobox__option--active {
+  background: var(--sy-subtle-hover);
+}
+
+/* The active row also gets an outline, so it does not rely on colour alone. */
+.sy-combobox__option--active {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: -2px;
+}
+
+.sy-combobox__option[aria-selected='true'] {
+  background: var(--sy-selected);
+  box-shadow: inset 3px 0 0 var(--sy-brand);
+}
+
+.sy-combobox__option--more {
+  display: block;
+  text-align: center;
+  font-weight: var(--sy-weight-bold);
+  color: var(--sy-text-selected);
+}
+
+.sy-combobox__key {
+  grid-area: key;
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-bold);
+  color: var(--sy-text-selected);
+  white-space: nowrap;
+}
+
+.sy-combobox__project {
+  grid-area: project;
+  font-size: var(--sy-text-sm);
+  white-space: nowrap;
+}
+
+.sy-combobox__chips {
+  grid-area: chips;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.sy-combobox__summary {
+  grid-area: summary;
+  font-size: var(--sy-text-sm);
+  line-height: var(--sy-leading-normal);
+  overflow-wrap: anywhere;
+}

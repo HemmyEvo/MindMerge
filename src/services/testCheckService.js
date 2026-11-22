@@ -253,7 +253,7 @@ export function createTestCheckService({ repo, readExamples, enqueue, audit, now
    * Returns null when nothing is found; callers map that to NOT_FOUND and must
    * check that the caller may view `issueKey` (this service does no auth).
    */
-  async function getResult({ testCheckId, issueKey } = {}) {
+  async function getResult({ testCheckId, issueKey, includeTestNames = false } = {}) {
     const id = testCheckId || (issueKey ? await repo.getLatestTestCheckId(issueKey) : null);
     if (!id) return null;
     const check = await repo.getTestCheck(id);
@@ -271,6 +271,13 @@ export function createTestCheckService({ repo, readExamples, enqueue, audit, now
       unmatched: [],
     };
     if (check.status === TestCheckStatus.WAITING_FOR_EXAMPLES) base.warning = WAITING_WARNING;
+
+    // Opt-in (global page only). Names only, so the page can show test names
+    // instead of ids. MCP never passes this, so its output is unchanged (R14.7).
+    if (includeTestNames === true) {
+      const reported = await repo.getReportedTests(id);
+      base.tests = (reported || []).map((t) => ({ testId: t.id, name: t.name }));
+    }
 
     // Only a finished check has results. PENDING/FAILED/WAITING return the empty shape.
     if (check.status !== TestCheckStatus.COMPLETE) return base;

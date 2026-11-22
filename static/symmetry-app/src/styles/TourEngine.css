@@ -1,0 +1,184 @@
+/*
+ * Tour_Engine (R-GP-10, 11; design D9).
+ * Classes and data- attributes only: nothing here is set through inline styles.
+ *
+ * Layers (low to high):
+ *   1000  .sy-tour__dim            dims and blocks the page
+ *   1001  [data-tour-lift]         sidebar or top bar that holds the target
+ *   1001  [data-tour-active]       the highlighted target
+ *   1002  .sy-tour-card--overlay   the card
+ */
+
+/* ---- Card (both modes) ---- */
+.sy-tour-card {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: var(--sy-space-4, 1rem);
+  background: var(--sy-surface-overlay);
+  color: var(--sy-text);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+  box-shadow: var(--sy-shadow-overlay);
+  font-family: var(--sy-font-body);
+}
+
+.sy-tour-card:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+}
+
+.sy-tour-card__count {
+  margin: 0 0 var(--sy-space-1, 0.25rem);
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-xs);
+  font-weight: 600;
+}
+
+.sy-tour-card__title {
+  margin: 0 0 var(--sy-space-2, 0.5rem);
+  font-size: var(--sy-text-lg);
+  line-height: 1.3;
+}
+
+.sy-tour-card__body {
+  margin: 0 0 var(--sy-space-3, 0.75rem);
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.sy-tour-card__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2, 0.5rem);
+}
+
+/* ---- Inline mode ---- */
+.sy-tour--inline .sy-tour-card {
+  width: 100%;
+}
+
+.sy-tour--closed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-3, 0.75rem);
+  padding: var(--sy-space-3, 0.75rem) var(--sy-space-4, 1rem);
+  background: var(--sy-surface-raised);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-card);
+}
+
+.sy-tour__closed-text {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+/* ---- Overlay mode ---- */
+.sy-tour__dim {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(10, 20, 40, 0.55);
+}
+
+.sy-tour-card--overlay {
+  position: fixed;
+  z-index: 1002;
+  width: 360px;
+  /* Never taller than 45% of the screen, so it stays in the half without the
+     target (pickDock uses the same 45% rule). Long text scrolls inside. */
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+/* No target (or not found yet): centered, no highlight (R-GP-11.13). */
+.sy-tour-card--center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-height: 80vh;
+  max-width: calc(100vw - 2rem);
+}
+
+/* Dock classes come from pickDock: "<vertical>-<horizontal>". */
+.sy-tour-card--dock-top-left,
+.sy-tour-card--dock-top-right,
+.sy-tour-card--dock-top-full {
+  top: var(--sy-space-4, 1rem);
+}
+
+.sy-tour-card--dock-bottom-left,
+.sy-tour-card--dock-bottom-right,
+.sy-tour-card--dock-bottom-full {
+  bottom: var(--sy-space-4, 1rem);
+}
+
+.sy-tour-card--dock-top-left,
+.sy-tour-card--dock-bottom-left {
+  left: var(--sy-space-4, 1rem);
+}
+
+.sy-tour-card--dock-top-right,
+.sy-tour-card--dock-bottom-right {
+  right: var(--sy-space-4, 1rem);
+}
+
+/* Narrow screens: the card spans the width and stays inside the viewport
+   (R-GP-11.15). */
+.sy-tour-card--dock-top-full,
+.sy-tour-card--dock-bottom-full {
+  left: var(--sy-space-2, 0.5rem);
+  right: var(--sy-space-2, 0.5rem);
+  width: auto;
+}
+
+/* ---- Highlight ---- */
+/* The target. "static" asks for a positioned element so z-index applies. */
+[data-tour-active] {
+  z-index: 1001;
+  outline: 3px solid var(--sy-blue);
+  outline-offset: 3px;
+  border-radius: var(--sy-radius-btn);
+}
+
+[data-tour-active="static"] {
+  position: relative;
+}
+
+/* The sidebar and top bar have their own z-index; two classes in the selector
+   make this rule win over theirs. */
+.sy-app [data-tour-lift] {
+  z-index: 1001;
+}
+
+/* Motion only for people who have not asked for less (R-GP-11.12). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-tour-active] {
+    transition: outline-color 200ms ease, outline-offset 200ms ease;
+  }
+
+  .sy-tour-card--overlay {
+    animation: sy-tour-in 180ms ease-out;
+  }
+}
+
+@keyframes sy-tour-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-tour-active],
+  .sy-tour-card--overlay {
+    transition: none;
+    animation: none;
+  }
+}

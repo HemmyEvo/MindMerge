@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">Try a tool</title>
+<desc id="svg-desc">A chat shows a request to call get_open_questions and a short reply from Kiro.</desc>
+<rect x="0" y="0" width="960" height="540" fill="#F4F5F7"/>
+<text x="40" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Step 7 of 7: Try a tool</text>
+<rect x="60" y="70" width="840" height="440" rx="8" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<rect x="61" y="71" width="838" height="36" rx="7" fill="#EBECF0"/>
+<circle cx="82" cy="89" r="6" fill="#8993A4"/>
+<circle cx="102" cy="89" r="6" fill="#8993A4"/>
+<circle cx="122" cy="89" r="6" fill="#8993A4"/>
+<text x="144" y="95" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Kiro chat</text>
+<rect x="420" y="130" width="440" height="56" rx="10" fill="#0C66E4"/>
+<text x="440" y="164" font-family="system-ui, sans-serif" font-size="18" fill="#FFFFFF">Call get_open_questions for PROJ-123.</text>
+<rect x="100" y="220" width="560" height="112" rx="10" fill="#F1F2F4" stroke="#8993A4" stroke-width="2"/>
+<text x="130" y="250" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#44546F">Kiro</text>
+<text x="130" y="300" font-family="system-ui, sans-serif" font-size="18" fill="#172B4D">No round has started for PROJ-123 yet, so</text>
+<text x="130" y="326" font-family="system-ui, sans-serif" font-size="18" fill="#172B4D">there are no open questions.</text>
+<text x="100" y="470" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">Any reply, even &quot;no round yet&quot;, shows the connection works.</text>
+<rect x="820" y="12" width="124" height="30" rx="15" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<text x="882" y="33" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#44546F">Illustration</text>
+</svg>

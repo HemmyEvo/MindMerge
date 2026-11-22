@@ -4,16 +4,19 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import Chip from '../components/Chip';
 import ErrorPanel from '../components/ErrorPanel';
-import Field from '../components/Field';
 import PageHead from '../components/PageHead';
 import Spinner from '../components/Spinner';
-import StoryPicker from '../components/StoryPicker';
-import { getAgreedExamples, getRiskPreview, startRound } from '../api/resolvers';
-import { buildViewModel, isValidIssueKey, toDisplayError } from '../shared/helpers';
+import StoryCombobox from '../components/StoryCombobox';
+import { getAgreedExamples, getRiskPreview, getStoryRoundSummary, startRound } from '../api/resolvers';
+import { buildViewModel, isValidIssueKey, statusLabel, toDisplayError } from '../shared/helpers';
+import { startControls } from '../lib/startControl';
 import '../styles/StartRoundView.css';
 
 /** How long the "a round already existed" notice stays before the round opens. */
 const REUSED_DELAY_MS = 1500;
+
+/** Summary before any story is chosen. */
+const IDLE_SUMMARY = { status: 'idle' };
 
 /** Chip tone per risk level (the same three levels as the UI Kit panel). */
 const LEVEL_TONE = { LOW: 'success', MEDIUM: 'warning', HIGH: 'danger' };
@@ -96,28 +99,35 @@ function ExamplesBlock({ model }) {
 }
 
 /**
- * Start a round (R-GP-6.1 to 6.5, R-GP-7.3).
+ * Start a round (R-GP-6.1 to 6.5, R-GP-7.3, R-GP-13.x).
  *
- * The user gives an issue key. We show a story risk preview and any saved
- * agreed examples, then "Start round" calls `startRound` and opens the round.
+ * Flow: the user picks a story, we FIRST read the story's round summary
+ * (`getStoryRoundSummary`), and only then decide which control to show. This
+ * is what keeps a second round from being started on the same story:
+ *  - no round        -> "Start round"
+ *  - running round   -> "Open round" (or a notice if the viewer is not in it)
+ *  - finished round  -> "Round done" + "View agreed examples"
+ * The pure `startControls` function makes that decision, so it is tested
+ * without rendering. The server still returns the existing round if
+ * `startRound` is called twice, so it remains the final guard.
  *
  * All key entry goes through ONE function, `selectKey(key)`: it normalizes,
- * validates and runs the preview. The manual box calls it, and so can the
- * story picker (task 12.19) through its `onSelect`.
+ * validates and loads the summary. The story dropdown calls it from `onSelect`.
  *
  * @param {object} props
- * @param {string} [props.initialKey] key to preview on open
+ * @param {string} [props.initialKey] key to load on open
  * @param {(name: string, params?: object) => void} props.navigate
- * @param {boolean} [props.embedded] inside the round screen: no key box, h2 heading
+ * @param {boolean} [props.embedded] inside the round screen: no dropdown, h2 heading
  */
 export default function StartRoundView({ initialKey, navigate, embedded = false }) {
   const [key, setKey] = useState('');
   const [draft, setDraft] = useState(normalizeKey(initialKey));
   const [keyError, setKeyError] = useState('');
+  const [summary, setSummary] = useState(IDLE_SUMMARY);
   const [preview, setPreview] = useState({ status: 'idle', risk: null, examples: null, notes: [] });
   const [start, setStart] = useState({ status: 'idle', error: null, reused: false });
 
-  // Only the newest preview may write state (a slow older one is ignored).
+  // Only the newest selection may write state (a slow older one is ignored).
   const previewCall = useRef(0);
   const mounted = useRef(true);
   useEffect(() => {
@@ -128,27 +138,47 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
   }, []);
 
   /**
-   * Normalize, validate and preview a key. Returns true when the key was valid.
+   * Normalize, validate and load a key. Returns true when the key was valid.
    * Invalid input never reaches a resolver (R-GP-6.1).
+   * The round summary is read first; the risk preview and saved examples are
+   * read only when the story has no round or a finished one (design D5).
    */
   const selectKey = useCallback(async (rawKey) => {
     const next = normalizeKey(rawKey);
     setDraft(next);
     setStart({ status: 'idle', error: null, reused: false });
+    setPreview({ status: 'idle', risk: null, examples: null, notes: [] });
     if (!isValidIssueKey(next)) {
-      previewCall.current += 1; // drop any preview still in flight
+      previewCall.current += 1; // drop any load still in flight
       setKey('');
-      setPreview({ status: 'idle', risk: null, examples: null, notes: [] });
+      setSummary(IDLE_SUMMARY);
       setKeyError('Enter an issue key such as PROJ-123.');
       return false;
     }
     setKeyError('');
     setKey(next);
-    setPreview({ status: 'loading', risk: null, examples: null, notes: [] });
+    // While this is 'loading', startControls shows no Start button (13.5).
+    setSummary({ status: 'loading' });
 
     const callId = previewCall.current + 1;
     previewCall.current = callId;
-    // Run both reads at once. Neither wrapper throws (they return { ok }).
+
+    // Step 1: the round summary. The wrapper never throws (it returns { ok }).
+    const summaryRes = await getStoryRoundSummary(next);
+    if (!mounted.current || previewCall.current !== callId) return true;
+    const result = summaryRes.ok ? summaryRes.result : null;
+    if (!result || !['NONE', 'ACTIVE', 'DONE'].includes(result.phase)) {
+      // Fail closed: no summary means no Start button (13.6).
+      setSummary({ status: 'error', error: summaryRes.ok ? { code: 'UNKNOWN' } : summaryRes.error });
+      return true;
+    }
+    setSummary({ status: 'ready', phase: result.phase, roundStatus: result.status || null, isMember: result.isMember === true });
+
+    // A running round needs no preview: the user opens it instead.
+    if (result.phase === 'ACTIVE') return true;
+
+    // Step 2: risk preview and saved examples, read at once.
+    setPreview({ status: 'loading', risk: null, examples: null, notes: [] });
     const [riskRes, examplesRes] = await Promise.all([getRiskPreview(next), getAgreedExamples(next)]);
     if (!mounted.current || previewCall.current !== callId) return true;
 
@@ -165,12 +195,12 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
     return true;
   }, []);
 
-  // Preview the key passed in (deep link or embedded use).
+  // Load the key passed in (deep link or embedded use).
   useEffect(() => {
     if (initialKey) selectKey(initialKey);
   }, [initialKey, selectKey]);
 
-  // After a reused round, show the notice for a moment, then open it.
+  // After a reused round, show the notice for a moment, then open it (13.9).
   useEffect(() => {
     if (!start.reused || !key) return undefined;
     const timer = setTimeout(() => navigate('round', { issueKey: key }), REUSED_DELAY_MS);
@@ -179,6 +209,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
 
   async function handleStart() {
     if (!key || start.status === 'starting') return;
+    // 'starting' hides the button at once (13.8).
     setStart({ status: 'starting', error: null, reused: false });
     const res = await startRound(key);
     if (!mounted.current) return;
@@ -187,6 +218,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
       setStart({ status: 'error', error: toDisplayError(res.error), reused: false });
       return;
     }
+    // 'done' keeps the button hidden after success (13.8).
     if (res.result && res.result.reused === true) {
       setStart({ status: 'done', error: null, reused: true });
       return;
@@ -195,14 +227,14 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
     navigate('round', { issueKey: key });
   }
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    selectKey(draft);
+  /** Open (or view the agreed examples of) the existing round. */
+  function openRound() {
+    if (key) navigate('round', { issueKey: key });
   }
 
-  const starting = start.status === 'starting';
-  const busy = starting || start.status === 'done';
+  const controls = startControls({ summary, start });
   const introText = 'Check the story first, then ask your team the same scenario questions in private.';
+  const ready = summary.status === 'ready';
 
   return (
     <section className="sy-start">
@@ -217,50 +249,75 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
       )}
 
       {embedded ? null : (
-        <>
-          {/* Story picker (task 12.19). `selectKey` stays the only way a key gets chosen. */}
-          <Card className="sy-start__picker" as="section" aria-labelledby="sy-start-picker-title">
-            <h2 id="sy-start-picker-title" className="sy-start__picker-title">
-              Pick a story
-            </h2>
-            <StoryPicker onSelect={(issueKey) => selectKey(issueKey)} selectedKey={key} />
-          </Card>
-          <div className="sy-start__divider" role="separator">
-            <span>or type a key</span>
-          </div>
-          <form className="sy-start__form" onSubmit={handleSubmit} noValidate>
-            <Field
-              label="Issue key"
-              hint="The story you want the team to align on."
-              error={keyError}
-            >
-              <input
-                type="text"
-                value={draft}
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                  if (keyError) setKeyError('');
-                }}
-                placeholder="PROJ-123"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-              />
-            </Field>
-            <Button type="submit" variant="secondary" loading={preview.status === 'loading'}>
-              Check story
-            </Button>
-          </form>
-        </>
+        // Story dropdown. `selectKey` stays the only way a key gets chosen.
+        <Card className="sy-start__picker" as="section" aria-labelledby="sy-start-picker-title">
+          <h2 id="sy-start-picker-title" className="sy-start__picker-title">
+            Pick a story
+          </h2>
+          <StoryCombobox
+            label="Story"
+            issueType="STORY"
+            selectedKey={key || draft}
+            onSelect={(issueKey) => selectKey(issueKey)}
+          />
+          {keyError ? <p role="alert">{keyError}</p> : null}
+        </Card>
       )}
 
-      {preview.status === 'loading' ? (
+      {controls.notice === 'LOADING' ? (
         <div className="sy-start__loading">
           <Spinner label={`Checking ${key}`} />
         </div>
       ) : null}
 
-      {preview.status === 'ready' ? (
+      {controls.notice === 'ERROR' ? (
+        <ErrorPanel error={summary.error} onRetry={() => selectKey(key)} retryLabel="Retry" />
+      ) : null}
+
+      {ready ? (
+        <section className="sy-start__status" aria-label={`Round status for ${key}`}>
+          {controls.notice === 'EXISTS' ? (
+            <Banner tone="info" title="A round already exists">
+              {key} already has a round
+              {summary.roundStatus ? ` (${statusLabel(summary.roundStatus)})` : ''}. Ask the product manager to invite you
+              if you should take part.
+            </Banner>
+          ) : null}
+          {controls.secondary === 'OPEN_ROUND' ? (
+            <>
+              <p className="sy-start__status-text">
+                {key} has a round in progress
+                {summary.roundStatus ? ` (${statusLabel(summary.roundStatus)})` : ''}.
+              </p>
+              <div className="sy-start__actions">
+                <Button variant="primary" onClick={openRound}>
+                  Open round
+                </Button>
+              </div>
+            </>
+          ) : null}
+          {controls.notice === 'DONE' ? (
+            <>
+              <p className="sy-start__status-text">
+                <Chip tone="success">Round done</Chip> {key} already has agreed examples.
+              </p>
+              <div className="sy-start__actions">
+                <Button variant="primary" onClick={openRound}>
+                  View agreed examples
+                </Button>
+              </div>
+            </>
+          ) : null}
+        </section>
+      ) : null}
+
+      {ready && preview.status === 'loading' ? (
+        <div className="sy-start__loading">
+          <Spinner label={`Checking ${key}`} />
+        </div>
+      ) : null}
+
+      {ready && preview.status === 'ready' ? (
         <Card className="sy-start__card" as="section" aria-label={`Preview for ${key}`}>
           <div className="sy-start__card-head">
             <span className="sy-start__issue">{key}</span>
@@ -280,19 +337,26 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
 
       {start.status === 'error' ? <ErrorPanel error={start.error} onRetry={handleStart} /> : null}
 
+      {controls.notice === 'STARTING' ? (
+        <div className="sy-start__loading">
+          <Spinner label={`Starting a round for ${key}`} />
+        </div>
+      ) : null}
+
       {start.reused ? (
         <Banner tone="info" title="A round already existed">
           Opening the existing round for {key}.
         </Banner>
       ) : null}
 
-      {key ? (
+      {/* The one Start button. It exists only when `startControls` allows it. */}
+      {controls.showStart ? (
         <div className="sy-start__actions">
-          <Button variant="primary" onClick={handleStart} loading={starting} disabled={busy}>
+          <Button variant="primary" onClick={handleStart}>
             Start round
           </Button>
           {embedded ? null : (
-            <Button variant="subtle" onClick={() => navigate('home')} disabled={busy}>
+            <Button variant="subtle" onClick={() => navigate('home')}>
               Cancel
             </Button>
           )}

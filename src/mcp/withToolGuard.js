@@ -20,21 +20,11 @@ import { AppError, ErrorCodes, toSafeError } from '../lib/errors';
 import { writeAudit, ActorType, AuditAction } from '../services/audit';
 import { createJiraClient } from '../services/jiraClient';
 import { parseInput } from './schemas';
+import { assertCanViewIssue } from '../services/issueAccess';
 
-/**
- * Confirms the caller may see the issue. asUser() makes Jira apply the caller's
- * own permissions, so we never read a story they cannot open (R-MCP-2.3).
- * 401/403/404 all map to NOT_FOUND so the answer does not reveal whether a
- * private issue exists. Anything else is an upstream problem (INTERNAL).
- */
-export async function assertCanViewIssue(issueKey, jiraClient) {
-  const result = await jiraClient.getIssue(issueKey, ['summary']);
-  if (result.ok) return;
-  if (result.status === 401 || result.status === 403 || result.status === 404) {
-    throw new AppError(ErrorCodes.NOT_FOUND, 'That issue was not found, or you cannot view it.');
-  }
-  throw new AppError(ErrorCodes.INTERNAL, 'Could not check access to the issue. Please try again.');
-}
+// The view check lives in services/issueAccess.js so panel code can use it
+// without importing src/mcp (R-MCP-7.5). Re-exported for the MCP tools.
+export { assertCanViewIssue };
 
 /**
  * Appends the audit entry. An audit failure must not turn a finished tool call
@@ -73,7 +63,9 @@ async function recordAudit({ writeAuditFn, accountId, toolName, outcome, code, s
  * @param {Function} fn       `async ({ accountId, input, auditInfo, cloudId }) => result`.
  *                            `auditInfo` is an object the tool may fill with
  *                            `roundId` and `mode` so the audit entry is linked to the round.
- * @param {object} [deps]     Test hooks: { jiraClient, writeAudit }.
+ * @param {object} [deps]     Test hooks: { jiraClient, writeAudit, onCall }.
+ *                            `onCall({ accountId })` is optional and runs once per call
+ *                            with a signed-in user, before validation.
  */
 export function withToolGuard(toolName, schema, fn, deps = {}) {
   const fields = schema && schema.fields ? schema.fields : schema;
@@ -88,6 +80,17 @@ export function withToolGuard(toolName, schema, fn, deps = {}) {
     try {
       if (!accountId) {
         throw new AppError(ErrorCodes.FORBIDDEN, 'No signed-in Atlassian user was found for this call.');
+      }
+
+      // Optional hook (used only by withMcpGuard). It runs before validation so even
+      // a call with bad input proves the agent reached us. A failure is logged by
+      // code only and swallowed: bookkeeping must never break the tool.
+      if (typeof deps.onCall === 'function') {
+        try {
+          await deps.onCall({ accountId });
+        } catch (hookError) {
+          console.error(`MCP onCall hook failed for ${toolName}: ${hookError && hookError.code ? hookError.code : 'unknown'}`);
+        }
       }
 
       const input = parseInput(fields, payload);

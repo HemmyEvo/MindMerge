@@ -296,3 +296,20 @@ describe('kvsRepository.findActiveLiveRound (R-MCP-2.7)', () => {
     expect(await repo.findActiveLiveRound('SYM-1')).toBeNull();
   });
 });
+
+describe('kvsRepository MCP connection (global-page-improvements R8)', () => {
+  test('getMcpConnection returns null when absent', async () => {
+    const { repo } = setup();
+    expect(await repo.getMcpConnection('acc-1')).toBeNull();
+  });
+
+  test('saveMcpConnection upserts under mcp-connection#<accountId>', async () => {
+    const { kvs, repo } = setup();
+    const record = { accountId: 'acc-1', firstCallAt: '2025-01-01T00:00:00.000Z', lastCallAt: '2025-01-01T00:00:00.000Z' };
+    await repo.saveMcpConnection(record);
+    expect(await kvs.get('mcp-connection#acc-1')).toEqual(record);
+    await repo.saveMcpConnection({ ...record, lastCallAt: '2025-01-02T00:00:00.000Z' });
+    expect((await repo.getMcpConnection('acc-1')).lastCallAt).toBe('2025-01-02T00:00:00.000Z');
+    expect(await repo.getMcpConnection('acc-2')).toBeNull();
+  });
+});

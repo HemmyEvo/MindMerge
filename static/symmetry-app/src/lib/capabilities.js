@@ -1,32 +1,57 @@
-// Capability flags for screens whose backend is not built yet (R-GP-13.1).
-// Each flag is off by default, so the screen shows its "Coming soon" placeholder
-// and makes no resolver call (R-GP-13.2).
+// Capability flags for the Test Check, Bug Check and Judge Mode screens (R-GP-5.1).
+// All three backends exist now, so every flag is on. A flag set to false makes
+// the screen show its "Coming soon" placeholder and make no resolver call.
 export const CAPABILITIES = Object.freeze({
-  testCheck: false,
-  bugCheck: false,
-  judgeMode: false,
+  testCheck: true,
+  bugCheck: true,
+  judgeMode: true,
 });
 
-// Resolvers each capability needs once it is switched on. A jest test fails when a
-// capability is true and one of these names is not defined in src/resolvers/index.js
-// (R-GP-13.3). The testCheck and bugCheck names are provisional until the
-// test-and-bug-check spec defines its resolvers.
+// Resolvers each capability needs. A jest test fails when a capability is true and
+// one of these names is not defined on the server (R-GP-5.2, 5.3).
 export const REQUIRED_RESOLVERS = Object.freeze({
-  testCheck: Object.freeze(['reportTests', 'getTestCheck', 'overrideTestLabel']),
+  testCheck: Object.freeze([
+    'searchStories',
+    'getAgreedExamples',
+    'reportTests',
+    'getTestCheck',
+    'listTestChecks',
+    'overrideTestLabel',
+  ]),
   bugCheck: Object.freeze([
+    'searchStories',
+    'startBugCheck',
     'suggestStories',
     'linkStory',
-    'submitReading',
     'getBugCheck',
+    'submitReading',
     'overrideBugVerdict',
   ]),
   judgeMode: Object.freeze([
+    'getJudgeRoundState',
     'startJudgeRound',
     'submitJudgeAnswers',
-    'approveJudgeExamples',
     'resetJudgeRound',
+    'getUsers',
   ]),
 });
+
+// Pure check: for every capability whose flag is exactly true, lists each required
+// resolver that is not in `defined` (a Set or an array of names).
+// Returns [{ capability, resolver }]; an empty array means everything is defined.
+export function missingResolvers(flags, required, defined) {
+  const have = new Set(defined instanceof Set ? [...defined] : Array.isArray(defined) ? defined : []);
+  const missing = [];
+  if (!flags || !required) return missing;
+  Object.keys(flags).forEach((capability) => {
+    if (flags[capability] !== true) return;
+    const list = Object.prototype.hasOwnProperty.call(required, capability) ? required[capability] : [];
+    (list || []).forEach((resolver) => {
+      if (!have.has(resolver)) missing.push({ capability, resolver });
+    });
+  });
+  return missing;
+}
 
 // Returns true only when `name` is a known capability whose flag is exactly true.
 // `flags` is injectable so tests can try "on" states without editing CAPABILITIES.

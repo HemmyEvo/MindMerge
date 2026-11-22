@@ -7,26 +7,6 @@ export const DEBOUNCE_MS = 300;
 // Longest search text we send to the backend.
 export const MAX_TEXT_LENGTH = 100;
 
-// Project key of an issue key: everything before the last "-" ("ABC-12" -> "ABC").
-function projectKeyOf(issueKey) {
-  if (typeof issueKey !== 'string') return '';
-  const i = issueKey.lastIndexOf('-');
-  return i > 0 ? issueKey.slice(0, i) : '';
-}
-
-// Unique, sorted project keys from the stories loaded so far, as select options.
-export function projectOptionsFromStories(stories) {
-  if (!Array.isArray(stories)) return [];
-  const keys = new Set();
-  for (const story of stories) {
-    const key = projectKeyOf(story && story.issueKey);
-    if (key) keys.add(key);
-  }
-  return Array.from(keys)
-    .sort()
-    .map((key) => ({ value: key, label: key }));
-}
-
 // Append a new page to the earlier results and drop issues we already have.
 // Returns a new array; neither input is changed.
 export function mergePages(previous, next) {

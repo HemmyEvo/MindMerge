@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">Open the MCP settings in Kiro</title>
+<desc id="svg-desc">A command palette is filtered by Kiro and the user MCP config command is highlighted.</desc>
+<rect x="0" y="0" width="960" height="540" fill="#F4F5F7"/>
+<text x="40" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Step 3 of 7: Open the MCP settings in Kiro</text>
+<rect x="60" y="70" width="840" height="440" rx="8" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<rect x="61" y="71" width="838" height="36" rx="7" fill="#EBECF0"/>
+<circle cx="82" cy="89" r="6" fill="#8993A4"/>
+<circle cx="102" cy="89" r="6" fill="#8993A4"/>
+<circle cx="122" cy="89" r="6" fill="#8993A4"/>
+<text x="144" y="95" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Code editor</text>
+<rect x="160" y="130" width="640" height="56" rx="6" fill="#FFFFFF" stroke="#0C66E4" stroke-width="2"/>
+<text x="180" y="165" font-family="ui-monospace, monospace" font-size="18" fill="#172B4D">&gt; Kiro: Open</text>
+<rect x="160" y="200" width="640" height="44" rx="4" fill="#CFE1FD"/>
+<text x="180" y="229" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#172B4D">Kiro: Open user MCP config (JSON)</text>
+<rect x="160" y="250" width="640" height="44" rx="4" fill="#FFFFFF"/>
+<text x="180" y="279" font-family="system-ui, sans-serif" font-size="18" fill="#172B4D">Kiro: Open workspace MCP config (JSON)</text>
+<text x="160" y="350" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">Open the command palette with Ctrl+Shift+P or Cmd+Shift+P.</text>
+<text x="160" y="382" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">User config applies to all projects. Workspace config applies to one project.</text>
+<rect x="820" y="12" width="124" height="30" rx="15" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<text x="882" y="33" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#44546F">Illustration</text>
+</svg>

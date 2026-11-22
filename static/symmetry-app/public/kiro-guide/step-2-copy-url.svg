@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="svg-title svg-desc">
+<title id="svg-title">Copy the MCP server URL</title>
+<desc id="svg-desc">A card shows the MCP server URL in a box with a Copy URL button below it.</desc>
+<rect x="0" y="0" width="960" height="540" fill="#F4F5F7"/>
+<text x="40" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Step 2 of 7: Copy the MCP server URL</text>
+<rect x="60" y="70" width="840" height="440" rx="8" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<rect x="61" y="71" width="838" height="36" rx="7" fill="#EBECF0"/>
+<circle cx="82" cy="89" r="6" fill="#8993A4"/>
+<circle cx="102" cy="89" r="6" fill="#8993A4"/>
+<circle cx="122" cy="89" r="6" fill="#8993A4"/>
+<text x="144" y="95" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Symmetry, Connections</text>
+<text x="100" y="150" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">MCP server URL</text>
+<rect x="100" y="180" width="760" height="60" rx="6" fill="#F1F2F4" stroke="#8993A4" stroke-width="2"/>
+<text x="120" y="217" font-family="ui-monospace, monospace" font-size="16" xml:space="preserve" fill="#172B4D">https://mcp.atlassian.com/forge/1821caa6-467f-4397-a4e2-eb9147c1c451</text>
+<rect x="100" y="270" width="150" height="46" rx="6" fill="#0C66E4"/>
+<text x="175" y="299" font-family="system-ui, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#FFFFFF">Copy URL</text>
+<text x="100" y="360" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">Use this URL in Kiro in the next steps.</text>
+<rect x="820" y="12" width="124" height="30" rx="15" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
+<text x="882" y="33" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#44546F">Illustration</text>
+</svg>

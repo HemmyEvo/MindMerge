@@ -30,12 +30,16 @@ import { comparisonService } from '../services/comparisonService';
 import { resolutionService } from '../services/resolutionService';
 import { getRiskPreview as getRiskPreviewService } from '../services/riskPreview';
 import { getAgreedExamples as getAgreedExamplesService, pickIssueKey } from '../services/agreedExamplesReader';
+import { mcpConnectionService } from '../services/mcpConnectionService';
 import { userDirectoryService } from '../services/userDirectoryService';
 import { storySearchService } from '../services/storySearchService';
 import { assertDevToolsEnabled, isDevToolsEnabled } from '../dev/devGate';
 import { simulatedTeammates } from '../dev/simulatedTeammates';
 import { getCallerAccountId, stripIdentityFields, toResolverError } from './identity';
 import { guarded } from './guarded';
+import { ISSUE_KEY_PATTERN } from './checkIssueKey';
+import { assertCanViewIssue } from '../services/issueAccess';
+import { createJiraClient } from '../services/jiraClient';
 import { testCheckResolverDefinitions } from './testCheckResolvers';
 import { bugCheckResolverDefinitions } from './bugCheckResolvers';
 
@@ -87,6 +91,29 @@ export const getRiskPreview = guarded(({ req, input }) =>
     cloudId: req.context.cloudId,
   })
 );
+
+/**
+ * Start page summary of a story's round (global-page-improvements D5).
+ * Order: validate the key pattern, prove the caller can read the issue with
+ * asUser() (NOT_FOUND hides private issues), then ask the service. The caller
+ * comes from the signed context only. Returns { phase, status, isMember }.
+ */
+export const getStoryRoundSummary = guarded(async ({ accountId, input }) => {
+  const issueKey = input.issueKey;
+  if (typeof issueKey !== 'string' || !ISSUE_KEY_PATTERN.test(issueKey)) {
+    throw new AppError(ErrorCodes.INVALID_INPUT, 'A valid issue key is required.');
+  }
+  await assertCanViewIssue(issueKey, createJiraClient());
+  return roundService.getStoryRoundSummary({ issueKey, accountId });
+});
+
+/**
+ * Has the CALLER connected an AI agent to Symmetry MCP? (D6, R-8.7)
+ * The account id comes only from the signed context, never the payload, so
+ * nobody can probe another person's connection. Returns
+ * { connected, firstCallAt, lastCallAt } and nothing else.
+ */
+export const getMcpStatus = guarded(({ accountId }) => mcpConnectionService.getStatus({ accountId }));
 
 /** PM invites players (R-RE-4.4). Only the PM check happens in the service. */
 export const invitePlayers = guarded(({ accountId, input }) =>
@@ -174,6 +201,8 @@ export const searchStories = guarded(async ({ input }) => {
     text: input.text,
     projectKey: input.projectKey,
     cursor: input.cursor,
+    // Validated in the service (STORY or BUG, else INVALID_INPUT) before Jira is called.
+    issueType: input.issueType,
   });
   return { stories, nextPageToken };
 });
@@ -451,6 +480,8 @@ resolver.define('getText', (req) => {
 
 resolver.define('startRound', startRound);
 resolver.define('getRiskPreview', getRiskPreview);
+resolver.define('getStoryRoundSummary', getStoryRoundSummary);
+resolver.define('getMcpStatus', getMcpStatus);
 resolver.define('invitePlayers', invitePlayers);
 resolver.define('getRoundState', getRoundState);
 resolver.define('listMyRounds', listMyRounds);

@@ -1,35 +1,258 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import '../styles/JudgeView.css';
+import { MAX_ANSWER_LENGTH, sortQuestions } from '../shared/helpers';
+import {
+  getJudgeRoundState,
+  resetJudgeRound,
+  startJudgeRound,
+  submitJudgeAnswers,
+} from '../api/resolvers';
+import { usePolling } from '../hooks/usePolling';
+import { POLL_FAST_MS } from '../lib/pollPolicy';
 import Banner from '../components/Banner';
+import Button from '../components/Button';
 import Card from '../components/Card';
 import ChoiceCard from '../components/ChoiceCard';
-import Chip from '../components/Chip';
+import ConfirmDialog from '../components/ConfirmDialog';
+import ErrorPanel from '../components/ErrorPanel';
 import PageHead from '../components/PageHead';
-import Readings from '../components/Readings';
-import { isEnabled } from '../lib/capabilities';
+import Spinner from '../components/Spinner';
+import RevealView from './RevealView';
 
-// Hard-coded sample text. Nothing here is read from, or written to, Jira, and
-// nothing is a real round (R-GP-16.3, R-GP-25.27).
-const SAMPLE_STORY = 'As a shopper, I can apply a discount code at checkout so that I pay less.';
-const SAMPLE_QUESTION = 'What happens if the shopper applies a second discount code to the same order?';
-const SAMPLE_OPTIONS = [
-  { value: 'replace', label: 'The second code replaces the first', detail: 'Only one code is active at a time.' },
-  { value: 'reject', label: 'The second code is rejected', detail: 'An error message explains that one code is allowed.' },
-  { value: 'stack', label: 'Both codes apply', detail: 'The discounts are added together.' },
-];
-const SAMPLE_READINGS = [
-  { label: 'A', headline: 'Second code replaces the first', detail: 'The newest code wins.', who: 'Example reading', tone: 'blue' },
-  { label: 'B', headline: 'Second code is rejected', detail: 'The first code stays.', who: 'Example reading', tone: 'amber' },
-  { label: 'C', headline: 'Second code replaces the first', detail: 'Same outcome as A.', who: 'Example reading', tone: 'blue' },
-];
+// Radio value that means "I will type my own answer" instead of a quick pick.
+const OWN_ANSWER = '__own__';
+
+// Round statuses from which the server includes the reveal block.
+const REVEALED_STATUSES = new Set(['REVEALED', 'RESOLVING', 'DONE']);
 
 /**
- * Judge Mode screen: a static, non-interactive preview (design.md "Judge Mode
- * (decision)"). It has no state, calls no resolver and sends no `mode`.
- * When the Judge Mode backend exists, flip `judgeMode` in lib/capabilities.js
- * and render the connected component here instead (R-GP-13.4).
+ * Builds the `answers` payload for `submitJudgeAnswers`: one entry per question,
+ * either a quick pick (`pickKey`) or free text (`text`), never both.
+ * Returns null while any question is unanswered or a typed answer is too long.
+ * Only `questionId`, `pickKey` and `text` are sent: no issue key and no mode.
  */
-export default function JudgeView() {
-  if (isEnabled('judgeMode')) return null;
+function buildAnswers(questions, choices, texts) {
+  const answers = [];
+  for (const q of questions) {
+    const choice = choices[q.id];
+    if (!choice) return null;
+    if (choice === OWN_ANSWER) {
+      const text = (texts[q.id] || '').trim();
+      if (!text || text.length > MAX_ANSWER_LENGTH) return null;
+      answers.push({ questionId: q.id, text });
+    } else {
+      answers.push({ questionId: q.id, pickKey: choice });
+    }
+  }
+  return answers;
+}
+
+/**
+ * Judge Mode: a sandbox round with scripted questions and simulated teammates.
+ *
+ * Everything goes through the four Judge resolvers. No issue key and no `mode`
+ * is ever sent, nothing is written to Jira, and `approveExamples` is never
+ * called (R-GP-4.5, 4.7).
+ *
+ * Privacy: before REVEALED the server sends no teammate answers, so there is
+ * nothing to hide here. The answer form shows only the viewer's own input
+ * (R-GP-4.6).
+ *
+ * @param {object} props
+ * @param {(mode: string|null) => void} [props.onRoundMode] tells the app shell
+ *   the round's mode so the top bar shows the "Sandbox" tag (R-GP-4.4)
+ */
+export default function JudgeView({ onRoundMode }) {
+  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState(null); // last getJudgeRoundState result
+  const [error, setError] = useState(null); // { source, error, retry }
+  const [busy, setBusy] = useState(null); // 'start' | 'submit' | 'reset' | null
+  const [choices, setChoices] = useState({}); // questionId -> pickKey or OWN_ANSWER
+  const [texts, setTexts] = useState({}); // questionId -> typed answer
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  // Ignore results that arrive after the screen is gone.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  /** Loads the viewer's sandbox round. `quiet` skips the spinner (polling). */
+  const load = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true);
+    const res = await getJudgeRoundState();
+    if (!mounted.current) return;
+    if (res.ok) {
+      setState(res.result);
+      setError((prev) => (prev && prev.source === 'load' ? null : prev));
+    } else if (!quiet) {
+      setError({ source: 'load', error: res.error, retry: () => load(false) });
+    }
+    if (!quiet) setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    load(false);
+  }, [load]);
+
+  const round = state && state.round ? state.round : null;
+  const status = round ? round.status : null;
+
+  // Show the "Sandbox" tag while a sandbox round is on screen.
+  const hasRound = Boolean(round);
+  useEffect(() => {
+    if (typeof onRoundMode !== 'function') return undefined;
+    onRoundMode(hasRound ? 'JUDGE' : null);
+    return () => onRoundMode(null);
+  }, [hasRound, onRoundMode]);
+
+  // The comparison runs in the background after the last answer. Poll quietly
+  // until the round is revealed.
+  usePolling(() => load(true), status === 'CLOSED' ? POLL_FAST_MS : null);
+
+  /** Runs one action, shows its error with a Retry, and reloads on success. */
+  async function act(kind, call, afterOk) {
+    setBusy(kind);
+    setError(null);
+    const res = await call();
+    if (!mounted.current) return;
+    if (!res.ok) {
+      setBusy(null);
+      setError({ source: kind, error: res.error, retry: () => act(kind, call, afterOk) });
+      return;
+    }
+    if (afterOk) afterOk();
+    await load(true);
+    if (mounted.current) setBusy(null);
+  }
+
+  const start = () => act('start', () => startJudgeRound());
+
+  const questions = sortQuestions(state && state.questions);
+  const picks = (state && state.judgePicks) || {};
+  const answers = buildAnswers(questions, choices, texts);
+
+  // Choices and typed text stay in state when a submit fails, so Retry loses nothing.
+  const submit = () => {
+    if (!answers) return Promise.resolve();
+    return act('submit', () => submitJudgeAnswers(round.id, answers));
+  };
+
+  const reset = async () => {
+    setConfirmReset(false);
+    await act('reset', () => resetJudgeRound(), () => {
+      setChoices({});
+      setTexts({});
+    });
+  };
+
+  function renderBody() {
+    if (loading && !state) return <Spinner label="Loading Judge Mode" />;
+    if (!state) return null;
+
+    // No sandbox round yet: offer to start one.
+    if (!round) {
+      return (
+        <Card as="section" className="sy-judge__card" aria-labelledby="sy-judge-start">
+          <h2 id="sy-judge-start">Start a sandbox round</h2>
+          <p>
+            You get a sample story, a few questions and three simulated teammates. Answer privately, then see how
+            the readings compare. Nothing is saved to Jira.
+          </p>
+          <div>
+            <Button variant="primary" loading={busy === 'start'} disabled={busy !== null} onClick={start}>
+              Start Judge Mode round
+            </Button>
+          </div>
+        </Card>
+      );
+    }
+
+    if (status === 'OPEN') {
+      const canSubmit = Boolean(answers) && busy === null;
+      return (
+        <section className="sy-judge__form" aria-labelledby="sy-judge-answers">
+          <h2 id="sy-judge-answers">Your answers</h2>
+          <p className="sy-judge__lead">Answers are private. Your teammates' answers appear after you submit.</p>
+          <ol className="sy-judge__list">
+            {questions.map((q, index) => {
+              const name = `judge-q-${q.id}`;
+              const choice = choices[q.id];
+              const text = texts[q.id] || '';
+              return (
+                <li key={q.id}>
+                  <Card className="sy-judge__card">
+                    <fieldset className="sy-judge__options" disabled={busy !== null}>
+                      <legend className="sy-judge__question">
+                        <span className="sy-sr-only">{`Question ${index + 1}: `}</span>
+                        {q.text}
+                      </legend>
+                      {(picks[q.id] || []).map((pick) => (
+                        <ChoiceCard
+                          key={pick.pickKey}
+                          name={name}
+                          value={pick.pickKey}
+                          label={pick.label}
+                          checked={choice === pick.pickKey}
+                          onChange={() => setChoices({ ...choices, [q.id]: pick.pickKey })}
+                        />
+                      ))}
+                      <ChoiceCard
+                        name={name}
+                        value={OWN_ANSWER}
+                        label="Write my own answer"
+                        checked={choice === OWN_ANSWER}
+                        onChange={() => setChoices({ ...choices, [q.id]: OWN_ANSWER })}
+                      />
+                    </fieldset>
+                    {choice === OWN_ANSWER ? (
+                      <label className="sy-judge__own">
+                        <span className="sy-sr-only">{`Your own answer to question ${index + 1}`}</span>
+                        <textarea
+                          rows={3}
+                          value={text}
+                          maxLength={MAX_ANSWER_LENGTH}
+                          disabled={busy !== null}
+                          onChange={(e) => setTexts({ ...texts, [q.id]: e.target.value })}
+                        />
+                      </label>
+                    ) : null}
+                  </Card>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="sy-judge__actions">
+            <Button variant="primary" loading={busy === 'submit'} disabled={!canSubmit} onClick={submit}>
+              Submit answers
+            </Button>
+            {!answers ? <p className="sy-judge__helper">Answer every question to submit.</p> : null}
+          </div>
+        </section>
+      );
+    }
+
+    if (REVEALED_STATUSES.has(status)) {
+      // Read-only: no override and no "Start resolution", so nothing can be saved.
+      return <RevealView state={state} reload={() => load(true)} readOnly />;
+    }
+
+    // CLOSED (or any other status before the reveal): comparing, answers hidden.
+    return (
+      <Card as="section" className="sy-judge__card" aria-labelledby="sy-judge-comparing">
+        <h2 id="sy-judge-comparing">Comparing answers</h2>
+        <Spinner label="Comparing answers. This page updates by itself." />
+        <div>
+          <Button variant="secondary" onClick={() => load(false)}>
+            Refresh
+          </Button>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <div className="sy-judge">
@@ -38,46 +261,32 @@ export default function JudgeView() {
         title="Judge Mode"
         subtitle="A sandbox round with sample data and simulated teammates."
       >
-        <Chip tone="neutral" symbol="">Soon</Chip>
+        {round ? (
+          <Button variant="secondary" disabled={busy !== null} onClick={() => setConfirmReset(true)}>
+            Reset round
+          </Button>
+        ) : null}
       </PageHead>
 
-      <Banner tone="info" title="Example, not real data">
-        This is a preview of how Judge Mode will look. Nothing here can be chosen, and nothing is saved or sent to Jira.
-        The Judge Mode backend is not built yet.
-      </Banner>
+      {round ? (
+        <Banner tone="info">This is a sandbox round. Nothing here is read from or written to Jira.</Banner>
+      ) : null}
 
-      <Card as="section" className="sy-judge__card" aria-labelledby="sy-judge-question">
-        <p className="sy-judge__eyebrow">Sample story</p>
-        <p>{SAMPLE_STORY}</p>
-        <h2 id="sy-judge-question">{SAMPLE_QUESTION}</h2>
-        {/* Native radios, all disabled: they are shown, never operated. */}
-        <fieldset className="sy-judge__options" disabled>
-          <legend className="sy-sr-only">Example answer options (disabled)</legend>
-          {SAMPLE_OPTIONS.map((option) => (
-            <ChoiceCard
-              key={option.value}
-              name="judge-preview"
-              value={option.value}
-              label={option.label}
-              detail={option.detail}
-              disabled
-            />
-          ))}
-        </fieldset>
-      </Card>
+      {/* Any Judge resolver error, with a retry that repeats the failed call. */}
+      {error ? <ErrorPanel error={error.error} onRetry={error.retry} /> : null}
 
-      <Card as="section" className="sy-judge__card" aria-labelledby="sy-judge-readings">
-        <h3 id="sy-judge-readings">Example readings</h3>
-        <Readings readings={SAMPLE_READINGS} />
-      </Card>
+      {renderBody()}
 
-      <Card as="section" className="sy-judge__card" aria-labelledby="sy-judge-score">
-        <h3 id="sy-judge-score">Example score</h3>
-        <p className="sy-judge__score">
-          <span className="sy-judge__score-value">2 of 3</span>
-          <span>example readings agree.</span>
-        </p>
-      </Card>
+      <ConfirmDialog
+        open={confirmReset}
+        title="Reset the sandbox round?"
+        confirmLabel="Reset round"
+        tone="danger"
+        onConfirm={reset}
+        onCancel={() => setConfirmReset(false)}
+      >
+        <p>Your answers and the results are thrown away and a fresh round starts. Nothing in Jira changes.</p>
+      </ConfirmDialog>
     </div>
   );
 }

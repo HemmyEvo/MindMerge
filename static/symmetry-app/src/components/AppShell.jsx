@@ -184,7 +184,8 @@ export default function AppShell({ route, navigate, roundMode, children }) {
         Skip to main content
       </a>
       <div className="sy-app">
-        <aside className="sy-sidebar">
+        {/* data-tour lets the Help tour find the sidebar (R-GP-11.3) */}
+        <aside className="sy-sidebar" data-tour="sidebar">
           <nav className="sy-nav" aria-label="Symmetry">
             <div className="sy-brand">
               <Logo size={30} />

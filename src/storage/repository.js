@@ -39,6 +39,7 @@
  *   getWaitingTestChecks(issueKey) / setWaitingTestChecks(issueKey, checkIds) -> checkId[]
  *   getBugCheck(bugIssueId) / saveBugCheck(check) -> bug check | null / check (upsert by check.bugIssueId)
  *   getBugCheckIdByKey(bugKey) / setBugCheckIdByKey(bugKey, bugIssueId) -> bugIssueId | null
+ *   getMcpConnection(accountId) / saveMcpConnection(record) -> { accountId, firstCallAt, lastCallAt } | null / record (upsert by record.accountId)
  *   appendAudit(entry)                        -> entry
  *   listAudit(roundId, limit)                 -> entry[]
  *

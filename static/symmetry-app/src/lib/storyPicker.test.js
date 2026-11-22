@@ -1,7 +1,6 @@
 import {
   DEBOUNCE_MS,
   MAX_TEXT_LENGTH,
-  projectOptionsFromStories,
   mergePages,
   isStaleResponse,
   normalizeSearchText,
@@ -11,25 +10,6 @@ describe('constants', () => {
   test('have the documented values', () => {
     expect(DEBOUNCE_MS).toBe(300);
     expect(MAX_TEXT_LENGTH).toBe(100);
-  });
-});
-
-describe('projectOptionsFromStories', () => {
-  test.each([
-    ['empty list', [], []],
-    ['not an array', undefined, []],
-    ['null', null, []],
-    [
-      'unique and sorted',
-      [{ issueKey: 'ZED-1' }, { issueKey: 'ABC-2' }, { issueKey: 'ABC-10' }],
-      [
-        { value: 'ABC', label: 'ABC' },
-        { value: 'ZED', label: 'ZED' },
-      ],
-    ],
-    ['skips bad entries', [null, {}, { issueKey: 'nokey' }, { issueKey: 'P-1' }], [{ value: 'P', label: 'P' }]],
-  ])('%s', (_label, input, expected) => {
-    expect(projectOptionsFromStories(input)).toEqual(expected);
   });
 });
 

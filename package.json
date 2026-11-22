@@ -9,7 +9,9 @@
     "test": "jest",
     "install:ui": "npm --prefix static/symmetry-app install",
     "build:ui": "npm --prefix static/symmetry-app run build",
-    "dev:ui": "npm --prefix static/symmetry-app run dev"
+    "dev:ui": "npm --prefix static/symmetry-app run dev",
+    "guide:images": "node scripts/generate-kiro-guide-images.js",
+    "guide:images:check": "node scripts/generate-kiro-guide-images.js --check"
   },
   "devDependencies": {
     "@babel/core": "7.29.13",
@@ -17,6 +19,7 @@
     "babel-jest": "30.5.2",
     "eslint": "^8.56.0",
     "eslint-plugin-react-hooks": "^4.6.0",
+    "fast-check": "^4.10.3",
     "jest": "30.5.2"
   },
   "dependencies": {
@@ -34,6 +37,7 @@
     "testEnvironment": "node",
     "testMatch": [
       "<rootDir>/src/**/*.test.js",
+      "<rootDir>/scripts/**/*.test.js",
       "<rootDir>/static/symmetry-app/src/**/*.test.js"
     ],
     "testPathIgnorePatterns": [

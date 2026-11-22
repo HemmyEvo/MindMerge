@@ -3,7 +3,9 @@ import Card from '../components/Card.jsx';
 import Chip from '../components/Chip.jsx';
 import Button from '../components/Button.jsx';
 import PageHead from '../components/PageHead.jsx';
+import KiroGuide from '../components/KiroGuide.jsx';
 import { useAnnounce } from '../hooks/useAnnounce.jsx';
+import { useMcpStatus } from '../hooks/useMcpStatus.js';
 import { buildMcpUrl, MCP_TOOLS } from '../lib/mcpInfo.js';
 import '../styles/ConnectionsView.css';
 
@@ -15,7 +17,7 @@ const APP_ID = typeof __APP_ID__ !== 'undefined' ? __APP_ID__ : '';
 const MCP_URL_PATTERN = 'https://mcp.atlassian.com/forge/<appId>';
 
 /**
- * Connections page. Read-only: no resolver calls, no toggles.
+ * Connections page. Read-only apart from one status read (useMcpStatus).
  * Props:
  *  - section: optional 'rovo' | 'mcp' from the route. The matching card is
  *    scrolled into view and its heading receives focus.
@@ -24,6 +26,8 @@ export default function ConnectionsView({ section }) {
   const announce = useAnnounce();
   const [copyState, setCopyState] = useState('idle'); // 'idle' | 'copied' | 'failed'
   const urlRef = useRef(null);
+  // Whether this account has called the MCP tools yet (R-GP-8.9, 8.10).
+  const { state: mcpState, lastCallAt, refresh } = useMcpStatus();
   // One heading ref per section, so focus can move to the requested one.
   const headings = useRef({});
 
@@ -82,12 +86,35 @@ export default function ConnectionsView({ section }) {
         </p>
       </Card>
 
-      <Card as="section" id="connections-mcp" aria-labelledby="connections-mcp-title" className="sy-connections__card">
+      <Card as="section" id="connections-mcp" data-tour="connections-mcp" aria-labelledby="connections-mcp-title" className="sy-connections__card">
         <h2 id="connections-mcp-title" tabIndex={-1} ref={headingRef('mcp')}>Connect an AI coding agent (MCP)</h2>
         <p>
           Tools like Kiro and Claude Code can join a round as a player and read the agreed examples before they write
           code. Add this MCP server URL in your agent, then sign in with your Atlassian account.
         </p>
+
+        {/* Status chip: the text carries the meaning, the tone only adds color. */}
+        <div className="sy-connections__connection" role="status" aria-live="polite">
+          {mcpState === 'connected' ? (
+            <Chip tone="success">
+              Connected
+              {lastCallAt && !Number.isNaN(new Date(lastCallAt).getTime())
+                ? `, last call ${new Date(lastCallAt).toLocaleString()}`
+                : ''}
+            </Chip>
+          ) : mcpState === 'loading' ? (
+            <Chip tone="neutral">Checking connection</Chip>
+          ) : mcpState === 'error' ? (
+            <Chip tone="warning">Could not check the connection</Chip>
+          ) : (
+            <Chip tone="neutral">Not connected yet</Chip>
+          )}
+          {mcpState === 'connected' ? null : (
+            <Button variant="secondary" size="sm" onClick={refresh} disabled={mcpState === 'loading'}>
+              Check again
+            </Button>
+          )}
+        </div>
 
         <div className="sy-connections__url-row">
           <code ref={urlRef} className="sy-connections__url" id="sy-conn-mcp-url">
@@ -109,6 +136,9 @@ export default function ConnectionsView({ section }) {
             <code>manifest.yml</code> (the ID at the end of the <code>app.id</code> value).
           </p>
         ) : null}
+
+        <h3>Connect Kiro step by step</h3>
+        <KiroGuide />
 
         <h3>Admin step</h3>
         <p>

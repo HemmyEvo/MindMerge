@@ -25,6 +25,7 @@ import { redactRoundForViewer } from './privacy';
 import { orderExamples, toClientExample } from '../storage/exampleRecords';
 import { buildRevealView } from './comparisonService';
 import { getContext } from './contextService';
+import { mcpConnectionService } from './mcpConnectionService';
 import { computeRisk } from './riskService';
 import { writeAudit, ActorType, AuditAction } from './audit';
 import { AppError, ErrorCodes } from '../lib/errors';
@@ -86,7 +87,17 @@ export async function defaultEnqueue(queueKey, payload) {
  * @param {Function} deps.now         () -> ISO time string.
  * @param {Function} deps.newId       () -> new unique id string.
  */
-export function createRoundService({ repo, getContext: loadContext, computeRisk: scoreRisk, enqueue, audit, now, newId }) {
+export function createRoundService({
+  repo,
+  getContext: loadContext,
+  computeRisk: scoreRisk,
+  enqueue,
+  audit,
+  now,
+  newId,
+  // Lazy default: looks the connection record up only when an AI invitee exists.
+  isMcpConnected = (aiAccountId) => mcpConnectionService.isConnected(aiAccountId),
+}) {
   /**
    * Hands the question job to the queue and records the outcome on the round.
    * Never throws: a queue outage must not lose a round that is already saved.
@@ -283,6 +294,28 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
         createdAt: now(),
       });
       throw new AppError(ErrorCodes.INVALID_STATE, 'Players can only be invited while the round is DRAFT or OPEN.');
+    }
+
+    // AI invitees must have connected an AI agent to Symmetry MCP (R-8.3).
+    // Only AI invitees are checked, never PM/DEV/QA. The whole batch is rejected
+    // before anything is saved if any AI invitee is not connected.
+    const aiIds = [...new Set(invitees.filter((i) => i.role === 'AI').map((i) => i.accountId))];
+    for (const aiId of aiIds) {
+      if (!(await isMcpConnected(aiId))) {
+        await audit({
+          action: AuditAction.PLAYER_INVITE_REJECTED,
+          actorType: ActorType.HUMAN,
+          actorAccountId: accountId,
+          roundId: round.id,
+          mode: round.mode,
+          detail: { reason: 'AI_NOT_CONNECTED' },
+          createdAt: now(),
+        });
+        throw new AppError(
+          ErrorCodes.INVALID_STATE,
+          'That person has not connected an AI agent to Symmetry MCP yet. Set up MCP on the Connections page first.'
+        );
+      }
     }
 
     // Merge by deterministic id: duplicates (in storage or in the request) collapse.
@@ -927,7 +960,42 @@ export function createRoundService({ repo, getContext: loadContext, computeRisk:
     return { rounds: visible, truncated: listing.truncated === true };
   }
 
-  return { startRound, invitePlayers, getRoundState, listMyRounds, listAllMyRounds, submitAnswer, submitSimulatedAnswer, closeRound, retryComparison };
+  /**
+   * Minimal story round summary for the Start page (global-page-improvements D5).
+   * Reads the story's LIVE active round, then its players only when a round exists.
+   * The caller must already have passed the asUser() view check in the resolver.
+   * Returns only { phase, status, isMember }: no ids, players or answers.
+   */
+  async function getStoryRoundSummary({ issueKey, accountId } = {}) {
+    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to view a round.');
+    if (!issueKey || typeof issueKey !== 'string') throw new AppError(ErrorCodes.INVALID_INPUT, 'An issue key is required.');
+    const activeId = await repo.getActiveRoundId('LIVE', issueKey);
+    const round = activeId ? await repo.getRound(activeId) : null;
+    const players = round && round.mode === 'LIVE' ? (await repo.getPlayers(round.id)) || [] : [];
+    return summarizeStoryRound(round, accountId, players);
+  }
+
+  return { startRound, invitePlayers, getRoundState, listMyRounds, listAllMyRounds, submitAnswer, submitSimulatedAnswer, closeRound, retryComparison, getStoryRoundSummary };
+}
+
+/**
+ * Pure core of the story round summary (Requirements 13.13, 14.1).
+ * A missing round or a JUDGE sandbox round counts as NONE, so a sandbox round
+ * never changes what the Start page shows for a real story.
+ * `isMember` is true for the PM or a non-simulated player.
+ * Builds the result field by field so no stored extras can leak.
+ */
+export function summarizeStoryRound(round, accountId, players) {
+  if (!round || round.mode !== 'LIVE') return { phase: 'NONE', status: null, isMember: false };
+  const list = Array.isArray(players) ? players : [];
+  const isMember =
+    Boolean(accountId) &&
+    (round.pmAccountId === accountId || list.some((p) => p && !p.simulated && p.accountId === accountId));
+  return {
+    phase: round.status === RoundStatus.DONE ? 'DONE' : 'ACTIVE',
+    status: typeof round.status === 'string' ? round.status : null,
+    isMember,
+  };
 }
 
 /** Default wiring with the real modules, used by resolvers. */

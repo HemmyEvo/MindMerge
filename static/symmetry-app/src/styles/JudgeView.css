@@ -43,3 +43,40 @@
   font-size: var(--sy-text-xl, 1.5rem);
   font-weight: 600;
 }
+
+.sy-judge__form {
+  display: grid;
+  gap: var(--sy-space-4);
+}
+
+.sy-judge__form h2,
+.sy-judge__lead,
+.sy-judge__helper {
+  margin: 0;
+}
+
+.sy-judge__list {
+  display: grid;
+  gap: var(--sy-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-judge__question {
+  padding: 0;
+  margin-bottom: var(--sy-space-2);
+  font-weight: 600;
+}
+
+.sy-judge__own textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sy-judge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-3);
+}
