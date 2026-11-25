@@ -119,6 +119,11 @@ export function buildRevealView({ revealed, questions, comparisons, answers, pla
       verdict,
       aiVerdict: record.aiVerdict,
       reason: record.reason,
+      ...(record.impact ? { impact: record.impact } : {}),
+      ...(typeof record.impactReason === 'string' && record.impactReason ? { impactReason: record.impactReason } : {}),
+      ...(Array.isArray(record.impactCitations) && record.impactCitations.length > 0
+        ? { impactCitations: record.impactCitations }
+        : {}),
       fallback: record.fallback === true,
       // R-CE-3.3: the UI renders "Overridden by <User accountId>" when set.
       overriddenBy: record.overriddenBy || null,

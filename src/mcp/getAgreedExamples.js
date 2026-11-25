@@ -81,6 +81,7 @@ export function createGetAgreedExamplesTool({ getRepo = getRepository, readExamp
       approvedBy: property.approvedBy,
       approvedAt: property.approvedAt,
       schemaVersion: property.schemaVersion,
+      version: Number.isInteger(property.version) && property.version >= 1 ? property.version : 1,
       examples: property.examples,
     };
 

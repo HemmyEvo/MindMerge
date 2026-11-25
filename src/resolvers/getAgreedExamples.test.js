@@ -51,6 +51,7 @@ test('found: returns only the known fields, field by field', async () => {
   expect(result).toEqual({
     found: true,
     schemaVersion: 1,
+    version: 1,
     roundId: 'r1',
     approvedBy: 'pm-1',
     approvedAt: '2024-05-01T10:00:00.000Z',

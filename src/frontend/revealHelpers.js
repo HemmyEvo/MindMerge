@@ -20,6 +20,40 @@ const VERDICT_LABELS = {
   UNCLEAR: 'Unclear',
 };
 
+const IMPACT_APPEARANCE = {
+  CRITICAL: 'removed',
+  HIGH: 'removed',
+  MEDIUM: 'moved',
+  NEEDS_REVIEW: 'moved',
+  LOW: 'success',
+};
+
+const IMPACT_LABELS = {
+  CRITICAL: 'Critical impact',
+  HIGH: 'High impact',
+  MEDIUM: 'Medium impact',
+  LOW: 'Low impact',
+  NEEDS_REVIEW: 'Needs review',
+};
+
+/** Lozenge appearance for an impact level (Task 3.4). */
+export function impactAppearance(impact) {
+  return IMPACT_APPEARANCE[impact] || 'default';
+}
+
+/**
+ * Human label for an impact rating on Reveal, appending cited sources when
+ * present (e.g. "High impact · backed by BUG-512"). Returns '' when absent.
+ */
+export function impactLabel(question) {
+  const impact = question && question.impact;
+  if (!impact || !IMPACT_LABELS[impact]) return '';
+  const base = IMPACT_LABELS[impact];
+  const citations = Array.isArray(question.impactCitations) ? question.impactCitations.filter(Boolean) : [];
+  if (citations.length === 0) return base;
+  return `${base} · backed by ${citations.join(', ')}`;
+}
+
 /** The verdicts a PM may pick in the "Override" select. */
 export const OVERRIDE_VERDICTS = ['AGREED', 'DIFFERENT', 'UNCLEAR'];
 

@@ -254,6 +254,15 @@ export const retryComparison = guarded(({ accountId, input }) =>
   roundService.retryComparison({ roundId: input.roundId, accountId })
 );
 
+/** PM confirms Continue anyway or Restart on a round whose Jira story changed (Task 3.3). */
+export const confirmStaleRound = guarded(({ accountId, input }) =>
+  roundService.confirmStaleRound({
+    roundId: input.roundId,
+    decision: input.decision,
+    accountId,
+  })
+);
+
 /** PM asks for a new question set (max 3). Only enqueues; no AI here (R-QW-3.4). */
 export const regenerateQuestions = guarded(({ accountId, input }) =>
   questionService.regenerateQuestions({ roundId: input.roundId, accountId })
@@ -492,6 +501,7 @@ resolver.define('searchStories', searchStories);
 resolver.define('submitAnswer', submitAnswer);
 resolver.define('closeRound', closeRound);
 resolver.define('retryComparison', retryComparison);
+resolver.define('confirmStaleRound', confirmStaleRound);
 resolver.define('updateQuestion', updateQuestion);
 resolver.define('addQuestion', addQuestion);
 resolver.define('removeQuestion', removeQuestion);

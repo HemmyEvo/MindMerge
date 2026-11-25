@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { view } from '@forge/bridge';
 import '../styles/components.css';
 // dialog.css is imported here because no other file loads it yet. Putting it in
@@ -84,17 +84,8 @@ const BOTTOM_ITEMS = [
   },
 ];
 
-/** Host name of the Jira site, or '' when it is not available. */
-function hostFrom(siteUrl) {
-  try {
-    return new URL(siteUrl).host;
-  } catch (error) {
-    return '';
-  }
-}
-
 /**
- * Page frame: skip link, dark sidebar, top bar, `<main id="content">`, footer.
+ * Page frame: skip link, Jira sidebar, `<main id="content">`, footer.
  *
  * The hidden polite live region comes from AnnounceProvider, so none is added here.
  *
@@ -110,8 +101,6 @@ export default function AppShell({ route, navigate, roundMode, children }) {
   const title = titleFor(route);
 
   // Keep the browser tab / Jira page title in step with the screen.
-  // The call can fail outside Jira (for example in a plain browser), and a
-  // title is not worth breaking the page for, so errors are ignored.
   useEffect(() => {
     try {
       const pending = view.changeWindowTitle(title);
@@ -121,29 +110,6 @@ export default function AppShell({ route, navigate, roundMode, children }) {
     }
   }, [title]);
 
-  // Workspace label for the top bar. `siteUrl` is not confirmed in the Forge
-  // context, so a missing value falls back to "Jira" (R-GP-25.7).
-  const [workspace, setWorkspace] = useState('Jira');
-  useEffect(() => {
-    let cancelled = false;
-    try {
-      Promise.resolve(view.getContext())
-        .then((context) => {
-          const host = hostFrom(context && context.siteUrl);
-          if (!cancelled && host) setWorkspace(host);
-        })
-        .catch(() => {});
-    } catch (error) {
-      // Keep the "Jira" fallback.
-    }
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // On /round/<KEY> the label also shows the project key (the part before "-").
-  const issueKey = route && route.name === ROUTES.round && route.params ? route.params.issueKey : '';
-  const projectKey = issueKey ? String(issueKey).split('-')[0] : '';
   const currentRoute = route || { name: ROUTES.unknown, params: {} };
 
   const renderItem = (item) => {
@@ -204,21 +170,13 @@ export default function AppShell({ route, navigate, roundMode, children }) {
             <ul className="sy-nav-list sy-nav-list--bottom">{BOTTOM_ITEMS.map(renderItem)}</ul>
           </nav>
         </aside>
-        <header className="sy-topbar">
-          <div className="sy-topbar__left">
-            <span className="sy-topbar__mark" aria-hidden="true">
-              {'\u25C8'}
-            </span>
-            <span className="sy-topbar__workspace">
-              {projectKey ? `${workspace} / ${projectKey}` : workspace}
-            </span>
-          </div>
-          <div className="sy-topbar__right">
-            {roundMode === 'JUDGE' ? <span className="sy-sandbox-tag">Sandbox</span> : null}
-          </div>
-        </header>
         {/* tabIndex -1 lets the skip link move focus here in every browser. */}
         <main id="content" className="sy-content" tabIndex={-1}>
+          {roundMode === 'JUDGE' ? (
+            <div className="sy-sandbox-strip">
+              <span className="sy-sandbox-tag">Sandbox</span>
+            </div>
+          ) : null}
           <div className="sy-page">{children}</div>
         </main>
         <footer className="sy-footer">

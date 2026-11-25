@@ -4,6 +4,7 @@ import Card from '../components/Card.jsx';
 import Button from '../components/Button.jsx';
 import PageHead from '../components/PageHead.jsx';
 import WalkthroughHost from '../components/WalkthroughHost.jsx';
+import { primeVoices } from '../hooks/useSpeech.js';
 import { ROUTES } from '../lib/router.js';
 import '../styles/HelpView.css';
 
@@ -57,6 +58,12 @@ export default function HelpView({ navigate }) {
   const startWrapRef = useRef(null);
   const wasOpen = useRef(false);
 
+  // Preload browser speech voices as soon as Help opens so neural female voices
+  // are ready immediately when the user launches the walkthrough.
+  useEffect(() => {
+    primeVoices();
+  }, []);
+
   // After the dialog has closed, hand focus back to the button that opened it
   // (R-GP-15.13). Doing it in an effect means the dialog is already gone.
   useEffect(() => {
@@ -92,7 +99,11 @@ export default function HelpView({ navigate }) {
           {/* Button has no ref prop, so this wrapper holds the ref and the
               focus code finds the real <button> inside it. */}
           <span ref={startWrapRef}>
-            <Button variant="primary" onClick={() => setWalkthroughOpen(true)} data-tour="help-start">
+            <Button
+              variant="primary"
+              onClick={() => setWalkthroughOpen(true)}
+              data-tour="help-start"
+            >
               Start the guided walkthrough
             </Button>
           </span>

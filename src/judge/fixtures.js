@@ -38,12 +38,18 @@ const SPECS = {
     // AGREED whatever the viewer picks: both quick-picks reject the code.
     verdict: () => 'AGREED',
     reason: () => 'Everyone expects an expired code to be rejected with no discount.',
+    impact: () => 'LOW',
+    impactReason: () => 'Team is aligned on rejecting expired discount codes.',
+    impactCitations: () => ['STORY'],
     simGroups: [{ outcome: 'Expired code is rejected, no discount', sims: [0, 1, 2] }],
     viewerJoins: { reject: 0, 'reject-silent': 0 },
   },
   q2: {
     verdict: () => 'DIFFERENT',
     reason: () => 'The team is split on what happens when a second code is applied.',
+    impact: () => 'HIGH',
+    impactReason: () => 'Stacking two discount codes risks double-discounting checkout orders.',
+    impactCitations: () => ['STORY'],
     simGroups: [
       { outcome: 'Second code replaces the first', sims: [0] },
       { outcome: 'Both codes stack', sims: [1] },
@@ -54,6 +60,9 @@ const SPECS = {
   q3: {
     verdict: () => 'UNCLEAR',
     reason: () => 'The answers do not describe the same situation, so the rule is unclear.',
+    impact: () => 'NEEDS_REVIEW',
+    impactReason: () => 'Rule is undefined and needs a product decision before implementation.',
+    impactCitations: () => [],
     // PM leans "remove the code" but is unsure, DEV needs a decision,
     // QA cannot test it yet. A viewer who picks "block-checkout" is alone.
     simGroups: [
@@ -71,6 +80,12 @@ const SPECS = {
       pickKey === 'exclude-sale'
         ? 'Everyone expects codes to skip items that are already on sale.'
         : 'The team expects sale items to be excluded, but one answer stacks both discounts.',
+    impact: (pickKey) => (pickKey === 'exclude-sale' ? 'LOW' : 'MEDIUM'),
+    impactReason: (pickKey) =>
+      pickKey === 'exclude-sale'
+        ? 'Sale item exclusion is agreed across answers.'
+        : 'Unclear discount margin impact on already-discounted items.',
+    impactCitations: () => ['STORY'],
     simGroups: [{ outcome: 'Code skips sale items', sims: [0, 1, 2] }],
     viewerJoins: { 'exclude-sale': 0 },
     viewerOutcomes: { 'stack-sale': 'Code stacks on the sale price' },
@@ -120,6 +135,9 @@ export function comparisonFor(questionId, pickKey, players, roundId) {
     aiVerdict: verdict,
     verdict,
     reason: spec.reason(pickKey),
+    impact: spec.impact(pickKey),
+    impactReason: spec.impactReason(pickKey),
+    impactCitations: spec.impactCitations(pickKey),
     groups,
     labelMap,
     templateVersion: 'judge-fixture',

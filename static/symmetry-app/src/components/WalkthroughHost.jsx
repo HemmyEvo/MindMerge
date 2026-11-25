@@ -40,13 +40,16 @@ export default function WalkthroughHost({ onClose, onGoStart, onGoConnect }) {
     if (typeof onClose === 'function') onClose();
   }, [onClose]);
 
-  // Open as a modal on mount.
+  // Open as a full-screen modal on mount and lock outer document scroll so the
+  // Forge iframe fits the viewport cleanly instead of creating a huge scroll.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
     closedRef.current = false;
+    document.documentElement.classList.add('sy-walk-open');
     if (!dialog.open && typeof dialog.showModal === 'function') dialog.showModal();
     return () => {
+      document.documentElement.classList.remove('sy-walk-open');
       // Unmounting must not report a second close.
       closedRef.current = true;
       if (dialog.open && typeof dialog.close === 'function') dialog.close();
@@ -114,7 +117,12 @@ export default function WalkthroughHost({ onClose, onGoStart, onGoConnect }) {
 
         {w.finished ? (
           <div className="sy-walk__final">
-            <GuideAvatar narration={FINAL_NARRATION} pose="celebrating" resetKey="final" reduced={reduced} />
+            <GuideAvatar
+              narration={FINAL_NARRATION}
+              pose="celebrating"
+              resetKey="final"
+              reduced={reduced}
+            />
             <div className="sy-walk__final-actions">
               {onGoStart ? (
                 <Button variant="primary" onClick={onGoStart} data-autofocus="true">
@@ -161,7 +169,7 @@ export default function WalkthroughHost({ onClose, onGoStart, onGoConnect }) {
           ) : (
             <>
               <Button variant="subtle" onClick={w.togglePause}>
-                {w.paused ? 'Resume typing' : 'Pause typing'}
+                {w.paused ? 'Resume' : 'Pause'}
               </Button>
               <Button variant="subtle" onClick={w.replay}>
                 Replay

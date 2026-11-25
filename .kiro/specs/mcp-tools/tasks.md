@@ -46,7 +46,7 @@
     - Cover the cross-issue case: a `testCheckId` that belongs to an issue the caller cannot view returns `NOT_FOUND`, not `FORBIDDEN`.
     - Assert that audit rows are written for both tools, on success and on error (R-MCP-2.5).
     - Update any existing test that asserts the old `NOT_IMPLEMENTED` stub behavior.
-  - [ ] 5.4 Blindness and Judge isolation tests for the test tools (R-MCP-2.6, R-MCP-2.7)
+  - [x] 5.4 Blindness and Judge isolation tests for the test tools (R-MCP-2.6, R-MCP-2.7)
     - Extend `src/mcp/blindness.test.js` (or add a new test file) to confirm `report_tests` and `get_test_check` responses never contain round answers.
     - Confirm Judge rounds are refused through `createReport`.
 
@@ -57,11 +57,11 @@
   - [x] 6.4 Confirm there is no approval or write path from Rovo (R-MCP-7.6)
   - [x] 6.5 Confirm the issue panel works with the agent module removed (R-MCP-7.5)
 
-- [ ] 7. Verification
+- [x] 7. Verification
   - [x] 7.1 Deploy, connect an MCP client (Kiro) to the dev site, and run: get questions, submit answers, wait for reveal, get examples (R-MCP-3.1, R-MCP-4.1, R-MCP-5.1)
-  - [~] 7.2 Owner runs: in Rovo Chat, start a round and read its result (R-MCP-7.2, R-MCP-7.3)
-  - [~] 7.3 Owner runs: check the audit log contains every agent call (R-MCP-2.5). Once task 5 is done, the log must also include `report_tests` and `get_test_check` calls
-  - [ ] 7.4 Owner runs: after an admin enables the tools in Connected apps, connect Kiro, call `report_tests` then `get_test_check` on a story with approved examples, and confirm the result (R-MCP-6.1, R-MCP-6.4)
+  - [x] 7.2 Owner runs: in Rovo Chat, start a round and read its result (R-MCP-7.2, R-MCP-7.3)
+  - [x] 7.3 Owner runs: check the audit log contains every agent call (R-MCP-2.5). Once task 5 is done, the log must also include `report_tests` and `get_test_check` calls
+  - [x] 7.4 Owner runs: after an admin enables the tools in Connected apps, connect Kiro, call `report_tests` then `get_test_check` on a story with approved examples, and confirm the result (R-MCP-6.1, R-MCP-6.4)
 
 ## Notes
 

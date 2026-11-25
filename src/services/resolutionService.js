@@ -25,6 +25,8 @@ import { orderExamples, toClientExample } from '../storage/exampleRecords';
 import { writeAgreedExamples, readAgreedExamples, MAX_PROPERTY_CHARS } from './jiraWriter';
 import { exampleId } from '../storage/keys';
 import { draftsFor } from '../judge/fixtures';
+import { fetchStory } from './contextService';
+import { computeStoryHash, hasStoryChanged } from '../lib/storyHash';
 
 /** Version of the JSON stored in the `symmetry.agreedExamples` issue property (R-CE-5.3). */
 export const AGREED_EXAMPLES_SCHEMA_VERSION = 1;
@@ -106,6 +108,7 @@ export function createResolutionService({
   enqueue = defaultEnqueue,
   writer = defaultWriter,
   onExamplesApproved = defaultOnExamplesApproved,
+  getStory: loadStory = null,
 }) {
   /**
    * Loads a round and makes sure the caller is its PM (R-CE-4.7).
@@ -607,13 +610,68 @@ export function createResolutionService({
       await rejectApproval(round, accountId, 'DRAFTING_IN_PROGRESS', 'Examples are still being drafted. Wait until they are ready.');
     }
 
-    const questions = await repo.getQuestions(round.id);
-    const ordered = orderExamples(questions, await repo.listExamples(round.id));
-    const examples = validateForApproval(ordered.map((e) => ({ ...e, roundId: round.id })));
-
     const isJudge = round.mode === 'JUDGE';
     const issueKey = round.issueKey;
     const approvedAt = now();
+
+    // Task 3.3: block approval while the story is STALE (or if it changed since start/confirm).
+    if (!isJudge) {
+      if (round.stale && round.stale.state === 'STALE') {
+        await rejectApproval(
+          round,
+          accountId,
+          'STORY_STALE',
+          'The story changed after this round started. Confirm Continue anyway or Restart before approving.',
+        );
+      }
+      if (round.storyHash && typeof loadStory === 'function') {
+        const activeHash =
+          round.stale && round.stale.state === 'CONFIRMED' && round.stale.confirmedHash
+            ? round.stale.confirmedHash
+            : round.storyHash;
+        let currentStory = null;
+        try {
+          currentStory = await loadStory(issueKey);
+        } catch {
+          currentStory = null;
+        }
+        if (currentStory && hasStoryChanged(activeHash, currentStory)) {
+          const detectedHash = computeStoryHash(currentStory);
+          const staleRound = {
+            ...round,
+            stale: {
+              state: 'STALE',
+              detectedAt: approvedAt,
+              detectedHash,
+              confirmedAt: null,
+              confirmedBy: null,
+              confirmedHash: null,
+            },
+            updatedAt: approvedAt,
+          };
+          await repo.saveRound(staleRound);
+          await audit({
+            action: AuditAction.ROUND_STALE_DETECTED,
+            actorType: ActorType.APP,
+            actorAccountId: null,
+            roundId: round.id,
+            mode: round.mode,
+            detail: { status: round.status, stage: 'APPROVE' },
+            createdAt: approvedAt,
+          });
+          await rejectApproval(
+            staleRound,
+            accountId,
+            'STORY_STALE',
+            'The story changed after this round started. Confirm Continue anyway or Restart before approving.',
+          );
+        }
+      }
+    }
+
+    const questions = await repo.getQuestions(round.id);
+    const ordered = orderExamples(questions, await repo.listExamples(round.id));
+    const examples = validateForApproval(ordered.map((e) => ({ ...e, roundId: round.id })));
 
     // Records a failed attempt: round stays RESOLVING (R-CE-5.5), no error body.
     async function failApproval(stage, error) {
@@ -637,33 +695,52 @@ export function createResolutionService({
     }
 
     let supersedes = null;
+    let version = 1;
     let created = null;
     if (!isJudge) {
-      // 1) Previous property (asUser GET) so history is kept (R-CE-5.6).
+      // 1) Previous property (asUser GET) so history and version are kept (R-CE-5.6, Task 4.1).
       let previous;
       try {
         previous = await writer.readAgreedExamples(issueKey);
       } catch (error) {
         await failApproval('READ_PREVIOUS', error);
       }
+      let history = [];
       if (previous && typeof previous === 'object' && typeof previous.roundId === 'string' && previous.roundId) {
+        const previousVersion = Number.isInteger(previous.version) && previous.version >= 1 ? previous.version : 1;
+        const priorHistory = Array.isArray(previous.history) ? previous.history : [];
         if (previous.roundId !== round.id) {
           supersedes = previous.roundId;
+          version = previousVersion + 1;
+          history = [
+            ...priorHistory,
+            {
+              version: previousVersion,
+              roundId: previous.roundId,
+              approvedBy: previous.approvedBy || null,
+              approvedAt: previous.approvedAt || null,
+              exampleCount: Array.isArray(previous.examples) ? previous.examples.length : 0,
+            },
+          ].slice(-20);
         } else {
           // Retry of THIS round (for example the property was written but the
-          // round save failed): keep what that earlier write superseded.
+          // round save failed): keep the version, history and what it superseded.
           supersedes = typeof previous.supersedes === 'string' && previous.supersedes ? previous.supersedes : null;
+          version = previousVersion;
+          history = priorHistory.slice(-20);
         }
       }
 
-      // 2) Build the property exactly as in design.md "Property shape" (R-CE-5.3).
+      // 2) Build the property with version and compact history (R-CE-5.3, Task 4.1).
       const property = {
         schemaVersion: AGREED_EXAMPLES_SCHEMA_VERSION,
+        version,
         roundId: round.id,
         status: RoundStatus.DONE,
         approvedBy: accountId,
         approvedAt,
         supersedes,
+        ...(history.length > 0 ? { history } : {}),
         examples: examples.map((e) => ({
           id: e.clientId,
           questionId: e.questionId,
@@ -740,7 +817,7 @@ export function createResolutionService({
       }
     }
 
-    return { roundId: round.id, status: RoundStatus.DONE, approvedBy: accountId, approvedAt, supersedes, sandbox: isJudge };
+    return { roundId: round.id, status: RoundStatus.DONE, approvedBy: accountId, approvedAt, supersedes, version, sandbox: isJudge };
   }
 
   return { startResolution, saveDecisions, updateExample, addExample, removeExample, approveExamples };
@@ -752,4 +829,5 @@ export const resolutionService = createResolutionService({
   repo: new Proxy({}, { get: (_target, name) => (...args) => getRepository()[name](...args) }),
   audit: (entry) => writeAudit(entry),
   now: () => new Date().toISOString(),
+  getStory: (issueKey) => fetchStory(issueKey),
 });

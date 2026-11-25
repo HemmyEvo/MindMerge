@@ -21,6 +21,8 @@ import {
   aiSaidText,
   answerAuthor,
   groupTitle,
+  impactAppearance,
+  impactLabel,
   isOverridden,
   overrideControls,
   summaryItems,
@@ -141,12 +143,14 @@ const RevealView = ({ state, onRefresh, resolveSlot = null }) => {
         const controls = overrideControls(state, q);
         const isSending = sendingId === q.questionId;
         const aiSaid = aiSaidText(q);
+        const impactText = impactLabel(q);
         return (
           <Stack key={q.questionId} space="space.100">
             <Heading size="small">{`${q.position}. ${q.text}`}</Heading>
 
             <Inline space="space.100" alignBlock="center" shouldWrap>
               <Lozenge appearance={verdictAppearance(q.verdict)}>{verdictLabel(q.verdict)}</Lozenge>
+              {impactText ? <Lozenge appearance={impactAppearance(q.impact)}>{impactText}</Lozenge> : null}
               {aiSaid ? <Text>{aiSaid}</Text> : null}
               {isOverridden(q) ? (
                 <Inline space="space.050" alignBlock="center">
@@ -157,6 +161,7 @@ const RevealView = ({ state, onRefresh, resolveSlot = null }) => {
             </Inline>
 
             {q.reason ? <Text>{q.reason}</Text> : null}
+            {q.impactReason ? <Text>{q.impactReason}</Text> : null}
             {q.fallback ? (
               <Text>The AI judge could not decide, so this question is marked for a human to review.</Text>
             ) : null}

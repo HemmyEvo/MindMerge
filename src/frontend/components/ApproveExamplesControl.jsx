@@ -62,7 +62,10 @@ const ApproveExamplesControl = ({ state, examples, onRefresh }) => {
 
   const roundId = state.round.id;
   const judge = isJudgeRound(state);
-  const disabledReason = approveDisabledReason(examples);
+  const stale = !judge && state.round.stale === true;
+  const disabledReason = stale
+    ? 'The story changed after this round started. Choose Continue anyway or Restart first.'
+    : approveDisabledReason(examples);
   const lines = confirmationLines(state);
 
   const close = () => {

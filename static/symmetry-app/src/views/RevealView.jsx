@@ -3,6 +3,7 @@ import '../styles/RevealView.css';
 import {
   OVERRIDE_OPTIONS,
   aiSaidText,
+  impactLabel,
   overrideControls,
   shouldShowResolve,
   summaryItems,
@@ -169,6 +170,16 @@ export default function RevealView({ state, reload, hideResolutionAction = false
             }
           }
           const chips = [{ text: verdictLabel(q.verdict), tone: verdictTone(q.verdict) }];
+          const impactText = impactLabel(q);
+          if (impactText) {
+            const impactTone =
+              q.impact === 'CRITICAL' || q.impact === 'HIGH'
+                ? 'danger'
+                : q.impact === 'LOW'
+                  ? 'success'
+                  : 'amber';
+            chips.push({ text: impactText, tone: impactTone });
+          }
           if (coverage.total > 0) {
             chips.push({
               text: `${coverage.answered} of ${coverage.total} players answered`,
@@ -220,6 +231,7 @@ export default function RevealView({ state, reload, hideResolutionAction = false
                 {q.reason ? (
                   <EvidenceBox title="Why the AI judge decided this">
                     <p className="sy-reveal__reason">{q.reason}</p>
+                    {q.impactReason ? <p className="sy-reveal__reason">{q.impactReason}</p> : null}
                   </EvidenceBox>
                 ) : null}
 

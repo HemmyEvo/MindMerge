@@ -6,7 +6,7 @@
  * them, and agents get the same checks as human players (tech.md section 7).
  *
  * Order of work for each call:
- *   1. Identity: `context.accountId` only (R-MCP-2.1). The payload is filled in
+ *   1. Identity: `context.accountId` or `context.principal.accountId` only (R-MCP-2.1). The payload is filled in
  *      by an LLM and may be wrong or hostile, so it is never used for identity.
  *   2. Validate the payload against the tool schema (R-MCP-2.2).
  *   3. Check the caller can view the issue, using asUser() (R-MCP-2.3).
@@ -73,7 +73,8 @@ export function withToolGuard(toolName, schema, fn, deps = {}) {
   return async function guardedHandler(payload, context) {
     const started = Date.now();
     // Identity comes from the platform context only, never from the payload.
-    const accountId = context && typeof context.accountId === 'string' && context.accountId ? context.accountId : null;
+    const accountId = callerAccountId(context);
+    if (!accountId) logContextShape(toolName, context);
     const auditInfo = {};
     let issueKey;
 
@@ -101,7 +102,7 @@ export function withToolGuard(toolName, schema, fn, deps = {}) {
 
       // cloudId is platform-supplied (like accountId), so it is safe to pass on.
       // Only tools that need it (start_round, for Teamwork Graph) read it.
-      const cloudId = context && typeof context.cloudId === 'string' && context.cloudId ? context.cloudId : undefined;
+      const cloudId = callerCloudId(context, payload);
       const result = await fn({ accountId, input, auditInfo, cloudId });
       await recordAudit({
         writeAuditFn: deps.writeAudit || writeAudit,
@@ -121,4 +122,60 @@ export function withToolGuard(toolName, schema, fn, deps = {}) {
       return safe;
     }
   };
+}
+
+/** First non-empty string in the list, else null. */
+function firstString(...values) {
+  for (const value of values) {
+    if (typeof value === 'string' && value) return value;
+  }
+  return null;
+}
+
+/**
+ * Finds the signed-in caller in the Forge function context.
+ *
+ * Both shapes are supplied by the platform, never by the caller:
+ *  - Rovo Chat sends `context.accountId`.
+ *  - The external MCP endpoint (mcp.atlassian.com/forge/<appId>) sends
+ *    `context.principal.accountId` (see Forge "function arguments" docs).
+ * The payload is never read for identity (R-MCP-2.1).
+ *
+ * @param {object} [context]  Second argument of the action handler.
+ * @returns {string|null}
+ */
+export function callerAccountId(context) {
+  if (!context || typeof context !== 'object') return null;
+  return firstString(context.accountId, context.principal && context.principal.accountId);
+}
+
+/**
+ * Finds the site cloudId. Optional: only start_round uses it (Teamwork Graph).
+ * Order: context.cloudId, then payload.context.cloudId (the platform fills this
+ * for Rovo actions), then the installation contexts. Returns undefined if absent.
+ *
+ * @param {object} [context]
+ * @param {object} [payload]
+ * @returns {string|undefined}
+ */
+export function callerCloudId(context, payload) {
+  const fromContext = context && typeof context === 'object' ? context : {};
+  const fromPayload = payload && typeof payload === 'object' && payload.context && typeof payload.context === 'object' ? payload.context : {};
+  const installContexts = fromContext.installation && Array.isArray(fromContext.installation.contexts)
+    ? fromContext.installation.contexts
+    : [];
+  const fromInstall = installContexts.map((c) => (c && c.cloudId)).find((id) => typeof id === 'string' && id);
+  return firstString(fromContext.cloudId, fromPayload.cloudId, fromInstall) || undefined;
+}
+
+/**
+ * TEMPORARY debug aid: logs only the KEY NAMES of the context (never values) so
+ * the real shape can be confirmed in `forge logs`. Remove once confirmed.
+ */
+function logContextShape(toolName, context) {
+  const keysOf = (value) => (value && typeof value === 'object' ? Object.keys(value) : []);
+  console.warn(
+    `MCP ${toolName}: no caller found. context keys=${JSON.stringify(keysOf(context))} ` +
+    `principal keys=${JSON.stringify(keysOf(context && context.principal))}`,
+  );
 }

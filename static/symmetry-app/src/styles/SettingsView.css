@@ -2,8 +2,8 @@
 
 .sy-settings {
   display: grid;
-  gap: var(--sy-space-5);
-  max-width: 52rem;
+  gap: var(--sy-space-4);
+  width: 100%;
 }
 
 .sy-settings__card {

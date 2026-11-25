@@ -2,8 +2,8 @@
 
 .sy-help {
   display: grid;
-  gap: var(--sy-space-5);
-  max-width: 52rem;
+  gap: var(--sy-space-4);
+  width: 100%;
 }
 
 .sy-help__card {
@@ -83,5 +83,7 @@
 .sy-help__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
   gap: var(--sy-space-3);
 }

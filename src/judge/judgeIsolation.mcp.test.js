@@ -21,6 +21,9 @@ import { createGetOpenQuestionsTool } from '../mcp/getOpenQuestions';
 import { createSubmitAnswerTool } from '../mcp/submitAnswer';
 import { createGetAgreedExamplesTool } from '../mcp/getAgreedExamples';
 import { createGetRoundResultTool } from '../rovo/getRoundResult';
+import { createReportTestsTool } from '../mcp/reportTests';
+import { createGetTestCheckTool } from '../mcp/getTestCheck';
+import { createTestCheckService } from '../services/testCheckService';
 
 const JUDGE_KEY = 'JUDGE-SAMPLE';
 const LIVE_KEY = 'SHOP-1';
@@ -46,6 +49,14 @@ async function setup() {
   });
   const roundService = { getRoundState, submitAnswer: jest.fn() };
   const readExamples = jest.fn(async () => ({ found: false }));
+  const testCheckService = createTestCheckService({
+    repo,
+    readExamples,
+    enqueue: jest.fn(async () => {}),
+    audit: jest.fn(async () => {}),
+    now: () => '2025-01-01T00:00:00.000Z',
+    newId: () => 'tc-j1',
+  });
 
   return {
     repo,
@@ -55,6 +66,8 @@ async function setup() {
     submitAnswer: createSubmitAnswerTool({ getRepo, roundService }),
     getAgreedExamples: createGetAgreedExamplesTool({ getRepo, readExamples }),
     getRoundResult: createGetRoundResultTool({ getRepo, roundService }),
+    reportTests: createReportTestsTool({ service: testCheckService }),
+    getTestCheck: createGetTestCheckTool({ service: testCheckService }),
   };
 }
 
@@ -81,6 +94,21 @@ describe('Judge round is invisible to MCP and Rovo tools (R-JM-6.4)', () => {
     });
     expect((await call(t.getAgreedExamples, JUDGE_KEY)).roundStatus).toBe('NONE');
     expect((await call(t.getRoundResult, JUDGE_KEY)).status).toBe('NONE');
+    await expect(call(t.getTestCheck, JUDGE_KEY)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    // Even if readExamples is somehow populated pointing to the Judge round, report_tests refuses JUDGE mode.
+    const judgeExamples = { found: true, roundId: t.roundId, examples: [{ id: 'e1', given: 'g', when: 'w', then: 't' }] };
+    const tcWithJudge = createTestCheckService({
+      repo: t.repo,
+      readExamples: async () => judgeExamples,
+      enqueue: jest.fn(),
+      audit: jest.fn(),
+      now: () => '2025-01-01T00:00:00.000Z',
+      newId: () => 'tc-j2',
+    });
+    const isolatedReportTests = createReportTestsTool({ service: tcWithJudge });
+    await expect(
+      call(isolatedReportTests, JUDGE_KEY, { tests: JSON.stringify([{ name: 't1', description: 'd1' }]) }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
 
     // No tool may have reached the round service for the sandbox round.
     expect(t.roundService.getRoundState).not.toHaveBeenCalled();

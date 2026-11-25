@@ -24,7 +24,8 @@ import { RoundStatus, assertTransition, isRevealed } from '../storage/stateMachi
 import { redactRoundForViewer } from './privacy';
 import { orderExamples, toClientExample } from '../storage/exampleRecords';
 import { buildRevealView } from './comparisonService';
-import { getContext } from './contextService';
+import { getContext, fetchStory } from './contextService';
+import { computeStoryHash, hasStoryChanged } from '../lib/storyHash';
 import { mcpConnectionService } from './mcpConnectionService';
 import { computeRisk } from './riskService';
 import { writeAudit, ActorType, AuditAction } from './audit';
@@ -90,6 +91,7 @@ export async function defaultEnqueue(queueKey, payload) {
 export function createRoundService({
   repo,
   getContext: loadContext,
+  getStory: loadStory = null,
   computeRisk: scoreRisk,
   enqueue,
   audit,
@@ -186,6 +188,7 @@ export function createRoundService({
     // 4) Create the DRAFT round (R-RE-1.2). The repository adds the JUDGE
     //    sandbox marker (R-RE-1.4). timerEndsAt is set later, when the round opens.
     const createdAt = now();
+    const storyHash = mode === 'LIVE' ? computeStoryHash(context && context.story) : null;
     const round = {
       id: newId(),
       issueKey,
@@ -194,6 +197,7 @@ export function createRoundService({
       pmAccountId: accountId,
       context,
       risk,
+      ...(storyHash ? { storyHash, stale: null } : {}),
       timerEndsAt: null,
       createdAt,
       updatedAt: createdAt,
@@ -464,6 +468,53 @@ export function createRoundService({
       throw new AppError(ErrorCodes.FORBIDDEN, 'You are not part of this round.');
     }
 
+    // Task 3.3: compare stored storyHash against live Jira story (best effort, never fails reads).
+    if (
+      round.mode === 'LIVE' &&
+      round.status !== RoundStatus.DONE &&
+      round.storyHash &&
+      typeof loadStory === 'function'
+    ) {
+      const activeHash =
+        round.stale && round.stale.state === 'CONFIRMED' && round.stale.confirmedHash
+          ? round.stale.confirmedHash
+          : round.storyHash;
+      let currentStory = null;
+      try {
+        currentStory = await loadStory(round.issueKey);
+      } catch {
+        currentStory = null;
+      }
+      if (currentStory && hasStoryChanged(activeHash, currentStory)) {
+        const detectedAt = now();
+        const detectedHash = computeStoryHash(currentStory);
+        if (!round.stale || round.stale.state !== 'STALE' || round.stale.detectedHash !== detectedHash) {
+          round = {
+            ...round,
+            stale: {
+              state: 'STALE',
+              detectedAt,
+              detectedHash,
+              confirmedAt: null,
+              confirmedBy: null,
+              confirmedHash: null,
+            },
+            updatedAt: detectedAt,
+          };
+          await repo.saveRound(round);
+          await audit({
+            action: AuditAction.ROUND_STALE_DETECTED,
+            actorType: ActorType.APP,
+            actorAccountId: null,
+            roundId: round.id,
+            mode: round.mode,
+            detail: { status: round.status },
+            createdAt: detectedAt,
+          });
+        }
+      }
+    }
+
     // Lazy timer close (R-RE-4.5): no scheduler, so the first read after the deadline closes it.
     if (round.status === RoundStatus.OPEN && round.timerEndsAt && new Date(round.timerEndsAt) <= new Date(now())) {
       round = (await transitionToClosed(round, { reason: 'TIMER_EXPIRED' })).round;
@@ -531,6 +582,9 @@ export function createRoundService({
         closedAt: round.closedAt || null,
         risk: round.risk || null,
         generation: round.generation ? round.generation.state : null,
+        ...(round.stale && round.stale.state === 'STALE'
+          ? { stale: true, staleStatus: 'STALE' }
+          : { stale: false, staleStatus: (round.stale && round.stale.state) || null }),
         // Approver and date, only once the round is DONE (R-CE-6.1). Account
         // id and ISO time are not secret: every invited player sees the
         // approved examples anyway. Built field by field.
@@ -975,7 +1029,93 @@ export function createRoundService({
     return summarizeStoryRound(round, accountId, players);
   }
 
-  return { startRound, invitePlayers, getRoundState, listMyRounds, listAllMyRounds, submitAnswer, submitSimulatedAnswer, closeRound, retryComparison, getStoryRoundSummary };
+  /**
+   * PM resolution for a round flagged STALE after the Jira story changed
+   * (Task 3.3): either 'CONTINUE' anyway or 'RESTART' as a fresh round.
+   */
+  async function confirmStaleRound({ roundId, decision = 'CONTINUE', accountId } = {}) {
+    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in.');
+    if (!roundId || typeof roundId !== 'string') throw new AppError(ErrorCodes.INVALID_INPUT, 'A round id is required.');
+    if (decision !== 'CONTINUE' && decision !== 'RESTART') {
+      throw new AppError(ErrorCodes.INVALID_INPUT, 'Decision must be CONTINUE or RESTART.');
+    }
+
+    const round = await repo.getRound(roundId);
+    if (!round) throw new AppError(ErrorCodes.NOT_FOUND, 'Round not found.');
+    if (round.pmAccountId !== accountId) {
+      throw new AppError(ErrorCodes.FORBIDDEN, 'Only the PM who started the round can confirm or restart it.');
+    }
+    if (round.mode !== 'LIVE' || round.status === RoundStatus.DONE) {
+      throw new AppError(ErrorCodes.INVALID_STATE, 'Only an active live round can be confirmed or restarted.');
+    }
+
+    const confirmedAt = now();
+    if (decision === 'RESTART') {
+      const archived = {
+        ...round,
+        status: RoundStatus.DONE,
+        closedAt: round.closedAt || confirmedAt,
+        abandonedReason: 'STORY_CHANGED',
+        stale: {
+          ...(round.stale || {}),
+          state: 'RESTARTED',
+          confirmedAt,
+          confirmedBy: accountId,
+        },
+        updatedAt: confirmedAt,
+      };
+      await repo.saveRound(archived);
+      await audit({
+        action: AuditAction.ROUND_STALE_CONFIRMED,
+        actorType: ActorType.HUMAN,
+        actorAccountId: accountId,
+        roundId: round.id,
+        mode: round.mode,
+        detail: { decision: 'RESTART', previousStatus: round.status },
+        createdAt: confirmedAt,
+      });
+      const restarted = await startRound({ issueKey: round.issueKey, mode: 'LIVE', accountId });
+      return { decision: 'RESTART', previousRoundId: round.id, ...restarted };
+    }
+
+    const confirmedHash = (round.stale && round.stale.detectedHash) || round.storyHash || null;
+    const updated = {
+      ...round,
+      stale: {
+        ...(round.stale || {}),
+        state: 'CONFIRMED',
+        confirmedAt,
+        confirmedBy: accountId,
+        confirmedHash,
+      },
+      updatedAt: confirmedAt,
+    };
+    await repo.saveRound(updated);
+    await audit({
+      action: AuditAction.ROUND_STALE_CONFIRMED,
+      actorType: ActorType.HUMAN,
+      actorAccountId: accountId,
+      roundId: round.id,
+      mode: round.mode,
+      detail: { decision: 'CONTINUE', status: round.status },
+      createdAt: confirmedAt,
+    });
+    return { decision: 'CONTINUE', roundId: round.id, stale: false, staleStatus: 'CONFIRMED' };
+  }
+
+  return {
+    startRound,
+    invitePlayers,
+    getRoundState,
+    listMyRounds,
+    listAllMyRounds,
+    submitAnswer,
+    submitSimulatedAnswer,
+    closeRound,
+    retryComparison,
+    confirmStaleRound,
+    getStoryRoundSummary,
+  };
 }
 
 /**
@@ -1003,6 +1143,7 @@ export const roundService = createRoundService({
   // Resolve the repository on each call so tests can swap it with setRepository().
   repo: new Proxy({}, { get: (_target, name) => (...args) => getRepository()[name](...args) }),
   getContext,
+  getStory: (issueKey) => fetchStory(issueKey),
   computeRisk,
   enqueue: defaultEnqueue,
   audit: (entry) => writeAudit(entry),

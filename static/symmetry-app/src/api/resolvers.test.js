@@ -35,6 +35,7 @@ const CASES = [
   ],
   ['closeRound', ['r1'], 'closeRound', { roundId: 'r1' }],
   ['retryComparison', ['r1'], 'retryComparison', { roundId: 'r1' }],
+  ['confirmStaleRound', ['r1', 'CONTINUE'], 'confirmStaleRound', { roundId: 'r1', decision: 'CONTINUE' }],
   [
     'overrideVerdict',
     ['r1', 'q1', 'AGREED'],

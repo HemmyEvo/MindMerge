@@ -3,8 +3,8 @@
 .sy-qr {
   display: flex;
   flex-direction: column;
-  gap: var(--sy-space-5);
-  max-width: 52rem;
+  gap: var(--sy-space-4);
+  width: 100%;
 }
 
 .sy-qr__header {
@@ -173,6 +173,8 @@ button.sy-qr__chip--link:hover {
 .sy-qr__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
   gap: var(--sy-space-2);
 }
 

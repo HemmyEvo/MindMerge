@@ -18,6 +18,8 @@ export const reportTestsSchema = defineSchema({
   issueKey: issueKeyField,
   // JSON array text. allowLong lets it exceed the usual 4,000 character cap.
   tests: { type: 'string', required: true, maxLength: 60000, allowLong: true },
+  // Optional version number from get_agreed_examples; older versions are marked stale.
+  example_version: { type: 'integer', required: false },
 });
 
 export function createReportTestsTool({ service = defaultService } = {}) {
@@ -31,7 +33,11 @@ export function createReportTestsTool({ service = defaultService } = {}) {
     }
     if (!Array.isArray(tests)) throw new AppError(ErrorCodes.INVALID_INPUT, 'tests must be a JSON array.');
 
-    return service.createReport({ issueKey: input.issueKey, tests, accountId, source: 'MCP' });
+    const payload = { issueKey: input.issueKey, tests, accountId, source: 'MCP' };
+    if (input.example_version !== undefined) {
+      payload.exampleVersion = input.example_version;
+    }
+    return service.createReport(payload);
   };
 }
 

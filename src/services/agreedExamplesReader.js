@@ -70,9 +70,11 @@ export function toClientShape(property) {
       then: str(e.then),
     }));
 
+  const version = Number.isInteger(property.version) && property.version >= 1 ? property.version : 1;
   const result = {
     found: true,
     schemaVersion: property.schemaVersion,
+    version,
     roundId: property.roundId,
     approvedBy: str(property.approvedBy),
     approvedAt: str(property.approvedAt),

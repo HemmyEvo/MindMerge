@@ -1,7 +1,7 @@
 /* Hero, FeatureCard, MetricTile (task 13.7). Only --sy-* tokens. */
 
 .sy-hero {
-  padding: var(--sy-space-6) var(--sy-space-5);
+  padding: var(--sy-space-5);
   margin-bottom: var(--sy-space-5);
   border: 1px solid var(--sy-border);
   border-radius: var(--sy-radius-card);
@@ -11,45 +11,47 @@
 
 .sy-hero__title {
   margin: 0;
-  font-size: var(--sy-text-2xl);
+  font-size: var(--sy-text-xl);
   font-weight: var(--sy-weight-bold);
   letter-spacing: var(--sy-tracking-display);
   line-height: var(--sy-leading-tight);
 }
 
 .sy-hero__lead {
-  margin: var(--sy-space-2) 0 0;
+  margin: var(--sy-space-1) 0 0;
   max-width: 60ch;
   color: var(--sy-text-subtle);
-  font-size: var(--sy-text-md);
+  font-size: var(--sy-text-sm);
 }
 
 .sy-hero__body {
-  margin-top: var(--sy-space-5);
+  margin-top: var(--sy-space-4);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sy-space-4);
+  gap: var(--sy-space-3);
 }
 
 .sy-feature {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: var(--sy-space-2);
   padding: var(--sy-space-4);
   border: 1px solid var(--sy-border);
   border-radius: var(--sy-radius-card);
-  background: var(--sy-surface-raised);
+  background: var(--sy-surface-sunken);
   color: var(--sy-text);
   font: inherit;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
-  transition: border-color var(--sy-transition), background var(--sy-transition);
+  transition: border-color var(--sy-transition), background var(--sy-transition), box-shadow var(--sy-transition);
 }
 
 .sy-feature:hover {
   border-color: var(--sy-blue);
-  background: var(--sy-subtle-hover);
+  background: var(--sy-selected);
+  box-shadow: var(--sy-shadow-card);
 }
 
 .sy-feature:focus-visible {

@@ -52,13 +52,16 @@ export function useReducedMotion() {
  *
  * It calls no resolver and keeps nothing outside memory.
  */
-export function useTyping(text, { reduced = false, paused = false, resetKey = 0 } = {}) {
+export function useTyping(
+  text,
+  { reduced = false, paused = false, resetKey = 0, charsPerSecond = DEFAULT_CHARS_PER_SECOND } = {},
+) {
   const [run, setRun] = useState({ key: resetKey, ms: 0, skipped: false });
 
   // A run that belongs to an older key counts as "not started".
   const current = run.key === resetKey ? run : { key: resetKey, ms: 0, skipped: false };
 
-  const shown = current.skipped ? text : revealedText(text, current.ms, DEFAULT_CHARS_PER_SECOND, reduced);
+  const shown = current.skipped ? text : revealedText(text, current.ms, charsPerSecond, reduced);
   const done = isTypingDone(text, shown);
 
   useEffect(() => {

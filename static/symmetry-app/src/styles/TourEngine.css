@@ -51,6 +51,8 @@
 .sy-tour-card__controls {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
   gap: var(--sy-space-2, 0.5rem);
 }
 

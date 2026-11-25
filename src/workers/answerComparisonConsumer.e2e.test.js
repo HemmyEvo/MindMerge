@@ -187,7 +187,7 @@ describe('answer comparison worker end-to-end (real gateway + anonymizer)', () =
 
       // The injected "labels Z" had no effect on the stored result.
       const saved = store.comparisons.get(QUESTIONS[0].id);
-      expect(saved).toMatchObject({ fallback: false, templateVersion: 1 });
+      expect(saved).toMatchObject({ fallback: false, templateVersion: 2 });
       expect(saved.groups[0].labels.sort()).toEqual(['A', 'B', 'C']);
       expect(Object.values(saved.labelMap).sort()).toEqual(PLAYERS.map((p) => p.id).sort());
     });

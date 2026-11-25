@@ -277,6 +277,26 @@ export default function JudgeView({ onRoundMode }) {
 
       {renderBody()}
 
+      <Card as="section" className="sy-judge__card" aria-labelledby="sy-judge-mcp-trace">
+        <h2 id="sy-judge-mcp-trace">Recorded MCP &amp; Test Check preview</h2>
+        <p>
+          Sample offline trace showing how a coding agent (Kiro / Rovo MCP) reads agreed examples and verifies tests without touching any live Jira issue:
+        </p>
+        <pre className="sy-judge__trace">
+{[
+  '1. MCP get_agreed_examples({ issueKey: "JUDGE-SAMPLE" })',
+  '   -> { version: 1, examples: [{ given: "One discount code active", when: "Apply second code", then: "Second code replaces first" }] }',
+  '',
+  '2. MCP report_tests({ issueKey: "JUDGE-SAMPLE", example_version: 1, tests: [...] })',
+  '   -> { testCheckId: "tc-sample", status: "PENDING" }',
+  '',
+  '3. MCP get_test_check({ issueKey: "JUDGE-SAMPLE" })',
+  '   -> Agreement: Approved v1 · Reported tests: Contradictions · Code: Not inspected',
+  '   -> Catch: "test_stack_discounts" labeled CONTRADICTS (expects stacking both codes).',
+].join('\n')}
+        </pre>
+      </Card>
+
       <ConfirmDialog
         open={confirmReset}
         title="Reset the sandbox round?"

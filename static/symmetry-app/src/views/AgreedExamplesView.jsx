@@ -96,7 +96,9 @@ export default function AgreedExamplesView({ issueKey, state = null, navigate })
   if (vm.kind === 'WARNING') {
     return (
       <section className="sy-agreed" aria-labelledby="sy-agreed-heading">
-        <h2 id="sy-agreed-heading" className="sy-agreed__heading">Agreed examples</h2>
+        <h2 id="sy-agreed-heading" className="sy-agreed__heading">
+          {`Agreed examples · v${vm.version || 1}`}
+        </h2>
         <Banner tone="warning" title="Agreed examples cannot be shown">
           {vm.warning}
         </Banner>
@@ -107,7 +109,9 @@ export default function AgreedExamplesView({ issueKey, state = null, navigate })
   if (vm.kind === 'EMPTY') {
     return (
       <section className="sy-agreed sy-agreed--empty" aria-labelledby="sy-agreed-heading">
-        <h2 id="sy-agreed-heading" className="sy-agreed__heading">Agreed examples</h2>
+        <h2 id="sy-agreed-heading" className="sy-agreed__heading">
+          {`Agreed examples · v${vm.version || 1}`}
+        </h2>
         <EmptyState headingLevel={3} title="This story has not been aligned yet">
           When a PM approves examples for this story, they appear here.
         </EmptyState>
@@ -122,7 +126,9 @@ export default function AgreedExamplesView({ issueKey, state = null, navigate })
   return (
     <section className="sy-agreed" aria-labelledby="sy-agreed-heading">
       <div className="sy-agreed__head">
-        <h2 id="sy-agreed-heading" className="sy-agreed__heading">Agreed examples</h2>
+        <h2 id="sy-agreed-heading" className="sy-agreed__heading">
+          {`Agreed examples · v${vm.version || 1}`}
+        </h2>
         <Button variant="secondary" size="sm" onClick={copy}>
           Copy as Markdown
         </Button>

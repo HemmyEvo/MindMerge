@@ -9,7 +9,7 @@ import PageHead from '../components/PageHead';
 import Spinner from '../components/Spinner';
 import StoryCombobox from '../components/StoryCombobox';
 import { getAgreedExamples, getTestCheck, listTestChecks, overrideTestLabel, reportTests } from '../api/resolvers';
-import { buildViewModel } from '../shared/helpers';
+import { buildTestCheckStatusSummary, buildViewModel } from '../shared/helpers';
 import {
   CHECK_POLL_MS,
   MAX_TEST_ROWS,
@@ -75,6 +75,7 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
   const [override, setOverride] = useState({ busyId: '', error: null });
   const [pollStopped, setPollStopped] = useState(false);
   const [noExamples, setNoExamples] = useState(false); // story has no saved agreed examples
+  const [agreed, setAgreed] = useState(null);
 
   // Only the newest load may write state, and nothing writes after unmount.
   const loadCall = useRef(0);
@@ -102,6 +103,7 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
       getAgreedExamples(key),
     ]);
     if (!mounted.current || loadCall.current !== callId) return;
+    setAgreed(examplesRes.ok ? examplesRes.result || null : null);
     setNoExamples(examplesRes.ok ? buildViewModel({ agreed: examplesRes.result }).kind === 'EMPTY' : false);
 
     if (!checkRes.ok) {
@@ -125,6 +127,7 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
     setSubmit({ status: 'idle', error: null });
     setPollStopped(false);
     setNoExamples(false);
+    setAgreed(null);
     pollStart.current = Date.now();
     if (issueKey) loadAll(issueKey);
     else setLoad({ status: 'idle', error: null });
@@ -225,7 +228,21 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
           <Card className="sy-tc__card" as="section" aria-labelledby="sy-tc-result">
             <h2 id="sy-tc-result" className="sy-tc__h2">
               Latest result for {issueKey}
+              {check && Number.isInteger(check.exampleVersion) ? ` · Examples v${check.exampleVersion}` : ''}
             </h2>
+
+            {(() => {
+              const summary = buildTestCheckStatusSummary({ agreed, check });
+              return (
+                <div className="sy-tc__status-strip" aria-label="Verification status">
+                  <Chip tone={summary.agreement.tone}>
+                    {`Agreement: ${summary.agreement.label}${summary.agreement.version ? ` v${summary.agreement.version}` : ''}`}
+                  </Chip>
+                  <Chip tone={summary.reportedTests.tone}>{`Reported tests: ${summary.reportedTests.label}`}</Chip>
+                  <Chip tone={summary.code.tone}>{`Code: ${summary.code.label}`}</Chip>
+                </div>
+              );
+            })()}
 
             {load.status === 'ready' && !check ? (
               <p className="sy-tc__muted">No test check has been run for this story yet. Report tests below.</p>
@@ -258,6 +275,13 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
               >
                 The round of this story must reach DONE first. Your tests are saved and will be checked when the
                 examples are approved.
+              </Banner>
+            ) : null}
+
+            {status === 'STALE_REPORT' ? (
+              <Banner tone="warning" title="Tests checked against an older version of agreed examples">
+                {(check && check.warning) ||
+                  'Agreed examples updated since these tests were reported. Re-read get_agreed_examples and run Test Check again.'}
               </Banner>
             ) : null}
 

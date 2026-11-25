@@ -75,7 +75,8 @@ describe('phases and beats', () => {
   });
 
   test('the demo scenes show the made-up story and the "not your Jira" badge', () => {
-    expect(demoText).toContain('Customer can reset password');
+    expect(demoText).toContain('PAY-318');
+    expect(demoText).toContain('Retry failed payment at checkout');
     expect(demoText).toContain('Demo data, not your Jira');
   });
 });

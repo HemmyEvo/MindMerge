@@ -122,3 +122,72 @@ export function labelAppearance(label) {
       return 'default';
   }
 }
+
+/**
+ * Three-part summary status strip for Test Check (Task 4.4):
+ *   1. Agreement:      'Approved' | 'Open' | 'Stale'
+ *   2. Reported tests: 'Not reported' | 'Consistent' | 'Contradictions' | 'Incomplete' | 'Stale report'
+ *   3. Code:           'Not inspected'
+ *
+ * `allGreenVerified` is strictly false whenever any contradiction, incomplete check,
+ * open/stale agreement, or stale report is present.
+ */
+export function buildTestCheckStatusSummary({ agreed = null, check = null, round = null, roundSummary = null } = {}) {
+  const isStaleAgreement = Boolean((round && round.stale === true) || (roundSummary && roundSummary.stale === true));
+  const hasApprovedExamples = Boolean(
+    (agreed && agreed.found === true) ||
+    (roundSummary && roundSummary.status === 'DONE') ||
+    (check && Number.isInteger(check.exampleVersion)),
+  );
+  const version =
+    (agreed && Number.isInteger(agreed.version) && agreed.version >= 1 && agreed.version) ||
+    (check && Number.isInteger(check.exampleVersion) && check.exampleVersion >= 1 && check.exampleVersion) ||
+    null;
+
+  let agreement;
+  if (isStaleAgreement) {
+    agreement = { label: 'Stale', appearance: 'moved', tone: 'amber', version };
+  } else if (hasApprovedExamples) {
+    agreement = { label: 'Approved', appearance: 'success', tone: 'success', version: version || 1 };
+  } else {
+    agreement = { label: 'Open', appearance: 'default', tone: 'grey', version: null };
+  }
+
+  let reportedTests;
+  let hasContradictions = false;
+  if (!check || typeof check !== 'object') {
+    reportedTests = { label: 'Not reported', appearance: 'default', tone: 'grey' };
+  } else if (check.status === 'STALE_REPORT') {
+    reportedTests = { label: 'Stale report', appearance: 'moved', tone: 'amber' };
+  } else if (check.status !== 'COMPLETE') {
+    reportedTests = { label: 'Incomplete', appearance: 'moved', tone: 'amber' };
+  } else {
+    const examples = Array.isArray(check.examples) ? check.examples : [];
+    const unmatched = Array.isArray(check.unmatched) ? check.unmatched : [];
+    hasContradictions =
+      examples.some((e) => e && e.label === 'CONTRADICTS') ||
+      unmatched.some((u) => u && u.label === 'CONTRADICTS');
+    const hasMissingOrUnmatched =
+      check.fallback === true ||
+      examples.length === 0 ||
+      examples.some((e) => !e || e.label === 'MISSING') ||
+      unmatched.some((u) => !u || u.label !== 'COVERED');
+
+    if (hasContradictions) {
+      reportedTests = { label: 'Contradictions', appearance: 'removed', tone: 'danger' };
+    } else if (hasMissingOrUnmatched) {
+      reportedTests = { label: 'Incomplete', appearance: 'moved', tone: 'amber' };
+    } else {
+      reportedTests = { label: 'Consistent', appearance: 'success', tone: 'success' };
+    }
+  }
+
+  const code = { label: 'Not inspected', appearance: 'default', tone: 'grey' };
+  const allGreenVerified = Boolean(
+    agreement.label === 'Approved' &&
+    reportedTests.label === 'Consistent' &&
+    !hasContradictions,
+  );
+
+  return { agreement, reportedTests, code, hasContradictions, allGreenVerified };
+}

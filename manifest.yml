@@ -25,7 +25,7 @@ modules:
       resolver:
         function: resolver
       title: Symmetry
-      layout: native
+      layout: blank
   # MCP server for external AI agents. `tools` lists ACTION KEYS (not tool names).
   rovo:mcp:
     - key: symmetry-mcp-tools
@@ -112,6 +112,11 @@ modules:
           type: string
           required: true
           description: 'A JSON string holding an array of tests, each shaped {"name": string, "description": string, "steps": string (optional), "expected": string (optional)}. Maximum 50 tests.'
+        example_version:
+          title: Agreed examples version
+          type: integer
+          required: false
+          description: Version number from get_agreed_examples that these tests cover. Reports referencing an older version are flagged as stale.
     - key: get-test-check
       name: get_test_check
       function: mcp-get-test-check

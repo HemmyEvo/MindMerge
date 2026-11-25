@@ -53,6 +53,7 @@ describe('get_agreed_examples', () => {
       approvedBy: 'pm-1',
       approvedAt: '2026-11-12T10:00:00Z',
       schemaVersion: 1,
+      version: 1,
       examples: [{ id: 'e1', questionId: 'q1', given: 'G', when: 'W', then: 'T' }],
     });
     expect(result).not.toHaveProperty('warning');

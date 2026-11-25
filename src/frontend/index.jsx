@@ -40,6 +40,7 @@ import ResolveControl from './components/ResolveControl';
 import AgreedExamplesView from './views/AgreedExamplesView';
 import DoneScreen from './views/DoneScreen';
 import TestCheckSection from './components/TestCheckSection';
+import StaleStoryBanner from './components/StaleStoryBanner';
 
 /**
  * "No round yet" screen. It lives in its own component because hooks (like
@@ -157,12 +158,14 @@ const App = () => {
   //    `data.devTools`) are added below it only for DRAFT / OPEN rounds.
   const showDevTools =
     data && data.devTools === true && data.round && ['DRAFT', 'OPEN'].includes(data.round.status);
+  const showStale = Boolean(data && data.round && data.round.stale === true && data.round.mode !== 'JUDGE');
   const enterJudge = () => setInJudge(true);
-  if (showDevTools) {
+  if (showDevTools || showStale) {
     return (
       <Stack space="space.200">
+        {showStale ? <StaleStoryBanner state={data} onRefresh={reload} /> : null}
         {renderView(data, reload, { onTryJudge: enterJudge })}
-        <DevToolsPanel state={data} onRefresh={reload} />
+        {showDevTools ? <DevToolsPanel state={data} onRefresh={reload} /> : null}
       </Stack>
     );
   }

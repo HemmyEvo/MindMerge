@@ -64,6 +64,7 @@ const BARREL_ALLOW_LIST = [
   'resolveHelpers',
   'revealHelpers',
   'revealPageHelpers',
+  'testCheckHelpers',
   'waitingHelpers',
 ];
 
@@ -784,8 +785,10 @@ const WALKTHROUGH_FILES = [
   path.join(COMPONENTS_DIR, 'GuideAvatar.jsx'),
   path.join(SRC_DIR, 'hooks', 'useWalkthrough.js'),
   path.join(SRC_DIR, 'hooks', 'useTyping.js'),
+  path.join(SRC_DIR, 'hooks', 'useSpeech.js'),
   path.join(SRC_DIR, 'lib', 'walkthroughPhases.js'),
   path.join(SRC_DIR, 'lib', 'typing.js'),
+  path.join(SRC_DIR, 'lib', 'speechVoice.js'),
   path.join(SRC_DIR, 'styles', 'Walkthrough.css'),
   ...fs.readdirSync(path.join(COMPONENTS_DIR, 'demo')).map((name) => path.join(COMPONENTS_DIR, 'demo', name)),
 ];

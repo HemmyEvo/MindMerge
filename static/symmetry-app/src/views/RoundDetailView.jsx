@@ -9,7 +9,7 @@ import { stepFor, stepLabelFor } from '../lib/phaseSteps';
 import { buildParticipants } from '../lib/participants';
 import { alignmentScore } from '../lib/readings';
 import { mergeUsers } from '../lib/userNames';
-import { getUsers } from '../api/resolvers';
+import { confirmStaleRound, getUsers } from '../api/resolvers';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
 import Crumbs from '../components/Crumbs';
@@ -86,6 +86,8 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
   const announce = useAnnounce();
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState(null);
+  const [staleBusy, setStaleBusy] = useState(null);
+  const [staleError, setStaleError] = useState(null);
   const [openError, setOpenError] = useState(false);
   // Account ID -> display name. Stays empty if getUsers fails; labels then
   // fall back to the role (R-GP-10.4).
@@ -198,6 +200,20 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
   const hasRound = Boolean(round) && status === 'data';
   // buildParticipants reads only role, done, isYou, simulated and account IDs.
   const participants = buildParticipants(players, names, roundStatus);
+  const isStale = Boolean(round && round.stale === true && !isJudge);
+
+  const handleStaleDecision = async (decision) => {
+    if (!round) return;
+    setStaleBusy(decision);
+    setStaleError(null);
+    const res = await confirmStaleRound(round.id, decision);
+    setStaleBusy(null);
+    if (!res.ok) {
+      setStaleError(res.error);
+      return;
+    }
+    reload();
+  };
 
   return (
     <section className="sy-round">
@@ -231,6 +247,41 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
           This is a practice round. Nothing here changes a real Jira issue.
         </Banner>
       ) : null}
+      {isStale ? (
+        <Banner
+          tone="warning"
+          title="The story changed after this round started"
+          action={
+            state && state.isPm ? (
+              <div className="sy-round__actions">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={staleBusy === 'RESTART'}
+                  disabled={staleBusy !== null}
+                  onClick={() => handleStaleDecision('RESTART')}
+                >
+                  Restart
+                </Button>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  loading={staleBusy === 'CONTINUE'}
+                  disabled={staleBusy !== null}
+                  onClick={() => handleStaleDecision('CONTINUE')}
+                >
+                  Continue anyway
+                </Button>
+              </div>
+            ) : null
+          }
+        >
+          {state && state.isPm
+            ? 'Review the updated Jira story, then either restart this round with fresh questions or continue anyway.'
+            : 'Ask the PM who started this round to continue anyway or restart it.'}
+        </Banner>
+      ) : null}
+      {staleError ? <ErrorPanel error={staleError} /> : null}
       {openError ? (
         <Banner tone="warning">Could not open the issue in Jira. Open {issueKey} from Jira directly.</Banner>
       ) : null}

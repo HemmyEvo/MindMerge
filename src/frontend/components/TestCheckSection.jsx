@@ -18,6 +18,7 @@ import { buildViewModel } from '../agreedExamplesHelpers';
  */
 const TestCheckSection = () => {
   const [loading, setLoading] = useState(true);
+  const [agreed, setAgreed] = useState(null);
   const [hasExamples, setHasExamples] = useState(true);
   const [result, setResult] = useState(null);
 
@@ -35,6 +36,7 @@ const TestCheckSection = () => {
       ]);
       if (cancelled) return;
       if (examples.ok) {
+        setAgreed(examples.result || null);
         const vm = buildViewModel({ agreed: examples.result });
         setHasExamples(vm.kind === 'OK');
       }
@@ -51,7 +53,7 @@ const TestCheckSection = () => {
   return (
     <Stack space="space.200">
       <TestCheckForm hasExamples={hasExamples} onSubmitted={loadResult} />
-      <TestCheckResult result={result} onRefresh={loadResult} />
+      <TestCheckResult result={result} agreed={agreed} onRefresh={loadResult} />
     </Stack>
   );
 };

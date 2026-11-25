@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { DynamicTable, EmptyState, Heading, Inline, SectionMessage, Spinner, Stack, Text, User } from '@forge/react';
+import { DynamicTable, EmptyState, Heading, Inline, Lozenge, SectionMessage, Spinner, Stack, Text, User } from '@forge/react';
 import ErrorPanel from '../components/ErrorPanel';
 import { callResolver } from '../callResolver';
 import { SANDBOX_DETAIL, SANDBOX_NOTICE } from '../approveExamplesHelpers';
@@ -91,7 +91,10 @@ const AgreedExamplesView = ({ state = null, agreed = null, issueKey, whenNotFoun
 
   return (
     <Stack space="space.150">
-      <Heading size="medium">Agreed examples</Heading>
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Heading size="medium">Agreed examples</Heading>
+        <Lozenge appearance="inprogress">{`v${vm.version || 1}`}</Lozenge>
+      </Inline>
       {vm.sandbox ? (
         <SectionMessage appearance="information" title={SANDBOX_NOTICE}>
           <Text>{SANDBOX_DETAIL}.</Text>

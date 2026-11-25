@@ -30,6 +30,7 @@ const ALLOW_LIST = [
   'resolveHelpers',
   'revealHelpers',
   'revealPageHelpers',
+  'testCheckHelpers',
   'waitingHelpers',
 ];
 

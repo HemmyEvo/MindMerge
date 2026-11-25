@@ -58,7 +58,7 @@ export const PHASES = Object.freeze([
     beat(
       'welcome-hi',
       'Hi, I am your guide',
-      'Hi! I\'ll show you how Symmetry works using made-up screens, so nothing you see here is your real Jira. Our example story is "DEMO-1 Customer can reset password".',
+      'Hi! I\'ll show you how Symmetry works using made-up screens, so nothing you see here is your real Jira. Our demo story is "PAY-318 Retry failed payment at checkout".',
       'welcome',
       'story',
       'celebrating',
@@ -66,7 +66,7 @@ export const PHASES = Object.freeze([
     beat(
       'welcome-gap',
       'The hidden gap',
-      'Teams often think they agree on a story. But the PM, the developer and QA each fill the gaps with their own guess. Here, one person says the reset link works 24 hours, another says 1 hour. Nobody noticed.',
+      'Teams often think they agree on a ticket. Here, the PM keeps a timed-out payment pending, while the developer marks it failed and charges again on retry. A £180 duplicate charge can start right here.',
       'welcome',
       'gap',
       'pointing',
@@ -74,7 +74,7 @@ export const PHASES = Object.freeze([
     beat(
       'welcome-blind',
       'Why rounds are blind',
-      'So I run a blind round. Everyone answers a few short questions in private, so nobody copies the loudest voice. Then I reveal all the answers side by side and we fix the differences before anyone builds the wrong thing.',
+      'So I run a blind round. Everyone answers a few short questions in private, so nobody copies the loudest voice. Then I reveal all the answers side by side and we fix the differences before coding.',
       'welcome',
       'blind',
       'idle',
@@ -85,7 +85,7 @@ export const PHASES = Object.freeze([
     beat(
       'start-pick',
       'Pick a story',
-      'To start a round, open the Start page and choose a story in the Story dropdown. Type a few words or a key like DEMO-1 and I\'ll search your stories for you.',
+      'To start a round, open the Start page and choose a story in the Story dropdown. Type a few words or a key like PAY-318 and I\'ll search your stories for you.',
       'story-dropdown',
       'dropdown',
       'pointing',
@@ -93,7 +93,7 @@ export const PHASES = Object.freeze([
     beat(
       'start-press',
       'Press Start round',
-      'Then press Start round. First I do a quick risk check. I look for vague wording or missing acceptance criteria, and I read linked pages and related past bugs for context.',
+      'Then press Start round. First I do a quick risk check. I look for vague wording or missing acceptance criteria, and I read linked Confluence pages and past bugs like BUG-512 for context.',
       'story-dropdown',
       'start-button',
       'thinking',
@@ -155,7 +155,7 @@ export const PHASES = Object.freeze([
     beat(
       'approve-choose',
       'Choose the agreed behavior',
-      'For each difference, the PM picks the behavior the team agreed on. In our demo, the team chooses a reset link that works for 1 hour.',
+      'For each difference, the PM picks the behavior the team agreed on. In our PAY-318 demo, the team keeps timed-out payments UNRESOLVED, shows Pending, and blocks duplicate charges.',
       'examples',
       'choice',
       'pointing',

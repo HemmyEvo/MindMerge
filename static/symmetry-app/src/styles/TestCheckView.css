@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: var(--sy-space-3);
   margin: 0 0 var(--sy-space-4);
-  max-width: 52rem;
+  width: 100%;
 }
 
 .sy-tc__h2 {
@@ -49,10 +49,17 @@
 }
 
 .sy-tc__item-head,
-.sy-tc__labels,
+.sy-tc__labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
 .sy-tc__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: var(--sy-space-2);
 }
@@ -87,4 +94,12 @@
 .sy-tc__errors {
   margin: 0 0 var(--sy-space-3);
   padding-left: var(--sy-space-5);
+}
+
+.sy-tc__status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+  margin: 0 0 var(--sy-space-2);
 }

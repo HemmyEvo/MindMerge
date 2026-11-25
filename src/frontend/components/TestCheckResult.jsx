@@ -15,7 +15,12 @@ import {
 } from '@forge/react';
 import ErrorPanel from './ErrorPanel';
 import { callResolver } from '../callResolver';
-import { EXAMPLE_OVERRIDE_LABELS, labelAppearance, orderExamplesForDisplay } from '../testCheckHelpers';
+import {
+  EXAMPLE_OVERRIDE_LABELS,
+  buildTestCheckStatusSummary,
+  labelAppearance,
+  orderExamplesForDisplay,
+} from '../testCheckHelpers';
 
 const HEAD = {
   cells: [
@@ -42,11 +47,32 @@ const OVERRIDE_OPTIONS = EXAMPLE_OVERRIDE_LABELS.map((label) => ({ label, value:
  * The AI work runs in a background queue, so a PENDING check has no rows yet
  * and the user refreshes by hand.
  */
-const TestCheckResult = ({ result, onRefresh }) => {
+const TestCheckResult = ({ result, agreed = null, onRefresh }) => {
   const [savingId, setSavingId] = useState(null);
   const [error, setError] = useState(null);
 
-  if (!result) return null;
+  const summary = buildTestCheckStatusSummary({ agreed, check: result });
+  const statusBar = (
+    <Inline space="space.100" alignBlock="center" shouldWrap>
+      <Lozenge appearance={summary.agreement.appearance}>
+        {`Agreement: ${summary.agreement.label}${summary.agreement.version ? ` v${summary.agreement.version}` : ''}`}
+      </Lozenge>
+      <Lozenge appearance={summary.reportedTests.appearance}>
+        {`Reported tests: ${summary.reportedTests.label}`}
+      </Lozenge>
+      <Lozenge appearance={summary.code.appearance}>
+        {`Code: ${summary.code.label}`}
+      </Lozenge>
+    </Inline>
+  );
+
+  if (!result) {
+    return (
+      <Stack space="space.100">
+        {statusBar}
+      </Stack>
+    );
+  }
 
   const refresh = () => {
     if (typeof onRefresh === 'function') onRefresh();
@@ -73,18 +99,36 @@ const TestCheckResult = ({ result, onRefresh }) => {
 
   if (result.status === 'WAITING_FOR_EXAMPLES') {
     return (
-      <SectionMessage appearance="information" title="Waiting for approved examples">
-        <Text>
-          {result.warning
-            || 'Your tests are saved. They will be checked once a PM approves the examples for this story.'}
-        </Text>
-      </SectionMessage>
+      <Stack space="space.100">
+        {statusBar}
+        <SectionMessage appearance="information" title="Waiting for approved examples">
+          <Text>
+            {result.warning
+              || 'Your tests are saved. They will be checked once a PM approves the examples for this story.'}
+          </Text>
+        </SectionMessage>
+      </Stack>
+    );
+  }
+
+  if (result.status === 'STALE_REPORT') {
+    return (
+      <Stack space="space.100">
+        {statusBar}
+        <SectionMessage appearance="warning" title="Tests checked against an older version of agreed examples">
+          <Text>
+            {result.warning
+              || 'Agreed examples changed since these tests were checked. Read the current examples and report tests again.'}
+          </Text>
+        </SectionMessage>
+      </Stack>
     );
   }
 
   if (result.status === 'PENDING') {
     return (
       <Stack space="space.100">
+        {statusBar}
         <Heading size="small">Test check results</Heading>
         <Spinner label="Checking your tests against the agreed examples" />
         <Text>Symmetry is checking your tests. This usually takes a short while.</Text>
@@ -97,9 +141,12 @@ const TestCheckResult = ({ result, onRefresh }) => {
 
   if (result.status === 'FAILED') {
     return (
-      <SectionMessage appearance="error" title="The test check did not finish">
-        <Text>Submit your tests again to retry.</Text>
-      </SectionMessage>
+      <Stack space="space.100">
+        {statusBar}
+        <SectionMessage appearance="error" title="The test check did not finish">
+          <Text>Submit your tests again to retry.</Text>
+        </SectionMessage>
+      </Stack>
     );
   }
 
@@ -138,7 +185,13 @@ const TestCheckResult = ({ result, onRefresh }) => {
 
   return (
     <Stack space="space.150">
-      <Heading size="small">Test check results</Heading>
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Heading size="small">Test check results</Heading>
+        {Number.isInteger(result.exampleVersion) ? (
+          <Lozenge appearance="inprogress">{`Agreed examples v${result.exampleVersion}`}</Lozenge>
+        ) : null}
+      </Inline>
+      {statusBar}
       {result.fallback ? (
         <SectionMessage appearance="warning" title="AI matching was unavailable">
           <Text>

@@ -2,8 +2,8 @@
 
 .sy-judge {
   display: grid;
-  gap: var(--sy-space-5);
-  max-width: 52rem;
+  gap: var(--sy-space-4);
+  width: 100%;
 }
 
 .sy-judge__card {
@@ -77,6 +77,19 @@
 .sy-judge__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: var(--sy-space-3);
+}
+
+.sy-judge__trace {
+  margin: 0;
+  padding: var(--sy-space-3);
+  border-radius: var(--sy-radius);
+  border: 1px solid var(--sy-border-soft);
+  background: var(--sy-surface-sunken);
+  font-size: var(--sy-text-xs, 0.8125rem);
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
 }

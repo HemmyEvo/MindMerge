@@ -192,12 +192,12 @@ Add the "right way" half of Symmetry: KVS storage, a test check service with an 
     - In `index.jsx`, read the issue type with `useProductContext` and render `BugCheckView` when it is `Bug`; otherwise keep the current round view. Put the decision in a pure helper `isBugIssueType(context)` in `bugCheckHelpers.js` with a unit test (handles a missing context). If the `judge-mode` spec has already added the Judge screen, keep it reachable for non-Bug issues.
     - _Requirements: R-TB-4.8_
 
-- [ ] 8. Isolation and verification
+- [x] 8. Isolation and verification
   - [x] 8.1 Exclude `JUDGE` rounds from both features
     - The guard `assertNotJudgeRound` (task 1.1) is applied in `createReport` (2.1), `linkStory` (5.4), and the release hook (2.2). Add `src/services/testBugJudge.test.js`: a property whose `roundId` points at a `JUDGE` round is refused by `createReport` and `linkStory`; `releaseWaitingChecks` is not called for a Judge approval; a LIVE round with a Judge round present for the same key is unaffected; the new MCP tools find no data through `findActiveLiveRound` for a Judge key.
     - _Requirements: R-TB-7.2_
 
-  - [~] 8.2 Owner runs: lint, deploy, and an end-to-end check on the dev site
+  - [x] 8.2 Owner runs: lint, deploy, and an end-to-end check on the dev site
     - Run `npx jest` (all green), `npm run build:ui`, `forge lint`, then `forge deploy --non-interactive -e development`. The manifest gained a `trigger` module and two queue consumers and no new scope, so `forge install --upgrade` is needed only if Forge asks for it. Optionally run `forge variables set TWG_RELATED_STORIES_QUERY_KEY <key>` if a Teamwork Graph persisted query exists (otherwise the suggester uses links and JQL).
     - Test check: report tests from the panel and from an MCP client (Kiro), see `PENDING` then results, override one label.
     - Bug check: create a Bug, open its panel, link a story with approved examples, enter a reading as the developer, see the verdict, and confirm a second user cannot see the reading before the verdict.

@@ -7,14 +7,16 @@ export function WelcomeScene({ highlight }) {
     <div className="sy-demo__stack">
       <Part name="story" active={highlight}>
         <StoryLine />
-        <p className="sy-demo__muted">Acceptance criteria: the customer gets a reset link by email.</p>
+        <p className="sy-demo__muted">
+          Acceptance criteria: if the payment fails, show an error and let the customer try again.
+        </p>
       </Part>
       <Part name="gap" active={highlight}>
         <p className="sy-demo__label">What each person silently assumed</p>
         <ul className="sy-demo__list">
-          <li><Chip tone="blue">PM</Chip> The link works for 24 hours.</li>
-          <li><Chip tone="amber">Dev</Chip> The link works for 1 hour.</li>
-          <li><Chip tone="neutral">QA</Chip> It was never written down.</li>
+          <li><Chip tone="blue">PM</Chip> Keep it pending until the bank confirms.</li>
+          <li><Chip tone="amber">Dev</Chip> Mark it failed and create a new payment on retry.</li>
+          <li><Chip tone="neutral">QA</Chip> Retry the original operation safely.</li>
         </ul>
       </Part>
       <Part name="blind" active={highlight}>
@@ -32,11 +34,11 @@ export function StoryDropdownScene({ highlight }) {
       <p className="sy-demo__label">Start a round</p>
       <Part name="dropdown" active={highlight}>
         <p className="sy-demo__field-label">Story</p>
-        <div className="sy-demo__input">DEMO-1 Customer can reset password</div>
+        <div className="sy-demo__input">PAY-318 Retry failed payment at checkout</div>
         <ul className="sy-demo__options">
-          <li className="is-selected">DEMO-1 Customer can reset password</li>
-          <li>DEMO-2 Export a report as CSV</li>
-          <li>DEMO-3 Add a dark mode toggle</li>
+          <li className="is-selected">PAY-318 Retry failed payment at checkout</li>
+          <li>PAY-142 Saved card expires before Pay</li>
+          <li>CHK-90 Apply promo code at checkout</li>
         </ul>
       </Part>
       <Part name="start-button" active={highlight}>
@@ -44,7 +46,7 @@ export function StoryDropdownScene({ highlight }) {
       </Part>
       <Part name="risk" active={highlight}>
         <p className="sy-demo__note">
-          <Chip tone="amber">Risk check</Chip> The story does not say how long the reset link works.
+          <Chip tone="amber">Risk check</Chip> Undefined outcome after a payment-provider timeout (linked BUG-512, BUG-488).
         </p>
       </Part>
     </div>
@@ -56,16 +58,16 @@ export function QuestionsScene({ highlight }) {
     <div className="sy-demo__stack">
       <p className="sy-demo__label">Questions written by the AI (3 of 3)</p>
       <Part name="question" active={highlight} className="sy-demo__card">
-        <p><strong>Q1.</strong> What happens if the customer opens the reset link after 2 hours?</p>
+        <p><strong>Q1.</strong> What happens if the payment provider times out after 10 seconds on a £180 ticket order?</p>
         <Part name="sources" active={highlight}>
-          <p className="sy-demo__muted">Source: acceptance criteria of DEMO-1</p>
+          <p className="sy-demo__muted">Source: acceptance criteria of PAY-318 and BUG-512</p>
         </Part>
       </Part>
       <div className="sy-demo__card">
-        <p><strong>Q2.</strong> What happens if the same link is used twice?</p>
+        <p><strong>Q2.</strong> What happens when the customer retries while the first charge is unresolved?</p>
       </div>
       <div className="sy-demo__card">
-        <p><strong>Q3.</strong> What happens if the email address is not registered?</p>
+        <p><strong>Q3.</strong> What status message appears if the bank confirms late?</p>
       </div>
     </div>
   );

@@ -129,6 +129,8 @@
 .sy-start__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
   gap: var(--sy-space-3);
   margin-top: var(--sy-space-4);
 }
@@ -136,7 +138,7 @@
 /* Story picker block, shown above the round status. */
 .sy-start__picker {
   margin: 0 0 var(--sy-space-4);
-  max-width: 44rem;
+  width: 100%;
 }
 
 .sy-start__picker-title {

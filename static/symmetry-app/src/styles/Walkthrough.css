@@ -9,10 +9,13 @@
 .sy-walk {
   position: fixed;
   inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
+  z-index: 2000;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
   margin: 0;
   padding: 0;
   border: 0;
@@ -20,6 +23,7 @@
   background: var(--sy-surface);
   font-family: var(--sy-font-body);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .sy-walk[open] {
@@ -27,7 +31,7 @@
 }
 
 .sy-walk::backdrop {
-  background: rgba(9, 30, 66, 0.54);
+  background: var(--sy-surface);
 }
 
 .sy-walk__panel {
@@ -36,6 +40,7 @@
   width: 100%;
   min-width: 0;
   height: 100%;
+  min-height: 0;
 }
 
 .sy-walk__head {
@@ -149,9 +154,10 @@
 
 .sy-walk__body {
   display: grid;
-  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
   gap: var(--sy-space-5);
-  align-items: start;
+  align-items: center;
+  align-content: center;
 }
 
 /* Stacked at narrow widths (R-GP-15.15). minmax(0, ...) lets long words wrap
@@ -159,6 +165,8 @@
 @media (max-width: 720px) {
   .sy-walk__body {
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
     gap: var(--sy-space-4);
   }
 }
@@ -175,12 +183,14 @@
   font-weight: var(--sy-weight-semibold);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  text-align: center;
 }
 
 .sy-walk__beat-title {
   margin: var(--sy-space-1) 0 var(--sy-space-3);
   font-size: var(--sy-text-lg);
   line-height: 1.3;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
@@ -198,12 +208,14 @@
 .sy-walk__controls {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
   gap: var(--sy-space-2);
 }
 
 .sy-walk__controls {
   flex: none;
-  justify-content: flex-end;
+  justify-content: center;
   padding: var(--sy-space-3) var(--sy-space-4);
   border-top: 1px solid var(--sy-border);
   background: var(--sy-surface-raised);
@@ -216,9 +228,26 @@
   min-width: 0;
 }
 
+.sy-guide__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-guide__voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sy-space-2);
+}
+
 .sy-guide__actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
+  align-items: center;
 }
 
 .sy-avatar {
@@ -265,18 +294,70 @@
   stroke-linecap: round;
 }
 
-/* The open mouth only shows while talking. */
-.sy-avatar__mouth {
+/* The open mouth only shows while talking, driven by speech visemes. */
+.sy-avatar__mouth-group {
   display: none;
+}
+
+.sy-avatar__mouth {
   fill: var(--sy-text);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.sy-avatar__tongue {
+  fill: var(--sy-danger-border);
+  opacity: 0.75;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
 }
 
 .sy-avatar[data-state="talking"] .sy-avatar__smile {
   display: none;
 }
 
-.sy-avatar[data-state="talking"] .sy-avatar__mouth {
+.sy-avatar[data-state="talking"] .sy-avatar__mouth-group {
   display: inline;
+}
+
+.sy-avatar[data-mouth="closed"] .sy-avatar__mouth {
+  transform: scale(0.92, 0.16);
+}
+
+.sy-avatar[data-mouth="closed"] .sy-avatar__tongue {
+  transform: scale(0.5, 0.05);
+}
+
+.sy-avatar[data-mouth="slight"] .sy-avatar__mouth {
+  transform: scale(0.95, 0.45);
+}
+
+.sy-avatar[data-mouth="slight"] .sy-avatar__tongue {
+  transform: scale(0.75, 0.35);
+}
+
+.sy-avatar[data-mouth="open"] .sy-avatar__mouth {
+  transform: scale(1, 0.85);
+}
+
+.sy-avatar[data-mouth="open"] .sy-avatar__tongue {
+  transform: scale(0.95, 0.8);
+}
+
+.sy-avatar[data-mouth="wide"] .sy-avatar__mouth {
+  transform: scale(1.18, 1.2);
+}
+
+.sy-avatar[data-mouth="wide"] .sy-avatar__tongue {
+  transform: scale(1.1, 1.05);
+}
+
+.sy-avatar[data-mouth="round"] .sy-avatar__mouth {
+  transform: scale(0.68, 1.05);
+}
+
+.sy-avatar[data-mouth="round"] .sy-avatar__tongue {
+  transform: scale(0.6, 0.85);
 }
 
 .sy-avatar__torso {
@@ -365,9 +446,10 @@
   content: "";
   position: absolute;
   top: -0.45rem;
-  left: 2.5rem;
+  left: 50%;
   width: 0.8rem;
   height: 0.8rem;
+  margin-left: -0.4rem;
   border-top: 1px solid var(--sy-border-strong);
   border-left: 1px solid var(--sy-border-strong);
   background: var(--sy-surface-raised);
@@ -635,9 +717,16 @@
     animation: sy-avatar-bob 900ms ease-in-out infinite;
   }
 
-  .sy-avatar[data-state="talking"] .sy-avatar__mouth {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
+  .sy-avatar[data-state="talking"] .sy-avatar__bulb {
+    animation: sy-avatar-twinkle 450ms ease-in-out infinite alternate;
+  }
+
+  .sy-avatar__mouth,
+  .sy-avatar__tongue {
+    transition: transform 80ms ease-out;
+  }
+
+  .sy-avatar[data-state="talking"][data-mouth="rest"] .sy-avatar__mouth {
     animation: sy-avatar-talk 240ms ease-in-out infinite alternate;
   }
 

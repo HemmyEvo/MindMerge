@@ -5,8 +5,8 @@
  * from the app, Jira or a resolver: the text is written in the scene itself.
  */
 
-/** The made-up story used by every scene. */
-export const DEMO_STORY = Object.freeze({ key: 'DEMO-1', summary: 'Customer can reset password' });
+/** The made-up story used by every scene (matches the Codegeist FinTech story). */
+export const DEMO_STORY = Object.freeze({ key: 'PAY-318', summary: 'Retry failed payment at checkout' });
 
 /**
  * One named part of a scene. When the current beat names this part, it gets

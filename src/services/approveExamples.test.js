@@ -152,6 +152,7 @@ describe('approveExamples: property shape and success', () => {
     expect(arg.round).toMatchObject({ id: 'r1', mode: 'LIVE' });
     expect(arg.property).toEqual({
       schemaVersion: AGREED_EXAMPLES_SCHEMA_VERSION,
+      version: 1,
       roundId: 'r1',
       status: 'DONE',
       approvedBy: 'pm-1',
@@ -164,7 +165,7 @@ describe('approveExamples: property shape and success', () => {
       ],
     });
 
-    expect(res).toEqual({ roundId: 'r1', status: 'DONE', approvedBy: 'pm-1', approvedAt: NOW, supersedes: null, sandbox: false });
+    expect(res).toEqual({ roundId: 'r1', status: 'DONE', approvedBy: 'pm-1', approvedAt: NOW, supersedes: null, version: 1, sandbox: false });
     expect(getRound()).toMatchObject({
       status: 'DONE', approvedBy: 'pm-1', approvedAt: NOW, writeBack: { state: 'WRITTEN', at: NOW },
     });

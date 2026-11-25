@@ -5,19 +5,19 @@ import { Chip, FakeButton, Part } from './DemoParts';
 export function TestsScene({ highlight }) {
   return (
     <div className="sy-demo__stack">
-      <p className="sy-demo__label">Test Check for DEMO-1</p>
+      <p className="sy-demo__label">Test Check for PAY-318</p>
       <Part name="input" active={highlight}>
         <p className="sy-demo__field-label">Reported tests</p>
         <div className="sy-demo__input sy-demo__input--area">
-          Expired link shows a message. Link works for 24 hours. Footer shows the logo.
+          Delayed success marks paid. Timeout sets FAILED. Retry creates new independent charge. Receipt includes PDF.
         </div>
       </Part>
       <Part name="labels" active={highlight}>
         <ul className="sy-demo__list">
-          <li><Chip tone="green">COVERED</Chip> Expired link shows a message</li>
-          <li><Chip tone="amber">MISSING</Chip> Used link cannot open again (no test yet)</li>
-          <li><Chip tone="red">CONTRADICTS</Chip> Link works for 24 hours</li>
-          <li><Chip tone="neutral">UNMATCHED</Chip> Footer shows the logo</li>
+          <li><Chip tone="green">COVERED</Chip> Delayed success marks payment paid</li>
+          <li><Chip tone="amber">MISSING</Chip> Timeout keeps payment UNRESOLVED (no test yet)</li>
+          <li><Chip tone="red">CONTRADICTS</Chip> Retry creates a new independent charge</li>
+          <li><Chip tone="neutral">UNMATCHED</Chip> Receipt email includes ticket PDF</li>
         </ul>
       </Part>
     </div>
@@ -27,18 +27,20 @@ export function TestsScene({ highlight }) {
 export function BugScene({ highlight }) {
   return (
     <div className="sy-demo__stack">
-      <p className="sy-demo__label">Bug Check: Reset link fails after 90 minutes</p>
+      <p className="sy-demo__label">Bug Check: BUG-512 Duplicate £180 charge after timeout</p>
       <Part name="reading" active={highlight}>
         <p className="sy-demo__field-label">The developer&apos;s private reading</p>
-        <div className="sy-demo__input sy-demo__input--area">I think the link should last 24 hours, so this is a bug.</div>
+        <div className="sy-demo__input sy-demo__input--area">
+          I assumed a 10s provider timeout meant FAILED, so clicking retry started a new payment attempt.
+        </div>
       </Part>
       <Part name="report" active={highlight}>
         <p className="sy-demo__field-label">QA report</p>
-        <p>The link stopped working after 90 minutes.</p>
+        <p>Customer retried a timed-out £180 ticket checkout and was charged twice.</p>
       </Part>
       <Part name="verdict" active={highlight}>
         <p>
-          <Chip tone="red">DIFFERENT</Chip> The developer expects 24 hours. The agreed example says 1 hour.
+          <Chip tone="red">DIFFERENT</Chip> Developer expects FAILED on timeout. The agreed example keeps it UNRESOLVED.
         </p>
         <p className="sy-demo__muted">AI labels: SAME, DIFFERENT or UNCLEAR</p>
       </Part>

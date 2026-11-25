@@ -1,114 +1,84 @@
-/* Symmetry design tokens (tasks 5.1 and 13.1, v4 prototype palette).
+/* Symmetry design tokens — Atlassian Jira Cloud Design System palette.
  *
  * Every visual decision lives here once, as a --sy-* alias. Components use
  * only --sy-* names, never --ds-* directly.
  *
- * Three kinds of color (design.md, "Dark mode (decision)"):
- *  1. Surfaces and text: var(--ds-<token>, <prototype light value>). Inside
- *     Jira, view.theme.enable() defines the --ds-* tokens and they follow
- *     light and dark mode. Outside Jira the fallback (prototype palette) shows.
- *  2. Fixed brand colors with no Jira token (brand blue, AI purple, sidebar,
- *     code block): explicit light values in :root, explicit dark values in the
- *     html[data-color-mode="dark"] block below.
- *  3. Tag tones (blue, green, red, amber, ai, grey): foreground and background
- *     pairs, with dark values in the same dark block.
- *
- * DARK MODE ATTRIBUTE: view.theme.enable() is reported (community write-up,
- * not the official docs) to set data-color-mode="dark" | "light" on <html>.
- * The attribute name is NOT confirmed. Task 13.22 checks it in the browser by
- * inspecting <html> in Jira dark mode. If the name differs, change only the
- * selector below. There is deliberately no operating-system color-scheme rule:
- * Jira's theme decides, and it can differ from the operating system setting. Outside
- * Jira the page shows the light palette.
- *
- * Jira token names (atlassian.design lists the naming scheme, not every name).
- * Confirmed by the Forge docs examples: --ds-surface, --ds-surface-raised,
- * --ds-text, --ds-space-100.
- * NOT individually confirmed (a wrong name is harmless: the fallback shows,
- * but it will not follow dark mode, so check these in the dark theme):
- *   --ds-surface-sunken, --ds-surface-overlay, --ds-background-neutral(-hovered),
- *   --ds-background-neutral-subtle-hovered, --ds-background-input,
- *   --ds-background-selected, --ds-text-subtle, --ds-text-subtlest,
- *   --ds-text-selected, --ds-link, --ds-border, --ds-border-bold,
- *   --ds-border-focused, --ds-shadow-overlay,
- *   --ds-space-050 .. --ds-space-600.
+ * Inside Jira, view.theme.enable() defines --ds-* tokens for light and dark
+ * mode. Outside Jira, the fallback values match Jira Cloud's light theme.
  */
 
 :root {
-  /* Light by default. The dark block below switches this. */
   color-scheme: light;
 
-  /* ---- Surfaces ----
-     --sy-surface is the page canvas (#F6F8FC); cards use --sy-surface-raised. */
-  --sy-surface: var(--ds-surface-sunken, #f6f8fc);
+  /* ---- Surfaces (Jira Cloud clean white + subtle #F7F8F9 sunken/sidebar) ---- */
+  --sy-surface: var(--ds-surface, #ffffff);
   --sy-surface-raised: var(--ds-surface-raised, #ffffff);
   --sy-surface-overlay: var(--ds-surface-overlay, #ffffff);
-  --sy-surface-sunken: var(--ds-surface-sunken, #f6f8fc);
-  --sy-neutral: var(--ds-background-neutral, #eef1f6);
-  --sy-neutral-hover: var(--ds-background-neutral-hovered, #e3e8f0);
-  --sy-subtle-hover: var(--ds-background-neutral-subtle-hovered, #eef1f6);
+  --sy-surface-sunken: var(--ds-surface-sunken, #f7f8f9);
+  --sy-neutral: var(--ds-background-neutral, #f1f2f4);
+  --sy-neutral-hover: var(--ds-background-neutral-hovered, #dcdfe4);
+  --sy-subtle-hover: var(--ds-background-neutral-subtle-hovered, rgba(9, 30, 66, 0.06));
   --sy-input: var(--ds-background-input, #ffffff);
-  --sy-selected: var(--ds-background-selected, #eef4ff);
+  --sy-selected: var(--ds-background-selected, #e9f2ff);
 
-  /* ---- Text: ink, text, muted, quiet ---- */
-  --sy-text: var(--ds-text, #17243b);
-  --sy-text-subtle: var(--ds-text-subtle, #334155);
-  --sy-text-subtlest: var(--ds-text-subtlest, #64748b);
-  --sy-text-quiet: var(--ds-text-subtlest, #718096);
-  --sy-text-selected: var(--ds-text-selected, #174cc9);
-  --sy-link: var(--ds-link, #245fe5);
+  /* ---- Text: Atlassian Neutral Ink ---- */
+  --sy-text: var(--ds-text, #172b4d);
+  --sy-text-subtle: var(--ds-text-subtle, #44546f);
+  --sy-text-subtlest: var(--ds-text-subtlest, #626f86);
+  --sy-text-quiet: var(--ds-text-subtlest, #758195);
+  --sy-text-selected: var(--ds-text-selected, #0c66e4);
+  --sy-link: var(--ds-link, #0c66e4);
 
   /* ---- Borders and focus ---- */
-  --sy-border: var(--ds-border, #e5eaf1);
-  --sy-border-soft: var(--ds-border, #e5eaf1);
-  --sy-border-strong: var(--ds-border-bold, #c4cddb);
-  --sy-border-focus: var(--ds-border-focused, #245fe5);
+  --sy-border: var(--ds-border, #dcdfe4);
+  --sy-border-soft: var(--ds-border, #ebecf0);
+  --sy-border-strong: var(--ds-border-bold, #b3b9c4);
+  --sy-border-focus: var(--ds-border-focused, #388bff);
 
-  /* ---- Brand blue (fixed, no Jira token) ---- */
-  --sy-blue: #245fe5;
-  --sy-blue-dk: #174cc9;
-  --sy-blue-bg: #eef4ff;
+  /* ---- Jira Brand Blue (Atlassian Design System #0C66E4) ---- */
+  --sy-blue: #0c66e4;
+  --sy-blue-dk: #0055cc;
+  --sy-blue-bg: #e9f2ff;
   --sy-brand: var(--sy-blue);
   --sy-brand-hover: var(--sy-blue-dk);
-  --sy-brand-pressed: #123c9f;
+  --sy-brand-pressed: #09326c;
   --sy-on-brand: #ffffff;
-  /* Soft brand-to-AI stripe used as a decorative accent only. */
-  --sy-accent-gradient: linear-gradient(90deg, #245fe5, #6c58c5);
+  --sy-accent-gradient: linear-gradient(90deg, #0c66e4, #6e5dc6);
 
-  /* ---- AI purple (fixed) ---- */
-  --sy-ai: #6c58c5;
-  --sy-ai-bg: #f4f0ff;
+  /* ---- AI Discovery Purple (Atlassian Discovery) ---- */
+  --sy-ai: #6e5dc6;
+  --sy-ai-bg: #f3f0ff;
 
-  /* ---- Sidebar and code block: dark by design, same in both themes ---- */
-  --sy-sidebar-bg: linear-gradient(180deg, #101b2e, #14243d);
-  --sy-sidebar-text: #c9d4e8;
-  --sy-sidebar-muted: #8fa0bd;
-  --sy-sidebar-active-bg: #23395b;
-  --sy-sidebar-active-bar: #8daeff;
-  --sy-code-bg: #0f1a2e;
+  /* ---- Jira Left Navigation Sidebar (authentic light Jira Cloud sidebar) ---- */
+  --sy-sidebar-bg: var(--ds-surface-sunken, #f7f8f9);
+  --sy-sidebar-text: var(--ds-text, #172b4d);
+  --sy-sidebar-muted: var(--ds-text-subtlest, #626f86);
+  --sy-sidebar-hover: var(--ds-background-neutral-subtle-hovered, rgba(9, 30, 66, 0.06));
+  --sy-sidebar-active-bg: var(--ds-background-selected, #e9f2ff);
+  --sy-sidebar-active-fg: var(--ds-text-selected, #0c66e4);
+  --sy-sidebar-active-bar: var(--sy-brand);
+  --sy-sidebar-soon-bg: var(--ds-background-neutral, #ebecf0);
+  --sy-code-bg: #1d2125;
   --sy-code-text: #e6edf9;
 
-  /* ---- Tag tones: foreground on background ---- */
-  --sy-tag-blue-fg: #174cc9;
-  --sy-tag-blue-bg: #eef4ff;
+  /* ---- Tag tones: Atlassian Lozenge pairs ---- */
+  --sy-tag-blue-fg: #0055cc;
+  --sy-tag-blue-bg: #e9f2ff;
   --sy-tag-green-fg: #216e4e;
   --sy-tag-green-bg: #dcfff1;
   --sy-tag-red-fg: #ae2e24;
-  --sy-tag-red-bg: #ffecea;
+  --sy-tag-red-bg: #ffeceb;
   --sy-tag-amber-fg: #a54800;
-  --sy-tag-amber-bg: #fff3eb;
-  --sy-tag-ai-fg: #5a47b0;
-  --sy-tag-ai-bg: #f4f0ff;
-  --sy-tag-grey-fg: #475569;
-  --sy-tag-grey-bg: #eef1f6;
+  --sy-tag-amber-bg: #fff7d6;
+  --sy-tag-ai-fg: #5e4db2;
+  --sy-tag-ai-bg: #f3f0ff;
+  --sy-tag-grey-fg: #44546f;
+  --sy-tag-grey-bg: #f1f2f4;
 
-  /* ---- Status roles: background, text, border for each tone ----
-     Chips and banners pick a tone and use these three. They map to the tag
-     tones above. Text is always shown next to the color, so color is never the
-     only signal (R-GP-4.10). */
+  /* ---- Status roles ---- */
   --sy-info-bg: var(--sy-tag-blue-bg);
   --sy-info-text: var(--sy-tag-blue-fg);
-  --sy-info-border: #9db8f5;
+  --sy-info-border: #85b8ff;
 
   --sy-success-bg: var(--sy-tag-green-bg);
   --sy-success-text: var(--sy-tag-green-fg);
@@ -116,7 +86,7 @@
 
   --sy-warning-bg: var(--sy-tag-amber-bg);
   --sy-warning-text: var(--sy-tag-amber-fg);
-  --sy-warning-border: #f2b27d;
+  --sy-warning-border: #e2b203;
 
   --sy-danger-bg: var(--sy-tag-red-bg);
   --sy-danger-text: var(--sy-tag-red-fg);
@@ -124,7 +94,7 @@
 
   --sy-discovery-bg: var(--sy-tag-ai-bg);
   --sy-discovery-text: var(--sy-tag-ai-fg);
-  --sy-discovery-border: #bfb3f5;
+  --sy-discovery-border: #b8acf6;
 
   --sy-neutral-bg: var(--sy-tag-grey-bg);
   --sy-neutral-text: var(--sy-tag-grey-fg);
@@ -139,24 +109,21 @@
   --sy-space-6: var(--ds-space-400, 2rem);
   --sy-space-7: var(--ds-space-600, 3rem);
 
-  /* ---- Radii: card 14, button 8, tag 6 ---- */
-  --sy-radius-tag: 6px;
-  --sy-radius-btn: 8px;
-  --sy-radius-card: 14px;
+  /* ---- Radii: crisp Atlassian Design System geometry ---- */
+  --sy-radius-tag: 4px;
+  --sy-radius-btn: 4px;
+  --sy-radius-card: 8px;
   --sy-radius-sm: var(--sy-radius-tag);
   --sy-radius: var(--sy-radius-btn);
   --sy-radius-lg: var(--sy-radius-card);
   --sy-radius-pill: 999px;
 
-  /* ---- Elevation ---- */
-  --sy-shadow-card: 0 3px 16px rgba(20, 38, 74, 0.035);
+  /* ---- Elevation (Atlassian subtle surface shadow) ---- */
+  --sy-shadow-card: 0 1px 1px rgba(9, 30, 66, 0.08), 0 0 1px rgba(9, 30, 66, 0.16);
   --sy-shadow-raised: var(--sy-shadow-card);
-  --sy-shadow-overlay: var(--ds-shadow-overlay, 0 8px 24px rgba(20, 38, 74, 0.16));
+  --sy-shadow-overlay: var(--ds-shadow-overlay, 0 8px 16px -4px rgba(9, 30, 66, 0.2), 0 0 1px rgba(9, 30, 66, 0.25));
 
-  /* ---- Typography ----
-     Inter Variable for all UI text, JetBrains Mono Variable for issue keys,
-     code and Given / When / Then. Both are bundled and imported in main.jsx
-     (task 13.2). --sy-font-body and --sy-font are aliases so older CSS works. */
+  /* ---- Typography ---- */
   --sy-font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
     Ubuntu, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
   --sy-font-body: var(--sy-font-sans);
@@ -175,70 +142,90 @@
   --sy-chip-height: 1.5rem;
   --sy-weight-regular: 400;
   --sy-weight-medium: 500;
-  --sy-weight-semibold: 650;
+  --sy-weight-semibold: 600;
   --sy-weight-bold: 700;
   --sy-leading-tight: 1.25;
-  --sy-leading-normal: 1.55;
+  --sy-leading-normal: 1.5;
 
-  /* ---- Layout (shell grid, base.css) ---- */
-  --sy-topbar-h: 64px;
-  --sy-sidebar-w: 240px;
-  --sy-content-max: 1490px;
-  /* Older names kept so existing CSS keeps working. */
+  /* ---- Layout (Jira shell grid, base.css) ---- */
+  --sy-topbar-h: 0px;
+  --sy-sidebar-w: 224px;
+  --sy-content-max: 100%;
   --sy-nav-width: var(--sy-sidebar-w);
   --sy-page-max: var(--sy-content-max);
   --sy-tabbar-height: 3rem;
 
-  /* ---- Motion (zeroed under prefers-reduced-motion in base.css) ---- */
+  /* ---- Motion ---- */
   --sy-duration: 150ms;
   --sy-ease: cubic-bezier(0.2, 0, 0, 1);
   --sy-transition: var(--sy-duration) var(--sy-ease);
 }
 
-/* Dark overrides for the fixed colors (kinds 2 and 3). Surface and text tokens
-   follow Jira through --ds-*. The attribute name is checked in task 13.22. */
+/* Jira Cloud Dark Mode overrides */
 html[data-color-mode="dark"] {
   color-scheme: dark;
 
-  --sy-blue: #8daeff;
-  --sy-blue-dk: #b3c9ff;
-  --sy-blue-bg: #1c2b4d;
-  --sy-brand: #8daeff;
-  --sy-brand-hover: #b3c9ff;
-  --sy-brand-pressed: #6f95f5;
-  /* Text on the lighter dark-mode brand blue must be dark to stay readable. */
-  --sy-on-brand: #0b1b3a;
-  --sy-accent-gradient: linear-gradient(90deg, #8daeff, #bfb3f5);
+  --sy-surface: var(--ds-surface, #1d2125);
+  --sy-surface-raised: var(--ds-surface-raised, #22272b);
+  --sy-surface-overlay: var(--ds-surface-overlay, #282e33);
+  --sy-surface-sunken: var(--ds-surface-sunken, #161a1d);
+  --sy-neutral: var(--ds-background-neutral, #2c333a);
+  --sy-neutral-hover: var(--ds-background-neutral-hovered, #38414a);
+  --sy-subtle-hover: var(--ds-background-neutral-subtle-hovered, rgba(255, 255, 255, 0.08));
+  --sy-input: var(--ds-background-input, #22272b);
+  --sy-selected: var(--ds-background-selected, #1c2b41);
 
-  --sy-ai: #bfb3f5;
-  --sy-ai-bg: #2b2450;
+  --sy-text: var(--ds-text, #b6c2cf);
+  --sy-text-subtle: var(--ds-text-subtle, #9fadbc);
+  --sy-text-subtlest: var(--ds-text-subtlest, #8c9bab);
+  --sy-text-quiet: var(--ds-text-subtlest, #738496);
+  --sy-border: var(--ds-border, #38414a);
+  --sy-border-soft: var(--ds-border, #2c333a);
+  --sy-border-strong: var(--ds-border-bold, #454f59);
 
-  --sy-text-selected: #b3c9ff;
-  --sy-link: var(--ds-link, #8daeff);
-  --sy-selected: var(--ds-background-selected, #1c2b4d);
-  --sy-neutral: var(--ds-background-neutral, #2a3447);
-  --sy-neutral-hover: var(--ds-background-neutral-hovered, #344058);
-  --sy-subtle-hover: var(--ds-background-neutral-subtle-hovered, #2a3447);
+  --sy-blue: #579dff;
+  --sy-blue-dk: #85b8ff;
+  --sy-blue-bg: #1c2b41;
+  --sy-brand: #579dff;
+  --sy-brand-hover: #85b8ff;
+  --sy-brand-pressed: #388bff;
+  --sy-on-brand: #1d2125;
+  --sy-accent-gradient: linear-gradient(90deg, #579dff, #9f8fef);
 
-  --sy-tag-blue-fg: #8daeff;
-  --sy-tag-blue-bg: #1c2b4d;
+  --sy-ai: #9f8fef;
+  --sy-ai-bg: #2b273f;
+
+  --sy-sidebar-bg: var(--ds-surface-sunken, #161a1d);
+  --sy-sidebar-text: #b6c2cf;
+  --sy-sidebar-muted: #8c9bab;
+  --sy-sidebar-hover: rgba(255, 255, 255, 0.07);
+  --sy-sidebar-active-bg: #1c2b41;
+  --sy-sidebar-active-fg: #579dff;
+  --sy-sidebar-active-bar: #579dff;
+  --sy-sidebar-soon-bg: rgba(255, 255, 255, 0.1);
+
+  --sy-text-selected: #579dff;
+  --sy-link: var(--ds-link, #579dff);
+
+  --sy-tag-blue-fg: #85b8ff;
+  --sy-tag-blue-bg: #1c2b41;
   --sy-tag-green-fg: #7ee2b8;
-  --sy-tag-green-bg: #12362b;
-  --sy-tag-red-fg: #ffa59e;
-  --sy-tag-red-bg: #4a1f1c;
-  --sy-tag-amber-fg: #ffb27a;
-  --sy-tag-amber-bg: #4a2a12;
-  --sy-tag-ai-fg: #bfb3f5;
-  --sy-tag-ai-bg: #2b2450;
-  --sy-tag-grey-fg: #c7d0de;
-  --sy-tag-grey-bg: #2a3447;
+  --sy-tag-green-bg: #164b35;
+  --sy-tag-red-fg: #fd9891;
+  --sy-tag-red-bg: #5d1f1a;
+  --sy-tag-amber-fg: #f5cd47;
+  --sy-tag-amber-bg: #332e1b;
+  --sy-tag-ai-fg: #b8acf6;
+  --sy-tag-ai-bg: #2b273f;
+  --sy-tag-grey-fg: #b6c2cf;
+  --sy-tag-grey-bg: #2c333a;
 
-  --sy-info-border: #3d5a9e;
-  --sy-success-border: #2b7a5c;
-  --sy-warning-border: #9a5a2a;
-  --sy-danger-border: #9a3c36;
-  --sy-discovery-border: #5b4d9e;
+  --sy-info-border: #1d7afc;
+  --sy-success-border: #2abb7f;
+  --sy-warning-border: #e2b203;
+  --sy-danger-border: #e34935;
+  --sy-discovery-border: #8270db;
 
-  --sy-shadow-card: none;
-  --sy-shadow-overlay: var(--ds-shadow-overlay, 0 8px 24px rgba(0, 0, 0, 0.5));
+  --sy-shadow-card: 0 1px 1px rgba(0, 0, 0, 0.35), 0 0 1px rgba(0, 0, 0, 0.5);
+  --sy-shadow-overlay: var(--ds-shadow-overlay, 0 8px 24px rgba(0, 0, 0, 0.55));
 }

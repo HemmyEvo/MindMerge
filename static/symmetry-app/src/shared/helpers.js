@@ -158,6 +158,8 @@ export {
   OVERRIDE_VERDICTS,
   verdictAppearance,
   verdictLabel,
+  impactAppearance,
+  impactLabel,
   OVERRIDE_OPTIONS,
   summaryItems,
   canOverrideInStatus,
@@ -167,6 +169,8 @@ export {
   answerAuthor,
   groupTitle,
 } from '../../../../src/frontend/revealHelpers';
+
+export { buildTestCheckStatusSummary } from '../../../../src/frontend/testCheckHelpers';
 
 export {
   ISSUE_KEY_PATTERN,

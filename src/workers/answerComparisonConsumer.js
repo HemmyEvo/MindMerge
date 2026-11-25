@@ -41,6 +41,7 @@ import { runAiTask, registerTask } from '../ai/gateway.js';
 import {
   answerComparisonTask,
   validateComparison,
+  enforceImpactEvidence,
   FALLBACK_REASON,
 } from '../ai/tasks/answerComparison.js';
 import { anonymizeAnswers } from '../services/anonymizer';
@@ -145,6 +146,7 @@ export function createAnswerComparisonWorker({ getRepo, runTask, audit, now, log
     const { data, meta } = await runTask('answerComparison', {
       question: { text: question.text },
       answers: labeled,
+      ...(round && round.context ? { context: round.context } : {}),
     });
 
     // The gateway only checks the JSON schema, so we also check that the
@@ -164,11 +166,16 @@ export function createAnswerComparisonWorker({ getRepo, runTask, audit, now, log
         verdict: 'UNCLEAR',
         reason: FALLBACK_REASON,
         groups: [],
+        impact: 'NEEDS_REVIEW',
+        impactReason: '',
+        impactCitations: [],
         labelMap,
         templateVersion: (meta && meta.templateVersion) || null,
         fallback: true,
       };
     }
+
+    const impactInfo = enforceImpactEvidence(data, round && round.context);
 
     return {
       ...base,
@@ -176,6 +183,9 @@ export function createAnswerComparisonWorker({ getRepo, runTask, audit, now, log
       verdict: data.verdict,
       reason: data.reason,
       groups: data.groups,
+      impact: impactInfo.impact,
+      impactReason: impactInfo.impactReason,
+      impactCitations: impactInfo.impactCitations,
       labelMap,
       templateVersion: (meta && meta.templateVersion) || null,
       fallback: false,

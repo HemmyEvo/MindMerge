@@ -25,6 +25,7 @@ export const TEST_MATCH_QUEUE = 'test-match';
 export const TestCheckStatus = Object.freeze({
   PENDING: 'PENDING',
   WAITING_FOR_EXAMPLES: 'WAITING_FOR_EXAMPLES',
+  STALE_REPORT: 'STALE_REPORT',
   COMPLETE: 'COMPLETE',
   FAILED: 'FAILED',
 });
@@ -36,6 +37,8 @@ const ALLOWED_OVERRIDE_LABELS = Object.freeze({
 });
 
 const WAITING_WARNING = 'No approved examples yet. Matching will start when the examples are approved.';
+export const STALE_REPORT_WARNING =
+  'These tests were checked against an older version of the agreed examples. Call get_agreed_examples to read the current version.';
 
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim() !== '';
 
@@ -106,8 +109,13 @@ export function createTestCheckService({ repo, readExamples, enqueue, audit, now
    * Saves a test report and queues matching.
    * @returns {Promise<{ testCheckId: string, status: string, warning?: string }>}
    */
-  async function createReport({ issueKey, tests, accountId, source }) {
+  async function createReport({ issueKey, tests, accountId, source, exampleVersion }) {
     const cleanTests = validateTests(tests);
+    if (exampleVersion !== undefined && exampleVersion !== null) {
+      if (!Number.isInteger(exampleVersion) || exampleVersion < 1) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, 'example_version must be a positive whole number.');
+      }
+    }
 
     // asUser() read: Jira refuses it when the caller cannot see the issue.
     const found = await readExamples({ issueKey });
@@ -115,15 +123,61 @@ export function createTestCheckService({ repo, readExamples, enqueue, audit, now
 
     // Judge Mode data is sandbox only and never part of a test check.
     let roundId = null;
+    let currentVersion = null;
     if (hasExamples) {
       roundId = found.roundId;
       const round = roundId ? await repo.getRound(roundId) : null;
       assertNotJudgeRound(round);
+      currentVersion = Number.isInteger(found.version) && found.version >= 1 ? found.version : 1;
     }
 
     const checkId = newId();
     const createdAt = now();
     const storedTests = cleanTests.map((t, i) => ({ id: `${checkId}:t${i + 1}`, ...t }));
+
+    const isStaleVersion =
+      hasExamples && exampleVersion !== undefined && exampleVersion !== null && exampleVersion < currentVersion;
+
+    if (isStaleVersion) {
+      const staleCheck = {
+        id: checkId,
+        issueKey,
+        status: TestCheckStatus.STALE_REPORT,
+        examples: null,
+        exampleVersion: currentVersion,
+        reportedExampleVersion: exampleVersion,
+        roundId,
+        reporterAccountId: accountId,
+        source,
+        createdAt,
+      };
+      await repo.saveTestCheck(staleCheck);
+      await repo.saveReportedTests(checkId, storedTests);
+      await repo.setLatestTestCheckId(issueKey, checkId);
+      await repo.addTestCheckHistory(issueKey, { checkId, createdAt, status: staleCheck.status });
+      await audit({
+        action: AuditAction.TEST_CHECK_STALE_REPORTED,
+        actorType: source === 'MCP' ? ActorType.AI : ActorType.HUMAN,
+        actorAccountId: accountId,
+        roundId,
+        detail: {
+          testCheckId: checkId,
+          issueKey,
+          source,
+          testCount: storedTests.length,
+          reportedExampleVersion: exampleVersion,
+          currentExampleVersion: currentVersion,
+        },
+        idempotencyKey: checkId,
+      });
+      return {
+        testCheckId: checkId,
+        status: TestCheckStatus.STALE_REPORT,
+        exampleVersion: currentVersion,
+        reportedExampleVersion: exampleVersion,
+        warning: STALE_REPORT_WARNING,
+      };
+    }
 
     const check = {
       id: checkId,
@@ -131,6 +185,7 @@ export function createTestCheckService({ repo, readExamples, enqueue, audit, now
       status: hasExamples ? TestCheckStatus.PENDING : TestCheckStatus.WAITING_FOR_EXAMPLES,
       // Snapshot, so a later edit of the examples cannot change this check.
       examples: hasExamples ? found.examples : null,
+      ...(currentVersion ? { exampleVersion: currentVersion } : {}),
       roundId,
       reporterAccountId: accountId,
       source,
@@ -267,10 +322,13 @@ export function createTestCheckService({ repo, readExamples, enqueue, audit, now
       status: check.status,
       fallback: Boolean(check.fallback),
       createdAt: check.createdAt,
+      ...(Number.isInteger(check.exampleVersion) ? { exampleVersion: check.exampleVersion } : {}),
+      ...(Number.isInteger(check.reportedExampleVersion) ? { reportedExampleVersion: check.reportedExampleVersion } : {}),
       examples: [],
       unmatched: [],
     };
     if (check.status === TestCheckStatus.WAITING_FOR_EXAMPLES) base.warning = WAITING_WARNING;
+    if (check.status === TestCheckStatus.STALE_REPORT) base.warning = STALE_REPORT_WARNING;
 
     // Opt-in (global page only). Names only, so the page can show test names
     // instead of ids. MCP never passes this, so its output is unchanged (R14.7).

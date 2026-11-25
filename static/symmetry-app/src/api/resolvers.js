@@ -64,6 +64,9 @@ export const closeRound = (roundId) => callResolver('closeRound', { roundId });
 
 export const retryComparison = (roundId) => callResolver('retryComparison', { roundId });
 
+export const confirmStaleRound = (roundId, decision) =>
+  callResolver('confirmStaleRound', { roundId, decision });
+
 export const overrideVerdict = (roundId, questionId, verdict) =>
   callResolver('overrideVerdict', { roundId, questionId, verdict });
 

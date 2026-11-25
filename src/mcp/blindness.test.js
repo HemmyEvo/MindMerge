@@ -21,6 +21,9 @@ import { createRoundService } from '../services/roundService';
 import { createGetOpenQuestionsTool } from './getOpenQuestions';
 import { createSubmitAnswerTool } from './submitAnswer';
 import { createGetAgreedExamplesTool } from './getAgreedExamples';
+import { createReportTestsTool } from './reportTests';
+import { createGetTestCheckTool } from './getTestCheck';
+import { createTestCheckService } from '../services/testCheckService';
 
 const AGENT = 'agent-1';
 const ROUND_ID = 'r1';
@@ -95,6 +98,21 @@ function setup(status) {
     listComparisons: async () => [],
     listExamples: async () => [],
     listDecisions: async () => [],
+    checks: new Map(),
+    checkTests: new Map(),
+    latestCheck: new Map(),
+    checkHistory: new Map(),
+    waitingChecks: new Map(),
+    saveTestCheck: async (c) => repo.checks.set(c.id, { ...c }),
+    getTestCheck: async (id) => repo.checks.get(id) || null,
+    saveReportedTests: async (id, ts) => repo.checkTests.set(id, ts),
+    getReportedTests: async (id) => repo.checkTests.get(id) || [],
+    setLatestTestCheckId: async (k, id) => repo.latestCheck.set(k, id),
+    getLatestTestCheckId: async (k) => repo.latestCheck.get(k) || null,
+    addTestCheckHistory: async () => {},
+    listTestCheckHistory: async () => [],
+    getWaitingTestChecks: async (k) => repo.waitingChecks.get(k) || [],
+    setWaitingTestChecks: async (k, ids) => repo.waitingChecks.set(k, ids),
   };
 
   const roundService = createRoundService({
@@ -117,10 +135,20 @@ function setup(status) {
   }));
 
   const getRepo = () => repo;
+  const testCheckService = createTestCheckService({
+    repo,
+    readExamples,
+    enqueue: jest.fn(async () => 'tc-job'),
+    audit: jest.fn(async () => ({})),
+    now: () => NOW,
+    newId: () => 'tc-1',
+  });
   return {
     getOpenQuestions: createGetOpenQuestionsTool({ getRepo, roundService }),
     submitAnswer: createSubmitAnswerTool({ getRepo, roundService }),
     getAgreedExamples: createGetAgreedExamplesTool({ getRepo, readExamples }),
+    reportTests: createReportTestsTool({ service: testCheckService }),
+    getTestCheck: createGetTestCheckTool({ service: testCheckService }),
   };
 }
 
@@ -177,6 +205,21 @@ describe("MCP round tools never return another player's answer (R-MCP-2.6)", () 
       expect(JSON.stringify(out)).not.toContain(AI_OWN);
       expect(out.roundStatus).toBe(status);
       expect(Object.keys(out)).not.toContain('answers');
+    });
+
+    test('report_tests and get_test_check never leak player answers', async () => {
+      const tools = setup(status);
+      const reported = await run(tools.reportTests, {
+        issueKey: ISSUE,
+        tests: JSON.stringify([{ name: 'declines empty', description: 'Declines empty wallet', expected: 'Error' }]),
+        example_version: 1,
+      });
+      expectNoSecrets(reported);
+      expect(JSON.stringify(reported)).not.toContain(AI_OWN);
+      const check = await run(tools.getTestCheck, { issueKey: ISSUE });
+      expectNoSecrets(check);
+      expect(JSON.stringify(check)).not.toContain(AI_OWN);
+      expect(check.tests).toBeUndefined();
     });
   });
 

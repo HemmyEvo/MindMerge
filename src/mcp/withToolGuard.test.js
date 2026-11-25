@@ -6,7 +6,7 @@
  * The Jira client and audit writer are injected through `deps`, so no network
  * or storage is touched.
  */
-import { withToolGuard, assertCanViewIssue } from './withToolGuard';
+import { withToolGuard, assertCanViewIssue, callerCloudId } from './withToolGuard';
 import { defineSchema, issueKeyField, MAX_INPUT_LENGTH } from './schemas';
 import { AppError, ErrorCodes } from '../lib/errors';
 import { ActorType, AuditAction } from '../services/audit';
@@ -55,6 +55,47 @@ describe('withToolGuard', () => {
       // Undeclared payload fields are dropped before the tool sees them.
       expect(arg.input).toEqual({ issueKey: 'SHOP-1' });
       expect(deps.writeAudit.mock.calls[0][0].actorAccountId).toBe('real-account');
+    });
+
+    test('accepts the external MCP shape context.principal.accountId', async () => {
+      const deps = makeDeps();
+      const fn = jest.fn().mockResolvedValue({ ok: true });
+      const handler = withToolGuard('get_thing', schema, fn, deps);
+
+      await handler({ issueKey: 'SHOP-1', accountId: 'attacker' }, { principal: { accountId: 'mcp-account' } });
+
+      expect(fn.mock.calls[0][0].accountId).toBe('mcp-account');
+    });
+
+    test('prefers context.accountId over principal, and ignores payload accountId when neither exists', async () => {
+      const deps = makeDeps();
+      const fn = jest.fn().mockResolvedValue({ ok: true });
+      const handler = withToolGuard('get_thing', schema, fn, deps);
+
+      await handler({ issueKey: 'SHOP-1' }, { accountId: 'a', principal: { accountId: 'b' } });
+      expect(fn.mock.calls[0][0].accountId).toBe('a');
+
+      const result = await handler({ issueKey: 'SHOP-1', accountId: 'attacker', context: { accountId: 'attacker' } }, { principal: {} });
+      expect(result.error.code).toBe(ErrorCodes.FORBIDDEN);
+      expect(fn).toHaveBeenCalledTimes(1);
+    });
+
+    test('cloudId falls back to payload.context then installation contexts', () => {
+      expect(callerCloudId({ cloudId: 'c1' }, { context: { cloudId: 'c2' } })).toBe('c1');
+      expect(callerCloudId({}, { context: { cloudId: 'c2' } })).toBe('c2');
+      expect(callerCloudId({ installation: { contexts: [{ cloudId: 'c3' }] } }, {})).toBe('c3');
+      expect(callerCloudId({}, {})).toBeUndefined();
+    });
+
+    test('logs only key names when no caller is found', async () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const handler = withToolGuard('get_thing', schema, jest.fn(), makeDeps());
+      await handler({ issueKey: 'SHOP-1' }, { principal: { secretValue: 'x' }, other: 'sensitive' });
+      const line = warnSpy.mock.calls[0][0];
+      expect(line).toContain('principal');
+      expect(line).toContain('secretValue');
+      expect(line).not.toContain('sensitive');
+      warnSpy.mockRestore();
     });
 
     test.each([

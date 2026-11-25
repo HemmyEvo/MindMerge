@@ -64,7 +64,7 @@ export function buildRows(examples, questions) {
  */
 export function buildViewModel({ state = null, agreed = null } = {}) {
   const questions = state && state.questions;
-  const base = { rows: [], approvedBy: null, approvedAt: '', supersedes: null, warning: '' };
+  const base = { rows: [], approvedBy: null, approvedAt: '', supersedes: null, version: 1, warning: '' };
 
   if (isJudgeState(state)) {
     const rows = buildRows(state.examples, questions);
@@ -74,13 +74,15 @@ export function buildViewModel({ state = null, agreed = null } = {}) {
       sandbox: true,
       kind: rows.length ? 'OK' : 'EMPTY',
       rows,
+      version: 1,
       approvedBy: state.round.approvedBy || null,
       approvedAt: formatApprovalDate(state.round.approvedAt),
     };
   }
 
   const a = agreed || {};
-  const out = { ...base, source: 'LIVE', sandbox: false };
+  const version = Number.isInteger(a.version) && a.version >= 1 ? a.version : 1;
+  const out = { ...base, source: 'LIVE', sandbox: false, version };
   if (a.unsupportedSchemaVersion) {
     return { ...out, kind: 'WARNING', warning: 'These examples were saved by a newer version of Symmetry and cannot be shown here.' };
   }
@@ -93,6 +95,7 @@ export function buildViewModel({ state = null, agreed = null } = {}) {
     ...out,
     kind: 'OK',
     rows,
+    version,
     approvedBy: a.approvedBy || null,
     approvedAt: formatApprovalDate(a.approvedAt),
     supersedes: a.supersedes || null,

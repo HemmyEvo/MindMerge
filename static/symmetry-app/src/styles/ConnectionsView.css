@@ -2,8 +2,8 @@
 
 .sy-connections {
   display: grid;
-  gap: var(--sy-space-5);
-  max-width: 52rem;
+  gap: var(--sy-space-4);
+  width: 100%;
 }
 
 .sy-connections__card {
@@ -110,6 +110,7 @@
 .sy-connections__connection {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: var(--sy-space-3);
 }
