@@ -209,7 +209,7 @@ export const PHASES = Object.freeze([
     beat(
       'connect-page',
       'Connect an AI agent',
-      'To let an AI coding agent join, open the Connections page. It shows whether MCP is connected, and a Kiro guide walks you through seven short steps, from copying the server URL to trying a tool.',
+      'To let an AI coding agent join, open the Connections page and choose your client. Step-by-step setup and removal instructions are available for Kiro, Claude, Codex, VS Code Copilot, and other MCP clients.',
       'connections',
       'kiro',
       'pointing',

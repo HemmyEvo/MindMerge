@@ -104,7 +104,7 @@ function sanitizeDetail(detail) {
  * Builds the audit entry id.
  *  - With `idempotencyKey` the id is deterministic, so an async worker that
  *    retries the same job overwrites its own entry instead of adding a second
- *    one (R-RE-1.3). Example key: the queue job id or "OPEN->CLOSED".
+ *    one (R-RE-1.3). Example key: the queue job id or "OPEN_TO_CLOSED".
  *  - Without it the id is a random UUID: every call is a distinct event.
  */
 function buildAuditId({ roundId, action, idempotencyKey }) {

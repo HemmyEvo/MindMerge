@@ -4,9 +4,13 @@ import Chip from '../components/Chip.jsx';
 import Button from '../components/Button.jsx';
 import PageHead from '../components/PageHead.jsx';
 import KiroGuide from '../components/KiroGuide.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { useAnnounce } from '../hooks/useAnnounce.jsx';
 import { useMcpStatus } from '../hooks/useMcpStatus.js';
 import { buildMcpUrl, MCP_TOOLS } from '../lib/mcpInfo.js';
+import { getAgentInstructions, MCP_AGENTS } from '../lib/mcpAgents.js';
+import { copyToClipboard } from '../lib/clipboard.js';
+import { Check, Copy } from 'lucide-react';
 import '../styles/ConnectionsView.css';
 
 // Build constants are injected by Vite (`define` in vite.config.mjs). They may
@@ -25,13 +29,18 @@ const MCP_URL_PATTERN = 'https://mcp.atlassian.com/forge/<appId>';
 export default function ConnectionsView({ section }) {
   const announce = useAnnounce();
   const [copyState, setCopyState] = useState('idle'); // 'idle' | 'copied' | 'failed'
+  const [selectedAgent, setSelectedAgent] = useState('kiro');
+  const [disconnectOpen, setDisconnectOpen] = useState(false);
+  const [copiedStep, setCopiedStep] = useState('');
   const urlRef = useRef(null);
-  // Whether this account has called the MCP tools yet (R-GP-8.9, 8.10).
+  // This is historical tool usage, not a live or per-client connection check.
   const { state: mcpState, lastCallAt, refresh } = useMcpStatus();
   // One heading ref per section, so focus can move to the requested one.
   const headings = useRef({});
 
   const mcpUrl = buildMcpUrl(APP_ID);
+  const selectedAgentInfo = MCP_AGENTS.find((agent) => agent.id === selectedAgent) || MCP_AGENTS[0];
+  const agentInstructions = getAgentInstructions(selectedAgent, mcpUrl);
 
   // Deep link: bring the requested card into view and move focus to its heading
   // (tabIndex -1 lets a heading take focus without joining the tab order).
@@ -46,24 +55,47 @@ export default function ConnectionsView({ section }) {
 
   const copyUrl = useCallback(async () => {
     if (!mcpUrl) return;
-    try {
-      await navigator.clipboard.writeText(mcpUrl);
+    const copied = await copyToClipboard(mcpUrl);
+    if (copied) {
       setCopyState('copied');
       announce('MCP URL copied to the clipboard.');
-    } catch (error) {
-      // The clipboard can be blocked inside an iframe. Select the text so the
-      // user can press Ctrl+C or Cmd+C themselves.
-      setCopyState('failed');
-      announce('Copy was blocked. The URL is selected, press Ctrl+C to copy it.');
-      if (urlRef.current && window.getSelection) {
-        const range = document.createRange();
-        range.selectNodeContents(urlRef.current);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-      }
+      return;
+    }
+
+    setCopyState('failed');
+    announce('Copy was blocked. The URL is selected, press Ctrl+C or Cmd+C to copy it.');
+    if (urlRef.current && window.getSelection) {
+      const range = document.createRange();
+      range.selectNodeContents(urlRef.current);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
     }
   }, [mcpUrl, announce]);
+
+  const copyStep = useCallback(
+    async (text, stepKey) => {
+      const copied = await copyToClipboard(text);
+      setCopiedStep(copied ? stepKey : '');
+      announce(copied ? 'Instructions copied.' : 'Copy was blocked. Select the text and copy it manually.');
+    },
+    [announce],
+  );
+
+  const renderStepCopyButton = (text, stepKey, label) => (
+    <Button
+      variant="secondary"
+      size="sm"
+      className="min-w-24 shrink-0 justify-center self-start"
+      onClick={() => copyStep(text, stepKey)}
+      aria-label={copiedStep === stepKey ? `${label} copied` : `Copy ${label}`}
+    >
+      <span className="inline-flex items-center gap-2">
+        {copiedStep === stepKey ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+        {copiedStep === stepKey ? 'Copied' : 'Copy'}
+      </span>
+    </Button>
+  );
 
   // Ref callback factory for a section heading.
   const headingRef = (key) => (node) => {
@@ -89,40 +121,54 @@ export default function ConnectionsView({ section }) {
       <Card as="section" id="connections-mcp" data-tour="connections-mcp" aria-labelledby="connections-mcp-title" className="sy-connections__card">
         <h2 id="connections-mcp-title" tabIndex={-1} ref={headingRef('mcp')}>Connect an AI coding agent (MCP)</h2>
         <p>
-          Tools like Kiro and Claude Code can join a round as a player and read the agreed examples before they write
-          code. Add this MCP server URL in your agent, then sign in with your Atlassian account.
+          Connect Kiro, Claude, Codex, VS Code Copilot, or another MCP client to let an AI agent read agreed examples
+          and contribute to a round. Choose your client below for setup and removal instructions.
         </p>
 
-        {/* Status chip: the text carries the meaning, the tone only adds color. */}
         <div className="sy-connections__connection" role="status" aria-live="polite">
           {mcpState === 'connected' ? (
             <Chip tone="success">
-              Connected
+              MCP activity detected
               {lastCallAt && !Number.isNaN(new Date(lastCallAt).getTime())
                 ? `, last call ${new Date(lastCallAt).toLocaleString()}`
                 : ''}
             </Chip>
           ) : mcpState === 'loading' ? (
-            <Chip tone="neutral">Checking connection</Chip>
+            <Chip tone="neutral">Checking MCP activity</Chip>
           ) : mcpState === 'error' ? (
-            <Chip tone="warning">Could not check the connection</Chip>
+            <Chip tone="warning">Could not check MCP activity</Chip>
           ) : (
-            <Chip tone="neutral">Not connected yet</Chip>
+            <Chip tone="neutral">No MCP activity recorded</Chip>
           )}
-          {mcpState === 'connected' ? null : (
-            <Button variant="secondary" size="sm" onClick={refresh} disabled={mcpState === 'loading'}>
-              Check again
-            </Button>
-          )}
+          <Button variant="secondary" size="sm" onClick={refresh} disabled={mcpState === 'loading'}>
+            Refresh activity
+          </Button>
         </div>
+        <p className="text-[color:var(--sy-text-subtle)] text-[length:var(--sy-text-sm)]">
+          Activity is account-wide history. Symmetry cannot see which client currently has this server configured or
+          remove a client’s local configuration.
+        </p>
 
-        <div className="sy-connections__url-row">
-          <code ref={urlRef} className="sy-connections__url" id="sy-conn-mcp-url">
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row">
+          <code
+            ref={urlRef}
+            className="w-full min-w-0 rounded-[var(--sy-radius)] border border-[color:var(--sy-border)] bg-[var(--sy-surface-sunken)] px-4 py-3 wrap-anywhere select-all sm:flex-1"
+            id="sy-conn-mcp-url"
+          >
             {mcpUrl || MCP_URL_PATTERN}
           </code>
           {mcpUrl ? (
-            <Button variant="secondary" onClick={copyUrl} aria-describedby="sy-conn-mcp-url">
-              Copy URL
+            <Button
+              variant="secondary"
+              onClick={copyUrl}
+              className="min-h-10 w-full shrink-0 justify-center sm:min-w-28 sm:w-auto"
+              aria-describedby="sy-conn-mcp-url"
+              aria-label={copyState === 'copied' ? 'MCP URL copied' : 'Copy MCP URL'}
+            >
+              <span className="inline-flex items-center gap-2">
+                {copyState === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                {copyState === 'copied' ? 'Copied' : 'Copy URL'}
+              </span>
             </Button>
           ) : null}
         </div>
@@ -137,8 +183,95 @@ export default function ConnectionsView({ section }) {
           </p>
         ) : null}
 
-        <h3>Connect Kiro step by step</h3>
-        <KiroGuide />
+        <div className="flex flex-col gap-2">
+          <label htmlFor="mcp-agent-select" className="font-semibold">
+            Choose your AI agent
+          </label>
+          <select
+            id="mcp-agent-select"
+            className="min-h-10 w-full max-w-sm rounded-[var(--sy-radius)] border border-[color:var(--sy-border-strong)] bg-[var(--sy-input)] px-3 py-2 text-[color:var(--sy-text)] focus-visible:outline-2 focus-visible:outline-[var(--sy-border-focus)]"
+            value={selectedAgent}
+            onChange={(event) => {
+              setSelectedAgent(event.target.value);
+              setCopiedStep('');
+            }}
+          >
+            {MCP_AGENTS.map((agent) => (
+              <option key={agent.id} value={agent.id}>
+                {agent.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setDisconnectOpen(true)}>
+            Disconnect from {selectedAgentInfo.name}
+          </Button>
+        </div>
+
+        <h3>Connect {selectedAgentInfo.name} step by step</h3>
+        {selectedAgent === 'kiro' ? (
+          <KiroGuide appId={APP_ID} />
+        ) : agentInstructions ? (
+          <ol className="grid list-decimal gap-3 pl-6">
+            {agentInstructions.connect.map((step, index) => (
+              <li key={`${selectedAgent}-connect-${index}`} className="pl-1">
+                {step.code ? (
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                    <code className="min-w-0 flex-1 overflow-x-auto rounded border border-[color:var(--sy-border-soft)] bg-[var(--sy-surface-sunken)] p-3 font-mono text-sm">
+                      {step.text}
+                    </code>
+                    {renderStepCopyButton(step.text, `connect-${index}`, 'setup instructions')}
+                  </div>
+                ) : (
+                  <span>{step.text}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p>Enter the app ID and check the connection configuration.</p>
+        )}
+        <p>
+          <a href={selectedAgentInfo.docsUrl} target="_blank" rel="noreferrer">
+            Official {selectedAgentInfo.name} MCP documentation
+          </a>
+        </p>
+
+        <ConfirmDialog
+          open={disconnectOpen}
+          title={`Disconnect ${selectedAgentInfo.name}`}
+          confirmLabel="Close"
+          cancelLabel="Back"
+          onConfirm={() => setDisconnectOpen(false)}
+          onCancel={() => setDisconnectOpen(false)}
+        >
+          <p>
+            This removes Symmetry from the selected client; the app cannot change that client’s settings remotely.
+            Follow these steps in {selectedAgentInfo.name}:
+          </p>
+          <ol className="grid list-decimal gap-2 pl-6">
+            {agentInstructions?.disconnect.map((step, index) => (
+              <li key={`${selectedAgent}-disconnect-${index}`} className="pl-1">
+                {step.code ? (
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                    <code className="min-w-0 flex-1 overflow-x-auto rounded border border-[color:var(--sy-border-soft)] bg-[var(--sy-surface-sunken)] p-3 font-mono text-sm">
+                      {step.text}
+                    </code>
+                    {renderStepCopyButton(step.text, `disconnect-${index}`, 'disconnect command')}
+                  </div>
+                ) : (
+                  <span>{step.text}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+          <p>
+            Removing the client configuration does not uninstall Symmetry from Jira or necessarily revoke previously
+            granted Atlassian access.
+          </p>
+        </ConfirmDialog>
 
         <h3>Admin step</h3>
         <p>

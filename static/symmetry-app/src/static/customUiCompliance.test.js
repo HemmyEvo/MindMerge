@@ -14,7 +14,7 @@
  *   3. No direct network or storage APIs (requestJira, fetch(, localStorage ...).
  *   4. No raw HTML injection, eval, JSX style=, <style>, or inline script.
  *   5. No external URL (outside a short host allow-list), no external
- *      src/href in index.html, no @import or external url() in CSS.
+ *      src/href in index.html, no external @import or external url() in CSS.
  *   6. No hardcoded site, cloud ID, account ID, or dev-only name.
  *   7. Every resolver named in api/resolvers.js is defined in
  *      src/resolvers/index.js and is not a dev resolver. Skipped only while
@@ -86,8 +86,18 @@ const ALLOWED_PACKAGES = [
 // The only names the app may take from @forge/bridge.
 const ALLOWED_BRIDGE_NAMES = ['invoke', 'view', 'router'];
 // Hosts that may appear in links or text.
-// kiro.dev is the Kiro documentation site named in the MCP walkthrough (global-page-improvements, Req 10).
-const ALLOWED_HOSTS = ['developer.atlassian.com', 'support.atlassian.com', 'mcp.atlassian.com', 'kiro.dev'];
+// Official documentation hosts used by the MCP client setup guides.
+const ALLOWED_HOSTS = [
+  'developer.atlassian.com',
+  'support.atlassian.com',
+  'mcp.atlassian.com',
+  'kiro.dev',
+  'code.claude.com',
+  'support.claude.com',
+  'developers.openai.com',
+  'code.visualstudio.com',
+  'modelcontextprotocol.io',
+];
 // Dev-only names (R-GP-1.6). Matched as plain text, so devToolsPanel is caught too.
 const DEV_NAMES = [
   'devTools',
@@ -348,14 +358,19 @@ function scanHtml(file, source) {
   return [...out, ...checkUrls(file, code), ...checkHardcoded(file, code)];
 }
 
-// Note on fonts: the font package's CSS lives in node_modules and is NOT scanned here
+// Note on CSS imports: Tailwind's local package import is allowed only in tailwind.css.
+// The font package's CSS lives in node_modules and is NOT scanned here
 // (listSourceFiles skips node_modules). Its @font-face rules use relative url() paths to
 // font files. Vite copies those files into build/ and keeps them as files, because
 // vite.config.mjs sets assetsInlineLimit: 0 (no data: URLs) and base: './' (relative paths),
 // so after the build the fonts are same-origin. Only the one allow-listed import above reaches it.
 function scanCss(file, source) {
-  const code = stripCssComments(source);
+  let code = stripCssComments(source);
   const out = [];
+  const tailwindStylesheet = path.join(SRC_DIR, 'styles', 'tailwind.css');
+  if (file === tailwindStylesheet) {
+    code = code.replace(/^\s*@import\s+["']tailwindcss["'];/i, '');
+  }
   if (/@import\b/i.test(code)) out.push(violation(file, 5, 'forbidden: @import'));
   if (/url\(\s*['"]?\s*(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(code)) {
     out.push(violation(file, 5, 'forbidden: external or data: url()'));
@@ -686,6 +701,9 @@ describe('scanner self-test (in-memory samples)', () => {
     test('CSS: flags @import and external or data: url()', () => {
       const css = path.join(SRC_DIR, 'styles', 'x.css');
       expect(checksOf(scanCss(css, '@import "other.css";'))).toContain(5);
+      const tailwindCss = path.join(SRC_DIR, 'styles', 'tailwind.css');
+      expect(scanCss(tailwindCss, '@import "tailwindcss";\n@theme inline {}')).toEqual([]);
+      expect(checksOf(scanCss(tailwindCss, '@import "tailwindcss";\n@import "other.css";'))).toContain(5);
       expect(checksOf(scanCss(css, 'a { background: url(https://cdn.example.com/a.png); }'))).toContain(5);
       expect(checksOf(scanCss(css, 'a { background: url("data:image/png;base64,AAAA"); }'))).toContain(5);
       expect(scanCss(css, '/* url(https://x.com) */ a { color: var(--ds-text, #172b4d); }')).toEqual([]);
@@ -976,9 +994,13 @@ describe('global-page-improvements compliance (task 17.1)', () => {
       expect(functionBody(code, 'C')).toBeNull();
     });
 
-    test('kiro.dev is an allowed host and a lookalike host is not', () => {
+    test('official MCP documentation hosts are allowed and lookalike hosts are not', () => {
       expect(checkNumbersOf('const u = "https://kiro.dev/docs/mcp/";')).toEqual([]);
       expect(checkNumbersOf('const u = "https://kiro.dev.evil.io/";')).toContain(5);
+      expect(checkNumbersOf('const u = "https://code.claude.com/docs/en/mcp";')).toEqual([]);
+      expect(checkNumbersOf('const u = "https://code.visualstudio.com/docs/agent-customization/mcp-servers";')).toEqual(
+        [],
+      );
     });
   });
 });

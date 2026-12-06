@@ -1,4 +1,3 @@
-import '../styles/components.css';
 import { toDisplayError } from '../shared/helpers';
 import Button from './Button';
 
@@ -22,22 +21,36 @@ export default function ErrorPanel({ error, onRetry, retryLabel = 'Try again', c
   const showRetry = Boolean(display.retryable && typeof onRetry === 'function');
 
   return (
-    <div className={['sy-error-panel', className].filter(Boolean).join(' ')} role="alert">
-      <span className="sy-error-panel__symbol" aria-hidden="true">
+    <div
+      className={[
+        'sy-error-panel',
+        'flex items-start gap-3 rounded-[var(--sy-radius-card)] border border-l-4 border-[color:var(--sy-danger-border)] bg-[var(--sy-danger-bg)] p-4 shadow-[var(--sy-shadow-card)]',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      role="alert"
+    >
+      <span
+        className="grid size-7 flex-none place-items-center rounded-full bg-[var(--sy-danger-text)] font-bold leading-none text-[color:var(--sy-surface)]"
+        aria-hidden="true"
+      >
         {'\u2715'}
       </span>
-      <div className="sy-error-panel__content">
-        <h2 className="sy-error-panel__title">{display.title}</h2>
-        <p className="sy-error-panel__message">{display.message}</p>
+      <div className="min-w-0 flex-1">
+        <h2 className="mb-1 text-[length:var(--sy-text-md)] text-[color:var(--sy-danger-text)]">
+          {display.title}
+        </h2>
+        <p className="m-0">{display.message}</p>
         {details.length > 0 ? (
-          <ul className="sy-error-panel__details">
+          <ul className="mt-2 pl-6">
             {details.map((detail, index) => (
               <li key={`${index}-${detail}`}>{detail}</li>
             ))}
           </ul>
         ) : null}
         {showRetry ? (
-          <div className="sy-error-panel__actions">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
             <Button variant="secondary" onClick={onRetry}>
               {retryLabel}
             </Button>

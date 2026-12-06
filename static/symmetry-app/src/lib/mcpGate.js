@@ -26,7 +26,7 @@ export function mcpGate(state) {
   }
   return {
     aiAllowed: false,
-    message: 'An AI agent needs an MCP connection first. Connect Kiro on the Connections page.',
+    message: 'An AI agent needs an MCP connection first. Choose your agent on the Connections page.',
     showConnectionsButton: true,
   };
 }

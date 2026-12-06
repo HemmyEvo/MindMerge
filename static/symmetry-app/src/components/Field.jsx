@@ -1,5 +1,11 @@
 import { cloneElement, isValidElement, useId } from 'react';
-import '../styles/components.css';
+
+const CONTROL_CLASSES =
+  'block min-h-10 w-full rounded-[var(--sy-radius)] border border-[color:var(--sy-border-strong)] bg-[var(--sy-input)] px-3 py-2 text-[color:var(--sy-text)] text-[length:var(--sy-text-sm)] font-[inherit] transition-[border-color,box-shadow,background-color] duration-[var(--sy-duration)] placeholder:text-[color:var(--sy-text-subtlest)] enabled:hover:border-[color:var(--sy-text-subtle)] focus-visible:border-[color:var(--sy-border-focus)] focus-visible:outline-2 focus-visible:outline-transparent focus-visible:shadow-[0_0_0_2px_var(--sy-border-focus)] disabled:cursor-not-allowed disabled:bg-[var(--sy-neutral)] disabled:text-[color:var(--sy-text-subtlest)] aria-[invalid=true]:border-[color:var(--sy-danger-text)] aria-[invalid=true]:shadow-[0_0_0_1px_var(--sy-danger-text)]';
+
+function withClasses(existing, added) {
+  return [existing, added].filter(Boolean).join(' ');
+}
 
 /**
  * Labelled form field. It owns the label, the hint, and the error text, and
@@ -31,31 +37,50 @@ export default function Field({ label, hint, error, required = false, id, classN
     'aria-describedby': describedBy,
     'aria-invalid': error ? 'true' : undefined,
     'aria-required': required ? 'true' : undefined,
+    className: CONTROL_CLASSES,
   };
 
   let control = null;
   if (typeof children === 'function') {
     control = children(controlProps);
   } else if (isValidElement(children)) {
-    control = cloneElement(children, controlProps);
+    const textareaClasses =
+      children.type === 'textarea' ? 'min-h-24 resize-y leading-[var(--sy-leading-normal)]' : '';
+    control = cloneElement(children, {
+      ...controlProps,
+      className: withClasses(children.props.className, withClasses(CONTROL_CLASSES, textareaClasses)),
+    });
   }
 
-  const classes = ['sy-field', error ? 'sy-field--invalid' : '', className].filter(Boolean).join(' ');
+  const classes = ['sy-field mb-4 flex flex-col gap-1', error ? 'sy-field--invalid' : '', className]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className={classes}>
-      <label className="sy-field__label" htmlFor={controlId}>
+      <label
+        className="text-[color:var(--sy-text)] text-[length:var(--sy-text-sm)] font-bold"
+        htmlFor={controlId}
+      >
         {label}
-        {required ? <span className="sy-field__required"> (required)</span> : null}
+        {required ? (
+          <span className="font-normal text-[color:var(--sy-text-subtlest)]"> (required)</span>
+        ) : null}
       </label>
       {hint ? (
-        <p className="sy-field__hint" id={hintId}>
+        <p
+          className="m-0 text-[color:var(--sy-text-subtle)] text-[length:var(--sy-text-xs)]"
+          id={hintId}
+        >
           {hint}
         </p>
       ) : null}
-      <div className="sy-field__control">{control}</div>
+      <div>{control}</div>
       {error ? (
-        <p className="sy-field__error" id={errorId}>
+        <p
+          className="m-0 text-[color:var(--sy-danger-text)] text-[length:var(--sy-text-xs)] font-medium"
+          id={errorId}
+        >
           <span aria-hidden="true">{'\u2715 '}</span>
           {error}
         </p>

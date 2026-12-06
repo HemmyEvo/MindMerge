@@ -88,7 +88,6 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
       file: 'step-5-sign-in.svg',
       alt: 'Illustration of a browser window that asks to choose a site and shows an Approve button.',
     }),
-    doneWhenConnected: true,
   }),
   Object.freeze({
     id: 'check-tools',
@@ -103,7 +102,6 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
       file: 'step-6-check-tools.svg',
       alt: 'Illustration of the MCP servers panel that shows symmetry as connected with its five tool names.',
     }),
-    doneWhenConnected: true,
   }),
   Object.freeze({
     id: 'try-tool',
@@ -118,6 +116,5 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
       file: 'step-7-try-tool.svg',
       alt: 'Illustration of a chat with a request to call get_open_questions and a short reply from Kiro.',
     }),
-    doneWhenConnected: true,
   }),
 ]);

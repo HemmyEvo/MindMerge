@@ -7,7 +7,8 @@ import '@fontsource-variable/jetbrains-mono/wght.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { view } from '@forge/bridge';
-// tokens.css defines the --sy-* aliases that base.css uses, so it loads first.
+import './styles/tailwind.css';
+// tokens.css defines the --sy-* aliases used by base.css and Tailwind utilities.
 import './styles/tokens.css';
 import './styles/base.css';
 import App from './App.jsx';

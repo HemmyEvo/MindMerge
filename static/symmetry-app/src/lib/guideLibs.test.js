@@ -35,9 +35,6 @@ describe('step lists', () => {
       expect(s.instructions.length).toBeGreaterThan(0);
       expect(s.image.alt.length).toBeGreaterThan(0);
     });
-    expect(KIRO_GUIDE_STEPS.map((s) => Boolean(s.doneWhenConnected))).toEqual([
-      false, false, false, false, true, true, true,
-    ]);
   });
 
   test('image file names equal GUIDE_FILES and are local paths', () => {

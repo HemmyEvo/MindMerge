@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import '../styles/components.css';
 import '../styles/FindByKey.css';
 import { isValidIssueKey } from '../shared/helpers';
 import Button from './Button';

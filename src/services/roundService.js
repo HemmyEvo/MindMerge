@@ -398,7 +398,7 @@ export function createRoundService({
       roundId: closed.id,
       mode: closed.mode,
       detail: { from: RoundStatus.OPEN, to: RoundStatus.CLOSED, reason },
-      idempotencyKey: 'OPEN->CLOSED',
+      idempotencyKey: 'OPEN_TO_CLOSED',
       createdAt: closedAt,
     });
 

@@ -25,10 +25,10 @@ const base = {
 describe('writeAudit', () => {
   test('same idempotencyKey and createdAt gives the same id and one record', async () => {
     const repo = fakeRepo();
-    const args = { ...base, idempotencyKey: 'OPEN->CLOSED', createdAt: '2024-01-01T00:00:00.000Z' };
+    const args = { ...base, idempotencyKey: 'OPEN_TO_CLOSED', createdAt: '2024-01-01T00:00:00.000Z' };
     const a = await writeAudit(args, { repo });
     const b = await writeAudit(args, { repo });
-    expect(a.id).toBe('r1:ROUND_STATUS_CHANGED:OPEN->CLOSED');
+    expect(a.id).toBe('r1:ROUND_STATUS_CHANGED:OPEN_TO_CLOSED');
     expect(b.id).toBe(a.id);
     expect(repo.entries.size).toBe(1);
   });

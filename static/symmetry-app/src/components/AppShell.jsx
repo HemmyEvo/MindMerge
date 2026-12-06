@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { view } from '@forge/bridge';
-import '../styles/components.css';
+
 // dialog.css is imported here because no other file loads it yet. Putting it in
 // the shell means every screen that opens a ConfirmDialog is styled.
 import '../styles/dialog.css';
@@ -153,10 +153,12 @@ export default function AppShell({ route, navigate, roundMode, children }) {
         {/* data-tour lets the Help tour find the sidebar (R-GP-11.3) */}
         <aside className="sy-sidebar" data-tour="sidebar">
           <nav className="sy-nav" aria-label="Symmetry">
-            <div className="sy-brand">
-              <Logo size={30} />
-              <span className="sy-brand__text">
-                <span className="sy-brand__name">Symmetry</span>
+            <div className="mb-[var(--sy-space-4)] flex items-center gap-[var(--sy-space-3)] border-b border-[var(--sy-border-soft)] px-[var(--sy-space-3)] pb-[var(--sy-space-3)] pt-[var(--sy-space-1)] max-[900px]:hidden">
+              <Logo size={35} />
+              <span className="flex min-w-0 flex-col leading-[1.2]">
+                <span className="text-[length:var(--sy-text-md)] font-bold text-[color:var(--sy-text)]">
+                  Symmetry
+                </span>
                 <span className="sy-brand__sub">for Jira</span>
               </span>
             </div>

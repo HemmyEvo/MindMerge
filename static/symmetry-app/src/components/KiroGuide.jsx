@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAnnounce } from '../hooks/useAnnounce';
-import { useMcpStatus } from '../hooks/useMcpStatus';
 import { copyToClipboard } from '../lib/clipboard';
 import { GUIDE_IMAGE_DIR, KIRO_GUIDE_STEPS, isLocalAssetPath } from '../lib/kiroGuide';
 import { buildConfigSnippet, buildMcpUrl } from '../lib/mcpUrl';
@@ -31,8 +30,6 @@ const BUILD_APP_ID = typeof __APP_ID__ !== 'undefined' ? __APP_ID__ : '';
  */
 export default function KiroGuide({ appId = BUILD_APP_ID }) {
   const announce = useAnnounce();
-  const { state: mcpState } = useMcpStatus();
-  const connected = mcpState === 'connected';
 
   // Both values are null when the app id is empty or not a valid id, so the
   // copy buttons and the JSON block can be hidden (design D10).
@@ -65,25 +62,14 @@ export default function KiroGuide({ appId = BUILD_APP_ID }) {
     [url, config, announce],
   );
 
-  // One step: instructions, Done chip, copy buttons, JSON block, image.
+  // One step: instructions, copy buttons, JSON block, image.
   // Used by both the one-step card and the all-steps list.
   function renderStep(step, { showTitle }) {
     const imagePath = `${GUIDE_IMAGE_DIR}${step.image.file}`;
     const imageOk = isLocalAssetPath(imagePath) && !brokenImages[step.id];
-    const showDone = step.doneWhenConnected === true && connected;
-
     return (
       <div className="sy-kiro-guide__step-body">
-        {showTitle ? (
-          <h3 className="sy-kiro-guide__step-title">
-            {step.title}
-            {showDone ? <span className="sy-kiro-guide__done">Done</span> : null}
-          </h3>
-        ) : showDone ? (
-          <p>
-            <span className="sy-kiro-guide__done">Done</span>
-          </p>
-        ) : null}
+        {showTitle ? <h3 className="sy-kiro-guide__step-title">{step.title}</h3> : null}
 
         {/* Every instruction in the picture is also written here (R-GP-10.15). */}
         <ol className="sy-kiro-guide__instructions">

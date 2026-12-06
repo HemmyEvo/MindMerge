@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-surface: var(--sy-surface);
+  --color-surface-raised: var(--sy-surface-raised);
+  --color-surface-sunken: var(--sy-surface-sunken);
+  --color-text: var(--sy-text);
+  --color-text-subtle: var(--sy-text-subtle);
+  --color-brand: var(--sy-brand);
+  --color-border: var(--sy-border);
+  --font-sans: var(--sy-font-sans);
+  --font-mono: var(--sy-font-mono);
+  --spacing-1: var(--sy-space-1);
+  --spacing-2: var(--sy-space-2);
+  --spacing-3: var(--sy-space-3);
+  --spacing-4: var(--sy-space-4);
+  --spacing-5: var(--sy-space-5);
+  --spacing-6: var(--sy-space-6);
+  --spacing-7: var(--sy-space-7);
+}

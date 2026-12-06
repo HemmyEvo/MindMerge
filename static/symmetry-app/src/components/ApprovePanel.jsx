@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import '../styles/components.css';
 import '../styles/ApprovePanel.css';
 import {
   MIN_TIME_LIMIT_MINUTES,

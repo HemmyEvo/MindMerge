@@ -1,19 +1,5 @@
 /* Jira Cloud Shell interior rules. Plain CSS, tokens only, no inline styles. */
 
-/* ---- Logo ---- */
-.sy-logo {
-  flex: none;
-  display: block;
-}
-
-.sy-logo__left {
-  fill: var(--sy-tag-ai-fg);
-}
-
-.sy-logo__right {
-  fill: var(--sy-brand);
-}
-
 /* ---- Sidebar ---- */
 .sy-sidebar {
   display: flex;
@@ -129,7 +115,6 @@
     padding: var(--sy-space-2) var(--sy-space-3);
   }
 
-  .sy-brand,
   .sy-nav-group-label,
   .sy-nav-soon {
     display: none;

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import Button from './Button';
 
 // Selector for controls that can take focus inside the dialog.
 const FOCUSABLE =
@@ -26,8 +27,6 @@ const FOCUSABLE =
  *  onCancel      () => void
  *  busy          boolean   disables both buttons and shows "Working..."
  *
- * Button classes (sy-btn, sy-btn--primary, sy-btn--secondary, sy-btn--danger)
- * are defined in styles/components.css (task 5.2).
  */
 export default function ConfirmDialog({
   open,
@@ -93,9 +92,6 @@ export default function ConfirmDialog({
     if (event.target === dialogRef.current && !busy && onCancel) onCancel();
   }
 
-  const confirmClass =
-    tone === 'danger' ? 'sy-btn sy-btn--danger' : 'sy-btn sy-btn--primary';
-
   return (
     <dialog
       ref={dialogRef}
@@ -111,22 +107,22 @@ export default function ConfirmDialog({
         </h2>
         <div className="sy-dialog__body">{children}</div>
         <div className="sy-dialog__footer">
-          <button
+          <Button
             type="button"
-            className="sy-btn sy-btn--secondary"
+            variant="secondary"
             onClick={onCancel}
             disabled={busy}
           >
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className={confirmClass}
+            variant={tone === 'danger' ? 'danger' : 'primary'}
             onClick={onConfirm}
             disabled={busy}
           >
             {busy ? 'Working…' : confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </dialog>

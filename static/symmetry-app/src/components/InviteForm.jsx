@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { view } from '@forge/bridge';
-import '../styles/components.css';
 import '../styles/InviteForm.css';
 import { invitePlayers } from '../api/resolvers';
 import { useMcpStatus } from '../hooks/useMcpStatus';

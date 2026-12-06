@@ -75,7 +75,7 @@ Use `--wallet` to seed the legacy wallet scenario instead of `PAY-318`.
 ## Development & Tests
 
 ```bash
-npm run build:ui   # Build static/symmetry-app bundle
+npm run build:ui   # Build the Tailwind-enabled static/symmetry-app bundle
 npm run lint       # ESLint across src/ and Custom UI
 npm test           # Jest unit & static compliance test suite
 forge lint         # Validate Forge manifest & resources

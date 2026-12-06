@@ -51,6 +51,39 @@ describe.each([
   });
 });
 
+test('logs safe diagnostics for an unexpected Judge Mode start failure', async () => {
+  const logger = jest.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const error = Object.assign(new Error('sensitive storage details'), {
+      code: 'STORAGE_FAILURE',
+      responseDetails: {
+        status: 429,
+        traceId: 'trace-123',
+        httpPath: '/private/key',
+      },
+    });
+    judgeService.startJudgeRound.mockRejectedValue(error);
+
+    const result = await startJudgeRound({ context: ctx, payload: {} });
+
+    expect(result.error.code).toBe(ErrorCodes.INTERNAL);
+    expect(logger).toHaveBeenCalledWith(
+      '[Symmetry] Judge Mode start failed unexpectedly',
+      expect.objectContaining({
+        name: 'Error',
+        code: 'STORAGE_FAILURE',
+        status: 429,
+        traceId: 'trace-123',
+      })
+    );
+    const logged = JSON.stringify(logger.mock.calls);
+    expect(logged).not.toContain('sensitive storage details');
+    expect(logged).not.toContain('/private/key');
+  } finally {
+    logger.mockRestore();
+  }
+});
+
 describe('submitJudgeAnswers', () => {
   test('passes the context accountId and only the known answer fields', async () => {
     judgeService.submitJudgeAnswers.mockResolvedValue({ saved: true, status: 'CLOSED' });

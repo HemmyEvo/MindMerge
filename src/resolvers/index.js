@@ -455,8 +455,9 @@ function cleanJudgeAnswers(raw) {
 }
 
 /** Viewer starts (or re-opens) their own sandbox round. No issue is involved. */
-export const startJudgeRound = guarded(({ accountId }) =>
-  judgeService.startJudgeRound({ accountId })
+export const startJudgeRound = guarded(
+  ({ accountId }) => judgeService.startJudgeRound({ accountId }),
+  'Judge Mode start'
 );
 
 /** Viewer loads their sandbox round. The service redacts answers until REVEALED. */
@@ -470,7 +471,8 @@ export const submitJudgeAnswers = guarded(({ accountId, input }) =>
     roundId: requireJudgeId(input.roundId, 'roundId'),
     accountId,
     answers: cleanJudgeAnswers(input.answers),
-  })
+  }),
+  'Judge Mode submit answers'
 );
 
 /** Viewer throws away their sandbox round and starts fresh. */

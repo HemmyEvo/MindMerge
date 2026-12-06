@@ -5,7 +5,7 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: symmetry-for-jira
+      title: Symmetry for Jira
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   # Project page that hosts the full-width reveal comparison view (task 4.7).
   # It reuses the issue panel's resolver function so all server-side checks apply.
@@ -15,8 +15,8 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Symmetry
-  # Global page (Apps menu) with the full Symmetry app. Custom UI is approved
+      title: Symmetry for Jira
+  # Global page (Apps menu) with the full Symmetry for Jira app. Custom UI is approved
   # for this module only; the issue panel and project page stay UI Kit.
   # Only one jira:globalPage is allowed per app. It reuses the shared resolver.
   jira:globalPage:
@@ -24,7 +24,7 @@ modules:
       resource: symmetry-app
       resolver:
         function: resolver
-      title: Symmetry
+      title: Symmetry for Jira
       layout: blank
   # MCP server for external AI agents. `tools` lists ACTION KEYS (not tool names).
   rovo:mcp:

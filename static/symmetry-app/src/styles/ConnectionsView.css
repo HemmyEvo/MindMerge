@@ -38,27 +38,6 @@
   font-size: 0.9em;
 }
 
-/* MCP URL row */
-.sy-connections__url-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sy-space-3);
-}
-
-.sy-connections__url {
-  flex: 1 1 18rem;
-  min-width: 0;
-  padding: var(--sy-space-3) var(--sy-space-4);
-  border: 1px solid var(--sy-border);
-  border-radius: var(--sy-radius);
-  background: var(--sy-surface-sunken);
-  font-family: var(--sy-font-mono);
-  font-size: var(--sy-text-sm);
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
 .sy-connections__status {
   min-height: 1.25rem;
   font-size: var(--sy-text-sm);

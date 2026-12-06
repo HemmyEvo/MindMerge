@@ -2,6 +2,7 @@
 // The output folder (build/) is what manifest.yml points the `symmetry-app` resource at.
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
@@ -26,7 +27,7 @@ const pkg = JSON.parse(readFileSync(resolve(here, 'package.json'), 'utf8'));
 export default defineConfig({
   // Forge serves Custom UI assets under a per-app path, so asset URLs must be relative.
   base: './',
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   define: {
     __APP_ID__: JSON.stringify(readAppId()),
     __APP_VERSION__: JSON.stringify(pkg.version),

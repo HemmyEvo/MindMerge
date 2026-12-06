@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import '../styles/components.css';
 import '../styles/InviteForm.css';
 import { searchUsers } from '../api/resolvers';
 import Button from './Button';

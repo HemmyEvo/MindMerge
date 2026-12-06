@@ -114,6 +114,10 @@ describe('Judge flow isolation', () => {
       answers: SCRIPTED_QUESTIONS.map((q) => ({ questionId: q.id, pickKey: q.picks[0].pickKey })),
     });
     expect((await repo.getRound(ROUND_ID)).status).toBe('REVEALED');
+    const closeAudit = (await repo.listAudit(ROUND_ID)).find(
+      (entry) => entry.action === 'ROUND_STATUS_CHANGED' && entry.detail.to === 'CLOSED'
+    );
+    expect(closeAudit.id).toBe(`${ROUND_ID}:ROUND_STATUS_CHANGED:OPEN_TO_CLOSED`);
 
     // 3) Resolve with custom text per question, then 4) approve.
     await resolution.startResolution({ roundId: ROUND_ID, accountId: ACCOUNT });

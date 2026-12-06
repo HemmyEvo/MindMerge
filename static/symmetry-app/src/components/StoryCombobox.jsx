@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react';
-import '../styles/components.css';
 import '../styles/StoryCombobox.css';
 import { searchStories } from '../api/resolvers';
 import { useAnnounce } from '../hooks/useAnnounce';
@@ -197,7 +196,7 @@ export default function StoryCombobox({ label = 'Story', issueType, selectedKey 
             {...controlProps}
             type="text"
             role="combobox"
-            className="sy-combobox__input"
+            className={`sy-combobox__input ${controlProps.className}`}
             aria-expanded={combo.open ? 'true' : 'false'}
             aria-controls={listId}
             aria-autocomplete="list"
