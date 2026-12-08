@@ -150,7 +150,7 @@ export default function JudgeView({ onRoundMode }) {
   };
 
   function renderBody() {
-    if (loading && !state) return <Spinner label="Loading Judge Mode" />;
+    if (loading && !state) return <Spinner label="Loading MindMerge Challenge" />;
     if (!state) return null;
 
     // No sandbox round yet: offer to start one.
@@ -164,7 +164,7 @@ export default function JudgeView({ onRoundMode }) {
           </p>
           <div>
             <Button variant="primary" loading={busy === 'start'} disabled={busy !== null} onClick={start}>
-              Start Judge Mode round
+              Start MindMerge Challenge
             </Button>
           </div>
         </Card>
@@ -257,8 +257,8 @@ export default function JudgeView({ onRoundMode }) {
   return (
     <div className="sy-judge">
       <PageHead
-        eyebrow="Judge Mode"
-        title="Judge Mode"
+        eyebrow="MindMerge Challenge"
+        title="MindMerge Challenge"
         subtitle="A sandbox round with sample data and simulated teammates."
       >
         {round ? (

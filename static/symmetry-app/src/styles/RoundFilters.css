@@ -26,6 +26,11 @@
 
 .sy-round-filters__clear {
   flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;
+  min-height: 2.35rem;
 }
 
 /* On narrow screens each control takes a full row. */

@@ -77,7 +77,7 @@ export function ConnectionsScene({ highlight }) {
 export function JudgeScene({ highlight }) {
   return (
     <div className="sy-demo__stack">
-      <p className="sy-demo__label">Judge Mode</p>
+      <p className="sy-demo__label">MindMerge Challenge</p>
       <Part name="sandbox" active={highlight}>
         <p><Chip tone="ai">Sandbox</Chip> A sample story with simulated teammates.</p>
         <p className="sy-demo__muted">It never changes a real Jira issue.</p>

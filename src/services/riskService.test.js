@@ -158,7 +158,7 @@ describe('computeRisk level thresholds (R-RE-3.5)', () => {
   const relatedBug = [{ key: 'KAN-1', components: ['Payments'], labels: [] }];
 
   it('is LOW with 0 flags', () => {
-    expect(computeRisk({ story: cleanStory, pastBugs: [] })).toEqual({ level: 'LOW', flags: [] });
+    expect(computeRisk({ story: cleanStory, pastBugs: [] })).toMatchObject({ level: 'LOW', flags: [] });
   });
 
   it('is MEDIUM with exactly 1 flag, whichever flag it is', () => {
@@ -198,9 +198,38 @@ describe('computeRisk robustness', () => {
   });
 
   it('treats an empty context as missing acceptance criteria only (MEDIUM)', () => {
-    expect(computeRisk(undefined)).toEqual({
+    expect(computeRisk(undefined)).toMatchObject({
       level: 'MEDIUM',
       flags: [{ code: 'MISSING_ACCEPTANCE_CRITERIA', detail: {} }],
+      score: 3,
+      threshold: 6,
+      needsRound: false,
     });
+  });
+
+  it('scores PAY-318 style risky stories above threshold 6 using the 8-rule checklist', () => {
+    const r = computeRisk({
+      story: {
+        summary: 'Pay by card at checkout',
+        text: 'If the bank fails to reply in time, show an error and let the user retry.',
+        acceptanceCriteria: 'User can pay by card.',
+        components: ['Payments'],
+        hasUnansweredComment: true,
+        assignedToAi: true,
+      },
+      pastBugs: [{ key: 'BUG-512', components: ['Payments'] }],
+    });
+    expect(r.score).toBe(16);
+    expect(r.threshold).toBe(6);
+    expect(r.needsRound).toBe(true);
+    expect(r.reasons.map((x) => x.code)).toEqual([
+      'PAST_BUGS',
+      'THIN_OR_MISSING_AC',
+      'MONEY_SECURITY_PII',
+      'UNHAPPY_PATH',
+      'EXTERNAL_SYSTEM',
+      'UNANSWERED_COMMENT',
+      'AI_ASSIGNEE',
+    ]);
   });
 });

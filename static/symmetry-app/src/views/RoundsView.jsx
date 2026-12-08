@@ -5,7 +5,6 @@ import Card from '../components/Card';
 import Chip from '../components/Chip';
 import EmptyState from '../components/EmptyState';
 import ErrorPanel from '../components/ErrorPanel';
-import FindByKey from '../components/FindByKey';
 import PageHead from '../components/PageHead';
 import RoundFilters, { EMPTY_FILTERS } from '../components/RoundFilters';
 import Spinner from '../components/Spinner';
@@ -158,7 +157,7 @@ export default function RoundsView({ navigate }) {
 
       {showList && truncated ? (
         <Banner tone="warning" title="This list may be incomplete" className="sy-rounds__banner">
-          Some rounds may be missing. Use the issue key box below to open a round directly.
+          Some rounds may be missing. Use the filters below to narrow down the list.
         </Banner>
       ) : null}
 
@@ -195,14 +194,6 @@ export default function RoundsView({ navigate }) {
           )}
         </>
       ) : null}
-
-      <section className="sy-rounds__find" aria-labelledby="sy-rounds-find-title">
-        <h2 id="sy-rounds-find-title" className="sy-rounds__find-title">
-          Open a round by issue key
-        </h2>
-        <p className="sy-rounds__find-text">Use this to reach a finished round or one that is not in the list.</p>
-        <FindByKey onOpen={openRound} label="Issue key" />
-      </section>
     </section>
   );
 }

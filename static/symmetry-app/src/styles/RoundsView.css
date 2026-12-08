@@ -98,23 +98,6 @@
   color: var(--sy-text-subtle);
 }
 
-.sy-rounds__find {
-  margin-top: var(--sy-space-5);
-  padding-top: var(--sy-space-4);
-  border-top: 1px solid var(--sy-border-soft);
-}
-
-.sy-rounds__find-title {
-  margin: 0 0 var(--sy-space-1);
-  font-size: var(--sy-text-md);
-}
-
-.sy-rounds__find-text {
-  margin: 0 0 var(--sy-space-3);
-  color: var(--sy-text-subtle);
-  font-size: var(--sy-text-sm);
-}
-
 @media (max-width: 36rem) {
   .sy-rounds__grid {
     grid-template-columns: 1fr;

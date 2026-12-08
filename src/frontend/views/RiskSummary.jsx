@@ -41,17 +41,31 @@ const RiskSummary = ({ risk }) => {
   if (!risk || !risk.level) return null;
 
   const flags = Array.isArray(risk.flags) ? risk.flags : [];
+  const reasons = Array.isArray(risk.reasons) ? risk.reasons : [];
+  const hasScore = typeof risk.score === 'number';
+  const threshold = typeof risk.threshold === 'number' ? risk.threshold : 6;
 
   return (
     <Stack space="space.100">
       <Inline space="space.100" alignBlock="center">
         <Heading size="small">Story risk</Heading>
         <Lozenge appearance={LEVEL_APPEARANCE[risk.level] || 'default'}>{risk.level}</Lozenge>
+        {hasScore ? (
+          <Lozenge appearance={risk.score >= threshold ? 'moved' : 'default'}>
+            {`Score ${risk.score} · Threshold ${threshold}`}
+          </Lozenge>
+        ) : null}
       </Inline>
-      {risk.level === 'LOW' && flags.length === 0 ? (
+      {risk.level === 'LOW' && flags.length === 0 && reasons.length === 0 ? (
         <SectionMessage appearance="success">
           <Text>This story looks clear. A round can still catch hidden assumptions.</Text>
         </SectionMessage>
+      ) : reasons.length > 0 ? (
+        <List>
+          {reasons.map((r, index) => (
+            <ListItem key={`${r.code}-${index}`}>{`+${r.points} · ${r.label}`}</ListItem>
+          ))}
+        </List>
       ) : (
         <List>
           {flags.map((flag, index) => (

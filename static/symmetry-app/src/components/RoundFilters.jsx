@@ -86,7 +86,7 @@ export default function RoundFilters({ filters, projects, onChange }) {
       </Field>
 
       <div className="sy-round-filters__clear">
-        <Button variant="subtle" disabled={!isFiltered} onClick={() => update(EMPTY_FILTERS)}>
+        <Button variant="secondary" disabled={!isFiltered} onClick={() => update(EMPTY_FILTERS)}>
           Clear filters
         </Button>
       </div>

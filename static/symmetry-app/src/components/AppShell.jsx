@@ -20,6 +20,7 @@ const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '
 // `icon` is a lucide-react component, rendered decoratively (the label carries the meaning).
 const MAIN_ITEMS = [
   { id: 'home', label: 'Home', icon: House, route: ROUTES.home, active: (r) => r.name === ROUTES.home },
+  { id: 'rounds', label: 'Rounds', icon: ListChecks, route: ROUTES.rounds, active: (r) => r.name === ROUTES.rounds },
   {
     id: 'story',
     label: 'Story Check',
@@ -37,6 +38,14 @@ const MAIN_ITEMS = [
     active: (r) => r.name === ROUTES.testCheck,
   },
   {
+    id: 'judge',
+    label: 'MindMerge Challenge',
+    icon: Gavel,
+    route: ROUTES.judge,
+    capability: 'judgeMode',
+    active: (r) => r.name === ROUTES.judge,
+  },
+  {
     id: 'bug',
     label: 'Bug Check',
     icon: Bug,
@@ -44,15 +53,6 @@ const MAIN_ITEMS = [
     capability: 'bugCheck',
     active: (r) => r.name === ROUTES.bugCheck,
   },
-  {
-    id: 'judge',
-    label: 'Judge Mode',
-    icon: Gavel,
-    route: ROUTES.judge,
-    capability: 'judgeMode',
-    active: (r) => r.name === ROUTES.judge,
-  },
-  { id: 'rounds', label: 'Rounds', icon: ListChecks, route: ROUTES.rounds, active: (r) => r.name === ROUTES.rounds },
 ];
 
 // One Connections page covers the Rovo agent and MCP tools cards (R-GP-26.7).
@@ -153,11 +153,11 @@ export default function AppShell({ route, navigate, roundMode, children }) {
         {/* data-tour lets the Help tour find the sidebar (R-GP-11.3) */}
         <aside className="sy-sidebar" data-tour="sidebar">
           <nav className="sy-nav" aria-label="Mindmerge">
-            <div className="mb-[var(--sy-space-4)] flex items-center gap-[var(--sy-space-3)] border-b border-[var(--sy-border-soft)] px-[var(--sy-space-3)] pb-[var(--sy-space-3)] pt-[var(--sy-space-1)] max-[900px]:hidden">
-              <Logo size={35} />
+            <div className="mb-[var(--sy-space-4)] flex items-center gap-[var(--sy-space-3)] border-b border-[var(--sy-sidebar-border)] px-[var(--sy-space-3)] pb-[var(--sy-space-3)] pt-[var(--sy-space-1)] max-[900px]:hidden">
+              <Logo size={48} />
               <span className="flex min-w-0 flex-col leading-[1.2]">
-                <span className="text-[length:var(--sy-text-md)] font-bold text-[color:var(--sy-text)]">
-                  Mindmerge
+                <span className="text-[1.25rem] font-bold tracking-tight text-[color:var(--sy-sidebar-active-fg)]">
+                  Mind<span className="text-[var(--sy-teal-bright)]">Merge</span>
                 </span>
                 <span className="sy-brand__sub">for Jira</span>
               </span>

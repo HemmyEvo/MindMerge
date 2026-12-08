@@ -106,7 +106,7 @@ describe('what each phase explains', () => {
     );
   });
 
-  test('Connect AI and Judge Mode', () => {
+  test('Connect AI and MindMerge Challenge', () => {
     const t = phaseText('connect');
     [
       'Connections',
@@ -116,7 +116,7 @@ describe('what each phase explains', () => {
       'get_agreed_examples',
       'report_tests',
       'get_test_check',
-      'Judge Mode',
+      'MindMerge Challenge',
       'sandbox',
     ].forEach((needle) => expect(t).toContain(needle));
   });

@@ -205,7 +205,7 @@ export const PHASES = Object.freeze([
     ),
   ]),
 
-  phase('connect', 'Connect AI and Judge Mode', 'Bring in an AI agent, or just try it out.', [
+  phase('connect', 'Connect AI and MindMerge Challenge', 'Bring in an AI agent, or just try it out.', [
     beat(
       'connect-page',
       'Connect an AI agent',
@@ -224,8 +224,8 @@ export const PHASES = Object.freeze([
     ),
     beat(
       'connect-judge',
-      'Try it with Judge Mode',
-      'Want to try a full round right now? Judge Mode is a sandbox with a sample story and simulated teammates. It never touches your real Jira issues. That\'s everything. Have fun!',
+      'Try it with MindMerge Challenge',
+      'Want to try a full round right now? MindMerge Challenge is a sandbox with a sample story and simulated teammates. It never touches your real Jira issues. That\'s everything. Have fun!',
       'judge',
       'sandbox',
       'celebrating',

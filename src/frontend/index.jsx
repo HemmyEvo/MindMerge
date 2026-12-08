@@ -95,12 +95,12 @@ const JudgeScreen = ({ onExit }) => {
   const backButton = <Button onClick={onExit}>Back to the story</Button>;
 
   if (status === 'loading') {
-    return <Spinner label="Loading Judge Mode" />;
+    return <Spinner label="Loading MindMerge Challenge" />;
   }
   if (status === 'error') {
     return (
       <Stack space="space.100">
-        <ErrorPanel error={error} title="Judge Mode could not load" onRetry={retry} />
+        <ErrorPanel error={error} title="MindMerge Challenge could not load" onRetry={retry} />
         {backButton}
       </Stack>
     );

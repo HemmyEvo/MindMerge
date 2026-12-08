@@ -52,11 +52,11 @@ const JudgeEntry = ({ onStarted }) => {
 
   return (
     <Stack space="space.100">
-      {error ? <ErrorPanel error={error} title="Could not start Judge Mode" onRetry={start} isRetrying={isStarting} /> : null}
+      {error ? <ErrorPanel error={error} title="Could not start MindMerge Challenge" onRetry={start} isRetrying={isStarting} /> : null}
       {isStarting ? (
         <LoadingButton isLoading>Starting...</LoadingButton>
       ) : (
-        <Button onClick={start}>{hasRound ? 'Continue Judge Mode' : 'Try Judge Mode'}</Button>
+        <Button onClick={start}>{hasRound ? 'Continue MindMerge Challenge' : 'Try MindMerge Challenge'}</Button>
       )}
       <Text>No setup, no Jira changes</Text>
     </Stack>

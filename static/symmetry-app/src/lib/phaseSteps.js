@@ -8,10 +8,10 @@
 
 /** The five steps, in order. `key` is stable, `label` is the visible text. */
 export const PHASE_STEPS = [
-  { key: 'prepare', label: 'Prepare' },
+  { key: 'prepare', label: 'Discover' },
   { key: 'answer', label: 'Answer' },
   { key: 'reveal', label: 'Reveal' },
-  { key: 'agree', label: 'Agree' },
+  { key: 'agree', label: 'Merge' },
   { key: 'verify', label: 'Verify' },
 ];
 

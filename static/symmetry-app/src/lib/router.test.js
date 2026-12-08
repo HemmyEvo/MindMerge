@@ -165,7 +165,7 @@ describe('titleFor', () => {
     expect(titleFor(parsePath('/round/SYM-3'))).toBe('Round SYM-3');
     expect(titleFor(parsePath('/test-check'))).toBe('Test Check');
     expect(titleFor(parsePath('/bug-check'))).toBe('Bug Check');
-    expect(titleFor(parsePath('/judge'))).toBe('Judge Mode');
+    expect(titleFor(parsePath('/judge'))).toBe('MindMerge Challenge');
     expect(titleFor(parsePath('/settings'))).toBe('Settings');
     expect(titleFor(parsePath('/rounds'))).toBe('Rounds');
     expect(titleFor(parsePath('/connections'))).toBe('Connections');

@@ -2,7 +2,7 @@ import { PHASE_STEPS, stepFor, stepLabelFor, stepStates } from './phaseSteps';
 
 describe('PHASE_STEPS', () => {
   it('has the five labels in order', () => {
-    expect(PHASE_STEPS.map((s) => s.label)).toEqual(['Prepare', 'Answer', 'Reveal', 'Agree', 'Verify']);
+    expect(PHASE_STEPS.map((s) => s.label)).toEqual(['Discover', 'Answer', 'Reveal', 'Merge', 'Verify']);
   });
 });
 
@@ -26,14 +26,14 @@ describe('stepFor', () => {
 
 describe('stepLabelFor', () => {
   it.each([
-    ['DRAFT', 'GENERATING', 'Prepare'],
+    ['DRAFT', 'GENERATING', 'Discover'],
     ['OPEN', 'ANSWER', 'Answer'],
     ['OPEN', 'WAITING', 'Waiting'],
     ['CLOSED', 'WAITING', 'Comparing'],
     ['REVEALED', 'REVEAL', 'Reveal'],
-    ['RESOLVING', 'RESOLVE', 'Agree'],
+    ['RESOLVING', 'RESOLVE', 'Merge'],
     ['DONE', 'AGREED', 'Verify'],
-    ['NOPE', 'WAITING', 'Prepare'],
+    ['NOPE', 'WAITING', 'Discover'],
   ])('%s on %s reads %s', (status, screen, label) => {
     expect(stepLabelFor(status, screen)).toBe(label);
   });

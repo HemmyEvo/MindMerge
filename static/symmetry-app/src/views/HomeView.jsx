@@ -118,7 +118,7 @@ export default function HomeView({ navigate, notice }) {
         />
         <FeatureCard
           icon={Gavel}
-          title="Judge Mode"
+          title="MindMerge Challenge"
           text="Try a full round in under a minute. Nothing touches real issues."
           onOpen={() => navigate('judge')}
         />

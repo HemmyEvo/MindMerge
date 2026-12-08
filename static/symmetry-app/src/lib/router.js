@@ -49,7 +49,7 @@ const TITLES = Object.freeze({
   [ROUTES.start]: 'Start a round',
   [ROUTES.testCheck]: 'Test Check',
   [ROUTES.bugCheck]: 'Bug Check',
-  [ROUTES.judge]: 'Judge Mode',
+  [ROUTES.judge]: 'MindMerge Challenge',
   [ROUTES.rounds]: 'Rounds',
   [ROUTES.settings]: 'Settings',
   [ROUTES.connections]: 'Connections',

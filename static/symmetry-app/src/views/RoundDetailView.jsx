@@ -243,7 +243,7 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
       </header>
 
       {isJudge ? (
-        <Banner tone="info" title="Judge mode: sandbox round">
+        <Banner tone="info" title="MindMerge Challenge: sandbox round">
           This is a practice round. Nothing here changes a real Jira issue.
         </Banner>
       ) : null}
