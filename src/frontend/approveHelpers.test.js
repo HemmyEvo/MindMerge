@@ -10,9 +10,9 @@ describe('approvalReasons', () => {
   });
 
   test('flags too few and too many questions', () => {
-    expect(approvalReasons({ questions: [q(1), q(2)], players: [pm, dev] })[0]).toMatch(/3 to 5 questions \(it has 2\)/);
-    const six = [1, 2, 3, 4, 5, 6].map((n) => q(n));
-    expect(approvalReasons({ questions: six, players: [pm, dev] })[0]).toMatch(/it has 6/);
+    expect(approvalReasons({ questions: [q(1), q(2)], players: [pm, dev] })[0]).toMatch(/3 to 3 questions \(it has 2\)/);
+    const four = [1, 2, 3, 4].map((n) => q(n));
+    expect(approvalReasons({ questions: four, players: [pm, dev] })[0]).toMatch(/it has 4/);
   });
 
   test('flags a question whose trimmed text is too short or too long', () => {

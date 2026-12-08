@@ -1,4 +1,4 @@
-// Data for the "Connect Kiro to Symmetry" walkthrough (seven card steps).
+// Data for the "Connect Kiro to Mindmerge" walkthrough (seven card steps).
 // Data only. The illustration file names match GUIDE_FILES in
 // scripts/generate-kiro-guide-images.js, in the same order.
 
@@ -20,15 +20,15 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
   Object.freeze({
     id: 'enable-tools',
     kind: 'card',
-    title: 'Turn on the Symmetry tools',
-    text: 'An admin turns on the five Symmetry tools in Atlassian Administration.',
+    title: 'Turn on the Mindmerge tools',
+    text: 'An admin turns on the five Mindmerge tools in Atlassian Administration.',
     instructions: Object.freeze([
-      'An admin opens Atlassian Administration, then Apps, Sites, the site, Connected apps, Symmetry and View app details.',
+      'An admin opens Atlassian Administration, then Apps, Sites, the site, Connected apps, Mindmerge and View app details.',
       'Open Tools and turn on the five tools.',
     ]),
     image: Object.freeze({
       file: 'step-1-enable-tools.svg',
-      alt: 'Illustration of an admin page that lists the five Symmetry tools, each with its switch turned on.',
+      alt: 'Illustration of an admin page that lists the five Mindmerge tools, each with its switch turned on.',
     }),
   }),
   Object.freeze({
@@ -63,14 +63,14 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
     id: 'add-server',
     kind: 'card',
     title: 'Add the server',
-    text: 'Add an entry named symmetry with the server URL, then save.',
+    text: 'Add an entry named mindmerge with the server URL, then save.',
     instructions: Object.freeze([
-      'Add an entry named "symmetry" with the "url" key. The block below shows the URL of this installation.',
+      'Add an entry named "mindmerge" with the "url" key. The block below shows the URL of this installation.',
       'Use the Copy config button, paste it into the file and save. Kiro reconnects by itself.',
     ]),
     image: Object.freeze({
       file: 'step-4-add-server.svg',
-      alt: 'Illustration of an editor that shows mcp.json with a symmetry entry that has the server URL.',
+      alt: 'Illustration of an editor that shows mcp.json with a mindmerge entry that has the server URL.',
     }),
     copy: Object.freeze([Object.freeze({ id: 'config', label: 'Copy config' })]),
     code: 'config',
@@ -93,21 +93,21 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
     id: 'check-tools',
     kind: 'card',
     title: 'Check the five tools',
-    text: 'The symmetry server should be connected and list five tools.',
+    text: 'The mindmerge server should be connected and list five tools.',
     instructions: Object.freeze([
-      'In the Kiro panel open the MCP servers tab. The symmetry server should be connected.',
+      'In the Kiro panel open the MCP servers tab. The mindmerge server should be connected.',
       'It should list get_open_questions, submit_answer, get_agreed_examples, report_tests and get_test_check.',
     ]),
     image: Object.freeze({
       file: 'step-6-check-tools.svg',
-      alt: 'Illustration of the MCP servers panel that shows symmetry as connected with its five tool names.',
+      alt: 'Illustration of the MCP servers panel that shows mindmerge as connected with its five tool names.',
     }),
   }),
   Object.freeze({
     id: 'try-tool',
     kind: 'card',
     title: 'Try a tool',
-    text: 'Ask Kiro to call a Symmetry tool.',
+    text: 'Ask Kiro to call a Mindmerge tool.',
     instructions: Object.freeze([
       'Ask Kiro: "Call get_open_questions for PROJ-123."',
       'Any reply, even "no round yet", shows the connection works.',

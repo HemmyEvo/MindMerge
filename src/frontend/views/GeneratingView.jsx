@@ -121,7 +121,7 @@ const GeneratingView = ({ state, onRefresh }) => {
       )}
 
       <Text>
-        Symmetry is writing a few scenario questions from this story. This usually takes under a
+        Mindmerge is writing a few scenario questions from this story. This usually takes under a
         minute. Answers stay private until the round is revealed.
       </Text>
 

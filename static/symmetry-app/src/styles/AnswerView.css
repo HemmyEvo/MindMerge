@@ -113,6 +113,52 @@
   opacity: 0.7;
 }
 
+/* Suggested answers + "Write your own answer", shown as radio cards. */
+.sy-answer__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.sy-answer__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sy-space-2);
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  line-height: var(--sy-leading-normal);
+  cursor: pointer;
+}
+
+.sy-answer__choice input {
+  flex: none;
+  margin-block-start: 0.2em;
+  accent-color: var(--sy-brand);
+  cursor: pointer;
+}
+
+.sy-answer__choice--checked {
+  border-color: var(--sy-brand);
+  box-shadow: 0 0 0 1px var(--sy-brand);
+}
+
+.sy-answer__choice:focus-within {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+}
+
+.sy-answer__choices:disabled .sy-answer__choice {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .sy-answer__foot {
   display: flex;
   align-items: center;

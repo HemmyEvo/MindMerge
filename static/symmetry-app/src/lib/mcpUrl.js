@@ -20,5 +20,5 @@ export function buildMcpUrl(appId) {
  */
 export function buildConfigSnippet(url) {
   if (typeof url !== 'string' || url === '') return null;
-  return JSON.stringify({ mcpServers: { symmetry: { url } } }, null, 2);
+  return JSON.stringify({ mcpServers: { mindmerge: { url } } }, null, 2);
 }

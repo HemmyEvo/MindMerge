@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="svg-title svg-desc">
 <title id="svg-title">Check the five tools</title>
-<desc id="svg-desc">The MCP servers panel shows symmetry as connected with its five tool names.</desc>
+<desc id="svg-desc">The MCP servers panel shows mindmerge as connected with its five tool names.</desc>
 <rect x="0" y="0" width="960" height="540" fill="#F4F5F7"/>
 <text x="40" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Step 6 of 7: Check the five tools</text>
 <rect x="60" y="70" width="840" height="440" rx="8" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
@@ -11,7 +11,7 @@
 <text x="144" y="95" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Kiro panel</text>
 <text x="100" y="135" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">MCP servers</text>
 <rect x="100" y="160" width="760" height="60" rx="6" fill="#F1F2F4" stroke="#8993A4" stroke-width="2"/>
-<text x="124" y="197" font-family="ui-monospace, monospace" font-size="18" font-weight="700" fill="#172B4D">symmetry</text>
+<text x="124" y="197" font-family="ui-monospace, monospace" font-size="18" font-weight="700" fill="#172B4D">mindmerge</text>
 <rect x="700" y="175" width="140" height="30" rx="15" fill="#1F845A"/>
 <text x="770" y="196" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#FFFFFF">Connected</text>
 <text x="100" y="252" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">Tools</text>

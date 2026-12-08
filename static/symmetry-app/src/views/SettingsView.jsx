@@ -14,7 +14,7 @@ const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '
 export default function SettingsView() {
   return (
     <section className="sy-settings">
-      <PageHead eyebrow="Settings" title="Settings" subtitle="About Symmetry for Jira and how it protects your answers." />
+      <PageHead eyebrow="Settings" title="Settings" subtitle="About Mindmerge for Jira and how it protects your answers." />
 
       <Card
         as="section"

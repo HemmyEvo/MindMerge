@@ -106,14 +106,14 @@ export default function ConnectionsView({ section }) {
     <section className="sy-connections">
       <PageHead
         title="Connections"
-        subtitle="Connect Rovo Chat and your AI coding agents to Symmetry."
+        subtitle="Connect Rovo Chat and your AI coding agents to Mindmerge."
       />
 
       <Card as="section" id="connections-rovo" aria-labelledby="connections-rovo-title" className="sy-connections__card">
         <h2 id="connections-rovo-title" tabIndex={-1} ref={headingRef('rovo')}>Rovo agent</h2>
         <p>
-          In Rovo Chat, the agent <strong>Symmetry</strong> has two actions. <code>start_round</code> starts a round on
-          a story. <code>get_round_result</code> shows where a round stands. Approval stays in Symmetry: only the PM
+          In Rovo Chat, the agent <strong>Mindmerge</strong> has two actions. <code>start_round</code> starts a round on
+          a story. <code>get_round_result</code> shows where a round stands. Approval stays in Mindmerge: only the PM
           can approve what is written back to Jira.
         </p>
       </Card>
@@ -145,7 +145,7 @@ export default function ConnectionsView({ section }) {
           </Button>
         </div>
         <p className="text-[color:var(--sy-text-subtle)] text-[length:var(--sy-text-sm)]">
-          Activity is account-wide history. Symmetry cannot see which client currently has this server configured or
+          Activity is account-wide history. Mindmerge cannot see which client currently has this server configured or
           remove a client’s local configuration.
         </p>
 
@@ -248,7 +248,7 @@ export default function ConnectionsView({ section }) {
           onCancel={() => setDisconnectOpen(false)}
         >
           <p>
-            This removes Symmetry from the selected client; the app cannot change that client’s settings remotely.
+            This removes Mindmerge from the selected client; the app cannot change that client’s settings remotely.
             Follow these steps in {selectedAgentInfo.name}:
           </p>
           <ol className="grid list-decimal gap-2 pl-6">
@@ -268,15 +268,15 @@ export default function ConnectionsView({ section }) {
             ))}
           </ol>
           <p>
-            Removing the client configuration does not uninstall Symmetry from Jira or necessarily revoke previously
+            Removing the client configuration does not uninstall Mindmerge from Jira or necessarily revoke previously
             granted Atlassian access.
           </p>
         </ConfirmDialog>
 
         <h3>Admin step</h3>
         <p>
-          External access is <strong>off by default</strong>. A site or org admin must enable the Symmetry tools in
-          Atlassian Administration under Apps, Sites, your site, then Connected apps. Select Symmetry, open its app
+          External access is <strong>off by default</strong>. A site or org admin must enable the Mindmerge tools in
+          Atlassian Administration under Apps, Sites, your site, then Connected apps. Select Mindmerge, open its app
           details, and turn on the tools to share with external clients. The setting applies to each installation.
         </p>
 

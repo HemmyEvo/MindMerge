@@ -152,12 +152,12 @@ export default function AppShell({ route, navigate, roundMode, children }) {
       <div className="sy-app">
         {/* data-tour lets the Help tour find the sidebar (R-GP-11.3) */}
         <aside className="sy-sidebar" data-tour="sidebar">
-          <nav className="sy-nav" aria-label="Symmetry">
+          <nav className="sy-nav" aria-label="Mindmerge">
             <div className="mb-[var(--sy-space-4)] flex items-center gap-[var(--sy-space-3)] border-b border-[var(--sy-border-soft)] px-[var(--sy-space-3)] pb-[var(--sy-space-3)] pt-[var(--sy-space-1)] max-[900px]:hidden">
               <Logo size={35} />
               <span className="flex min-w-0 flex-col leading-[1.2]">
                 <span className="text-[length:var(--sy-text-md)] font-bold text-[color:var(--sy-text)]">
-                  Symmetry
+                  Mindmerge
                 </span>
                 <span className="sy-brand__sub">for Jira</span>
               </span>
@@ -182,7 +182,7 @@ export default function AppShell({ route, navigate, roundMode, children }) {
           <div className="sy-page">{children}</div>
         </main>
         <footer className="sy-footer">
-          {APP_VERSION ? `Symmetry for Jira \u00B7 ${APP_VERSION}` : 'Symmetry for Jira'}
+          {APP_VERSION ? `Mindmerge for Jira \u00B7 ${APP_VERSION}` : 'Mindmerge for Jira'}
         </footer>
       </div>
     </AnnounceProvider>

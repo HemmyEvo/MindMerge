@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="svg-title svg-desc">
-<title id="svg-title">Turn on the Symmetry tools</title>
-<desc id="svg-desc">An admin page lists the five Symmetry tools, each with its switch turned on.</desc>
+<title id="svg-title">Turn on the Mindmerge tools</title>
+<desc id="svg-desc">An admin page lists the five Mindmerge tools, each with its switch turned on.</desc>
 <rect x="0" y="0" width="960" height="540" fill="#F4F5F7"/>
-<text x="40" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Step 1 of 7: Turn on the Symmetry tools</text>
+<text x="40" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Step 1 of 7: Turn on the Mindmerge tools</text>
 <rect x="60" y="70" width="840" height="440" rx="8" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
 <rect x="61" y="71" width="838" height="36" rx="7" fill="#EBECF0"/>
 <circle cx="82" cy="89" r="6" fill="#8993A4"/>
 <circle cx="102" cy="89" r="6" fill="#8993A4"/>
 <circle cx="122" cy="89" r="6" fill="#8993A4"/>
 <text x="144" y="95" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Atlassian Administration</text>
-<text x="100" y="135" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">Apps, Sites, Connected apps, Symmetry, View app details</text>
+<text x="100" y="135" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">Apps, Sites, Connected apps, Mindmerge, View app details</text>
 <rect x="100" y="155" width="760" height="2" fill="#EBECF0"/>
 <text x="100" y="190" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Tools</text>
 <rect x="100" y="210" width="48" height="26" rx="13" fill="#1F845A"/>

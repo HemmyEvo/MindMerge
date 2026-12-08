@@ -1,6 +1,7 @@
 import React from 'react';
-import { Box, Heading, Inline, Lozenge, Stack, Strong, Tag, TagGroup, Text, xcss } from '@forge/react';
+import { Box, Heading, Inline, List, ListItem, Lozenge, Stack, Strong, Tag, TagGroup, Text, xcss } from '@forge/react';
 import { originDisplay, sortByPosition, toSourceTags } from '../questionReviewHelpers';
+import { CUSTOM_ANSWER_LABEL, questionOptions } from '../answerFormHelpers';
 
 // Light border so each question reads as its own card.
 const cardStyles = xcss({
@@ -80,6 +81,20 @@ const QuestionReview = ({
                   <Text>
                     <Strong>Why we ask:</Strong> {q.why_asked}
                   </Text>
+                ) : null}
+
+                {/* The suggested answers players will pick from. Players also
+                    get a "Write your own answer" choice. */}
+                {questionOptions(q).length > 0 ? (
+                  <Stack space="space.050">
+                    <Strong>Suggested answers:</Strong>
+                    <List type="ordered">
+                      {questionOptions(q).map((option) => (
+                        <ListItem key={option}>{option}</ListItem>
+                      ))}
+                      <ListItem>{`${CUSTOM_ANSWER_LABEL} (free text)`}</ListItem>
+                    </List>
+                  </Stack>
                 ) : null}
 
                 {tags.length > 0 ? (

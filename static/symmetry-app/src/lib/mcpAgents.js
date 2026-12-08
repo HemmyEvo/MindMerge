@@ -31,46 +31,46 @@ export function getAgentInstructions(agentId, url) {
         connect: [],
         disconnect: [
           { text: 'Open Kiro’s user or workspace MCP configuration.' },
-          { text: 'Remove the "symmetry" entry from the "mcpServers" object, then save.' },
+          { text: 'Remove the "mindmerge" entry from the "mcpServers" object, then save.' },
         ],
       };
     case 'claude-code':
       return {
         connect: [
           { text: 'Run this command in a terminal:' },
-          config(`claude mcp add --transport http symmetry "${endpoint}"`),
+          config(`claude mcp add --transport http mindmerge "${endpoint}"`),
           { text: 'Complete Atlassian sign-in if prompted. Check the server with claude mcp list.' },
         ],
         disconnect: [
           { text: 'Optional: run this first to revoke OAuth credentials where supported:' },
-          config('claude mcp logout symmetry'),
+          config('claude mcp logout mindmerge'),
           { text: 'Remove the server configuration:' },
-          config('claude mcp remove symmetry'),
+          config('claude mcp remove mindmerge'),
         ],
       };
     case 'claude-desktop':
       return {
         connect: [
           { text: 'Open Customize → Connectors, choose Add, then Add custom connector.' },
-          { text: 'Enter the Symmetry MCP URL below and continue.' },
+          { text: 'Enter the Mindmerge MCP URL below and continue.' },
           config(endpoint),
           { text: 'Choose OAuth if prompted, add the connector, then connect and sign in.' },
         ],
         disconnect: [
-          { text: 'Open Customize → Connectors and find Symmetry.' },
+          { text: 'Open Customize → Connectors and find Mindmerge.' },
           { text: 'Open its three-dot menu, choose Remove, and confirm.' },
         ],
       };
     case 'codex':
       return {
         connect: [
-          { text: 'Add Symmetry as a remote MCP server from a terminal:' },
-          config(`codex mcp add symmetry --url "${endpoint}"`),
+          { text: 'Add Mindmerge as a remote MCP server from a terminal:' },
+          config(`codex mcp add mindmerge --url "${endpoint}"`),
           { text: 'Complete sign-in if prompted, then restart Codex and check its MCP server list.' },
         ],
         disconnect: [
           { text: 'Remove the server from Codex:' },
-          config('codex mcp remove symmetry'),
+          config('codex mcp remove mindmerge'),
           {
             text: 'Removing the local entry may not revoke Atlassian authorization. Revoke that separately from your Atlassian account security settings if needed.',
           },
@@ -80,24 +80,24 @@ export function getAgentInstructions(agentId, url) {
       return {
         connect: [
           { text: 'In VS Code, run “MCP: Add Server” from the Command Palette.' },
-          { text: 'Choose HTTP, paste the Symmetry URL below, and name the server "symmetry".' },
+          { text: 'Choose HTTP, paste the Mindmerge URL below, and name the server "mindmerge".' },
           config(endpoint),
           { text: 'Choose a configuration scope, approve the server, and sign in if prompted.' },
         ],
         disconnect: [
           { text: 'Run “MCP: List Servers” from the Command Palette.' },
-          { text: 'Select "symmetry", then choose Stop and Remove Server. If it is configured in mcp.json, remove its entry there.' },
+          { text: 'Select "mindmerge", then choose Stop and Remove Server. If it is configured in mcp.json, remove its entry there.' },
         ],
       };
     default:
       return {
         connect: [
-          { text: 'In your MCP client, add a remote Streamable HTTP server named "symmetry".' },
+          { text: 'In your MCP client, add a remote Streamable HTTP server named "mindmerge".' },
           { text: 'Use this server URL and complete the OAuth sign-in when your client prompts you.' },
           config(endpoint),
         ],
         disconnect: [
-          { text: 'In your MCP client’s server settings, remove the "symmetry" server.' },
+          { text: 'In your MCP client’s server settings, remove the "mindmerge" server.' },
           {
             text: 'To revoke saved credentials too, use your client’s sign-out option and review your Atlassian account security settings.',
           },

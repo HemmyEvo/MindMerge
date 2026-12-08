@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import '../styles/AnswerView.css';
 import {
+  CUSTOM_ANSWER_CHOICE,
+  CUSTOM_ANSWER_LABEL,
   MAX_ANSWER_LENGTH,
+  buildInitialChoices,
+  buildInitialDrafts,
   buildInitialTexts,
   changedQuestionIds,
   describeValidation,
   formatRemaining,
+  questionOptions,
   roleLabel,
+  selectAnswerChoice,
   sortQuestions,
   sourceRefLabel,
   validateAnswers,
@@ -66,6 +72,13 @@ export default function AnswerView({ state, reload }) {
   const [savedTexts, setSavedTexts] = useState(() =>
     buildInitialTexts(questions, state.answers, initialRole ? playerIdForRole(initialRole) : undefined),
   );
+  // Selected radio per question ('0'-'2' = a suggested answer,
+  // CUSTOM_ANSWER_CHOICE = "Write your own answer"). `texts` always holds the
+  // final answer text that will be submitted, whichever radio is selected.
+  const [choices, setChoices] = useState(() => buildInitialChoices(questions, texts));
+  // Last text typed in each "Write your own answer" box, so flipping to a
+  // suggested answer and back keeps what the player wrote.
+  const [drafts, setDrafts] = useState(() => buildInitialDrafts(questions, texts, choices));
   // Per question: 'saving' | 'saved' | 'error' (missing = untouched).
   const [statuses, setStatuses] = useState({});
   const [error, setError] = useState(null);
@@ -101,8 +114,24 @@ export default function AnswerView({ state, reload }) {
     const initial = buildInitialTexts(questions, state.answers, next ? playerIdForRole(next) : undefined);
     setTexts(initial);
     setSavedTexts(initial);
+    const initialChoices = buildInitialChoices(questions, initial);
+    setChoices(initialChoices);
+    setDrafts(buildInitialDrafts(questions, initial, initialChoices));
     setStatuses({});
     setError(null);
+  }
+
+  // A radio was clicked: update the selected choice and the answer text.
+  function chooseAnswer(question, value) {
+    const next = selectAnswerChoice({ texts, choices, drafts, question, value });
+    setTexts(next.texts);
+    setChoices(next.choices);
+  }
+
+  // The player typed in the "Write your own answer" box.
+  function typeCustomAnswer(questionId, value) {
+    setTexts({ ...texts, [questionId]: value });
+    setDrafts({ ...drafts, [questionId]: value });
   }
 
   const validation = validateAnswers(questions, texts);
@@ -230,6 +259,14 @@ export default function AnswerView({ state, reload }) {
           const refs = (q.source_refs || []).map(sourceRefLabel).filter(Boolean);
           const length = (texts[q.id] || '').trim().length;
           const tooLong = length > MAX_ANSWER_LENGTH;
+          const options = questionOptions(q);
+          // No suggested answers (older or PM-added question): text box only.
+          const showTextBox = options.length === 0 || choices[q.id] === CUSTOM_ANSWER_CHOICE;
+          const radioName = `sy-answer-choice-${q.id}`;
+          const radios = [
+            ...options.map((option, i) => ({ value: String(i), label: option })),
+            { value: CUSTOM_ANSWER_CHOICE, label: CUSTOM_ANSWER_LABEL },
+          ];
           return (
             <li key={q.id} className="sy-answer__item">
               <Card className="sy-answer__card">
@@ -252,22 +289,52 @@ export default function AnswerView({ state, reload }) {
                     ))}
                   </ul>
                 ) : null}
-                <Field
-                  label="Your answer"
-                  error={tooLong ? `Keep each answer under ${MAX_ANSWER_LENGTH} characters.` : undefined}
-                >
-                  <textarea
-                    rows={4}
-                    className="sy-answer__input"
-                    value={texts[q.id] || ''}
-                    disabled={submitting}
-                    onChange={(e) => setTexts({ ...texts, [q.id]: e.target.value })}
-                  />
-                </Field>
+                {options.length > 0 ? (
+                  <fieldset className="sy-answer__choices" disabled={submitting}>
+                    <legend className="sy-sr-only">{`Choose an answer for question ${index + 1}`}</legend>
+                    {radios.map((radio) => {
+                      const checked = (choices[q.id] || '') === radio.value;
+                      return (
+                        <label
+                          key={radio.value}
+                          className={checked ? 'sy-answer__choice sy-answer__choice--checked' : 'sy-answer__choice'}
+                        >
+                          <input
+                            type="radio"
+                            name={radioName}
+                            value={radio.value}
+                            checked={checked}
+                            onChange={() => chooseAnswer(q, radio.value)}
+                          />
+                          <span>{radio.label}</span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                ) : null}
+                {showTextBox ? (
+                  <Field
+                      label={options.length > 0 ? CUSTOM_ANSWER_LABEL : 'Your answer'}
+                      error={tooLong ? `Keep each answer under ${MAX_ANSWER_LENGTH} characters.` : undefined}
+                    >
+                      <textarea
+                        rows={4}
+                        className="sy-answer__input"
+                        placeholder="Type your answer"
+                        value={texts[q.id] || ''}
+                        disabled={submitting}
+                        onChange={(e) => typeCustomAnswer(q.id, e.target.value)}
+                      />
+                    </Field>
+                ) : null}
                 <div className="sy-answer__foot">
-                  <span className={tooLong ? 'sy-answer__count sy-answer__count--over' : 'sy-answer__count'}>
-                    {`${length} / ${MAX_ANSWER_LENGTH}`}
-                  </span>
+                  {showTextBox ? (
+                    <span className={tooLong ? 'sy-answer__count sy-answer__count--over' : 'sy-answer__count'}>
+                      {`${length} / ${MAX_ANSWER_LENGTH}`}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
                   {statusChip(statuses[q.id])}
                 </div>
               </Card>

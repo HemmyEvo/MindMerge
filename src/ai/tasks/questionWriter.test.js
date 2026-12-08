@@ -19,6 +19,7 @@ const q = (n, refs = ['KAN-1']) => ({
   text: `What happens if case number ${n} occurs?`,
   why_asked: 'because',
   source_refs: refs,
+  options: ['Option A', 'Option B', 'Option C'],
 });
 
 const context = {
@@ -28,17 +29,19 @@ const context = {
 };
 
 describe('QUESTION_SCHEMA', () => {
-  test('accepts 3 to 5 grounded questions', () => {
+  test('accepts 3 to 5 grounded questions with 3 options each', () => {
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2), q(3)] }).valid).toBe(true);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2), q(3), q(4), q(5)] }).valid).toBe(true);
   });
 
-  test('rejects too few, too many, missing refs and extra fields', () => {
+  test('rejects too few, too many, missing refs, wrong option counts and extra fields', () => {
     expect(MIN_QUESTIONS).toBe(3);
-    expect(MAX_QUESTIONS).toBe(5);
+    expect(MAX_QUESTIONS).toBe(3);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2)] }).valid).toBe(false);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [1, 2, 3, 4, 5, 6].map((n) => q(n)) }).valid).toBe(false);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2), q(3, [])] }).valid).toBe(false);
+    expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2), { ...q(3), options: ['A', 'B'] }] }).valid).toBe(false);
+    expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2), { ...q(3), options: ['A', 'B', 'C', 'D'] }] }).valid).toBe(false);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2), { ...q(3), extra: 1 }] }).valid).toBe(false);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2), { ...q(3), text: 'short' }] }).valid).toBe(false);
   });

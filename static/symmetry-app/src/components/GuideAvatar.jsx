@@ -61,7 +61,7 @@ export default function GuideAvatar({
           data-mouth={mouthShape}
           viewBox="0 0 120 150"
           role="img"
-          aria-label={speech.speaking ? 'Symmetry guide robot talking' : 'Symmetry guide robot'}
+          aria-label={speech.speaking ? 'Mindmerge guide robot talking' : 'Mindmerge guide robot'}
           focusable="false"
         >
           <g className="sy-avatar__bob">

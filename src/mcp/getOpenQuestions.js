@@ -79,6 +79,9 @@ export function createGetOpenQuestionsTool({ getRepo = getRepository, roundServi
       text: q.text,
       why_asked: q.why_asked,
       source_refs: Array.isArray(q.source_refs) ? q.source_refs : [],
+      // Same suggested answers human players see. An agent may answer with
+      // one of them word for word, or write its own answer.
+      options: Array.isArray(q.options) ? q.options : [],
     }));
 
     // Own AI answers only (R-MCP-3.2). Filtering by playerId is a second

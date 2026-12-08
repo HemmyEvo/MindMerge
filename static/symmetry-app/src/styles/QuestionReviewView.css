@@ -102,6 +102,26 @@
   line-height: var(--sy-leading-normal);
 }
 
+/* ---- Suggested answers ---- */
+.sy-qr__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-1);
+}
+
+.sy-qr__options-list {
+  margin: 0;
+  padding-inline-start: 1.5em;
+  color: var(--sy-text);
+  font-size: var(--sy-text-sm);
+  line-height: var(--sy-leading-normal);
+}
+
+.sy-qr__options-custom {
+  color: var(--sy-text-subtle);
+  font-style: italic;
+}
+
 /* ---- Source chips ---- */
 .sy-qr__sources {
   display: flex;

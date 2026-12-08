@@ -1,100 +1,108 @@
-/* Symmetry design tokens — Atlassian Jira Cloud Design System palette.
+/* MindMerge design tokens — extracted from the MindMerge UI palette for both
+ * light mode and dark mode (html[data-color-mode="dark"]).
  *
  * Every visual decision lives here once, as a --sy-* alias. Components use
  * only --sy-* names, never --ds-* directly.
- *
- * Inside Jira, view.theme.enable() defines --ds-* tokens for light and dark
- * mode. Outside Jira, the fallback values match Jira Cloud's light theme.
  */
 
 :root {
   color-scheme: light;
 
-  /* ---- Surfaces (Jira Cloud clean white + subtle #F7F8F9 sunken/sidebar) ---- */
-  --sy-surface: var(--ds-surface, #ffffff);
-  --sy-surface-raised: var(--ds-surface-raised, #ffffff);
-  --sy-surface-overlay: var(--ds-surface-overlay, #ffffff);
-  --sy-surface-sunken: var(--ds-surface-sunken, #f7f8f9);
-  --sy-neutral: var(--ds-background-neutral, #f1f2f4);
-  --sy-neutral-hover: var(--ds-background-neutral-hovered, #dcdfe4);
-  --sy-subtle-hover: var(--ds-background-neutral-subtle-hovered, rgba(9, 30, 66, 0.06));
-  --sy-input: var(--ds-background-input, #ffffff);
-  --sy-selected: var(--ds-background-selected, #e9f2ff);
+  /* ---- Surfaces (Cool off-white canvas + crisp white cards) ---- */
+  --sy-surface: #f8fafc;
+  --sy-surface-raised: #ffffff;
+  --sy-surface-overlay: #ffffff;
+  --sy-surface-sunken: #f1f5f9;
+  --sy-neutral: #f1f5f9;
+  --sy-neutral-hover: #e2e8f0;
+  --sy-subtle-hover: rgba(15, 23, 42, 0.05);
+  --sy-input: #ffffff;
+  --sy-selected: #eff6ff;
 
-  /* ---- Text: Atlassian Neutral Ink ---- */
-  --sy-text: var(--ds-text, #172b4d);
-  --sy-text-subtle: var(--ds-text-subtle, #44546f);
-  --sy-text-subtlest: var(--ds-text-subtlest, #626f86);
-  --sy-text-quiet: var(--ds-text-subtlest, #758195);
-  --sy-text-selected: var(--ds-text-selected, #0c66e4);
-  --sy-link: var(--ds-link, #0c66e4);
+  /* ---- Text: Deep Slate Ink ---- */
+  --sy-text: #0f172a;
+  --sy-text-subtle: #475569;
+  --sy-text-subtlest: #64748b;
+  --sy-text-quiet: #64748b;
+  --sy-text-selected: #1d4ed8;
+  --sy-link: #1d4ed8;
 
   /* ---- Borders and focus ---- */
-  --sy-border: var(--ds-border, #dcdfe4);
-  --sy-border-soft: var(--ds-border, #ebecf0);
-  --sy-border-strong: var(--ds-border-bold, #b3b9c4);
-  --sy-border-focus: var(--ds-border-focused, #388bff);
+  --sy-border: #e2e8f0;
+  --sy-border-soft: #f1f5f9;
+  --sy-border-strong: #cbd5e1;
+  --sy-border-focus: #3b82f6;
 
-  /* ---- Jira Brand Blue (Atlassian Design System #0C66E4) ---- */
-  --sy-blue: #0c66e4;
-  --sy-blue-dk: #0055cc;
-  --sy-blue-bg: #e9f2ff;
+  /* ---- MindMerge Brand Blue (#1D4ED8) ---- */
+  --sy-blue: #1d4ed8;
+  --sy-blue-dk: #1e40af;
+  --sy-blue-bg: #eff6ff;
   --sy-brand: var(--sy-blue);
   --sy-brand-hover: var(--sy-blue-dk);
-  --sy-brand-pressed: #09326c;
+  --sy-brand-pressed: #1e3a8a;
   --sy-on-brand: #ffffff;
-  --sy-accent-gradient: linear-gradient(90deg, #0c66e4, #6e5dc6);
+  --sy-accent-gradient: linear-gradient(90deg, #1d4ed8, #7c3aed, #0d9488);
 
-  /* ---- AI Discovery Purple (Atlassian Discovery) ---- */
-  --sy-ai: #6e5dc6;
-  --sy-ai-bg: #f3f0ff;
+  /* ---- AI Purple & Intent Teal ---- */
+  --sy-ai: #7c3aed;
+  --sy-ai-bg: #f5f3ff;
+  --sy-teal: #0d9488;
+  --sy-teal-bright: #2dd4bf;
+  --sy-teal-bg: #f0fdfa;
 
-  /* ---- Jira Left Navigation Sidebar (authentic light Jira Cloud sidebar) ---- */
-  --sy-sidebar-bg: var(--ds-surface-sunken, #f7f8f9);
-  --sy-sidebar-text: var(--ds-text, #172b4d);
-  --sy-sidebar-muted: var(--ds-text-subtlest, #626f86);
-  --sy-sidebar-hover: var(--ds-background-neutral-subtle-hovered, rgba(9, 30, 66, 0.06));
-  --sy-sidebar-active-bg: var(--ds-background-selected, #e9f2ff);
-  --sy-sidebar-active-fg: var(--ds-text-selected, #0c66e4);
-  --sy-sidebar-active-bar: var(--sy-brand);
-  --sy-sidebar-soon-bg: var(--ds-background-neutral, #ebecf0);
-  --sy-code-bg: #1d2125;
-  --sy-code-text: #e6edf9;
+  /* ---- Hero banner (Deep indigo-navy gradient) ---- */
+  --sy-hero-bg: linear-gradient(135deg, #111936 0%, #1a1744 100%);
+  --sy-hero-border: #1e293b;
+  --sy-hero-text: #ffffff;
+  --sy-hero-lead: #cbd5e1;
 
-  /* ---- Tag tones: Atlassian Lozenge pairs ---- */
-  --sy-tag-blue-fg: #0055cc;
-  --sy-tag-blue-bg: #e9f2ff;
-  --sy-tag-green-fg: #216e4e;
-  --sy-tag-green-bg: #dcfff1;
-  --sy-tag-red-fg: #ae2e24;
-  --sy-tag-red-bg: #ffeceb;
-  --sy-tag-amber-fg: #a54800;
-  --sy-tag-amber-bg: #fff7d6;
-  --sy-tag-ai-fg: #5e4db2;
-  --sy-tag-ai-bg: #f3f0ff;
-  --sy-tag-grey-fg: #44546f;
-  --sy-tag-grey-bg: #f1f2f4;
+  /* ---- MindMerge Deep Navy Sidebar ---- */
+  --sy-sidebar-bg: #0e1a36;
+  --sy-sidebar-text: #e2e8f0;
+  --sy-sidebar-muted: #94a3b8;
+  --sy-sidebar-border: rgba(255, 255, 255, 0.12);
+  --sy-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sy-sidebar-active-bg: #25375d;
+  --sy-sidebar-active-fg: #ffffff;
+  --sy-sidebar-active-bar: #2dd4bf;
+  --sy-sidebar-soon-bg: rgba(255, 255, 255, 0.12);
+  --sy-code-bg: #0f172a;
+  --sy-code-text: #e2e8f0;
+
+  /* ---- Tag tones ---- */
+  --sy-tag-blue-fg: #1d4ed8;
+  --sy-tag-blue-bg: #eff6ff;
+  --sy-tag-green-fg: #0f766e;
+  --sy-tag-green-bg: #f0fdfa;
+  --sy-tag-red-fg: #b91c1c;
+  --sy-tag-red-bg: #fef2f2;
+  --sy-tag-amber-fg: #b45309;
+  --sy-tag-amber-bg: #fffbeb;
+  --sy-tag-ai-fg: #6d28d9;
+  --sy-tag-ai-bg: #f5f3ff;
+  --sy-tag-grey-fg: #475569;
+  --sy-tag-grey-bg: #f1f5f9;
 
   /* ---- Status roles ---- */
   --sy-info-bg: var(--sy-tag-blue-bg);
   --sy-info-text: var(--sy-tag-blue-fg);
-  --sy-info-border: #85b8ff;
+  --sy-info-border: #93c5fd;
 
   --sy-success-bg: var(--sy-tag-green-bg);
   --sy-success-text: var(--sy-tag-green-fg);
-  --sy-success-border: #4bce97;
+  --sy-success-border: #5eead4;
 
   --sy-warning-bg: var(--sy-tag-amber-bg);
   --sy-warning-text: var(--sy-tag-amber-fg);
-  --sy-warning-border: #e2b203;
+  --sy-warning-border: #fcd34d;
 
   --sy-danger-bg: var(--sy-tag-red-bg);
   --sy-danger-text: var(--sy-tag-red-fg);
-  --sy-danger-border: #f87168;
+  --sy-danger-border: #fca5a5;
 
   --sy-discovery-bg: var(--sy-tag-ai-bg);
   --sy-discovery-text: var(--sy-tag-ai-fg);
-  --sy-discovery-border: #b8acf6;
+  --sy-discovery-border: #c4b5fd;
 
   --sy-neutral-bg: var(--sy-tag-grey-bg);
   --sy-neutral-text: var(--sy-tag-grey-fg);
@@ -161,71 +169,81 @@
   --sy-transition: var(--sy-duration) var(--sy-ease);
 }
 
-/* Jira Cloud Dark Mode overrides */
+/* MindMerge Dark Mode overrides */
 html[data-color-mode="dark"] {
   color-scheme: dark;
 
-  --sy-surface: var(--ds-surface, #1d2125);
-  --sy-surface-raised: var(--ds-surface-raised, #22272b);
-  --sy-surface-overlay: var(--ds-surface-overlay, #282e33);
-  --sy-surface-sunken: var(--ds-surface-sunken, #161a1d);
-  --sy-neutral: var(--ds-background-neutral, #2c333a);
-  --sy-neutral-hover: var(--ds-background-neutral-hovered, #38414a);
-  --sy-subtle-hover: var(--ds-background-neutral-subtle-hovered, rgba(255, 255, 255, 0.08));
-  --sy-input: var(--ds-background-input, #22272b);
-  --sy-selected: var(--ds-background-selected, #1c2b41);
+  --sy-surface: #0b1120;
+  --sy-surface-raised: #111a2e;
+  --sy-surface-overlay: #17223b;
+  --sy-surface-sunken: #080d1a;
+  --sy-neutral: #1e293b;
+  --sy-neutral-hover: #334155;
+  --sy-subtle-hover: rgba(248, 250, 252, 0.07);
+  --sy-input: #0f172a;
+  --sy-selected: #172554;
 
-  --sy-text: var(--ds-text, #b6c2cf);
-  --sy-text-subtle: var(--ds-text-subtle, #9fadbc);
-  --sy-text-subtlest: var(--ds-text-subtlest, #8c9bab);
-  --sy-text-quiet: var(--ds-text-subtlest, #738496);
-  --sy-border: var(--ds-border, #38414a);
-  --sy-border-soft: var(--ds-border, #2c333a);
-  --sy-border-strong: var(--ds-border-bold, #454f59);
+  --sy-text: #f1f5f9;
+  --sy-text-subtle: #cbd5e1;
+  --sy-text-subtlest: #94a3b8;
+  --sy-text-quiet: #64748b;
+  --sy-border: #1e293b;
+  --sy-border-soft: #172033;
+  --sy-border-strong: #334155;
+  --sy-border-focus: #60a5fa;
 
-  --sy-blue: #579dff;
-  --sy-blue-dk: #85b8ff;
-  --sy-blue-bg: #1c2b41;
-  --sy-brand: #579dff;
-  --sy-brand-hover: #85b8ff;
-  --sy-brand-pressed: #388bff;
-  --sy-on-brand: #1d2125;
-  --sy-accent-gradient: linear-gradient(90deg, #579dff, #9f8fef);
+  --sy-blue: #3b82f6;
+  --sy-blue-dk: #60a5fa;
+  --sy-blue-bg: #172554;
+  --sy-brand: #3b82f6;
+  --sy-brand-hover: #60a5fa;
+  --sy-brand-pressed: #2563eb;
+  --sy-on-brand: #ffffff;
+  --sy-accent-gradient: linear-gradient(90deg, #3b82f6, #a78bfa, #2dd4bf);
 
-  --sy-ai: #9f8fef;
-  --sy-ai-bg: #2b273f;
+  --sy-ai: #a78bfa;
+  --sy-ai-bg: #2e1065;
+  --sy-teal: #2dd4bf;
+  --sy-teal-bright: #5eead4;
+  --sy-teal-bg: #042f2e;
 
-  --sy-sidebar-bg: var(--ds-surface-sunken, #161a1d);
-  --sy-sidebar-text: #b6c2cf;
-  --sy-sidebar-muted: #8c9bab;
-  --sy-sidebar-hover: rgba(255, 255, 255, 0.07);
-  --sy-sidebar-active-bg: #1c2b41;
-  --sy-sidebar-active-fg: #579dff;
-  --sy-sidebar-active-bar: #579dff;
-  --sy-sidebar-soon-bg: rgba(255, 255, 255, 0.1);
+  --sy-hero-bg: linear-gradient(135deg, #111a38 0%, #1e1b4b 100%);
+  --sy-hero-border: #312e81;
+  --sy-hero-text: #ffffff;
+  --sy-hero-lead: #cbd5e1;
 
-  --sy-text-selected: #579dff;
-  --sy-link: var(--ds-link, #579dff);
+  --sy-sidebar-bg: #080f24;
+  --sy-sidebar-text: #e2e8f0;
+  --sy-sidebar-muted: #94a3b8;
+  --sy-sidebar-border: rgba(255, 255, 255, 0.1);
+  --sy-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sy-sidebar-active-bg: #25375d;
+  --sy-sidebar-active-fg: #ffffff;
+  --sy-sidebar-active-bar: #2dd4bf;
+  --sy-sidebar-soon-bg: rgba(255, 255, 255, 0.12);
 
-  --sy-tag-blue-fg: #85b8ff;
-  --sy-tag-blue-bg: #1c2b41;
-  --sy-tag-green-fg: #7ee2b8;
-  --sy-tag-green-bg: #164b35;
-  --sy-tag-red-fg: #fd9891;
-  --sy-tag-red-bg: #5d1f1a;
-  --sy-tag-amber-fg: #f5cd47;
-  --sy-tag-amber-bg: #332e1b;
-  --sy-tag-ai-fg: #b8acf6;
-  --sy-tag-ai-bg: #2b273f;
-  --sy-tag-grey-fg: #b6c2cf;
-  --sy-tag-grey-bg: #2c333a;
+  --sy-text-selected: #60a5fa;
+  --sy-link: #60a5fa;
 
-  --sy-info-border: #1d7afc;
-  --sy-success-border: #2abb7f;
-  --sy-warning-border: #e2b203;
-  --sy-danger-border: #e34935;
-  --sy-discovery-border: #8270db;
+  --sy-tag-blue-fg: #93c5fd;
+  --sy-tag-blue-bg: #172554;
+  --sy-tag-green-fg: #5eead4;
+  --sy-tag-green-bg: #042f2e;
+  --sy-tag-red-fg: #fca5a5;
+  --sy-tag-red-bg: #450a0a;
+  --sy-tag-amber-fg: #fcd34d;
+  --sy-tag-amber-bg: #451a03;
+  --sy-tag-ai-fg: #c4b5fd;
+  --sy-tag-ai-bg: #2e1065;
+  --sy-tag-grey-fg: #cbd5e1;
+  --sy-tag-grey-bg: #1e293b;
 
-  --sy-shadow-card: 0 1px 1px rgba(0, 0, 0, 0.35), 0 0 1px rgba(0, 0, 0, 0.5);
-  --sy-shadow-overlay: var(--ds-shadow-overlay, 0 8px 24px rgba(0, 0, 0, 0.55));
+  --sy-info-border: #3b82f6;
+  --sy-success-border: #0d9488;
+  --sy-warning-border: #f59e0b;
+  --sy-danger-border: #ef4444;
+  --sy-discovery-border: #8b5cf6;
+
+  --sy-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 1px rgba(0, 0, 0, 0.6);
+  --sy-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.6);
 }

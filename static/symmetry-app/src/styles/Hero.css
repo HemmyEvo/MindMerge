@@ -3,14 +3,16 @@
 .sy-hero {
   padding: var(--sy-space-5);
   margin-bottom: var(--sy-space-5);
-  border: 1px solid var(--sy-border);
+  border: 1px solid var(--sy-hero-border);
   border-radius: var(--sy-radius-card);
-  background: var(--sy-surface-raised);
+  background: var(--sy-hero-bg);
+  color: var(--sy-hero-text);
   box-shadow: var(--sy-shadow-card);
 }
 
 .sy-hero__title {
   margin: 0;
+  color: var(--sy-hero-text);
   font-size: var(--sy-text-xl);
   font-weight: var(--sy-weight-bold);
   letter-spacing: var(--sy-tracking-display);
@@ -20,7 +22,7 @@
 .sy-hero__lead {
   margin: var(--sy-space-1) 0 0;
   max-width: 60ch;
-  color: var(--sy-text-subtle);
+  color: var(--sy-hero-lead);
   font-size: var(--sy-text-sm);
 }
 
@@ -40,7 +42,7 @@
   padding: var(--sy-space-4);
   border: 1px solid var(--sy-border);
   border-radius: var(--sy-radius-card);
-  background: var(--sy-surface-sunken);
+  background: var(--sy-surface-raised);
   color: var(--sy-text);
   font: inherit;
   text-align: center;

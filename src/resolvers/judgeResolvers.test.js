@@ -68,7 +68,7 @@ test('logs safe diagnostics for an unexpected Judge Mode start failure', async (
 
     expect(result.error.code).toBe(ErrorCodes.INTERNAL);
     expect(logger).toHaveBeenCalledWith(
-      '[Symmetry] Judge Mode start failed unexpectedly',
+      '[Mindmerge] Judge Mode start failed unexpectedly',
       expect.objectContaining({
         name: 'Error',
         code: 'STORAGE_FAILURE',

@@ -110,3 +110,95 @@ export function sourceRefLabel(ref) {
   if (typeof ref === 'string') return ref;
   return ref.title || ref.key || ref.id || ref.url || '';
 }
+
+// ---------------------------------------------------------------------------
+// Suggested answers ("options") + "Write your own answer"
+// ---------------------------------------------------------------------------
+// Each generated question carries up to 3 suggested answers. The form shows
+// them as radio choices plus a 4th choice, "Write your own answer", which
+// reveals a text box. Whatever the player picks, the answer that is SAVED is
+// always plain text (the option's text, or what they typed), so the server,
+// the comparison engine and the MCP tools need no changes.
+//
+// A choice value is the option's index as a string ('0', '1', '2') or
+// CUSTOM_ANSWER_CHOICE. An empty string means "nothing picked yet".
+
+/** Radio value of the "Write your own answer" choice. */
+export const CUSTOM_ANSWER_CHOICE = '__custom__';
+
+/** Label of the "Write your own answer" choice. */
+export const CUSTOM_ANSWER_LABEL = 'Write your own answer';
+
+/**
+ * The question's suggested answers: trimmed, non-empty strings only.
+ * Returns [] for older questions or PM-added ones, which have no options; the
+ * form then shows just the free-text box (the old behaviour).
+ */
+export function questionOptions(question) {
+  const list = question && Array.isArray(question.options) ? question.options : [];
+  return list.filter((o) => typeof o === 'string' && o.trim() !== '').map((o) => o.trim());
+}
+
+/**
+ * Work out which choice should start selected for each question, based on
+ * the starting texts (the viewer's saved answers):
+ *   - text equals one of the options -> that option
+ *   - any other non-empty text      -> "Write your own answer"
+ *   - empty                         -> nothing selected
+ * Questions without options are always treated as "write your own".
+ *
+ * @returns {Object<string,string>} questionId -> choice value
+ */
+export function buildInitialChoices(questions, texts) {
+  const choices = {};
+  for (const q of questions || []) {
+    const options = questionOptions(q);
+    const text = ((texts && texts[q.id]) || '').trim();
+    if (options.length === 0) {
+      choices[q.id] = CUSTOM_ANSWER_CHOICE;
+      continue;
+    }
+    const index = options.indexOf(text);
+    if (index >= 0) choices[q.id] = String(index);
+    else choices[q.id] = text ? CUSTOM_ANSWER_CHOICE : '';
+  }
+  return choices;
+}
+
+/**
+ * Apply a radio click. Returns the new `texts` and `choices` objects (the
+ * inputs are not mutated, so they can go straight into React state).
+ *
+ * Picking an option copies its text into the answer. Picking "Write your own
+ * answer" restores whatever the player had typed before (`drafts`), or an
+ * empty box, so flipping between choices never loses typed text.
+ *
+ * @param {object} args
+ * @param {object} args.texts     questionId -> answer text
+ * @param {object} args.choices   questionId -> choice value
+ * @param {object} [args.drafts]  questionId -> last custom text typed
+ * @param {object} args.question  the question being answered
+ * @param {string} args.value     the clicked radio value
+ * @returns {{ texts: object, choices: object }}
+ */
+export function selectAnswerChoice({ texts, choices, drafts, question, value }) {
+  const id = question.id;
+  const nextChoices = { ...choices, [id]: value };
+  if (value === CUSTOM_ANSWER_CHOICE) {
+    return { texts: { ...texts, [id]: (drafts && drafts[id]) || '' }, choices: nextChoices };
+  }
+  const option = questionOptions(question)[Number(value)];
+  return { texts: { ...texts, [id]: option || '' }, choices: nextChoices };
+}
+
+/**
+ * Starting custom drafts: the saved text of every question whose saved answer
+ * is NOT one of its options, so the text box shows it again after a reload.
+ */
+export function buildInitialDrafts(questions, texts, choices) {
+  const drafts = {};
+  for (const q of questions || []) {
+    if (choices && choices[q.id] === CUSTOM_ANSWER_CHOICE) drafts[q.id] = (texts && texts[q.id]) || '';
+  }
+  return drafts;
+}

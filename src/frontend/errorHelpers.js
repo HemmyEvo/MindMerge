@@ -26,7 +26,7 @@ const FIXED_MESSAGES = {
   FORBIDDEN: 'You are not part of this round.',
   INVALID_STATE: 'This action is not available in the current round state.',
   TIMEOUT: 'This is taking longer than expected. Try again.',
-  NETWORK: 'Could not reach Symmetry. Check your connection and try again.',
+  NETWORK: 'Could not reach Mindmerge. Check your connection and try again.',
 };
 
 // Used when the server message is missing or unsafe to show.

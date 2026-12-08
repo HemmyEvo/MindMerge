@@ -181,7 +181,7 @@ describe('invitePlayers (R-RE-4.4)', () => {
       })
     ).rejects.toMatchObject({
       code: 'INVALID_STATE',
-      message: 'That person has not connected an AI agent to Symmetry MCP yet. Set up MCP on the Connections page first.',
+      message: 'That person has not connected an AI agent to Mindmerge MCP yet. Set up MCP on the Connections page first.',
     });
     expect(repo.players.get(roundId)).toHaveLength(1); // nothing saved
     expect(deps.audit).toHaveBeenCalledTimes(1);

@@ -59,9 +59,9 @@ describe('count rules', () => {
   });
 
   test('add is blocked at the maximum', () => {
-    expect(addRule(5).allowed).toBe(false);
-    expect(addRule(5).reason).toMatch(/at most 5/);
-    expect(addRule(4)).toEqual({ allowed: true, reason: null });
+    expect(addRule(3).allowed).toBe(false);
+    expect(addRule(3).reason).toMatch(/at most 3/);
+    expect(addRule(2)).toEqual({ allowed: true, reason: null });
   });
 });
 

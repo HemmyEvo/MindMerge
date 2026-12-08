@@ -15,7 +15,9 @@
  *    gets it by calling that helper first.
  *  - Edits only happen while the round is DRAFT. Once OPEN, players are
  *    answering these exact questions, so changing them would invalidate answers.
- *  - A round keeps 3 to 5 questions. add stops at 5, remove stops at 3.
+ *  - A round keeps exactly MIN_QUESTIONS..MAX_QUESTIONS questions (currently
+ *    exactly 3, so add and remove are both refused; the PM edits or
+ *    regenerates instead).
  *  - Question text length follows the same limits as the AI output schema, so
  *    PM-written questions are as valid as AI-written ones.
  *

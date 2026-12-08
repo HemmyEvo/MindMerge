@@ -88,17 +88,17 @@ describe('updateQuestion', () => {
 });
 
 describe('addQuestion', () => {
-  test('adds a PM-origin question at the end and audits it', async () => {
-    const { service, audit, state } = setup({ count: 3 });
+  test('adds a PM-origin question at the end and audits it when below 3', async () => {
+    const { service, audit, state } = setup({ count: 2 });
     const { question, count } = await service.addQuestion({ roundId: 'r1', text: 'What if the user is offline?', accountId: PM });
-    expect(count).toBe(4);
-    expect(question).toMatchObject({ origin: 'PM', position: 4, source_refs: ['KAN-1'], generation: 1 });
-    expect(state.questions).toHaveLength(4);
+    expect(count).toBe(3);
+    expect(question).toMatchObject({ origin: 'PM', position: 3, source_refs: ['KAN-1'], generation: 1 });
+    expect(state.questions).toHaveLength(3);
     expect(audit.mock.calls[0][0]).toMatchObject({ action: 'QUESTION_ADDED', actorAccountId: PM });
   });
 
-  test('refuses a 6th question', async () => {
-    const { service, repo } = setup({ count: 5 });
+  test('refuses a 4th question', async () => {
+    const { service, repo } = setup({ count: 3 });
     await expect(
       service.addQuestion({ roundId: 'r1', text: 'One question too many?', accountId: PM })
     ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
@@ -270,7 +270,7 @@ describe('approveQuestions (R-QW-3.3, 3.6, 3.7, 3.8)', () => {
   const PM_PLAYER = { id: 'p-pm', accountId: PM, role: 'PM' };
   const DEV_PLAYER = { id: 'p-dev', accountId: 'dev-1', role: 'DEV' };
 
-  function setupApprove({ status = 'DRAFT', count = 4, players = [PM_PLAYER, DEV_PLAYER], roundExtra = {}, questions } = {}) {
+  function setupApprove({ status = 'DRAFT', count = 3, players = [PM_PLAYER, DEV_PLAYER], roundExtra = {}, questions } = {}) {
     const state = {
       round: { id: 'r1', issueKey: 'KAN-1', mode: 'LIVE', status, pmAccountId: PM, timerEndsAt: null, generation: { state: 'READY' }, ...roundExtra },
       questions: questions || makeQuestions(count),
@@ -292,13 +292,13 @@ describe('approveQuestions (R-QW-3.3, 3.6, 3.7, 3.8)', () => {
   test('opens the round, sets timerEndsAt with the 24h default and audits ids + limit', async () => {
     const { service, state, audit } = setupApprove();
     await expect(service.approveQuestions({ roundId: 'r1', accountId: PM })).resolves.toEqual({
-      roundId: 'r1', status: 'OPEN', timerEndsAt: '2024-01-02T12:00:00.000Z', timeLimitMinutes: 1440, questionCount: 4,
+      roundId: 'r1', status: 'OPEN', timerEndsAt: '2024-01-02T12:00:00.000Z', timeLimitMinutes: 1440, questionCount: 3,
     });
     expect(state.round).toMatchObject({ status: 'OPEN', timerEndsAt: '2024-01-02T12:00:00.000Z', timeLimitMinutes: 1440 });
     expect(audit).toHaveBeenCalledTimes(1);
     expect(audit.mock.calls[0][0]).toMatchObject({
       action: 'QUESTIONS_APPROVED', actorType: 'HUMAN', actorAccountId: PM,
-      detail: { questionCount: 4, questionIds: ['r1:g1:q1', 'r1:g1:q2', 'r1:g1:q3', 'r1:g1:q4'], timeLimitMinutes: 1440 },
+      detail: { questionCount: 3, questionIds: ['r1:g1:q1', 'r1:g1:q2', 'r1:g1:q3'], timeLimitMinutes: 1440 },
     });
   });
 

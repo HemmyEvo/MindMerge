@@ -21,7 +21,7 @@ function logUnexpectedResolverError(operation, error) {
     ? responseDetails.traceId
     : undefined;
   // Error messages and request paths can contain customer data, so omit them.
-  console.error(`[Symmetry] ${operation} failed unexpectedly`, {
+  console.error(`[Mindmerge] ${operation} failed unexpectedly`, {
     name: error instanceof Error ? error.name : typeof error,
     code,
     status,

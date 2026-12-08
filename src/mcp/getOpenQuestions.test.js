@@ -64,8 +64,8 @@ describe('get_open_questions', () => {
       status: 'OPEN',
       timerEndsAt: '2030-01-01T00:00:00.000Z',
       questions: [
-        { id: 'q1', text: 'What if X?', why_asked: 'Because', source_refs: ['AC-1'] },
-        { id: 'q2', text: 'What if Y?', why_asked: 'Because 2', source_refs: [] },
+        { id: 'q1', text: 'What if X?', why_asked: 'Because', source_refs: ['AC-1'], options: [] },
+        { id: 'q2', text: 'What if Y?', why_asked: 'Because 2', source_refs: [], options: [] },
       ],
       myAnswers: [{ questionId: 'q1', text: 'my agent answer', submittedAt: 't1' }],
     });

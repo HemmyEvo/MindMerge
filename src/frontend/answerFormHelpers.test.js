@@ -1,9 +1,15 @@
 import {
+  CUSTOM_ANSWER_CHOICE,
+  CUSTOM_ANSWER_LABEL,
+  buildInitialChoices,
+  buildInitialDrafts,
   buildInitialTexts,
   buildSubmitPayload,
   changedQuestionIds,
   describeValidation,
   formatRemaining,
+  questionOptions,
+  selectAnswerChoice,
   sortQuestions,
   sourceRefLabel,
   validateAnswers,
@@ -76,5 +82,62 @@ describe('answerFormHelpers', () => {
     expect(sourceRefLabel('KAN-1')).toBe('KAN-1');
     expect(sourceRefLabel({ title: 'Spec' })).toBe('Spec');
     expect(sourceRefLabel(null)).toBe('');
+  });
+
+  test('questionOptions trims non-empty strings and returns [] when absent', () => {
+    expect(questionOptions({ options: ['  Opt A  ', '', '   ', null, 'Opt B'] })).toEqual(['Opt A', 'Opt B']);
+    expect(questionOptions({ options: [] })).toEqual([]);
+    expect(questionOptions({})).toEqual([]);
+    expect(questionOptions(null)).toEqual([]);
+  });
+
+  test('buildInitialChoices selects matching option, custom for other text, or blank', () => {
+    const questions = [
+      { id: 'q1', options: ['A', 'B', 'C'] },
+      { id: 'q2', options: ['A', 'B', 'C'] },
+      { id: 'q3', options: ['A', 'B', 'C'] },
+      { id: 'q4', options: [] },
+    ];
+    const choices = buildInitialChoices(questions, {
+      q1: 'B',
+      q2: 'My custom answer',
+      q3: '',
+      q4: '',
+    });
+    expect(choices).toEqual({
+      q1: '1',
+      q2: CUSTOM_ANSWER_CHOICE,
+      q3: '',
+      q4: CUSTOM_ANSWER_CHOICE,
+    });
+    expect(CUSTOM_ANSWER_LABEL).toBe('Write your own answer');
+  });
+
+  test('selectAnswerChoice switches between option text and custom draft', () => {
+    const q = { id: 'q1', options: ['Opt 1', 'Opt 2', 'Opt 3'] };
+    const s1 = selectAnswerChoice({
+      texts: { q1: '' },
+      choices: { q1: '' },
+      drafts: { q1: 'my draft' },
+      question: q,
+      value: '2',
+    });
+    expect(s1).toEqual({ texts: { q1: 'Opt 3' }, choices: { q1: '2' } });
+
+    const s2 = selectAnswerChoice({
+      texts: s1.texts,
+      choices: s1.choices,
+      drafts: { q1: 'my draft' },
+      question: q,
+      value: CUSTOM_ANSWER_CHOICE,
+    });
+    expect(s2).toEqual({ texts: { q1: 'my draft' }, choices: { q1: CUSTOM_ANSWER_CHOICE } });
+  });
+
+  test('buildInitialDrafts preserves saved custom answers only', () => {
+    const questions = [{ id: 'q1' }, { id: 'q2' }];
+    expect(
+      buildInitialDrafts(questions, { q1: 'Opt 1', q2: 'Custom' }, { q1: '0', q2: CUSTOM_ANSWER_CHOICE }),
+    ).toEqual({ q2: 'Custom' });
   });
 });

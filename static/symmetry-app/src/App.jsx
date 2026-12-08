@@ -57,7 +57,7 @@ export default function App() {
   if (!ready) {
     return (
       <main id="content" className="sy-main">
-        <Spinner label="Loading Symmetry" />
+        <Spinner label="Loading Mindmerge" />
       </main>
     );
   }

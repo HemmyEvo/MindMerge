@@ -1,8 +1,8 @@
-# Symmetry for Jira
+# Mindmerge for Jira
 
-Symmetry helps product, engineering, QA, and AI coding agents align on a Jira story **before implementation starts** — and verify reported tests against agreed behaviour afterward.
+Mindmerge helps product, engineering, QA, and AI coding agents align on a Jira story **before implementation starts** — and verify reported tests against agreed behaviour afterward.
 
-When multiple roles read the same vague ticket independently, each assumes a different edge-case rule. Symmetry spots risky stories, gathers **blind, independent answers** to targeted clarification questions, clusters disagreements with **evidence-grounded impact ratings**, records versioned **Given / When / Then** agreed examples on the Jira issue property, and exposes them to AI coding agents (Rovo / Kiro) over Forge MCP.
+When multiple roles read the same vague ticket independently, each assumes a different edge-case rule. Mindmerge spots risky stories, gathers **blind, independent answers** to targeted clarification questions, clusters disagreements with **evidence-grounded impact ratings**, records versioned **Given / When / Then** agreed examples on the Jira issue property, and exposes them to AI coding agents (Rovo / Kiro) over Forge MCP.
 
 ---
 
@@ -41,7 +41,7 @@ flowchart LR
 
 ## Quick Demo: 60-Second Judge Mode
 
-1. Open **Apps -> Symmetry** in Jira and click **Judge Mode** (or click **Try Judge Mode** inside any Jira Story panel).
+1. Open **Apps -> Mindmerge** in Jira and click **Judge Mode** (or click **Try Judge Mode** inside any Jira Story panel).
 2. Click **Start Judge Mode round** to launch an isolated `JUDGE-SAMPLE` sandbox round (nothing touches real Jira issues).
 3. Answer the 4 checkout/discount clarification questions alongside **Sim PM**, **Sim Dev**, and **Sim QA**.
 4. View the **Reveal** verdicts (`AGREED`, `DIFFERENT`, `UNCLEAR`), evidence-backed impact levels, draft Given/When/Then resolution, and the **Recorded MCP & Test Check preview**.

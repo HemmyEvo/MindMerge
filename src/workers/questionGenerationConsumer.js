@@ -2,8 +2,8 @@
  * Question generation worker (R-QW-2.1, R-QW-2.2, R-QW-2.3, R-QW-2.8).
  *
  * Runs in the background when `startRound` (or a later "regenerate") pushes a
- * job to the `question-generation` queue. It writes the 3 to 5 scenario
- * questions the PM will review. Steps:
+ * job to the `question-generation` queue. It writes the 3 scenario
+ * questions (each with 3 suggested answers) the PM will review. Steps:
  *
  *   1. Load the round by `payload.roundId`. Missing or not DRAFT -> exit.
  *   2. Work out the generation number `n` and exit if it was already done
@@ -156,6 +156,10 @@ export function createQuestionGenerationWorker({ getRepo, runTask, audit, now, l
       text: q.text,
       why_asked: q.why_asked,
       source_refs: q.source_refs,
+      // The 3 suggested answers players can pick from. Copied defensively so
+      // only plain strings are stored (the checklist always provides them,
+      // the AI schema requires them).
+      options: Array.isArray(q.options) ? q.options.filter((o) => typeof o === 'string' && o.trim() !== '').map((o) => o.trim()) : [],
       origin,
       generation,
     }));

@@ -63,6 +63,12 @@ export {
   buildSubmitPayload,
   formatRemaining,
   sourceRefLabel,
+  CUSTOM_ANSWER_CHOICE,
+  CUSTOM_ANSWER_LABEL,
+  questionOptions,
+  buildInitialChoices,
+  buildInitialDrafts,
+  selectAnswerChoice,
 } from '../../../../src/frontend/answerFormHelpers';
 
 export { approvalReasons } from '../../../../src/frontend/approveHelpers';

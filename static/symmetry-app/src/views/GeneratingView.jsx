@@ -76,7 +76,7 @@ export default function GeneratingView({ state, reload, readOnly = false }) {
 
   let title = 'Writing questions';
   let text =
-    'Symmetry is writing a few scenario questions from this story. This usually takes under a minute, and this page updates by itself.';
+    'Mindmerge is writing a few scenario questions from this story. This usually takes under a minute, and this page updates by itself.';
   if (enqueueFailed) {
     title = 'Questions could not be queued';
     text = canAct

@@ -13,9 +13,11 @@ import { addQuestion, regenerateQuestions, removeQuestion, updateQuestion } from
 import {
   MAX_QUESTION_LENGTH,
   MAX_WHY_LENGTH,
+  CUSTOM_ANSWER_LABEL,
   addRule,
   originDisplay,
   questionCount,
+  questionOptions,
   regenerateRule,
   removeRule,
   shouldShowFallbackNotice,
@@ -168,6 +170,19 @@ function QuestionCard({ question, index, state, reload }) {
             <p className="sy-qr__why">
               <strong>Why we ask:</strong> {question.why_asked}
             </p>
+          ) : null}
+
+          {/* Suggested answers players pick from, plus the free-text choice. */}
+          {questionOptions(question).length > 0 ? (
+            <div className="sy-qr__options">
+              <span className="sy-qr__sources-label">Suggested answers</span>
+              <ol className="sy-qr__options-list">
+                {questionOptions(question).map((option) => (
+                  <li key={option}>{option}</li>
+                ))}
+                <li className="sy-qr__options-custom">{`${CUSTOM_ANSWER_LABEL} (free text)`}</li>
+              </ol>
+            </div>
           ) : null}
 
           <div className="sy-qr__sources">

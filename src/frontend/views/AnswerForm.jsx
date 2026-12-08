@@ -7,6 +7,7 @@ import {
   Inline,
   Label,
   Lozenge,
+  RadioGroup,
   Select,
   Stack,
   Text,
@@ -16,11 +17,17 @@ import ErrorPanel from '../components/ErrorPanel';
 import { toDisplayError } from '../errorHelpers';
 import { MAX_ANSWER_LENGTH } from '../constants';
 import {
+  CUSTOM_ANSWER_CHOICE,
+  CUSTOM_ANSWER_LABEL,
+  buildInitialChoices,
+  buildInitialDrafts,
   buildInitialTexts,
   buildSubmitPayload,
   changedQuestionIds,
   describeValidation,
   formatRemaining,
+  questionOptions,
+  selectAnswerChoice,
   sortQuestions,
   sourceRefLabel,
   validateAnswers,
@@ -69,6 +76,13 @@ const AnswerForm = ({ state, onRefresh }) => {
   const initialPlayerId = initialRole ? playerIdForRole(initialRole) : undefined;
   const [texts, setTexts] = useState(() => buildInitialTexts(questions, state.answers, initialPlayerId));
   const [savedTexts, setSavedTexts] = useState(() => buildInitialTexts(questions, state.answers, initialPlayerId));
+  // Which radio is selected per question ('0'-'2' = a suggested answer,
+  // CUSTOM_ANSWER_CHOICE = "Write your own answer"). `texts` always holds the
+  // final answer text that will be submitted, whichever choice is selected.
+  const [choices, setChoices] = useState(() => buildInitialChoices(questions, texts));
+  // Last text typed in each "Write your own answer" box, so switching to a
+  // suggested answer and back does not wipe what the player wrote.
+  const [drafts, setDrafts] = useState(() => buildInitialDrafts(questions, texts, choices));
   // Per-question status: 'saving' | 'saved' | 'error' (missing = untouched).
   const [statuses, setStatuses] = useState({});
   const [error, setError] = useState(null);
@@ -91,8 +105,24 @@ const AnswerForm = ({ state, onRefresh }) => {
     const initial = buildInitialTexts(questions, state.answers, next ? playerIdForRole(next) : undefined);
     setTexts(initial);
     setSavedTexts(initial);
+    const initialChoices = buildInitialChoices(questions, initial);
+    setChoices(initialChoices);
+    setDrafts(buildInitialDrafts(questions, initial, initialChoices));
     setStatuses({});
     setError(null);
+  };
+
+  // A radio was clicked: update the selected choice and the answer text.
+  const chooseAnswer = (question, value) => {
+    const next = selectAnswerChoice({ texts, choices, drafts, question, value });
+    setTexts(next.texts);
+    setChoices(next.choices);
+  };
+
+  // The player typed in the "Write your own answer" box.
+  const typeCustomAnswer = (questionId, value) => {
+    setTexts({ ...texts, [questionId]: value });
+    setDrafts({ ...drafts, [questionId]: value });
   };
 
   const validation = validateAnswers(questions, texts);
@@ -178,19 +208,38 @@ const AnswerForm = ({ state, onRefresh }) => {
         const refs = (q.source_refs || []).map(sourceRefLabel).filter(Boolean);
         const length = (texts[q.id] || '').trim().length;
         const status = statuses[q.id];
+        const options = questionOptions(q);
+        // No suggested answers (older or PM-added question): text box only.
+        const showTextBox = options.length === 0 || choices[q.id] === CUSTOM_ANSWER_CHOICE;
         return (
           <Stack key={q.id} space="space.050">
             <Label labelFor={`answer-${q.id}`}>{`${index + 1}. ${q.text}`}</Label>
             {q.why_asked ? <HelperMessage>{`Why we ask: ${q.why_asked}`}</HelperMessage> : null}
             {refs.length > 0 ? <HelperMessage>{`Sources: ${refs.join(', ')}`}</HelperMessage> : null}
-            <TextArea
-              id={`answer-${q.id}`}
-              value={texts[q.id] || ''}
-              isDisabled={isSubmitting}
-              onChange={(e) => setTexts({ ...texts, [q.id]: e.target.value })}
-            />
+            {options.length > 0 ? (
+              <RadioGroup
+                name={`choice-${q.id}`}
+                value={choices[q.id] || ''}
+                isDisabled={isSubmitting}
+                options={[
+                  // The 3 suggested answers, then the "write your own" choice.
+                  ...options.map((option, i) => ({ name: `choice-${q.id}`, value: String(i), label: option })),
+                  { name: `choice-${q.id}`, value: CUSTOM_ANSWER_CHOICE, label: CUSTOM_ANSWER_LABEL },
+                ]}
+                onChange={(e) => chooseAnswer(q, e && e.target ? e.target.value : '')}
+              />
+            ) : null}
+            {showTextBox ? (
+              <TextArea
+                id={`answer-${q.id}`}
+                placeholder="Type your answer"
+                value={texts[q.id] || ''}
+                isDisabled={isSubmitting}
+                onChange={(e) => typeCustomAnswer(q.id, e.target.value)}
+              />
+            ) : null}
             <Inline space="space.100" alignBlock="center">
-              <Text>{`${length} / ${MAX_ANSWER_LENGTH}`}</Text>
+              {showTextBox ? <Text>{`${length} / ${MAX_ANSWER_LENGTH}`}</Text> : null}
               {status === 'saved' ? <Lozenge appearance="success">Saved</Lozenge> : null}
               {status === 'saving' ? <Lozenge appearance="inprogress">Saving</Lozenge> : null}
               {status === 'error' ? <Lozenge appearance="removed">Not saved</Lozenge> : null}

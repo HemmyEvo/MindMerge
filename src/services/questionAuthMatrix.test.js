@@ -46,7 +46,7 @@ function makeQuestions(n, text = (i) => `Original question number ${i + 1}?`) {
 }
 
 /** Stateful in-memory fixture wiring the real questionService and roundService. */
-function setup({ status = 'DRAFT', mode = 'LIVE', count = 4, texts } = {}) {
+function setup({ status = 'DRAFT', mode = 'LIVE', count = 3, texts } = {}) {
   const state = {
     round: {
       id: 'r1', issueKey: 'KAN-1', mode, status, pmAccountId: 'pm-1',
@@ -141,7 +141,9 @@ describe('PM review authorisation matrix (R-QW-3.9)', () => {
   });
 
   test.each(CELLS)('%s / %s / %s -> %s', async (actor, action, status, outcome) => {
-    const { service, audit, enqueue, snapshot } = setup({ status });
+    // Rounds are fixed at 3 questions, so give add/remove room to succeed when testing auth.
+    const count = action === 'addQuestion' ? 2 : action === 'removeQuestion' ? 4 : 3;
+    const { service, audit, enqueue, snapshot } = setup({ status, count });
     const accountId = ACTORS[actor];
     const before = snapshot();
 
@@ -177,13 +179,17 @@ describe('question count and text length boundaries (R-QW-3.3)', () => {
   const tooShort = 'x'.repeat(MIN_TEXT_LENGTH - 1);
   const tooLong = 'y'.repeat(MAX_TEXT_LENGTH + 1);
 
-  test('3 -> 5 questions: remove blocked at 3, 6th add blocked, text limits on update and add, approve opens at 5', async () => {
+  test('exactly 3 questions: remove and add blocked at 3, text limits on update, approve opens at 3', async () => {
     const { service, state } = setup({ count: 3 });
     const update = (text) => service.updateQuestion({ roundId: 'r1', questionId: 'r1:g1:q1', text, accountId: PM });
     const add = (text) => service.addQuestion({ roundId: 'r1', text, accountId: PM });
 
     // Remove is blocked at the 3 question minimum.
     await expect(service.removeQuestion({ roundId: 'r1', questionId: 'r1:g1:q1', accountId: PM })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(state.questions).toHaveLength(3);
+
+    // Add is also blocked at the 3 question maximum.
+    await expect(add('A perfectly fine fourth question?')).rejects.toMatchObject({ code: 'INVALID_INPUT' });
     expect(state.questions).toHaveLength(3);
 
     // Update: exactly min / max length OK, one outside rejected.
@@ -193,23 +199,15 @@ describe('question count and text length boundaries (R-QW-3.3)', () => {
     await expect(update(tooLong)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
     expect(state.questions[0].text).toBe(maxText);
 
-    // Add: rejected texts do not count towards the limit.
-    await expect(add(tooShort)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
-    await expect(add(tooLong)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
-    expect(state.questions).toHaveLength(3);
-    await expect(add(minText)).resolves.toMatchObject({ count: 4 });
-    await expect(add(maxText)).resolves.toMatchObject({ count: 5 });
+    // Add from 2: rejected texts do not count towards the limit, valid text reaches 3.
+    const two = setup({ count: 2 });
+    await expect(two.service.addQuestion({ roundId: 'r1', text: tooShort, accountId: PM })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    await expect(two.service.addQuestion({ roundId: 'r1', text: tooLong, accountId: PM })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+    expect(two.state.questions).toHaveLength(2);
+    await expect(two.service.addQuestion({ roundId: 'r1', text: minText, accountId: PM })).resolves.toMatchObject({ count: 3 });
 
-    // 6th add is blocked even with valid text.
-    await expect(add('A perfectly fine sixth question?')).rejects.toMatchObject({ code: 'INVALID_INPUT' });
-    expect(state.questions).toHaveLength(5);
-
-    // Removing from 5 works again, and adding back to 5 as well.
-    await expect(service.removeQuestion({ roundId: 'r1', questionId: 'r1:g1:q2', accountId: PM })).resolves.toMatchObject({ count: 4 });
-    await expect(add('Replacement question text?')).resolves.toMatchObject({ count: 5 });
-
-    // Approve with 5 questions (min and max length texts included) opens the round.
-    await expect(service.approveQuestions({ roundId: 'r1', accountId: PM })).resolves.toMatchObject({ status: 'OPEN', questionCount: 5 });
+    // Approve with 3 questions opens the round.
+    await expect(service.approveQuestions({ roundId: 'r1', accountId: PM })).resolves.toMatchObject({ status: 'OPEN', questionCount: 3 });
     expect(state.round.status).toBe('OPEN');
   });
 
@@ -235,7 +233,7 @@ describe('question count and text length boundaries (R-QW-3.3)', () => {
     expect(repo.saveRound).not.toHaveBeenCalled();
   });
 
-  test.each([[2], [6]])('approve rejects %i questions', async (count) => {
+  test.each([[2], [4]])('approve rejects %i questions', async (count) => {
     const { service, state } = setup({ count });
     await expect(service.approveQuestions({ roundId: 'r1', accountId: PM })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
     expect(state.round.status).toBe('DRAFT');
@@ -251,7 +249,8 @@ describe('JUDGE rounds (sandbox)', () => {
   beforeEach(() => mockJiraCall.mockClear());
 
   test.each(Object.keys(CALLS))('%s by the PM works on a DRAFT JUDGE round without any Jira call', async (action) => {
-    const { service, audit } = setup({ mode: 'JUDGE' });
+    const count = action === 'addQuestion' ? 2 : action === 'removeQuestion' ? 4 : 3;
+    const { service, audit } = setup({ mode: 'JUDGE', count });
     await expect(CALLS[action](service, 'pm-1')).resolves.toBeDefined();
     expect(mockJiraCall).not.toHaveBeenCalled();
     audit.mock.calls.forEach(([entry]) => expect(entry.mode).toBe('JUDGE'));

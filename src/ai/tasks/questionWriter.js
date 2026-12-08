@@ -17,13 +17,25 @@
 // worker that saves questions (task 2.3). This file stays free of storage and
 // Forge imports, so it is trivial to unit test.
 
-import { questionWriterV1 } from '../prompts/questionWriter.v1.js';
+import { questionWriterV2 } from '../prompts/questionWriter.v2.js';
 import { wrapUntrusted } from '../untrusted.js';
 
-// Number of questions a round may have. Mirrors R-QW-2.4 and the PM-review
-// limits (R-QW-3.3). Exported so the worker and services share one source.
+// Number of questions a round may have. A round now always has EXACTLY 3
+// questions (min = max), which keeps rounds short for players. Exported so the
+// worker, services and UI share one source of truth.
 export const MIN_QUESTIONS = 3;
-export const MAX_QUESTIONS = 5;
+export const MAX_QUESTIONS = 3;
+
+// Every generated question comes with exactly this many suggested answers.
+// Players pick one of them, or choose "Write your own answer" in the UI.
+export const OPTIONS_PER_QUESTION = 3;
+export const MAX_OPTION_LENGTH = 200;
+
+// The schema tolerates a few extra questions from the model (it sometimes
+// over-delivers). The worker keeps only the first MAX_QUESTIONS that pass the
+// grounding check, so extras are never shown. Being lenient here avoids
+// throwing away an otherwise good answer and falling back to the checklist.
+export const MODEL_MAX_QUESTIONS = 5;
 
 // ---------------------------------------------------------------------------
 // 1. Strict output schema
@@ -39,16 +51,25 @@ export const QUESTION_SCHEMA = {
     questions: {
       type: 'array',
       minItems: MIN_QUESTIONS,
-      maxItems: MAX_QUESTIONS,
+      maxItems: MODEL_MAX_QUESTIONS,
       items: {
         type: 'object',
-        required: ['text', 'why_asked', 'source_refs'],
+        required: ['text', 'why_asked', 'source_refs', 'options'],
         additionalProperties: false,
         properties: {
           text: { type: 'string', minLength: 10, maxLength: 300 },
           why_asked: { type: 'string', maxLength: 300 },
           // At least one citation is required (R-QW-2.5).
           source_refs: { type: 'array', minItems: 1, items: { type: 'string' } },
+          // Exactly three short, distinct candidate answers. The UI adds a
+          // fourth "Write your own answer" choice itself, so the model must
+          // NOT return one.
+          options: {
+            type: 'array',
+            minItems: OPTIONS_PER_QUESTION,
+            maxItems: OPTIONS_PER_QUESTION,
+            items: { type: 'string', minLength: 1, maxLength: MAX_OPTION_LENGTH },
+          },
         },
       },
     },
@@ -174,7 +195,7 @@ function fallback() {
 /** Definition passed to registerTask() in src/ai/gateway.js. */
 export const questionWriterTask = {
   name: 'questionWriter',
-  prompt: questionWriterV1,
+  prompt: questionWriterV2,
   schema: QUESTION_SCHEMA,
   fallback,
 };

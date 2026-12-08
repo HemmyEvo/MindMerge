@@ -224,7 +224,7 @@ hr {
   overflow-y: auto;
   color: var(--sy-sidebar-text);
   background: var(--sy-sidebar-bg);
-  border-right: 1px solid var(--sy-border);
+  border-right: 1px solid var(--sy-sidebar-border);
 }
 
 .sy-content,
@@ -296,7 +296,7 @@ hr {
 }
 
 .sy-nav-link:hover {
-  color: var(--sy-text);
+  color: var(--sy-sidebar-active-fg);
   background: var(--sy-sidebar-hover);
 }
 

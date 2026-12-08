@@ -317,7 +317,7 @@ export function createRoundService({
         });
         throw new AppError(
           ErrorCodes.INVALID_STATE,
-          'That person has not connected an AI agent to Symmetry MCP yet. Set up MCP on the Connections page first.'
+          'That person has not connected an AI agent to Mindmerge MCP yet. Set up MCP on the Connections page first.'
         );
       }
     }
@@ -606,6 +606,10 @@ export function createRoundService({
         text: q.text,
         why_asked: q.why_asked,
         source_refs: q.source_refs || q.sourceRefs || [],
+        // Suggested answers shown as radio choices on the answer form. Older
+        // rounds (and PM-added questions) have none: the form then shows only
+        // the free-text box. Same for every player, so no privacy concern.
+        options: Array.isArray(q.options) ? q.options.filter((o) => typeof o === 'string') : [],
         // Shown on the PM review list (R-QW-3.1). Not sensitive: no answers here.
         origin: q.origin || null,
         edited_by_pm: q.edited_by_pm === true,

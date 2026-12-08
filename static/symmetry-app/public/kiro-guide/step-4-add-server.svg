@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="svg-title svg-desc">
 <title id="svg-title">Add the server</title>
-<desc id="svg-desc">An editor shows mcp.json with a symmetry entry that has the server URL.</desc>
+<desc id="svg-desc">An editor shows mcp.json with a mindmerge entry that has the server URL.</desc>
 <rect x="0" y="0" width="960" height="540" fill="#F4F5F7"/>
 <text x="40" y="40" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">Step 4 of 7: Add the server</text>
 <rect x="60" y="70" width="840" height="440" rx="8" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>
@@ -16,7 +16,7 @@
 <text x="100" y="194" font-family="ui-monospace, monospace" font-size="14" text-anchor="end" fill="#44546F">2</text>
 <text x="116" y="194" font-family="ui-monospace, monospace" font-size="14" xml:space="preserve" fill="#172B4D">  &quot;mcpServers&quot;: {</text>
 <text x="100" y="218" font-family="ui-monospace, monospace" font-size="14" text-anchor="end" fill="#44546F">3</text>
-<text x="116" y="218" font-family="ui-monospace, monospace" font-size="14" xml:space="preserve" fill="#172B4D">    &quot;symmetry&quot;: {</text>
+<text x="116" y="218" font-family="ui-monospace, monospace" font-size="14" xml:space="preserve" fill="#172B4D">    &quot;mindmerge&quot;: {</text>
 <text x="100" y="242" font-family="ui-monospace, monospace" font-size="14" text-anchor="end" fill="#44546F">4</text>
 <text x="116" y="242" font-family="ui-monospace, monospace" font-size="14" xml:space="preserve" fill="#172B4D">      &quot;url&quot;: &quot;https://mcp.atlassian.com/forge/1821caa6-467f-4397-a4e2-eb9147c1c451&quot;</text>
 <text x="100" y="266" font-family="ui-monospace, monospace" font-size="14" text-anchor="end" fill="#44546F">5</text>

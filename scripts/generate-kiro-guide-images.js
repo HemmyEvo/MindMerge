@@ -62,7 +62,7 @@ const MONO = 'ui-monospace, monospace';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// The five tools exposed by the Symmetry MCP server.
+// The five tools exposed by the Mindmerge MCP server.
 const TOOL_NAMES = Object.freeze([
   'get_open_questions',
   'submit_answer',
@@ -102,7 +102,7 @@ function buildMcpUrl(uuid) {
 
 /** The mcp.json text for Kiro. JSON.stringify escapes the URL correctly. */
 function buildConfigSnippet(url) {
-  return JSON.stringify({ mcpServers: { symmetry: { url } } }, null, 2);
+  return JSON.stringify({ mcpServers: { mindmerge: { url } } }, null, 2);
 }
 
 /**
@@ -253,12 +253,12 @@ function scene1() {
     ].join('\n');
   });
   return {
-    title: 'Turn on the Symmetry tools',
-    desc: 'An admin page lists the five Symmetry tools, each with its switch turned on.',
+    title: 'Turn on the Mindmerge tools',
+    desc: 'An admin page lists the five Mindmerge tools, each with its switch turned on.',
     body: [
-      stepLabel(1, 'Turn on the Symmetry tools'),
+      stepLabel(1, 'Turn on the Mindmerge tools'),
       windowFrame(60, 70, 840, 440, 'Atlassian Administration'),
-      t(100, 135, 'Apps, Sites, Connected apps, Symmetry, View app details', { size: 18, fill: C.muted }),
+      t(100, 135, 'Apps, Sites, Connected apps, Mindmerge, View app details', { size: 18, fill: C.muted }),
       rect(100, 155, 760, 2, C.titlebar),
       t(100, 190, 'Tools', { size: 22, bold: true }),
       ...rows,
@@ -272,7 +272,7 @@ function scene2(mcpUrl) {
     desc: 'A card shows the MCP server URL in a box with a Copy URL button below it.',
     body: [
       stepLabel(2, 'Copy the MCP server URL'),
-      windowFrame(60, 70, 840, 440, 'Symmetry, Connections'),
+      windowFrame(60, 70, 840, 440, 'Mindmerge, Connections'),
       t(100, 150, 'MCP server URL', { size: 22, bold: true }),
       rect(100, 180, 760, 60, C.code, { rx: 6, stroke: C.border }),
       t(120, 217, mcpUrl, { mono: true, size: 16, preserve: true }),
@@ -319,7 +319,7 @@ function scene4(configText) {
   });
   return {
     title: 'Add the server',
-    desc: 'An editor shows mcp.json with a symmetry entry that has the server URL.',
+    desc: 'An editor shows mcp.json with a mindmerge entry that has the server URL.',
     body: [
       stepLabel(4, 'Add the server'),
       windowFrame(60, 70, 840, 440, 'Code editor'),
@@ -345,7 +345,7 @@ function scene5() {
       t(264, 276, 'Choose a site', { size: 18, fill: C.muted }),
       rect(264, 290, 432, 44, C.highlight, { rx: 6, stroke: C.accent }),
       t(284, 318, 'Your Jira site', { size: 18 }),
-      t(264, 372, 'Symmetry asks to use your Atlassian access.', { size: 16, fill: C.muted }),
+      t(264, 372, 'Mindmerge asks to use your Atlassian access.', { size: 16, fill: C.muted }),
       button(264, 400, 160, 46, 'Approve'),
       rect(440, 400, 120, 46, C.window, { rx: 6, stroke: C.border }),
       t(500, 430, 'Cancel', { size: 18, anchor: 'middle' }),
@@ -357,13 +357,13 @@ function scene6() {
   const rows = TOOL_NAMES.map((name, i) => t(140, 270 + i * 34, name, { mono: true, size: 18 }));
   return {
     title: 'Check the five tools',
-    desc: 'The MCP servers panel shows symmetry as connected with its five tool names.',
+    desc: 'The MCP servers panel shows mindmerge as connected with its five tool names.',
     body: [
       stepLabel(6, 'Check the five tools'),
       windowFrame(60, 70, 840, 440, 'Kiro panel'),
       t(100, 135, 'MCP servers', { size: 22, bold: true }),
       rect(100, 160, 760, 60, C.code, { rx: 6, stroke: C.border }),
-      t(124, 197, 'symmetry', { mono: true, size: 18, bold: true }),
+      t(124, 197, 'mindmerge', { mono: true, size: 18, bold: true }),
       rect(700, 175, 140, 30, C.ok, { rx: 15 }),
       t(770, 196, 'Connected', { size: 16, bold: true, fill: C.onAccent, anchor: 'middle' }),
       t(100, 252, 'Tools', { size: 18, fill: C.muted }),

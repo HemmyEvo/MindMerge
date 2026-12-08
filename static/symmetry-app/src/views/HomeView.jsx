@@ -27,7 +27,7 @@ const RECENT_LIMIT = 5;
 
 /** Short text for the "How it works" card. */
 const STEPS = [
-  { name: 'Prepare', text: 'The PM picks a story and Symmetry drafts scenario questions.' },
+  { name: 'Prepare', text: 'The PM picks a story and Mindmerge drafts scenario questions.' },
   { name: 'Answer', text: 'Each player answers privately. Nobody sees other answers yet.' },
   { name: 'Reveal', text: 'Answers are grouped by expected outcome, side by side.' },
   { name: 'Agree', text: 'The team settles differences and the PM approves examples.' },
@@ -103,7 +103,7 @@ export default function HomeView({ navigate, notice }) {
     <section>
       {notice ? <Banner tone="info" className="sy-home__banner">{notice}</Banner> : null}
 
-      <Hero title="Symmetry for Jira" lead="Align intent. Verify execution.">
+      <Hero title="Mindmerge for Jira" lead="Align intent. Verify execution.">
         <FeatureCard
           icon={ClipboardCheck}
           title="Story Check"
