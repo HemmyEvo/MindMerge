@@ -22,6 +22,15 @@ MindMerge for Jira is the **Human-AI Intent Guardrail**: people and AI coding ag
 4. **Merge:** the PM approves versioned Given / When / Then. Then the team estimates.
 5. **Verify:** the agent's tests are checked against the agreement and corrected.
 
+## Why it's different
+
+**MindMerge bridges the gap between what is written, what is understood and what is built.** The idea is not just AI writing questions. It is the full chain: *independent human and AI readings → hidden disagreement found → human-approved intent → versioned agreement → alignment checked after coding.*
+
+- **Story quality checkers** find ambiguous wording. **MindMerge** finds differences in what people actually expect to happen.
+- **Planning poker** aligns the size of the work. **MindMerge** aligns its meaning, before estimation.
+- **AI coding agents** speed up building. **MindMerge** makes the agent help agree the intent before it builds.
+- **Test generation and code review** check the build. **MindMerge** checks the agent's tests against what the team approved.
+
 ## How we built it
 
 Native to Jira, built entirely on **Atlassian Forge**.
@@ -72,6 +81,16 @@ MindMerge **consumes data from the Teamwork Graph API** to find past bugs relate
 - **A real correction loop:** contradictions are flagged, sent back and re-checked; a stale report never shows as current.
 - **The MindMerge Challenge:** judges answer a sample story in 60 seconds and see how differently a team reads it.
 - **Honest by design:** MindMerge checks what tests expect and says plainly: *Code: not inspected.*
+
+## Impact: what we measure
+
+A strong problem needs evidence, not claims of savings. In our pilot rounds with real teams we record:
+
+- **Stories and participants:** [__] stories, [__] people across PM, development and QA, plus the AI agent.
+- **Real disagreements found:** [__] meaningful differences uncovered at the reveal.
+- **Scope changed:** [__] stories whose requirements changed after the reveal, before estimation.
+- **Contradictions caught:** [__] agent test contradictions detected and resolved before release.
+- **Time cost:** [__] minutes per person per round (median).
 
 ## What we learned
 
