@@ -16,21 +16,19 @@ So we asked: **what if a team could see its different readings before anyone est
 
 MindMerge for Jira is the **Human-AI Intent Guardrail**: people and AI coding agents agree on what a story means, then MindMerge checks the agent built that meaning. Steps 1–4 happen **before estimation**; step 5 **after coding**.
 
-| Step | What happens |
-|---|---|
-| **1 · Discover** | Eight explainable rules score each story. Only risky ones get a round; the PM can start or skip any. |
-| **2 · Answer** | PM, developer, QA and the AI agent (via MCP) answer targeted questions privately. |
-| **3 · Reveal** | Answers are grouped by outcome, not wording: *"Same story, three different outcomes."* |
-| **4 · Merge** | The PM approves versioned Given / When / Then examples, saved to the story. Then the team estimates. |
-| **5 · Verify** | The agent's reported tests are checked against the agreement. Contradictions go back and are re-checked. |
+1. **Discover:** 8 explainable rules flag risky stories. The PM can start or skip a round.
+2. **Answer:** PM, developer, QA and the AI agent answer privately.
+3. **Reveal:** answers grouped by outcome: *"Same story, three different outcomes."*
+4. **Merge:** the PM approves versioned Given / When / Then. Then the team estimates.
+5. **Verify:** the agent's tests are checked against the agreement and corrected.
 
 ## How we built it
 
 Native to Jira, built entirely on **Atlassian Forge**.
 
-![MindMerge for Jira solution architecture](https://raw.githubusercontent.com/HemmyEvo/symmetry-for-jira/main/docs/MindMerge_Architecture.png)
+[Upload MindMerge_Architecture.png here]
 
-- **Atlassian MCP:** five tools let any MCP-capable coding agent take part (`get_open_questions`, `submit_answer`, `get_agreed_examples`, `report_tests`, `get_test_check`), all behind one permission check.
+- **Atlassian MCP:** five tools let any MCP-capable coding agent take part, all behind one permission check.
 - **Rovo agent:** start a round or explain a reveal from chat.
 - **Teamwork Graph:** finds related past bugs, with Jira search as a fallback.
 - **Forge:** issue panel, project and global pages, queues, an issue-created trigger, and Forge storage for rounds and versioned agreements.
@@ -43,13 +41,11 @@ Native to Jira, built entirely on **Atlassian Forge**.
 
 MindMerge is a Forge app that exposes **five tools through the Atlassian MCP server using the `rovo:mcp` module**. Through them, the AI coding agent works as a member of the team, not as a tool on the side.
 
-| MCP tool | What the coding agent does |
-|---|---|
-| `get_open_questions` | Reads the questions for a story it is assigned. |
-| `submit_answer` | Answers privately, like every teammate. Its reading joins the reveal. |
-| `get_agreed_examples` | Reads the PM-approved agreement, with its version number. |
-| `report_tests` | Reports its test expectations against that version. |
-| `get_test_check` | Gets matches and contradictions back, fixes them and reports again. |
+- `get_open_questions`: reads the questions for its story
+- `submit_answer`: answers privately, like every teammate
+- `get_agreed_examples`: reads the approved agreement and version
+- `report_tests`: reports its tests against that version
+- `get_test_check`: gets contradictions back to fix
 
 **Built for trust:** one permission check on every tool, issue-level access, answers hidden until the reveal, and the agreement version travels with every report, so a stale report never shows as current. **See it working:** in the demo video at 1:05 (the agent answers), 1:46 (reads version 1 and reports tests) and 1:59 (contradictions found, corrected and re-checked).
 
@@ -83,11 +79,9 @@ MindMerge **consumes data from the Teamwork Graph API** to find past bugs relate
 
 ## What's next for MindMerge for Jira: The Human-AI Intent Guardrail
 
-| Horizon | Focus | What we'll do |
-|---|---|---|
-| **Now** | Prove it | Pilot with payments and security teams (Jan–Feb 2027), set baselines, list on the Atlassian Marketplace. |
-| **Next** | Learn | Learn risk weights from past outcomes, use Confluence specs as context, check reported tests on every pull request. |
-| **Later** | Close the loop | Check the code itself, cover stories that span several teams, show where misreadings cluster. |
+- **Now · Prove it:** pilot with payments and security teams, set baselines, list on the Marketplace.
+- **Next · Learn:** risk weights from past outcomes, Confluence specs, test checks on every pull request.
+- **Later · Close the loop:** check the code itself, cross-team stories, misreading insights.
 
 **North Star:** *Risky stories released as agreed*, the share of stories that needed a round and shipped with no contradiction and no reopened bug against the agreed version.
 
@@ -104,6 +98,5 @@ MindMerge **consumes data from the Teamwork Graph API** to find past bugs relate
 - **Source code:** https://github.com/HemmyEvo/symmetry-for-jira
 - **Setup and MCP connection guide:** https://github.com/HemmyEvo/symmetry-for-jira#readme
 - **Presentation deck (PDF):** https://github.com/HemmyEvo/symmetry-for-jira/blob/main/docs/MindMerge_Deck_v10.pdf
-- **Solution architecture (image):** https://github.com/HemmyEvo/symmetry-for-jira/blob/main/docs/MindMerge_Architecture.png
 
 **Different minds. One intent.** Thank you, Atlassian, Devpost and the judges. We'd love your feedback, and to build what comes next with you. *Emma · Shilpa · Charvi*
