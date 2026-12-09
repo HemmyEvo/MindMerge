@@ -6,17 +6,19 @@
 
 It is one of the most common problems in software, in every industry and every team. A product manager, a developer, a tester and an AI coding agent can read the same Jira story, agree with every word, and still picture different outcomes. Nobody checks that they share the same understanding, so the gap surfaces late, as a defect, rework or an unhappy customer. The later it surfaces, the more it costs.
 
+Refinement meetings make this worse, not better. Everyone nods, the first confident reading wins, and **agreeing out loud is mistaken for understanding the same thing.**
+
 In our demo story, the bank takes too long to reply, the app says *"Payment failed. Try again."*, and Chloe is charged twice. Everyone followed the story. **They just never read it the same way.**
 
 AI coding agents now build straight from Jira stories. They never ask *"what did you mean?"*, and the tests they write agree with their own reading. AI makes software development faster; it also makes a misread story ship faster.
 
-So we asked: **what if a team could see its different readings before anyone estimates or writes code?**
+So we asked: **what if a team's minds could merge before any estimation or development begins?**
 
 ## What it does
 
 MindMerge for Jira is the **Human-AI Intent Guardrail**: people and AI coding agents agree on what a story means, then MindMerge checks the agent built that meaning. Steps 1–4 happen **before estimation**; step 5 **after coding**.
 
-1. **Discover:** 8 explainable rules flag risky stories. The PM can start or skip a round.
+1. **Discover:** 8 explainable rules flag risky stories, such as past bugs in the same area, missing acceptance criteria, payment or security terms, and unhappy paths. AI then points out gaps the rules miss, like *"what if the customer closes the bank's security check?"* It never changes the score. The PM starts or skips the round.
 2. **Answer:** PM, developer, QA and the AI agent answer privately.
 3. **Reveal:** answers grouped by outcome: *"Same story, three different outcomes."*
 4. **Merge:** the PM approves versioned Given / When / Then. Then the team estimates.
@@ -24,10 +26,12 @@ MindMerge for Jira is the **Human-AI Intent Guardrail**: people and AI coding ag
 
 ## Why it's different
 
-**MindMerge bridges the gap between what is written, what is understood and what is built.** The idea is not just AI writing questions. It is the full chain: *independent human and AI readings → hidden disagreement found → human-approved intent → versioned agreement → alignment checked after coding.*
+**Teams already trust planning poker:** everyone sizes a story privately, then reveals, so nobody is swayed by the first voice. **Nobody does that for meaning. MindMerge does.**
 
-- **Story quality checkers** find ambiguous wording. **MindMerge** finds differences in what people actually expect to happen.
-- **Planning poker** aligns the size of the work. **MindMerge** aligns its meaning, before estimation.
+The idea is not just AI writing questions. It is the full chain: *independent human and AI readings → hidden disagreement found → human-approved intent → versioned agreement → alignment checked after coding.*
+
+- **Story quality checkers** check the wording. **MindMerge** checks whether people, and the AI agent, understand it the same way.
+- **Planning poker** aligns the size of the work. **MindMerge** aligns its meaning, with the same private-answer-then-reveal ritual, before estimation.
 - **AI coding agents** speed up building. **MindMerge** makes the agent help agree the intent before it builds.
 - **Test generation and code review** check the build. **MindMerge** checks the agent's tests against what the team approved.
 
@@ -41,7 +45,7 @@ Native to Jira, built entirely on **Atlassian Forge**.
 - **Rovo agent:** start a round or explain a reveal from chat.
 - **Teamwork Graph:** finds related past bugs, with Jira search as a fallback.
 - **Forge:** issue panel, project and global pages, queues, an issue-created trigger, and Forge storage for rounds and versioned agreements.
-- **AI where it helps:** writes the questions and compares answers by meaning. Risk scoring is plain rules.
+- **AI where it helps:** suggests gaps the risk rules miss, writes the questions and compares answers by meaning. Risk scoring stays plain rules; AI advises and never changes a score.
 - **Privacy on the server:** answers are redacted per viewer; hidden answers never reach the browser.
 
 ## Bonus prizes: how MindMerge qualifies
@@ -56,11 +60,11 @@ MindMerge is a Forge app that exposes **five tools through the Atlassian MCP ser
 - `report_tests`: reports its tests against that version
 - `get_test_check`: gets contradictions back to fix
 
-**Built for trust:** one permission check on every tool, issue-level access, answers hidden until the reveal, and the agreement version travels with every report, so a stale report never shows as current. **See it working:** in the demo video at 1:05 (the agent answers), 1:46 (reads version 1 and reports tests) and 1:59 (contradictions found, corrected and re-checked).
+**Built for trust:** one permission check on every tool, issue-level access, answers hidden until the reveal, and the agreement version travels with every report, so a stale report never shows as current. **See it working:** in the demo video at 1:10 (the agent answers), 1:45 (no approved version, no build), 2:10 (reads version 1 and reports tests), 2:22 (contradictions found, corrected and re-checked) and 2:45 (connecting an agent in three steps).
 
 ### Best Agents (Rovo)
 
-MindMerge includes a **`rovo:agent` module**: the MindMerge agent, with two actions, `start_round` and `get_round_result`. Anyone on the team can start a round on a story, or get a round's result, straight from Rovo chat. **See it:** in the demo video at 2:20.
+MindMerge includes a **`rovo:agent` module**: the MindMerge agent, with two actions, `start_round` and `get_round_result`. Anyone on the team can start a round on a story, or get a round's result, straight from Rovo chat. **See it:** in the demo video at 3:08.
 
 ### Best apps with Teamwork Graph integration
 
@@ -117,5 +121,7 @@ A strong problem needs evidence, not claims of savings. In our pilot rounds with
 - **Source code:** https://github.com/HemmyEvo/symmetry-for-jira
 - **Setup and MCP connection guide:** https://github.com/HemmyEvo/symmetry-for-jira#readme
 - **Presentation deck (PDF):** https://github.com/HemmyEvo/symmetry-for-jira/blob/main/docs/MindMerge_Deck_v10.pdf
+
+**Building faster matters. Building the right thing matters more.** MindMerge bridges the gap between what is written, what is understood and what is built.
 
 **Different minds. One intent.** Thank you, Atlassian, Devpost and the judges. We'd love your feedback, and to build what comes next with you. *Emma · Shilpa · Charvi*
