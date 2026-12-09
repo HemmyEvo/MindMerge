@@ -22,7 +22,7 @@ export function buildMcpUrl(appId) {
 }
 
 // The five MCP tools, with the purpose shortened from the action descriptions
-// in manifest.yml. `active` is false for tools whose back end is not live yet.
+// in manifest.yml. All five handlers are implemented in src/symmetry-mcp-tools.js.
 export const MCP_TOOLS = Object.freeze([
   Object.freeze({
     name: 'get_open_questions',
@@ -42,11 +42,11 @@ export const MCP_TOOLS = Object.freeze([
   Object.freeze({
     name: 'report_tests',
     purpose: 'Report your tests so Mindmerge can check them against the agreed examples.',
-    active: false,
+    active: true,
   }),
   Object.freeze({
     name: 'get_test_check',
     purpose: 'See whether your reported tests cover the agreed examples.',
-    active: false,
+    active: true,
   }),
 ]);

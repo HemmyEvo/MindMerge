@@ -38,7 +38,7 @@
   gap: var(--sy-space-2);
 }
 
-/* Phase body and the 310 px side column (task 13.10). base.css stacks it at 720 px. */
+/* Phase body and the 310 px side column (task 13.10). Stacks cleanly below 980 px. */
 .sy-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 310px;
@@ -46,7 +46,7 @@
   align-items: start;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 980px) {
   .sy-layout {
     grid-template-columns: minmax(0, 1fr);
   }

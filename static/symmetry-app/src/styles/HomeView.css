@@ -70,6 +70,30 @@
   color: var(--sy-text-subtlest);
 }
 
+.sy-home__steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sy-space-3);
+}
+
+@media (max-width: 900px) {
+  .sy-home__steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sy-home__integrations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+}
+
+.sy-home__integrations-note {
+  margin: var(--sy-space-3) 0 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
 /* ---- How it works ---- */
 .sy-home__steps {
   display: grid;

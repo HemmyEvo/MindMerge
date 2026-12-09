@@ -1,9 +1,16 @@
-/* Settings screen (About and privacy). Uses only --sy-* tokens from tokens.css. */
+/* Settings screen (2x2 grid). Uses only --sy-* tokens from tokens.css. */
 
 .sy-settings {
   display: grid;
   gap: var(--sy-space-4);
   width: 100%;
+}
+
+.sy-settings__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sy-space-4);
+  align-items: stretch;
 }
 
 .sy-settings__card {
@@ -18,44 +25,146 @@
   margin: 0;
 }
 
-/* Hero card gets the soft brand stripe along the top. */
-.sy-settings__card--hero {
-  border-top: 4px solid transparent;
-  border-image: var(--sy-accent-gradient) 1;
-}
-
-.sy-settings__tagline {
-  font-family: var(--sy-font-sans);
-  font-size: var(--sy-text-lg);
-  font-weight: var(--sy-weight-bold);
-  letter-spacing: var(--sy-tracking-heading);
-  color: var(--sy-text-selected);
-}
-
-/* Privacy rules get a check mark so they scan quickly. */
-.sy-settings__rules {
+.sy-settings__rows {
   display: grid;
+}
+
+.sy-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--sy-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sy-settings__rules li {
-  position: relative;
-  padding-left: var(--sy-space-5);
-}
-
-.sy-settings__rules li::before {
-  content: '\2713';
-  position: absolute;
-  left: 0;
-  color: var(--sy-success-text);
-  font-weight: var(--sy-weight-bold);
-}
-
-.sy-settings__version {
-  margin-top: var(--sy-space-2);
-  color: var(--sy-text-subtlest);
+  padding: var(--sy-space-3) 0;
+  border-bottom: 1px solid var(--sy-border);
   font-size: var(--sy-text-sm);
+  color: var(--sy-text);
+}
+
+.sy-setting-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.sy-setting-row__right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+  flex: none;
+}
+
+.sy-setting-select {
+  padding: 5px var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius);
+  background: var(--sy-surface-sunken);
+  color: var(--sy-text);
+  font-family: inherit;
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-semibold);
+  cursor: pointer;
+}
+
+.sy-setting-select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sy-setting-points {
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-xs);
+  color: var(--sy-text-subtle);
+}
+
+.sy-setting-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--sy-brand);
+  color: var(--sy-on-brand);
+  cursor: pointer;
+  flex: none;
+  transition: background-color var(--sy-duration) var(--sy-ease), border-color var(--sy-duration) var(--sy-ease);
+}
+
+.sy-setting-check--off {
+  background: var(--sy-surface-sunken);
+  border-color: var(--sy-border-strong);
+  color: transparent;
+}
+
+.sy-setting-check--locked {
+  background: var(--sy-surface-sunken);
+  border: 1px solid var(--sy-border-strong);
+  color: var(--sy-text-subtlest);
+  cursor: not-allowed;
+}
+
+.sy-settings__lead {
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+  line-height: 1.55;
+}
+
+.sy-settings__note {
+  padding: var(--sy-space-3) var(--sy-space-4);
+  border: 1px solid var(--sy-warn-border);
+  border-radius: var(--sy-radius);
+  background: var(--sy-warn-bg);
+  color: var(--sy-warn-text);
+  font-size: var(--sy-text-xs);
+  line-height: 1.5;
+}
+
+@media (max-width: 780px) {
+  .sy-settings__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sy-setting-webhook {
+  display: grid;
+  gap: var(--sy-space-2);
+  padding-top: var(--sy-space-3);
+  border-top: 1px solid var(--sy-border);
+}
+
+.sy-setting-webhook__label {
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-semibold);
+  color: var(--sy-text-subtle);
+}
+
+.sy-setting-webhook__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sy-space-2);
+  align-items: center;
+}
+
+.sy-setting-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  font-size: var(--sy-text-xs);
+}
+
+.sy-setting-input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sy-setting-webhook__ok {
+  margin: 0;
+  color: var(--sy-success-text);
+  font-size: var(--sy-text-xs);
 }

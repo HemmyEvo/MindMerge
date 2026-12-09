@@ -78,6 +78,57 @@ h4 {
   font-family: var(--sy-font-sans);
 }
 
+/* Ensure every button with an icon keeps text and SVG inline in one row,
+   even when Tailwind utility classes are overridden by unlayered styles. */
+.sy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sy-space-2);
+  white-space: nowrap;
+}
+
+.sy-btn__content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-btn svg {
+  flex: none;
+}
+
+.sy-btn--secondary {
+  border: 1px solid var(--sy-border-strong);
+  background: var(--sy-surface-raised);
+  color: var(--sy-text);
+}
+
+/* Native <select> dropdowns across all views (StartRoundView, SettingsView, RoundFilters). */
+select {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background-color: var(--sy-surface-raised);
+  color: var(--sy-text);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-medium);
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+select:focus-visible {
+  outline: 2px solid var(--sy-border-focus);
+  outline-offset: 2px;
+}
+
+select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 h1,
 h2,
 h3 {
@@ -290,7 +341,7 @@ hr {
   font-weight: var(--sy-weight-medium);
   text-align: left;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color var(--sy-transition), color var(--sy-transition);
 }
@@ -307,6 +358,10 @@ hr {
   font-weight: var(--sy-weight-semibold);
 }
 
+.sy-nav-link[aria-current="page"] .sy-nav-icon {
+  color: var(--sy-sidebar-active-icon);
+}
+
 .sy-nav-link:focus-visible {
   outline: 2px solid var(--sy-border-focus);
   outline-offset: -2px;
@@ -314,6 +369,7 @@ hr {
 
 .sy-nav-label {
   min-width: 0;
+  white-space: nowrap;
 }
 
 .sy-page-header {

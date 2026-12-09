@@ -27,6 +27,7 @@ import {
   describeValidation,
   formatRemaining,
   questionOptions,
+  seededOptions,
   selectAnswerChoice,
   sortQuestions,
   sourceRefLabel,
@@ -79,7 +80,8 @@ const AnswerForm = ({ state, onRefresh }) => {
   // Which radio is selected per question ('0'-'2' = a suggested answer,
   // CUSTOM_ANSWER_CHOICE = "Write your own answer"). `texts` always holds the
   // final answer text that will be submitted, whichever choice is selected.
-  const [choices, setChoices] = useState(() => buildInitialChoices(questions, texts));
+  const initialSeed = initialPlayerId || initialRole || '';
+  const [choices, setChoices] = useState(() => buildInitialChoices(questions, texts, initialSeed));
   // Last text typed in each "Write your own answer" box, so switching to a
   // suggested answer and back does not wipe what the player wrote.
   const [drafts, setDrafts] = useState(() => buildInitialDrafts(questions, texts, choices));
@@ -105,7 +107,8 @@ const AnswerForm = ({ state, onRefresh }) => {
     const initial = buildInitialTexts(questions, state.answers, next ? playerIdForRole(next) : undefined);
     setTexts(initial);
     setSavedTexts(initial);
-    const initialChoices = buildInitialChoices(questions, initial);
+    const nextSeed = (next ? playerIdForRole(next) : undefined) || next || '';
+    const initialChoices = buildInitialChoices(questions, initial, nextSeed);
     setChoices(initialChoices);
     setDrafts(buildInitialDrafts(questions, initial, initialChoices));
     setStatuses({});
@@ -114,7 +117,8 @@ const AnswerForm = ({ state, onRefresh }) => {
 
   // A radio was clicked: update the selected choice and the answer text.
   const chooseAnswer = (question, value) => {
-    const next = selectAnswerChoice({ texts, choices, drafts, question, value });
+    const seed = (role ? playerIdForRole(role) : undefined) || role || '';
+    const next = selectAnswerChoice({ texts, choices, drafts, question, value, seed });
     setTexts(next.texts);
     setChoices(next.choices);
   };
@@ -190,7 +194,7 @@ const AnswerForm = ({ state, onRefresh }) => {
         <Heading size="medium">Your answers</Heading>
         {remaining ? <Lozenge appearance={remaining === 'Time is up' ? 'removed' : 'inprogress'}>{remaining}</Lozenge> : null}
       </Inline>
-      <Text>Answers are private. Nobody sees them until the round is revealed.</Text>
+      <Text>Pick the outcome you expect, or write your own. There is no right answer yet. Choices appear in a different order for each person.</Text>
 
       {needsRole ? (
         <Stack space="space.050">
@@ -208,7 +212,7 @@ const AnswerForm = ({ state, onRefresh }) => {
         const refs = (q.source_refs || []).map(sourceRefLabel).filter(Boolean);
         const length = (texts[q.id] || '').trim().length;
         const status = statuses[q.id];
-        const options = questionOptions(q);
+        const options = seededOptions(q, (role ? playerIdForRole(role) : undefined) || role || '');
         // No suggested answers (older or PM-added question): text box only.
         const showTextBox = options.length === 0 || choices[q.id] === CUSTOM_ANSWER_CHOICE;
         return (

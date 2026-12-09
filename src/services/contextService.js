@@ -538,10 +538,11 @@ export async function buildContext(issueKey, options = {}) {
     warnings.push(`Related bugs skipped: ${error.message}`);
   }
 
+  const bugSource = source === 'GRAPH' ? 'teamwork-graph' : 'jira-search';
   return {
     story,
     pages,
-    pastBugs: pastBugs.slice(0, MAX_RELATED_BUGS),
+    pastBugs: pastBugs.slice(0, MAX_RELATED_BUGS).map((bug) => ({ ...bug, source: bugSource })),
     warnings,
     source,
     source_ref: issueKey,

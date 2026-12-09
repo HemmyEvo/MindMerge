@@ -5,6 +5,12 @@
   flex-direction: column;
   gap: var(--sy-space-4);
 }
+.sy-agreed__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
 .sy-agreed__head {
   display: flex;
   flex-wrap: wrap;

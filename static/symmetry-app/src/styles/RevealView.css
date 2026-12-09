@@ -6,6 +6,16 @@
   gap: var(--sy-space-5);
 }
 
+.sy-reveal__eyebrow {
+  display: block;
+  margin-bottom: var(--sy-space-1);
+  color: var(--sy-eyebrow);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .sy-reveal__header {
   display: flex;
   flex-wrap: wrap;

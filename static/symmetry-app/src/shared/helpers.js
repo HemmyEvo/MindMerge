@@ -66,6 +66,7 @@ export {
   CUSTOM_ANSWER_CHOICE,
   CUSTOM_ANSWER_LABEL,
   questionOptions,
+  seededOptions,
   buildInitialChoices,
   buildInitialDrafts,
   selectAnswerChoice,

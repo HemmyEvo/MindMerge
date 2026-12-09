@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import '../styles/AnswerView.css';
 import {
   CUSTOM_ANSWER_CHOICE,
@@ -11,6 +12,7 @@ import {
   describeValidation,
   formatRemaining,
   questionOptions,
+  seededOptions,
   roleLabel,
   selectAnswerChoice,
   sortQuestions,
@@ -75,7 +77,8 @@ export default function AnswerView({ state, reload }) {
   // Selected radio per question ('0'-'2' = a suggested answer,
   // CUSTOM_ANSWER_CHOICE = "Write your own answer"). `texts` always holds the
   // final answer text that will be submitted, whichever radio is selected.
-  const [choices, setChoices] = useState(() => buildInitialChoices(questions, texts));
+  const initialSeed = (initialRole ? playerIdForRole(initialRole) : undefined) || initialRole || '';
+  const [choices, setChoices] = useState(() => buildInitialChoices(questions, texts, initialSeed));
   // Last text typed in each "Write your own answer" box, so flipping to a
   // suggested answer and back keeps what the player wrote.
   const [drafts, setDrafts] = useState(() => buildInitialDrafts(questions, texts, choices));
@@ -114,7 +117,8 @@ export default function AnswerView({ state, reload }) {
     const initial = buildInitialTexts(questions, state.answers, next ? playerIdForRole(next) : undefined);
     setTexts(initial);
     setSavedTexts(initial);
-    const initialChoices = buildInitialChoices(questions, initial);
+    const nextSeed = (next ? playerIdForRole(next) : undefined) || next || '';
+    const initialChoices = buildInitialChoices(questions, initial, nextSeed);
     setChoices(initialChoices);
     setDrafts(buildInitialDrafts(questions, initial, initialChoices));
     setStatuses({});
@@ -123,7 +127,8 @@ export default function AnswerView({ state, reload }) {
 
   // A radio was clicked: update the selected choice and the answer text.
   function chooseAnswer(question, value) {
-    const next = selectAnswerChoice({ texts, choices, drafts, question, value });
+    const seed = (role ? playerIdForRole(role) : undefined) || role || '';
+    const next = selectAnswerChoice({ texts, choices, drafts, question, value, seed });
     setTexts(next.texts);
     setChoices(next.choices);
   }
@@ -211,7 +216,10 @@ export default function AnswerView({ state, reload }) {
         <div className="sy-answer__heading">
           <h2 id="sy-answer-title">Your answers</h2>
           <p className="sy-answer__lead">
-            Answers are private. Nobody sees them until the round is revealed.
+            Pick the outcome you expect, or write your own. There is no right answer yet.
+          </p>
+          <p className="sy-answer__note">
+            The choices appear in a different order for each person, so nobody is nudged towards one answer.
           </p>
         </div>
         <div className="sy-answer__meta">
@@ -259,7 +267,7 @@ export default function AnswerView({ state, reload }) {
           const refs = (q.source_refs || []).map(sourceRefLabel).filter(Boolean);
           const length = (texts[q.id] || '').trim().length;
           const tooLong = length > MAX_ANSWER_LENGTH;
-          const options = questionOptions(q);
+          const options = seededOptions(q, playerIdForRole(role) || role || '');
           // No suggested answers (older or PM-added question): text box only.
           const showTextBox = options.length === 0 || choices[q.id] === CUSTOM_ANSWER_CHOICE;
           const radioName = `sy-answer-choice-${q.id}`;
@@ -292,8 +300,9 @@ export default function AnswerView({ state, reload }) {
                 {options.length > 0 ? (
                   <fieldset className="sy-answer__choices" disabled={submitting}>
                     <legend className="sy-sr-only">{`Choose an answer for question ${index + 1}`}</legend>
-                    {radios.map((radio) => {
+                    {radios.map((radio, optionIdx) => {
                       const checked = (choices[q.id] || '') === radio.value;
+                      const letter = String.fromCharCode(65 + optionIdx);
                       return (
                         <label
                           key={radio.value}
@@ -301,12 +310,22 @@ export default function AnswerView({ state, reload }) {
                         >
                           <input
                             type="radio"
+                            className="sy-sr-only"
                             name={radioName}
                             value={radio.value}
                             checked={checked}
                             onChange={() => chooseAnswer(q, radio.value)}
                           />
-                          <span>{radio.label}</span>
+                          <span
+                            className={checked ? 'sy-answer__checkbox sy-answer__checkbox--checked' : 'sy-answer__checkbox'}
+                            aria-hidden="true"
+                          >
+                            {checked ? <Check size={12} strokeWidth={3} aria-hidden="true" /> : null}
+                          </span>
+                          <span className="sy-answer__letter" aria-hidden="true">
+                            {letter}
+                          </span>
+                          <span className="sy-answer__choice-label">{radio.label}</span>
                         </label>
                       );
                     })}

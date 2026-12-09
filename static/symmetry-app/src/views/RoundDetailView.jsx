@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { router } from '@forge/bridge';
+import { router, view } from '@forge/bridge';
+import { Check, Link2 } from 'lucide-react';
 import '../styles/RoundDetailView.css';
+import { copyToClipboard } from '../lib/clipboard';
+import { buildRoundInviteUrl } from '../lib/inviteLink';
 import { roleLabel, statusLabel } from '../shared/helpers';
 import { useRound } from '../hooks/useRound';
 import { useAnnounce } from '../hooks/useAnnounce';
@@ -89,6 +92,7 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
   const [staleBusy, setStaleBusy] = useState(null);
   const [staleError, setStaleError] = useState(null);
   const [openError, setOpenError] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   // Account ID -> display name. Stays empty if getUsers fails; labels then
   // fall back to the role (R-GP-10.4).
   const [names, setNames] = useState({});
@@ -168,6 +172,27 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
     }
   }
 
+  async function copyInviteLink() {
+    let siteUrl = '';
+    let environmentId = '';
+    try {
+      const ctx = await view.getContext();
+      siteUrl = ctx && typeof ctx.siteUrl === 'string' ? ctx.siteUrl : '';
+      environmentId = ctx && typeof ctx.environmentId === 'string' ? ctx.environmentId : '';
+    } catch (_err) {
+      siteUrl = '';
+    }
+    const appId = typeof __APP_ID__ !== 'undefined' ? __APP_ID__ : '';
+    const url = buildRoundInviteUrl({ siteUrl, appId, environmentId, issueKey });
+    if (!url) return;
+    const copied = await copyToClipboard(url);
+    if (copied) {
+      setLinkCopied(true);
+      announce('Round invite link copied to clipboard.');
+      setTimeout(() => setLinkCopied(false), 3000);
+    }
+  }
+
   // The caller is not part of the round: show no round data at all.
   if (screen === 'NOT_PART') {
     return (
@@ -222,9 +247,28 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
         <div className="sy-round__title-row">
           <h1 className="sy-sr-only">{`${issueKey} round`}</h1>
           <div className="sy-round__banner">
-            <StoryBanner issueKey={issueKey} summary={round && round.summary ? round.summary : undefined} tags={tags} />
+            <StoryBanner
+              issueKey={issueKey}
+              summary={round && round.summary ? round.summary : undefined}
+              tags={tags}
+              readiness={
+                round
+                  ? round.stale
+                    ? { status: 'OUT_OF_DATE' }
+                    : round.status === 'DONE'
+                      ? { status: 'AGREED' }
+                      : { status: 'ROUND_OPEN' }
+                  : null
+              }
+            />
           </div>
           <div className="sy-round__actions">
+            {hasRound && !isJudge ? (
+              <Button variant="secondary" size="sm" onClick={copyInviteLink}>
+                {linkCopied ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
+                {linkCopied ? 'Link copied' : 'Copy invite link'}
+              </Button>
+            ) : null}
             <Button variant="secondary" size="sm" onClick={openIssue}>
               Open issue in Jira
             </Button>

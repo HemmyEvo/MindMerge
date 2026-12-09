@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import '../styles/AgreedExamplesView.css';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
+import Chip from '../components/Chip';
 import CodeBlock from '../components/CodeBlock';
 import { ROUTES } from '../lib/router';
 import EmptyState from '../components/EmptyState';
@@ -129,14 +130,29 @@ export default function AgreedExamplesView({ issueKey, state = null, navigate })
         <h2 id="sy-agreed-heading" className="sy-agreed__heading">
           {`Agreed examples · v${vm.version || 1}`}
         </h2>
-        <Button variant="secondary" size="sm" onClick={copy}>
-          Copy as Markdown
-        </Button>
+        <div className="sy-agreed__actions">
+          <Chip tone={state && state.round && state.round.stale ? 'red' : 'green'}>
+            {state && state.round && state.round.stale ? 'Out of date' : 'Approved'}
+          </Chip>
+          <Button variant="secondary" size="sm" onClick={copy}>
+            Copy as Markdown
+          </Button>
+        </div>
       </div>
 
-      <Banner tone="success" title="Agreement saved">
-        The team agreed on these examples. Tests and bug reports are checked against them.
-      </Banner>
+      {state && state.round && state.round.stale ? (
+        <Banner tone="error" title="Agreement out of date">
+          The story changed after the team agreed. Reconfirm or start a new round before proceeding.
+        </Banner>
+      ) : (
+        <Banner
+          tone="success"
+          title={`Agreement saved · v${vm.version || 1} · Saved to ${key || 'this issue'} in the MindMerge panel.`}
+        >
+          Next: the team estimates the agreed story. The AI coding agent reads this exact version through MCP before
+          it builds.
+        </Banner>
+      )}
 
       {vm.sandbox ? (
         <Banner tone="info" title={SANDBOX_NOTICE}>

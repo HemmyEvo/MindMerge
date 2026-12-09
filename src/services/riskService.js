@@ -95,11 +95,16 @@ export function sharesFunctionalArea(story, bug) {
 
 /**
  * @param {object} context  Context object from contextService.gatherContext.
+ * @param {object} [options] Optional settings overrides ({ threshold, enabledSignals, suggestOnRiskyStories }).
  * @returns {{ level: string, flags: Array<{ code: string, detail: object }> }}
  */
-export function computeRisk(context) {
+export function computeRisk(context, options = {}) {
   const story = (context && context.story) || {};
   const pastBugs = (context && context.pastBugs) || [];
+  const enabledSignals = options && options.enabledSignals ? options.enabledSignals : null;
+  const isSignalOn = (code) => !enabledSignals || enabledSignals[code] !== false;
+  const threshold = Number.isInteger(options && options.threshold) ? options.threshold : RISK_THRESHOLD;
+  const suggestOnRisky = !options || options.suggestOnRiskyStories !== false;
   const flags = [];
 
   const vague = findVagueTerms(`${story.summary || ''}\n${story.text || ''}\n${story.acceptanceCriteria || ''}`);
@@ -123,7 +128,7 @@ export function computeRisk(context) {
   const fullText = `${story.summary || ''}\n${story.text || ''}\n${story.acceptanceCriteria || ''}`;
   const reasons = [];
 
-  if (relatedBugKeys.length > 0) {
+  if (isSignalOn('PAST_BUGS') && relatedBugKeys.length > 0) {
     reasons.push({
       code: 'PAST_BUGS',
       label: 'Linked to past bugs',
@@ -133,7 +138,7 @@ export function computeRisk(context) {
   }
 
   const acWords = wordCount(story.acceptanceCriteria);
-  if (acWords < THIN_AC_WORD_LIMIT) {
+  if (isSignalOn('THIN_OR_MISSING_AC') && acWords < THIN_AC_WORD_LIMIT) {
     reasons.push({
       code: 'THIN_OR_MISSING_AC',
       label: acWords === 0 ? 'No acceptance criteria' : 'Thin acceptance criteria',
@@ -142,7 +147,7 @@ export function computeRisk(context) {
     });
   }
 
-  const moneyTerms = findTerms(fullText, MONEY_SECURITY_TERMS);
+  const moneyTerms = isSignalOn('MONEY_SECURITY_PII') ? findTerms(fullText, MONEY_SECURITY_TERMS) : [];
   if (moneyTerms.length > 0) {
     reasons.push({
       code: 'MONEY_SECURITY_PII',
@@ -152,7 +157,7 @@ export function computeRisk(context) {
     });
   }
 
-  const unhappyTerms = findTerms(fullText, UNHAPPY_PATH_TERMS);
+  const unhappyTerms = isSignalOn('UNHAPPY_PATH') ? findTerms(fullText, UNHAPPY_PATH_TERMS) : [];
   if (unhappyTerms.length > 0) {
     reasons.push({
       code: 'UNHAPPY_PATH',
@@ -162,7 +167,7 @@ export function computeRisk(context) {
     });
   }
 
-  if (vague.length > 0) {
+  if (isSignalOn('VAGUE_WORDS') && vague.length > 0) {
     reasons.push({
       code: 'VAGUE_WORDS',
       label: 'Vague words',
@@ -171,7 +176,7 @@ export function computeRisk(context) {
     });
   }
 
-  const systemTerms = findTerms(fullText, EXTERNAL_SYSTEM_TERMS);
+  const systemTerms = isSignalOn('EXTERNAL_SYSTEM') ? findTerms(fullText, EXTERNAL_SYSTEM_TERMS) : [];
   if (systemTerms.length > 0) {
     reasons.push({
       code: 'EXTERNAL_SYSTEM',
@@ -181,7 +186,7 @@ export function computeRisk(context) {
     });
   }
 
-  if (hasUnansweredComment(story)) {
+  if (isSignalOn('UNANSWERED_COMMENT') && hasUnansweredComment(story)) {
     reasons.push({
       code: 'UNANSWERED_COMMENT',
       label: 'Unanswered question in comments',
@@ -190,7 +195,7 @@ export function computeRisk(context) {
     });
   }
 
-  if (story.assignedToAi === true) {
+  if (isSignalOn('AI_ASSIGNEE') && story.assignedToAi === true) {
     reasons.push({
       code: 'AI_ASSIGNEE',
       label: 'Assigned to an AI coding agent',
@@ -208,8 +213,8 @@ export function computeRisk(context) {
     level,
     flags,
     score,
-    threshold: RISK_THRESHOLD,
-    needsRound: score >= RISK_THRESHOLD,
+    threshold,
+    needsRound: suggestOnRisky && score >= threshold,
     reasons,
   };
 }

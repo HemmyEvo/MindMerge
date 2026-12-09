@@ -74,6 +74,17 @@ export function createJiraClient() {
       return toResult(response);
     },
 
+    /** Global/project permission check without an issue key (used by global settings). */
+    async getGlobalPermissions(permissions) {
+      const list = (Array.isArray(permissions) ? permissions : []).join(',');
+      const response = await api
+        .asUser()
+        .requestJira(route`/rest/api/3/mypermissions?permissions=${list}`, {
+          headers: { Accept: 'application/json' },
+        });
+      return toResult(response);
+    },
+
     /** Remote links, used to find linked Confluence pages. */
     async getRemoteLinks(issueKey) {
       const response = await api

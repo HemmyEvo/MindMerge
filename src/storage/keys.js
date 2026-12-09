@@ -23,6 +23,12 @@ export const keys = {
   // JUDGE sandbox can never be mistaken for a LIVE round (R-RE-1.4).
   activeRound: (mode, issueKey) => ['active-round', mode, issueKey].join(SEP),
 
+  // PM skip record for an issue (M9).
+  roundSkip: (issueKey) => ['round-skip', issueKey].join(SEP),
+
+  // Site/project settings record (read & saved by SettingsView).
+  settings: (scopeKey = 'default') => ['settings', scopeKey].join(SEP),
+
   // Prefix that matches every active-round key of one project, e.g.
   // "active-round#LIVE#SYM-". The trailing dash stops "SYM" matching "SYM2-1".
   // This lets "list my project's rounds" reuse the existing index, so

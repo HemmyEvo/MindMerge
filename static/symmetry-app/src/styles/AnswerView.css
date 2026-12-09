@@ -24,6 +24,12 @@
   color: var(--sy-text-subtle);
 }
 
+.sy-answer__note {
+  margin: var(--sy-space-1) 0 0;
+  color: var(--sy-text-quiet);
+  font-size: var(--sy-text-xs);
+}
+
 .sy-answer__meta {
   display: flex;
   flex-wrap: wrap;
@@ -128,25 +134,72 @@
   display: flex;
   align-items: flex-start;
   gap: var(--sy-space-2);
-  padding: var(--sy-space-2) var(--sy-space-3);
-  border: 1px solid var(--sy-border-strong);
+  padding: var(--sy-space-3) var(--sy-space-3);
+  border: 1px solid var(--sy-border);
   border-radius: var(--sy-radius-btn);
   background: var(--sy-input);
   color: var(--sy-text);
   line-height: var(--sy-leading-normal);
   cursor: pointer;
+  transition: border-color var(--sy-transition), background-color var(--sy-transition);
 }
 
-.sy-answer__choice input {
+.sy-answer__choice:hover {
+  border-color: var(--sy-merge-word);
+}
+
+.sy-answer__checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  margin-block-start: 0.2em;
-  accent-color: var(--sy-brand);
-  cursor: pointer;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.15em;
+  border: 1.5px solid var(--sy-border-strong);
+  border-radius: 4px;
+  background: var(--sy-surface-raised);
+  color: transparent;
+  transition: background-color var(--sy-transition), border-color var(--sy-transition);
+}
+
+.sy-answer__checkbox--checked {
+  border-color: var(--sy-ai);
+  background: var(--sy-ai);
+  color: var(--sy-on-brand);
+}
+
+.sy-answer__letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.05em;
+  border-radius: 4px;
+  background: var(--sy-tag-blue-bg);
+  color: var(--sy-tag-blue-fg);
+  font-family: var(--sy-font-mono);
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-answer__choice--checked .sy-answer__letter {
+  background: var(--sy-ai);
+  color: var(--sy-on-brand);
+}
+
+.sy-answer__choice-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sy-answer__choice--checked {
-  border-color: var(--sy-brand);
-  box-shadow: 0 0 0 1px var(--sy-brand);
+  border-color: var(--sy-ai);
+  background: var(--sy-ai-bg);
+  box-shadow: 0 0 0 1px var(--sy-ai) inset;
 }
 
 .sy-answer__choice:focus-within {

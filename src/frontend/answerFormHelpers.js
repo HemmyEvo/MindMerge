@@ -139,6 +139,31 @@ export function questionOptions(question) {
   return list.filter((o) => typeof o === 'string' && o.trim() !== '').map((o) => o.trim());
 }
 
+/** Simple deterministic 32-bit FNV-1a hash for seeded option ordering (B3). */
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Returns `questionOptions(question)` in a deterministic, per-viewer order
+ * seeded by `(seed, question.id)`, so different teammates see the choices in
+ * different orders and nobody is nudged toward the first choice.
+ */
+export function seededOptions(question, seed = '') {
+  const opts = questionOptions(question);
+  if (opts.length <= 1 || !seed) return opts;
+  const qid = (question && question.id) || '';
+  return opts
+    .map((text, index) => ({ text, rank: hashString(`${seed}:${qid}:${index}:${text}`) }))
+    .sort((a, b) => a.rank - b.rank)
+    .map((item) => item.text);
+}
+
 /**
  * Work out which choice should start selected for each question, based on
  * the starting texts (the viewer's saved answers):
@@ -149,10 +174,10 @@ export function questionOptions(question) {
  *
  * @returns {Object<string,string>} questionId -> choice value
  */
-export function buildInitialChoices(questions, texts) {
+export function buildInitialChoices(questions, texts, seed = '') {
   const choices = {};
   for (const q of questions || []) {
-    const options = questionOptions(q);
+    const options = seededOptions(q, seed);
     const text = ((texts && texts[q.id]) || '').trim();
     if (options.length === 0) {
       choices[q.id] = CUSTOM_ANSWER_CHOICE;
@@ -181,13 +206,13 @@ export function buildInitialChoices(questions, texts) {
  * @param {string} args.value     the clicked radio value
  * @returns {{ texts: object, choices: object }}
  */
-export function selectAnswerChoice({ texts, choices, drafts, question, value }) {
+export function selectAnswerChoice({ texts, choices, drafts, question, value, seed = '' }) {
   const id = question.id;
   const nextChoices = { ...choices, [id]: value };
   if (value === CUSTOM_ANSWER_CHOICE) {
     return { texts: { ...texts, [id]: (drafts && drafts[id]) || '' }, choices: nextChoices };
   }
-  const option = questionOptions(question)[Number(value)];
+  const option = seededOptions(question, seed)[Number(value)];
   return { texts: { ...texts, [id]: option || '' }, choices: nextChoices };
 }
 

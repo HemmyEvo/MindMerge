@@ -1,4 +1,4 @@
-/* MindMerge design tokens — extracted from the MindMerge UI palette for both
+/* MindMerge design tokens — v17-v19 teal-purple-navy identity for both
  * light mode and dark mode (html[data-color-mode="dark"]).
  *
  * Every visual decision lives here once, as a --sy-* alias. Components use
@@ -8,80 +8,89 @@
 :root {
   color-scheme: light;
 
-  /* ---- Surfaces (Cool off-white canvas + crisp white cards) ---- */
-  --sy-surface: #f8fafc;
+  /* ---- Surfaces (v18: light #F5F6FA workspace + crisp #FFFFFF cards) ---- */
+  --sy-surface: #f5f6fa;
   --sy-surface-raised: #ffffff;
   --sy-surface-overlay: #ffffff;
-  --sy-surface-sunken: #f1f5f9;
-  --sy-neutral: #f1f5f9;
+  --sy-surface-sunken: #f2f5fa;
+  --sy-neutral: #f1f2f4;
   --sy-neutral-hover: #e2e8f0;
-  --sy-subtle-hover: rgba(15, 23, 42, 0.05);
+  --sy-subtle-hover: rgba(16, 24, 40, 0.05);
   --sy-input: #ffffff;
-  --sy-selected: #eff6ff;
+  --sy-selected: #e9f2ff;
 
-  /* ---- Text: Deep Slate Ink ---- */
-  --sy-text: #0f172a;
-  --sy-text-subtle: #475569;
-  --sy-text-subtlest: #64748b;
-  --sy-text-quiet: #64748b;
-  --sy-text-selected: #1d4ed8;
-  --sy-link: #1d4ed8;
+  /* ---- Text: Atlassian / MindMerge Slate Ink ---- */
+  --sy-text: #172b4d;
+  --sy-text-subtle: #44546f;
+  --sy-text-subtlest: #626f86;
+  --sy-text-quiet: #526176;
+  --sy-text-selected: #0055cc;
+  --sy-link: #0c66e4;
 
   /* ---- Borders and focus ---- */
-  --sy-border: #e2e8f0;
-  --sy-border-soft: #f1f5f9;
-  --sy-border-strong: #cbd5e1;
-  --sy-border-focus: #3b82f6;
+  --sy-border: #e3e6ee;
+  --sy-border-soft: #eef0f5;
+  --sy-border-strong: #c1c7d0;
+  --sy-border-focus: #388bff;
 
-  /* ---- MindMerge Brand Blue (#1D4ED8) ---- */
-  --sy-blue: #1d4ed8;
-  --sy-blue-dk: #1e40af;
-  --sy-blue-bg: #eff6ff;
+  /* ---- Brand Blue + Teal-Purple Signature (v17/v18) ---- */
+  --sy-blue: #0c66e4;
+  --sy-blue-dk: #0055cc;
+  --sy-blue-bg: #e9f2ff;
   --sy-brand: var(--sy-blue);
   --sy-brand-hover: var(--sy-blue-dk);
-  --sy-brand-pressed: #1e3a8a;
+  --sy-brand-pressed: #09326c;
   --sy-on-brand: #ffffff;
-  --sy-accent-gradient: linear-gradient(90deg, #1d4ed8, #7c3aed, #0d9488);
+  --sy-sig: linear-gradient(90deg, #2dd4bf 0%, #6e56cf 60%, #8b5cf6 100%);
+  --sy-btn-primary: linear-gradient(135deg, #0c66e4 0%, #6e56cf 100%);
+  --sy-shadow-primary: 0 4px 14px rgba(110, 86, 207, 0.28);
+  --sy-accent-gradient: linear-gradient(90deg, #0c66e4 0%, #6e56cf 70%, #8b5cf6 100%);
 
   /* ---- AI Purple & Intent Teal ---- */
-  --sy-ai: #7c3aed;
-  --sy-ai-bg: #f5f3ff;
-  --sy-teal: #0d9488;
+  --sy-ai: #6e56cf;
+  --sy-ai-bg: #f4f0ff;
+  --sy-eyebrow: #5b4bc4;
+  --sy-teal: #087f8c;
   --sy-teal-bright: #2dd4bf;
-  --sy-teal-bg: #f0fdfa;
+  --sy-teal-bg: #e7f7f4;
+  --sy-teal-border: #99ddd8;
 
-  /* ---- Hero banner (Deep indigo-navy gradient) ---- */
-  --sy-hero-bg: linear-gradient(135deg, #111936 0%, #1a1744 100%);
-  --sy-hero-border: #1e293b;
-  --sy-hero-text: #ffffff;
-  --sy-hero-lead: #cbd5e1;
+  /* ---- Hero banner (v15/v18: light gradient card with 4px top signature) ---- */
+  --sy-hero-bg: linear-gradient(115deg, #f0f6ff, #ffffff 85%);
+  --sy-hero-border: #e3e6ee;
+  --sy-hero-text: #172b4d;
+  --sy-hero-lead: #344563;
 
-  /* ---- MindMerge Deep Navy Sidebar ---- */
-  --sy-sidebar-bg: #0e1a36;
-  --sy-sidebar-text: #e2e8f0;
-  --sy-sidebar-muted: #94a3b8;
-  --sy-sidebar-border: rgba(255, 255, 255, 0.12);
-  --sy-sidebar-hover: rgba(255, 255, 255, 0.08);
-  --sy-sidebar-active-bg: #25375d;
+  /* ---- MindMerge Dark Brand Rail (v17) ---- */
+  --sy-sidebar-bg: linear-gradient(180deg, #0b1220 0%, #101a2e 55%, #1a1640 100%);
+  --sy-sidebar-text: #c9d2e3;
+  --sy-sidebar-icon: #8d99b3;
+  --sy-sidebar-muted: #9aa6bd;
+  --sy-sidebar-group: #7c8aa5;
+  --sy-sidebar-border: rgba(255, 255, 255, 0.1);
+  --sy-sidebar-hover: rgba(255, 255, 255, 0.07);
+  --sy-sidebar-active-bg: linear-gradient(90deg, rgba(45, 212, 191, 0.18), rgba(139, 92, 246, 0.26));
   --sy-sidebar-active-fg: #ffffff;
   --sy-sidebar-active-bar: #2dd4bf;
+  --sy-sidebar-active-icon: #5eead4;
   --sy-sidebar-soon-bg: rgba(255, 255, 255, 0.12);
-  --sy-code-bg: #0f172a;
-  --sy-code-text: #e2e8f0;
+  --sy-merge-word: #b9a4ff;
+  --sy-code-bg: #0f1b2d;
+  --sy-code-text: #dce3ec;
 
   /* ---- Tag tones ---- */
-  --sy-tag-blue-fg: #1d4ed8;
-  --sy-tag-blue-bg: #eff6ff;
-  --sy-tag-green-fg: #0f766e;
-  --sy-tag-green-bg: #f0fdfa;
-  --sy-tag-red-fg: #b91c1c;
-  --sy-tag-red-bg: #fef2f2;
-  --sy-tag-amber-fg: #b45309;
-  --sy-tag-amber-bg: #fffbeb;
-  --sy-tag-ai-fg: #6d28d9;
-  --sy-tag-ai-bg: #f5f3ff;
-  --sy-tag-grey-fg: #475569;
-  --sy-tag-grey-bg: #f1f5f9;
+  --sy-tag-blue-fg: #0055cc;
+  --sy-tag-blue-bg: #e9f2ff;
+  --sy-tag-green-fg: #216e4e;
+  --sy-tag-green-bg: #dcfff1;
+  --sy-tag-red-fg: #ae2e24;
+  --sy-tag-red-bg: #ffeceb;
+  --sy-tag-amber-fg: #a54800;
+  --sy-tag-amber-bg: #fff3eb;
+  --sy-tag-ai-fg: #5e4db2;
+  --sy-tag-ai-bg: #f3f0ff;
+  --sy-tag-grey-fg: #44546f;
+  --sy-tag-grey-bg: #f1f2f4;
 
   /* ---- Status roles ---- */
   --sy-info-bg: var(--sy-tag-blue-bg);
@@ -117,19 +126,19 @@
   --sy-space-6: var(--ds-space-400, 2rem);
   --sy-space-7: var(--ds-space-600, 3rem);
 
-  /* ---- Radii: crisp Atlassian Design System geometry ---- */
-  --sy-radius-tag: 4px;
-  --sy-radius-btn: 4px;
-  --sy-radius-card: 8px;
+  /* ---- Radii: v18 cards (14px) and crisp controls ---- */
+  --sy-radius-tag: 6px;
+  --sy-radius-btn: 8px;
+  --sy-radius-card: 14px;
   --sy-radius-sm: var(--sy-radius-tag);
   --sy-radius: var(--sy-radius-btn);
   --sy-radius-lg: var(--sy-radius-card);
   --sy-radius-pill: 999px;
 
-  /* ---- Elevation (Atlassian subtle surface shadow) ---- */
-  --sy-shadow-card: 0 1px 1px rgba(9, 30, 66, 0.08), 0 0 1px rgba(9, 30, 66, 0.16);
+  /* ---- Elevation (v18 soft enterprise shadow) ---- */
+  --sy-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 20px rgba(16, 24, 40, 0.045);
   --sy-shadow-raised: var(--sy-shadow-card);
-  --sy-shadow-overlay: var(--ds-shadow-overlay, 0 8px 16px -4px rgba(9, 30, 66, 0.2), 0 0 1px rgba(9, 30, 66, 0.25));
+  --sy-shadow-overlay: var(--ds-shadow-overlay, 0 8px 16px -4px rgba(16, 24, 40, 0.18), 0 0 1px rgba(16, 24, 40, 0.22));
 
   /* ---- Typography ---- */
   --sy-font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
@@ -203,24 +212,32 @@ html[data-color-mode="dark"] {
 
   --sy-ai: #a78bfa;
   --sy-ai-bg: #2e1065;
+  --sy-eyebrow: #b9a4ff;
   --sy-teal: #2dd4bf;
   --sy-teal-bright: #5eead4;
   --sy-teal-bg: #042f2e;
+  --sy-teal-border: #0d9488;
+  --sy-btn-primary: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  --sy-shadow-primary: 0 4px 14px rgba(124, 58, 237, 0.35);
 
-  --sy-hero-bg: linear-gradient(135deg, #111a38 0%, #1e1b4b 100%);
-  --sy-hero-border: #312e81;
-  --sy-hero-text: #ffffff;
+  --sy-hero-bg: linear-gradient(115deg, #111a33 0%, #1a1640 85%);
+  --sy-hero-border: #273352;
+  --sy-hero-text: #f8fafc;
   --sy-hero-lead: #cbd5e1;
 
-  --sy-sidebar-bg: #080f24;
-  --sy-sidebar-text: #e2e8f0;
+  --sy-sidebar-bg: linear-gradient(180deg, #070c18 0%, #0b1220 55%, #131033 100%);
+  --sy-sidebar-text: #cbd5e1;
+  --sy-sidebar-icon: #8d99b3;
   --sy-sidebar-muted: #94a3b8;
+  --sy-sidebar-group: #7c8aa5;
   --sy-sidebar-border: rgba(255, 255, 255, 0.1);
   --sy-sidebar-hover: rgba(255, 255, 255, 0.08);
-  --sy-sidebar-active-bg: #25375d;
+  --sy-sidebar-active-bg: linear-gradient(90deg, rgba(45, 212, 191, 0.18), rgba(139, 92, 246, 0.26));
   --sy-sidebar-active-fg: #ffffff;
   --sy-sidebar-active-bar: #2dd4bf;
+  --sy-sidebar-active-icon: #5eead4;
   --sy-sidebar-soon-bg: rgba(255, 255, 255, 0.12);
+  --sy-merge-word: #b9a4ff;
 
   --sy-text-selected: #60a5fa;
   --sy-link: #60a5fa;

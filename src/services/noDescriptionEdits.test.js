@@ -65,10 +65,15 @@ function findViolations(file, source) {
     if (isFrontend) violations.push(`${base}: frontend non-GET request`);
 
     if (base === 'jiraWriter.js') {
-      // The only allowed write: PUT .../properties/<agreedExamples key>.
-      const ok =
+      // Allowed writes in jiraWriter: PUT .../properties/<agreedExamples key>
+      // and POST .../issue/${...}/notify (free Jira email notifications, no issue edits).
+      const isPropertyPut =
         /\/issue\/\$\{[^}]*\}\/properties\/\$\{AGREED_EXAMPLES_PROPERTY_KEY\}/.test(chunk) && /PUT/i.test(chunk);
-      if (!ok) violations.push(`${base}: write to a path other than /properties/${PROPERTY_KEY}`);
+      const isIssueNotifyPost =
+        /\/issue\/\$\{[^}]*\}\/notify/.test(chunk) && /POST/i.test(chunk);
+      if (!isPropertyPut && !isIssueNotifyPost) {
+        violations.push(`${base}: write to a path other than /properties/${PROPERTY_KEY} or /notify`);
+      }
     } else {
       if (EDIT_ISSUE_PATH.test(chunk) || /\/transitions/.test(chunk)) {
         violations.push(`${base}: non-GET issue-edit endpoint`);
@@ -94,12 +99,12 @@ describe('R-CE-6.3: nothing edits the issue description', () => {
     expect(violations).toEqual([]);
   });
 
-  test('jiraWriter writes only /properties/symmetry.agreedExamples', () => {
+  test('jiraWriter writes only /properties/symmetry.agreedExamples and /notify', () => {
     const file = files.find((f) => path.basename(f) === 'jiraWriter.js');
     const source = fs.readFileSync(file, 'utf8');
     expect(source).toContain(`AGREED_EXAMPLES_PROPERTY_KEY = '${PROPERTY_KEY}'`);
     const writes = requestChunks(stripComments(source)).filter((c) => NON_GET.test(c));
-    expect(writes).toHaveLength(1);
+    expect(writes).toHaveLength(2);
     expect(findViolations(file, source)).toEqual([]);
   });
 

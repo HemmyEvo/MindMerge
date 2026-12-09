@@ -162,3 +162,23 @@ export const searchUsers = (query) => callResolver('searchUsers', { query });
 
 /** @param {string[]} accountIds */
 export const getUsers = (accountIds) => callResolver('getUsers', { accountIds });
+
+// --- Readiness & Ranked Risky Stories (M8 & M9) -----------------------------
+
+export const listRiskyStories = (projectKey) =>
+  callResolver('listRiskyStories', projectKey ? { projectKey } : {});
+
+export const skipRound = (issueKey, reason) =>
+  callResolver('skipRound', { issueKey, reason });
+
+export const unskipRound = (issueKey) =>
+  callResolver('unskipRound', { issueKey });
+
+// --- Settings (backed by KVS + live Jira/MCP status) ------------------------
+
+export const getSettings = () => callResolver('getSettings', {});
+
+export const updateSettings = (patch) => callResolver('updateSettings', patch || {});
+
+export const testNotificationWebhook = (webhookUrl) =>
+  callResolver('testNotificationWebhook', webhookUrl ? { webhookUrl } : {});

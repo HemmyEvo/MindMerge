@@ -6,10 +6,9 @@ import Chip from '../components/Chip';
 import EmptyState from '../components/EmptyState';
 import ErrorPanel from '../components/ErrorPanel';
 import FeatureCard from '../components/FeatureCard';
-import Hero from '../components/Hero';
 import MetricTile from '../components/MetricTile';
 // Named lucide-react imports only (decorative icons for the cards and tiles).
-import { Activity, ClipboardCheck, Eye, FlaskConical, Gavel, Hourglass, PenLine } from 'lucide-react';
+import { Activity, ArrowRight, ClipboardCheck, Eye, FlaskConical, Hourglass, PenLine } from 'lucide-react';
 import Spinner from '../components/Spinner';
 import { listAllMyRounds } from '../api/resolvers';
 import { useNow } from '../hooks/useNow';
@@ -25,14 +24,8 @@ const TICK_MS = 30000;
 /** How many rounds the "Recent rounds" list shows (R-GP-25.17). */
 const RECENT_LIMIT = 5;
 
-/** Short text for the "How it works" card. */
-const STEPS = [
-  { name: 'Prepare', text: 'The PM picks a story and Mindmerge drafts scenario questions.' },
-  { name: 'Answer', text: 'Each player answers privately. Nobody sees other answers yet.' },
-  { name: 'Reveal', text: 'Answers are grouped by expected outcome, side by side.' },
-  { name: 'Agree', text: 'The team settles differences and the PM approves examples.' },
-  { name: 'Verify', text: 'Tests and bugs are checked against the agreed examples.' },
-];
+/** Target Atlassian integrations shown in the Home card (v19). */
+const INTEGRATIONS = ['Forge', 'Jira', 'Rovo agent', 'MCP tools', 'Confluence linked pages', 'Teamwork Graph'];
 
 /** One recent round as a row. The issue key is the keyboard friendly button. */
 function RecentRow({ round, nowMs, onOpen }) {
@@ -103,26 +96,95 @@ export default function HomeView({ navigate, notice }) {
     <section>
       {notice ? <Banner tone="info" className="sy-home__banner">{notice}</Banner> : null}
 
-      <Hero title="Mindmerge for Jira" lead="Align intent. Verify execution.">
-        <FeatureCard
-          icon={ClipboardCheck}
-          title="Story Check"
-          text="Start a blind round to find hidden disagreements before building."
-          onOpen={() => navigate('start')}
-        />
-        <FeatureCard
-          icon={FlaskConical}
-          title="Test Check"
-          text="Match reported tests against the agreed examples."
-          onOpen={() => navigate('testCheck')}
-        />
-        <FeatureCard
-          icon={Gavel}
-          title="MindMerge Challenge"
-          text="Try a full round in under a minute. Nothing touches real issues."
-          onOpen={() => navigate('judge')}
-        />
-      </Hero>
+      <section className="sy-hero sy-hero--flagship" aria-labelledby="sy-home-hero-title">
+        <div>
+          <span className="sy-hero__eyebrow">For teams building with AI coding agents</span>
+          <h1 id="sy-home-hero-title" className="sy-hero__headline">
+            Different minds.
+            <br />
+            <span className="sy-hero__accent">One intent.</span>
+          </h1>
+          <p className="sy-hero__lead">
+            The Human-AI Intent Guardrail. Uncover hidden misunderstandings before they become costly defects.
+          </p>
+          <p className="sy-hero__promise">
+            AI makes software development faster. MindMerge makes sure we’re building the right thing.
+          </p>
+          <div className="sy-hero__actions">
+            <Button variant="primary" onClick={() => navigate('rounds')}>
+              See stories worth a round <ArrowRight size={16} aria-hidden="true" />
+            </Button>
+            <Button variant="secondary" onClick={() => navigate('judge')}>
+              Try the 60-second challenge
+            </Button>
+          </div>
+        </div>
+
+        <div className="sy-merge-hero">
+          <span className="sy-merge-hero__label">How MindMerge works</span>
+          <div className="sy-mind-grid">
+            <div className="sy-mind-grid__item">
+              <span className="sy-mind-grid__badge">PM</span>
+              Product
+            </div>
+            <div className="sy-mind-grid__item">
+              <span className="sy-mind-grid__badge">DEV</span>
+              Engineering
+            </div>
+            <div className="sy-mind-grid__item">
+              <span className="sy-mind-grid__badge">QA</span>
+              Quality
+            </div>
+            <div className="sy-mind-grid__item sy-mind-grid__item--ai">
+              <span className="sy-mind-grid__badge">AI</span>
+              Coding agent
+            </div>
+          </div>
+          <svg viewBox="0 0 400 72" preserveAspectRatio="none" className="sy-merge-lines" aria-hidden="true">
+            <path
+              d="M50 0V16Q50 28 65 28H185Q200 28 200 48M150 0V12Q150 22 165 22H185Q200 22 200 48M250 0V12Q250 22 235 22H215Q200 22 200 48M350 0V16Q350 28 335 28H215Q200 28 200 48"
+              fill="none"
+              stroke="#91A9E6"
+              strokeWidth="2.5"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path d="M200 48V72" stroke="#087F8C" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <div className="sy-merge-result">
+            <small className="inline-flex items-center gap-1">
+              REVEAL <ArrowRight size={12} aria-hidden="true" /> MERGE
+            </small>
+            <strong>One approved intent</strong>
+            <span>Approved by the PM · saved to the story, versioned</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="sy-home__section" aria-labelledby="sy-home-steps-title">
+        <h2 id="sy-home-steps-title" className="sy-home__section-title">
+          From story to tests, in three steps
+        </h2>
+        <div className="sy-home__steps-grid">
+          <FeatureCard
+            icon={ClipboardCheck}
+            title="01 · Discover"
+            text="Scores Ready stories, suggests the risky ones, and asks the questions nobody asked. The PM can start or skip a round."
+            onOpen={() => navigate('rounds')}
+          />
+          <FeatureCard
+            icon={Eye}
+            title="02 · Answer, reveal, merge"
+            text="Before estimation, everyone answers privately. See where you differ, then the PM approves one agreement."
+            onOpen={() => navigate('start')}
+          />
+          <FeatureCard
+            icon={FlaskConical}
+            title="03 · Verify"
+            text="After coding, flags the AI agent’s tests that don’t match what the team agreed."
+            onOpen={() => navigate('testCheck')}
+          />
+        </div>
+      </section>
 
       <section className="sy-home__section" aria-labelledby="sy-home-activity-title">
         <h2 id="sy-home-activity-title" className="sy-home__section-title">
@@ -188,16 +250,18 @@ export default function HomeView({ navigate, notice }) {
 
       <Card as="section" className="sy-home__how" aria-labelledby="sy-home-how-title">
         <h2 id="sy-home-how-title" className="sy-home__section-title">
-          How it works
+          Target Atlassian integrations
         </h2>
-        <ol className="sy-home__steps">
-          {STEPS.map((step) => (
-            <li key={step.name} className="sy-home__step">
-              <strong className="sy-home__step-name">{step.name}</strong>
-              <span className="sy-home__step-text">{step.text}</span>
-            </li>
+        <div className="sy-home__integrations">
+          {INTEGRATIONS.map((name) => (
+            <Chip key={name} tone="grey" symbol="">
+              {name}
+            </Chip>
           ))}
-        </ol>
+        </div>
+        <p className="sy-home__integrations-note">
+          Explore a Jira story round, or take the 60-second MindMerge Challenge yourself.
+        </p>
       </Card>
     </section>
   );

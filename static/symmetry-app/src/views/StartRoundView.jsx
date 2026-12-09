@@ -7,7 +7,7 @@ import ErrorPanel from '../components/ErrorPanel';
 import PageHead from '../components/PageHead';
 import Spinner from '../components/Spinner';
 import StoryCombobox from '../components/StoryCombobox';
-import { getAgreedExamples, getRiskPreview, getStoryRoundSummary, startRound } from '../api/resolvers';
+import { getAgreedExamples, getRiskPreview, getStoryRoundSummary, skipRound, startRound } from '../api/resolvers';
 import { buildViewModel, isValidIssueKey, statusLabel, toDisplayError } from '../shared/helpers';
 import { startControls } from '../lib/startControl';
 import '../styles/StartRoundView.css';
@@ -45,9 +45,12 @@ function normalizeKey(value) {
 }
 
 /** Story risk block. Renders nothing when there is no risk to show. */
-function RiskBlock({ risk }) {
+function RiskBlock({ risk, readiness }) {
   if (!risk || !risk.level) return null;
   const flags = Array.isArray(risk.flags) ? risk.flags : [];
+  const reasons = Array.isArray(risk.reasons) ? risk.reasons : [];
+  const hasScore = typeof risk.score === 'number';
+  const threshold = typeof risk.threshold === 'number' ? risk.threshold : 6;
   return (
     <section className="sy-start__block" aria-labelledby="sy-start-risk-title">
       <div className="sy-start__block-head">
@@ -55,9 +58,27 @@ function RiskBlock({ risk }) {
           Story risk
         </h3>
         <Chip tone={LEVEL_TONE[risk.level] || 'neutral'}>{risk.level}</Chip>
+        {hasScore ? (
+          <Chip tone={risk.score >= threshold ? 'warning' : 'neutral'} symbol="">
+            {`Risk score ${risk.score} · Threshold ${threshold}`}
+          </Chip>
+        ) : null}
+        {readiness && readiness.status === 'SKIPPED' ? (
+          <Chip tone="neutral" symbol="">
+            {`Skipped: ${readiness.reason || 'By PM'}`}
+          </Chip>
+        ) : null}
       </div>
-      {risk.level === 'LOW' && flags.length === 0 ? (
+      {risk.level === 'LOW' && flags.length === 0 && reasons.length === 0 ? (
         <p className="sy-start__calm">This story looks clear. A round can still catch hidden assumptions.</p>
+      ) : reasons.length > 0 ? (
+        <ul className="sy-start__flags">
+          {reasons.map((r, index) => (
+            <li key={`${r.code}-${index}`}>
+              <strong>{`+${r.points}`}</strong> {r.label}
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul className="sy-start__flags">
           {flags.map((flag, index) => (
@@ -232,8 +253,22 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
     if (key) navigate('round', { issueKey: key });
   }
 
+  const [skipReason, setSkipReason] = useState('Already discussed in refinement');
+  const [skipState, setSkipState] = useState({ status: 'idle', error: null, skipped: null });
+
+  async function handleSkip() {
+    if (!key) return;
+    setSkipState({ status: 'sending', error: null, skipped: null });
+    const res = await skipRound(key, skipReason);
+    if (!res.ok) {
+      setSkipState({ status: 'error', error: res.error, skipped: null });
+      return;
+    }
+    setSkipState({ status: 'done', error: null, skipped: res.result && res.result.readiness });
+  }
+
   const controls = startControls({ summary, start });
-  const introText = 'Check the story first, then ask your team the same scenario questions in private.';
+  const introText = 'Discover before estimation: check the story first, then ask your team 3 scenario questions in private.';
   const ready = summary.status === 'ready';
 
   return (
@@ -330,7 +365,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
               {note}
             </Banner>
           ))}
-          <RiskBlock risk={preview.risk} />
+          <RiskBlock risk={preview.risk} readiness={skipState.skipped || (preview.raw && preview.raw.readiness)} />
           <ExamplesBlock model={preview.examples} />
         </Card>
       ) : null}
@@ -349,11 +384,30 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
         </Banner>
       ) : null}
 
+      {skipState.error ? <ErrorPanel error={skipState.error} /> : null}
+
       {/* The one Start button. It exists only when `startControls` allows it. */}
       {controls.showStart ? (
         <div className="sy-start__actions">
           <Button variant="primary" onClick={handleStart}>
             Start round
+          </Button>
+          <select
+            aria-label="Skip reason"
+            value={skipReason}
+            disabled={skipState.status === 'sending'}
+            onChange={(e) => setSkipReason(e.target.value)}
+          >
+            <option value="Already discussed in refinement">Already discussed in refinement</option>
+            <option value="Low business risk">Low business risk</option>
+            <option value="Covered by existing tests">Covered by existing tests</option>
+          </select>
+          <Button
+            variant="secondary"
+            loading={skipState.status === 'sending'}
+            onClick={handleSkip}
+          >
+            Skip with reason
           </Button>
           {embedded ? null : (
             <Button variant="subtle" onClick={() => navigate('home')}>

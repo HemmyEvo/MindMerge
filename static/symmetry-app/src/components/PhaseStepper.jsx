@@ -30,17 +30,26 @@ export default function PhaseStepper({ steps = PHASE_STEPS, current = 0, doneThr
         else if (hasDoneThrough && state === 'done') state = 'todo';
         const isCurrent = state === 'current';
         const label = isCurrent && currentLabel ? currentLabel : step.label;
+        const isVerify = step.key === 'verify';
         return (
           <li
             key={step.key || index}
-            className={`sy-phases__step sy-phases__step--${state}`}
+            className={`sy-phases__step sy-phases__step--${state}${isVerify ? ' sy-phases__step--later' : ''}`}
             aria-current={isCurrent ? 'step' : undefined}
           >
+            {isVerify ? (
+              <span className="sy-phases__gap" aria-hidden="true">
+                then estimate, build
+              </span>
+            ) : null}
             <span className="sy-phases__mark" aria-hidden="true">
               {state === 'done' ? '\u2713' : index + 1}
             </span>
             <span className="sy-phases__label">
               {label}
+              {isVerify && state !== 'done' ? (
+                <small className="sy-phases__after">after coding</small>
+              ) : null}
               {state === 'done' ? <span className="sy-sr-only">{' (done)'}</span> : null}
               {isCurrent ? <span className="sy-sr-only">{' (current step)'}</span> : null}
             </span>

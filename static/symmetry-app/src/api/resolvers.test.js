@@ -104,6 +104,12 @@ const CASES = [
   ['resetJudgeRound', [], 'resetJudgeRound', {}],
   ['searchUsers', ['ann'], 'searchUsers', { query: 'ann' }],
   ['getUsers', [['a1', 'a2']], 'getUsers', { accountIds: ['a1', 'a2'] }],
+  ['listRiskyStories', ['PROJ'], 'listRiskyStories', { projectKey: 'PROJ' }],
+  ['skipRound', ['SYM-1', 'Low risk'], 'skipRound', { issueKey: 'SYM-1', reason: 'Low risk' }],
+  ['unskipRound', ['SYM-1'], 'unskipRound', { issueKey: 'SYM-1' }],
+  ['getSettings', [], 'getSettings', {}],
+  ['updateSettings', [{ questionsPerRound: 4 }], 'updateSettings', { questionsPerRound: 4 }],
+  ['testNotificationWebhook', ['https://hooks.slack.com/services/T/B/X'], 'testNotificationWebhook', { webhookUrl: 'https://hooks.slack.com/services/T/B/X' }],
 ];
 
 describe('api/resolvers.js', () => {

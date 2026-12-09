@@ -207,9 +207,13 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
   return (
     <section className="sy-tc">
       <PageHead
-        eyebrow="Right way"
+        eyebrow="Verify · after coding · the right way"
         title="Test Check"
-        subtitle="Match reported tests against the agreed examples of a story."
+        subtitle={
+          agreed && Number.isInteger(agreed.version)
+            ? `Checks the AI agent’s reported tests against agreement v${agreed.version}.`
+            : 'Match reported tests against the agreed examples of a story.'
+        }
       />
 
       <Card className="sy-tc__card" as="section" aria-labelledby="sy-tc-pick">
@@ -279,9 +283,9 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
             ) : null}
 
             {status === 'STALE_REPORT' ? (
-              <Banner tone="warning" title="Tests checked against an older version of agreed examples">
+              <Banner tone="error" title="Stale report">
                 {(check && check.warning) ||
-                  'Agreed examples updated since these tests were reported. Re-read get_agreed_examples and run Test Check again.'}
+                  `The agent tested against v${(check && check.reportedExampleVersion) || '?'}, but the current version is v${(agreed && agreed.version) || (check && check.exampleVersion) || '?'}. It must re-read the examples through MCP and report again.`}
               </Banner>
             ) : null}
 
@@ -296,8 +300,8 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
             {grouped ? (
               <>
                 <p className="sy-tc__counts">
-                  {grouped.counts.COVERED} covered, {grouped.counts.MISSING} missing, {grouped.counts.CONTRADICTS}{' '}
-                  contradict, {grouped.counts.unmatched} unmatched.
+                  {grouped.counts.COVERED} reported match, {grouped.counts.MISSING} missing, {grouped.counts.CONTRADICTS}{' '}
+                  contradict, {grouped.counts.unmatched} unmatched. MindMerge checks what each test expects, not the code itself.
                 </p>
                 <ul className="sy-tc__list">
                   {grouped.examples.map((ex) => (

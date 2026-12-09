@@ -53,6 +53,7 @@ const SEED_LABEL = 'symmetry-seed';
 const DRY_RUN = process.argv.includes('--dry-run');
 const RESET_SEED = process.argv.includes('--reset');
 const USE_WALLET = process.argv.includes('--wallet');
+const USE_SHOP = process.argv.includes('--shop');
 
 const config = {
   // Credentials come ONLY from environment variables. Never hardcode them:
@@ -146,6 +147,150 @@ const CHECKOUT_STORIES = [
           'Valid card accepted',
           'Success shows confirmation',
           'Failure shows an error with Try again',
+        ],
+      },
+    ],
+  },
+];
+
+const SHOP_BUGS = [
+  ...CHECKOUT_BUGS,
+  {
+    ref: 'bug-531',
+    issueType: 'Bug',
+    summary: 'Promo discount applied after card pre-authorisation left mismatch',
+    labels: [SEED_LABEL, 'payments', 'checkout', 'promo'],
+    component: CHECKOUT_COMPONENT,
+    description: [
+      {
+        p: 'When a shopper entered a 20% promo code after clicking Pay, the UI updated the order total to £80 while the card gateway still captured the £100 pre-authorisation.',
+      },
+      { h: 'Expected' },
+      {
+        p: 'Promo codes and gift cards lock before payment authorisation starts, or re-authorise the updated amount.',
+      },
+      { h: 'Actual' },
+      {
+        p: 'Invoice showed £80 while customer bank statement showed £100.',
+      },
+    ],
+  },
+  {
+    ref: 'bug-544',
+    issueType: 'Bug',
+    summary: 'Guest checkout cart cleared before 3D Secure verification finished',
+    labels: [SEED_LABEL, 'payments', 'checkout', '3ds'],
+    component: CHECKOUT_COMPONENT,
+    description: [
+      {
+        p: 'A guest shopper was redirected to their bank 3D Secure page. When the bank challenge timed out and redirected back to the store, their cart was already empty and they had to re-add all items.',
+      },
+      { h: 'Expected' },
+      {
+        p: 'Cart items remain preserved until payment is confirmed settled, so cancelled or failed 3DS challenges return the shopper to checkout with their cart intact.',
+      },
+    ],
+  },
+];
+
+const SHOP_STORIES = [
+  ...CHECKOUT_STORIES,
+  {
+    ref: 'shop-promo-split',
+    issueType: 'Story',
+    summary: 'Apply promo code and gift card split-payment at checkout',
+    labels: [SEED_LABEL, 'payments', 'checkout', 'promo'],
+    component: CHECKOUT_COMPONENT,
+    linksTo: ['bug-531'],
+    description: [
+      { h: 'User story' },
+      {
+        p: 'As a shopper, I can apply a promo code and pay part of my order with a store gift card and the rest with my debit or credit card.',
+      },
+      { h: 'Context' },
+      {
+        p: 'Checkout calls the promotions service and payment gateway API. If the card payment fails or is cancelled after the gift card is reserved, teams must align on whether the gift card balance is held or released immediately.',
+      },
+      { h: 'Acceptance criteria' },
+      {
+        list: [
+          'Promo code updates the order summary',
+          'Gift card covers partial balance and card covers remainder',
+          'Errors are handled appropriately',
+        ],
+      },
+    ],
+  },
+  {
+    ref: 'shop-guest-3ds',
+    issueType: 'Story',
+    summary: 'Guest checkout with saved shipping address and 3D Secure redirect',
+    labels: [SEED_LABEL, 'payments', 'checkout', '3ds'],
+    component: CHECKOUT_COMPONENT,
+    linksTo: ['bug-544'],
+    description: [
+      { h: 'User story' },
+      {
+        p: 'As a guest shopper, I can check out without creating an account, complete 3D Secure bank verification, and receive my order confirmation.',
+      },
+      { h: 'Context' },
+      {
+        p: 'The browser redirects to the issuing bank 3DS challenge page via a third-party gateway. If the shopper closes the tab or 3DS fails, the webhook and cart state must stay consistent.',
+      },
+      { h: 'Acceptance criteria' },
+      {
+        list: [
+          'Guest enters email and shipping address',
+          '3DS redirect opens smoothly',
+          'Order confirmation shown on success',
+        ],
+      },
+    ],
+  },
+  {
+    ref: 'shop-partial-refund',
+    issueType: 'Story',
+    summary: 'Instant refund and partial order cancellation after payment',
+    labels: [SEED_LABEL, 'payments', 'checkout', 'refunds'],
+    component: CHECKOUT_COMPONENT,
+    linksTo: ['bug-512', 'bug-531'],
+    description: [
+      { h: 'User story' },
+      {
+        p: 'As a shopper, I can cancel one item from a paid multi-item order before dispatch and receive an automatic refund for that item.',
+      },
+      { h: 'Context' },
+      {
+        p: 'If the original order used a promo code or gift card + card split payment, the refund API must decide how the refund is split and how fast the customer sees the status.',
+      },
+      { h: 'Acceptance criteria' },
+      {
+        list: [
+          'Shopper can cancel an unshipped item',
+          'Refund is issued quickly',
+          'Confirmation email is sent',
+        ],
+      },
+    ],
+  },
+  {
+    ref: 'shop-delivery-eta',
+    issueType: 'Story',
+    summary: 'Show estimated delivery date on order confirmation page',
+    labels: [SEED_LABEL, 'shipping'],
+    component: CHECKOUT_COMPONENT,
+    linksTo: [],
+    description: [
+      { h: 'User story' },
+      {
+        p: 'As a shopper, I can see the estimated delivery date range on my order confirmation screen based on the shipping method I selected.',
+      },
+      { h: 'Acceptance criteria' },
+      {
+        list: [
+          'Given standard shipping is selected, when the order confirmation screen renders, then display a 3 to 5 business day delivery window calculated from the warehouse dispatch calendar.',
+          'Given express next-day shipping is selected before 14:00 local warehouse time, when the order confirmation screen renders, then display tomorrow’s date as the estimated delivery date.',
+          'Given express next-day shipping is selected after 14:00 local warehouse time, when the order confirmation screen renders, then display two business days from today as the estimated delivery date.',
         ],
       },
     ],
@@ -409,13 +554,17 @@ async function linkIssues(storyKey, bugKey) {
 
 async function main() {
   assertConfig();
-  const modeLabel = [USE_WALLET ? 'wallet' : 'pay-318', RESET_SEED ? 'reset' : null, DRY_RUN ? 'dry run' : null]
+  const modeLabel = [
+    USE_WALLET ? 'wallet' : USE_SHOP ? 'shop' : 'pay-318',
+    RESET_SEED ? 'reset' : null,
+    DRY_RUN ? 'dry run' : null,
+  ]
     .filter(Boolean)
     .join(', ');
   console.log(`Seeding ${config.projectKey} on ${config.baseUrl} (${modeLabel})`);
 
-  const bugs = USE_WALLET ? WALLET_BUGS : CHECKOUT_BUGS;
-  const stories = USE_WALLET ? WALLET_STORIES : CHECKOUT_STORIES;
+  const bugs = USE_WALLET ? WALLET_BUGS : USE_SHOP ? SHOP_BUGS : CHECKOUT_BUGS;
+  const stories = USE_WALLET ? WALLET_STORIES : USE_SHOP ? SHOP_STORIES : CHECKOUT_STORIES;
   const allSeeds = [...bugs, ...stories];
 
   await assertIssueTypes([...new Set(allSeeds.map((seed) => seed.issueType))]);

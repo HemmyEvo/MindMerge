@@ -18,6 +18,8 @@
  */
 import { getContext } from './contextService';
 import { computeRisk } from './riskService';
+import { computeReadiness } from './readinessService';
+import { getRepository } from '../storage/repository';
 
 /**
  * @param {object} args
@@ -25,14 +27,27 @@ import { computeRisk } from './riskService';
  * @param {'LIVE'|'JUDGE'} [args.mode]
  * @param {string} [args.cloudId]
  * @param {object} [deps]  Injectable for tests.
- * @returns {Promise<{ risk: { level: string, flags: object[] }, warnings?: string[] }>}
+ * @returns {Promise<{ risk: object, readiness?: object, warnings?: string[] }>}
  */
 export async function getRiskPreview({ issueKey, mode = 'LIVE', cloudId }, deps = {}) {
   const loadContext = deps.getContext || getContext;
   const scoreRisk = deps.computeRisk || computeRisk;
 
   const context = await loadContext(issueKey, { mode, cloudId });
-  const result = { risk: scoreRisk(context) };
+  const risk = scoreRisk(context);
+  const result = { risk };
+
+  // Include Ready check status (M9) when repository is available.
+  if (mode === 'LIVE' && issueKey) {
+    try {
+      const repo = (deps.getRepo || getRepository)();
+      const round = await repo.findActiveLiveRound(issueKey);
+      const skip = typeof repo.getRoundSkip === 'function' ? await repo.getRoundSkip(issueKey) : null;
+      result.readiness = computeReadiness({ round, skip, risk });
+    } catch {
+      // Non-fatal: preview still returns risk when storage is not wired in tests.
+    }
+  }
 
   // Only include warnings when there are some, to keep the response small.
   if (context && Array.isArray(context.warnings) && context.warnings.length > 0) {

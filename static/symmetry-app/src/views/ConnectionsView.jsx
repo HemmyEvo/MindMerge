@@ -102,23 +102,63 @@ export default function ConnectionsView({ section }) {
     headings.current[key] = node;
   };
 
+  const showRovo = !section || section === 'rovo';
+  const showMcp = !section || section === 'mcp';
+
+  const pageEyebrow = section ? 'Connections' : undefined;
+  const pageTitle = section === 'rovo' ? 'Rovo agent' : section === 'mcp' ? 'MCP tools' : 'Connections';
+  const pageSubtitle =
+    section === 'rovo'
+      ? 'Use the built-in MindMerge agent inside Atlassian Rovo Chat.'
+      : section === 'mcp'
+        ? 'Connect Kiro, Claude, Codex, VS Code Copilot, or another MCP client to MindMerge.'
+        : 'Connect Rovo Chat and your AI coding agents to Mindmerge.';
+
   return (
     <section className="sy-connections">
-      <PageHead
-        title="Connections"
-        subtitle="Connect Rovo Chat and your AI coding agents to Mindmerge."
-      />
+      <PageHead eyebrow={pageEyebrow} title={pageTitle} subtitle={pageSubtitle} />
 
-      <Card as="section" id="connections-rovo" aria-labelledby="connections-rovo-title" className="sy-connections__card">
-        <h2 id="connections-rovo-title" tabIndex={-1} ref={headingRef('rovo')}>Rovo agent</h2>
-        <p>
-          In Rovo Chat, the agent <strong>Mindmerge</strong> has two actions. <code>start_round</code> starts a round on
-          a story. <code>get_round_result</code> shows where a round stands. Approval stays in Mindmerge: only the PM
-          can approve what is written back to Jira.
-        </p>
-      </Card>
+      {showRovo ? (
+        <Card as="section" id="connections-rovo" aria-labelledby="connections-rovo-title" className="sy-connections__card">
+          <div className="sy-connections__tool-head">
+            <h2 id="connections-rovo-title" tabIndex={-1} ref={headingRef('rovo')}>Rovo agent</h2>
+            <Chip tone="success" symbol="">Built into Jira</Chip>
+          </div>
+          <p>
+            Unlike external MCP clients, the <strong>Mindmerge</strong> Rovo agent runs natively inside Atlassian Rovo
+            Chat as part of this Forge app—it does not use an MCP server URL or local client config to connect or
+            disconnect.
+          </p>
+          <h3>What Rovo can do</h3>
+          <ul className="sy-connections__tools">
+            <li className="sy-connections__tool">
+              <div className="sy-connections__tool-head">
+                <code className="sy-connections__tool-name">start_round</code>
+                <Chip tone="neutral" symbol="">Action</Chip>
+              </div>
+              <p className="sy-connections__tool-purpose">
+                Starts an alignment round on a Jira story directly from Rovo Chat.
+              </p>
+            </li>
+            <li className="sy-connections__tool">
+              <div className="sy-connections__tool-head">
+                <code className="sy-connections__tool-name">get_round_result</code>
+                <Chip tone="neutral" symbol="">Action</Chip>
+              </div>
+              <p className="sy-connections__tool-purpose">
+                Shows the current status, reveal summary, or agreed intent of a story round.
+              </p>
+            </li>
+          </ul>
+          <p className="text-[color:var(--sy-text-subtle)] text-[length:var(--sy-text-sm)]">
+            Approval stays in MindMerge: Rovo cannot approve decisions or write changes to Jira stories. Only the PM
+            can approve what is written back to Jira.
+          </p>
+        </Card>
+      ) : null}
 
-      <Card as="section" id="connections-mcp" data-tour="connections-mcp" aria-labelledby="connections-mcp-title" className="sy-connections__card">
+      {showMcp ? (
+        <Card as="section" id="connections-mcp" data-tour="connections-mcp" aria-labelledby="connections-mcp-title" className="sy-connections__card">
         <h2 id="connections-mcp-title" tabIndex={-1} ref={headingRef('mcp')}>Connect an AI coding agent (MCP)</h2>
         <p>
           Connect Kiro, Claude, Codex, VS Code Copilot, or another MCP client to let an AI agent read agreed examples
@@ -286,13 +326,20 @@ export default function ConnectionsView({ section }) {
             <li key={tool.name} className="sy-connections__tool">
               <div className="sy-connections__tool-head">
                 <code className="sy-connections__tool-name">{tool.name}</code>
-                {tool.active ? null : <Chip tone="neutral">Not active yet</Chip>}
+                {!tool.active ? (
+                  <Chip tone="neutral">Not active yet</Chip>
+                ) : mcpState === 'connected' ? (
+                  <Chip tone="success" symbol="">Ready</Chip>
+                ) : (
+                  <Chip tone="neutral" symbol="">Waiting for MCP client</Chip>
+                )}
               </div>
               <p className="sy-connections__tool-purpose">{tool.purpose}</p>
             </li>
           ))}
         </ul>
-      </Card>
+        </Card>
+      ) : null}
     </section>
   );
 }

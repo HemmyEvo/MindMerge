@@ -46,8 +46,8 @@ describe('MCP_TOOLS', () => {
     ]);
   });
 
-  test('marks only the first three as active', () => {
-    expect(MCP_TOOLS.map((t) => t.active)).toEqual([true, true, true, false, false]);
+  test('marks all five implemented tools as active on the server', () => {
+    expect(MCP_TOOLS.map((t) => t.active)).toEqual([true, true, true, true, true]);
   });
 
   test('every tool has a one-line purpose', () => {

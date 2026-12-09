@@ -263,6 +263,9 @@ permissions:
       backend:
         - address: api.openai.com
         - address: generativelanguage.googleapis.com
+        - address: hooks.slack.com
+        - address: '*.webhook.office.com'
+        - address: discord.com
 app:
   runtime:
     name: nodejs24.x

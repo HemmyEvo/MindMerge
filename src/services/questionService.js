@@ -37,6 +37,9 @@ import { writeAudit, ActorType, AuditAction } from './audit';
 import { defaultEnqueue, QUESTION_GENERATION_QUEUE, GenerationState, roundService } from './roundService';
 import { QUESTION_SCHEMA, MIN_QUESTIONS, MAX_QUESTIONS } from '../ai/tasks/questionWriter';
 import { AppError, ErrorCodes } from '../lib/errors';
+import { settingsService } from './settingsService';
+import { createNotificationService } from './notificationService';
+import { notifyIssueUsers } from './jiraWriter';
 import { MAX_REGENERATIONS } from '../lib/limits';
 
 /** Marks a question the PM wrote (the AI worker uses 'AI' and 'CHECKLIST'). */
@@ -100,6 +103,11 @@ export function createQuestionService({
   enqueue = defaultEnqueue,
   // Resolved lazily so the real roundService is only touched when no fake is injected.
   invite = (args) => roundService.invitePlayers(args),
+  notifyOpened = (payload) =>
+    createNotificationService({
+      getStoredSettings: () => settingsService.getStoredSettings(),
+      notifyJiraUsers: notifyIssueUsers,
+    }).notifyRoundOpened(payload),
 }) {
   /**
    * The single PM + DRAFT guard (R-QW-3.9). Every PM review operation calls
@@ -442,6 +450,21 @@ export function createQuestionService({
       idempotencyKey: 'questions-approved',
       createdAt: approvedAt,
     });
+
+    if (round.mode === 'LIVE' && typeof notifyOpened === 'function') {
+      try {
+        await notifyOpened({
+          issueKey: round.issueKey,
+          summary: round.context && round.context.story ? round.context.story.summary : '',
+          roundId: round.id,
+          timeLimitMinutes: limit,
+          accountIds: players.filter((p) => p && !p.simulated && p.role !== 'PM').map((p) => p.accountId),
+          round,
+        });
+      } catch (_err) {
+        // Best-effort webhook: never fail question approval if webhook is unreachable.
+      }
+    }
 
     return { roundId: round.id, status: RoundStatus.OPEN, timerEndsAt, timeLimitMinutes: limit, questionCount: questions.length };
   }

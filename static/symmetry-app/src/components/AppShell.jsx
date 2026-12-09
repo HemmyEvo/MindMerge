@@ -6,7 +6,18 @@ import { view } from '@forge/bridge';
 import '../styles/dialog.css';
 import '../styles/AppShell.css';
 // Named lucide-react imports only, so the bundler keeps just these nine icons.
-import { Bug, CircleHelp, ClipboardCheck, FlaskConical, Gavel, House, ListChecks, Plug, Settings } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Bug,
+  CircleHelp,
+  ClipboardCheck,
+  FlaskConical,
+  Gavel,
+  House,
+  ListChecks,
+  Settings,
+  Sparkles,
+} from 'lucide-react';
 import { AnnounceProvider } from '../hooks/useAnnounce';
 import { CAPABILITIES } from '../lib/capabilities';
 import { ROUTES, titleFor } from '../lib/router';
@@ -55,14 +66,24 @@ const MAIN_ITEMS = [
   },
 ];
 
-// One Connections page covers the Rovo agent and MCP tools cards (R-GP-26.7).
+// Connections section mirrors the v1 sidebar: Rovo agent and MCP tools deep-link
+// into the two sections of ConnectionsView.
 const CONNECTION_ITEMS = [
   {
-    id: 'connections',
-    label: 'Connections',
-    icon: Plug,
+    id: 'rovo',
+    label: 'Rovo agent',
+    icon: Sparkles,
     route: ROUTES.connections,
-    active: (r) => r.name === ROUTES.connections,
+    params: { section: 'rovo' },
+    active: (r) => r.name === ROUTES.connections && r.params?.section !== 'mcp',
+  },
+  {
+    id: 'mcp',
+    label: 'MCP tools',
+    icon: ArrowUpRight,
+    route: ROUTES.connections,
+    params: { section: 'mcp' },
+    active: (r) => r.name === ROUTES.connections && r.params?.section === 'mcp',
   },
 ];
 
@@ -154,10 +175,10 @@ export default function AppShell({ route, navigate, roundMode, children }) {
         <aside className="sy-sidebar" data-tour="sidebar">
           <nav className="sy-nav" aria-label="Mindmerge">
             <div className="mb-[var(--sy-space-4)] flex items-center gap-[var(--sy-space-3)] border-b border-[var(--sy-sidebar-border)] px-[var(--sy-space-3)] pb-[var(--sy-space-3)] pt-[var(--sy-space-1)] max-[900px]:hidden">
-              <Logo size={48} />
+              <Logo size={60} />
               <span className="flex min-w-0 flex-col leading-[1.2]">
                 <span className="text-[1.25rem] font-bold tracking-tight text-[color:var(--sy-sidebar-active-fg)]">
-                  Mind<span className="text-[var(--sy-teal-bright)]">Merge</span>
+                  Mind<span className="text-[var(--sy-merge-word)]">Merge</span>
                 </span>
                 <span className="sy-brand__sub">for Jira</span>
               </span>

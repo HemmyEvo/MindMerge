@@ -159,8 +159,8 @@ export default function JudgeView({ onRoundMode }) {
         <Card as="section" className="sy-judge__card" aria-labelledby="sy-judge-start">
           <h2 id="sy-judge-start">Start a sandbox round</h2>
           <p>
-            You get a sample story, a few questions and three simulated teammates. Answer privately, then see how
-            the readings compare. Nothing is saved to Jira.
+            A sample story, different from the main demo. Answer privately, then see how the team’s readings
+            compare. Nothing is saved to Jira.
           </p>
           <div>
             <Button variant="primary" loading={busy === 'start'} disabled={busy !== null} onClick={start}>
@@ -227,7 +227,7 @@ export default function JudgeView({ onRoundMode }) {
           </ol>
           <div className="sy-judge__actions">
             <Button variant="primary" loading={busy === 'submit'} disabled={!canSubmit} onClick={submit}>
-              Submit answers
+              Reveal the team’s readings
             </Button>
             {!answers ? <p className="sy-judge__helper">Answer every question to submit.</p> : null}
           </div>
@@ -257,9 +257,9 @@ export default function JudgeView({ onRoundMode }) {
   return (
     <div className="sy-judge">
       <PageHead
-        eyebrow="MindMerge Challenge"
-        title="MindMerge Challenge"
-        subtitle="A sandbox round with sample data and simulated teammates."
+        eyebrow="Try it yourself"
+        title="Think everyone reads requirements the same way?"
+        subtitle="A sample story, different from the main demo. Your answer stays private until the reveal."
       >
         {round ? (
           <Button variant="secondary" disabled={busy !== null} onClick={() => setConfirmReset(true)}>

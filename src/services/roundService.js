@@ -27,6 +27,9 @@ import { buildRevealView } from './comparisonService';
 import { getContext, fetchStory } from './contextService';
 import { computeStoryHash, hasStoryChanged } from '../lib/storyHash';
 import { mcpConnectionService } from './mcpConnectionService';
+import { settingsService } from './settingsService';
+import { createNotificationService } from './notificationService';
+import { notifyIssueUsers } from './jiraWriter';
 import { computeRisk } from './riskService';
 import { writeAudit, ActorType, AuditAction } from './audit';
 import { AppError, ErrorCodes } from '../lib/errors';
@@ -99,6 +102,11 @@ export function createRoundService({
   newId,
   // Lazy default: looks the connection record up only when an AI invitee exists.
   isMcpConnected = (aiAccountId) => mcpConnectionService.isConnected(aiAccountId),
+  notifyInvite = (payload) =>
+    createNotificationService({
+      getStoredSettings: () => settingsService.getStoredSettings(),
+      notifyJiraUsers: notifyIssueUsers,
+    }).notifyRoundInvited(payload),
 }) {
   /**
    * Hands the question job to the queue and records the outcome on the round.
@@ -360,6 +368,19 @@ export function createRoundService({
         detail: { invited: newPlayers.map((p) => ({ accountId: p.accountId, role: p.role })) },
         createdAt: now(),
       });
+      if (round.mode === 'LIVE' && typeof notifyInvite === 'function') {
+        try {
+          await notifyInvite({
+            issueKey: round.issueKey,
+            summary: round.context && round.context.story ? round.context.story.summary : '',
+            roundId: round.id,
+            invitees: newPlayers,
+            round,
+          });
+        } catch (_err) {
+          // Best-effort webhook: never fail player invitation if webhook is unreachable.
+        }
+      }
     }
 
     return {

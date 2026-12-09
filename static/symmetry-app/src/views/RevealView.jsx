@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import '../styles/RevealView.css';
 import {
   OVERRIDE_OPTIONS,
@@ -135,7 +136,14 @@ export default function RevealView({ state, reload, hideResolutionAction = false
   return (
     <section className="sy-reveal" aria-labelledby="sy-reveal-title">
       <header className="sy-reveal__header">
-        <h2 id="sy-reveal-title">Results</h2>
+        <div>
+          <span className="sy-reveal__eyebrow">{`THE REVEAL · ${(state && state.round && state.round.issueKey) || ''}`}</span>
+          <h2 id="sy-reveal-title">
+            {firstDifferent
+              ? `Same story, ${Math.max(2, (firstDifferent.groups && firstDifferent.groups.length) || 2)} different outcomes`
+              : 'The Reveal'}
+          </h2>
+        </div>
         <StateStrip
           label="Verdict summary"
           chips={[
@@ -281,7 +289,7 @@ export default function RevealView({ state, reload, hideResolutionAction = false
       {showStart ? (
         <footer className="sy-reveal__actions">
           <Button variant="primary" loading={starting} disabled={busyId !== null} onClick={beginResolution}>
-            Start resolution
+            Resolve & Merge <ArrowRight size={16} aria-hidden="true" />
           </Button>
           <p className="sy-reveal__hint">Choose the agreed behavior for each question and draft examples.</p>
         </footer>

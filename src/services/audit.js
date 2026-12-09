@@ -85,6 +85,9 @@ export const AuditAction = Object.freeze({
   BUG_CHECK_COMPLETED: 'BUG_CHECK_COMPLETED',
   BUG_VERDICT_OVERRIDDEN: 'BUG_VERDICT_OVERRIDDEN',
   MCP_TOOL_CALLED: 'MCP_TOOL_CALLED', // R-MCP-2.5: one entry per MCP/Rovo tool call; detail has tool, outcome, code, ms. Never input text
+  // Round skipped / unskipped by PM (M9).
+  ROUND_SKIPPED: 'ROUND_SKIPPED',
+  ROUND_UNSKIPPED: 'ROUND_UNSKIPPED',
 });
 
 // Detail keys that could hold what a player typed. They are dropped, not

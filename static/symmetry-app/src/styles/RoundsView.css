@@ -5,6 +5,116 @@
   margin-bottom: var(--sy-space-4);
 }
 
+.sy-rounds__tabs {
+  display: flex;
+  gap: var(--sy-space-2);
+  margin: 0 0 var(--sy-space-4);
+  border-bottom: 1px solid var(--sy-border);
+  padding-bottom: var(--sy-space-2);
+}
+
+.sy-rounds__tab {
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--sy-radius-btn);
+  background: transparent;
+  color: var(--sy-text-subtle);
+  font: inherit;
+  font-weight: var(--sy-weight-semibold);
+  cursor: pointer;
+}
+
+.sy-rounds__tab--active {
+  background: var(--sy-blue-bg);
+  color: var(--sy-text-selected);
+  border-color: var(--sy-info-border);
+}
+
+.sy-rounds__group {
+  margin-bottom: var(--sy-space-4);
+}
+
+.sy-rounds__group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-2);
+  margin-bottom: var(--sy-space-3);
+}
+
+.sy-rounds__group-head h2 {
+  margin: 0;
+  font-size: var(--sy-text-md);
+}
+
+.sy-rounds__group-empty {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-backlog-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sy-backlog-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-3) 0;
+  border-top: 1px solid var(--sy-border-soft);
+}
+
+.sy-backlog-row:first-child {
+  border-top: 0;
+}
+
+.sy-backlog-row__main {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.sy-backlog-row__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sy-space-2);
+  font-weight: var(--sy-weight-semibold);
+}
+
+.sy-backlog-row__reasons {
+  margin: var(--sy-space-1) 0 0;
+  color: var(--sy-text-subtlest);
+  font-size: var(--sy-text-xs);
+}
+
+.sy-backlog-row__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-rscore {
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 10px;
+  background: var(--sy-tag-grey-bg);
+  color: var(--sy-tag-grey-fg);
+  font-weight: var(--sy-weight-bold);
+  font-size: var(--sy-text-sm);
+  flex: none;
+}
+
+.sy-rscore--hi {
+  background: var(--sy-tag-amber-bg);
+  color: var(--sy-tag-amber-fg);
+}
+
 .sy-rounds__summary {
   display: flex;
   flex-wrap: wrap;

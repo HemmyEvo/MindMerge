@@ -190,10 +190,47 @@ export function createJiraWriter({ api: forgeApi, route: forgeRoute }) {
     return data && data.value !== undefined ? data.value : null;
   }
 
-  return { writeAgreedExamples, readAgreedExamples, assertNotJudge };
+  /**
+   * Sends a free native Jira email notification (`POST /rest/api/3/issue/{key}/notify`)
+   * to the given accountIds without posting any comment or editing the issue.
+   * Uses `asUser()` so Jira's invoking-user context and notification rules apply.
+   */
+  async function notifyIssueUsers({ issueKey, accountIds, subject, textBody, htmlBody, round } = {}) {
+    assertNotJudge(round);
+    const ids = [...new Set((Array.isArray(accountIds) ? accountIds : []).filter((id) => typeof id === 'string' && id.trim()))];
+    if (!issueKey || ids.length === 0) return { sent: false, reason: 'NO_RECIPIENTS' };
+
+    try {
+      const response = await forgeApi
+        .asUser()
+        .requestJira(forgeRoute`/rest/api/3/issue/${issueKey}/notify`, {
+          method: 'POST',
+          headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject: String(subject || `MindMerge update for ${issueKey}`).slice(0, 200),
+            textBody: String(textBody || ''),
+            htmlBody: String(htmlBody || textBody || ''),
+            to: {
+              users: ids.map((accountId) => ({ accountId })),
+            },
+          }),
+        });
+      if (!response || !response.ok) {
+        logStatus('issue notify', response ? response.status : 'unknown');
+        return { sent: false, status: response ? response.status : 0 };
+      }
+      return { sent: true, count: ids.length, status: response.status };
+    } catch (_err) {
+      logStatus('issue notify', 'network error');
+      return { sent: false, reason: 'NETWORK_ERROR' };
+    }
+  }
+
+  return { writeAgreedExamples, readAgreedExamples, notifyIssueUsers, assertNotJudge };
 }
 
 // Default wiring with the real Forge API.
 const defaultWriter = createJiraWriter({ api, route });
 export const writeAgreedExamples = defaultWriter.writeAgreedExamples;
 export const readAgreedExamples = defaultWriter.readAgreedExamples;
+export const notifyIssueUsers = defaultWriter.notifyIssueUsers;

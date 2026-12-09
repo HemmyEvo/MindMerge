@@ -462,6 +462,30 @@ export function createKvsRepository({ kvs, WhereConditions }) {
       return record;
     },
 
+    // ---- PM Round Skips (M9) ---------------------------------------------
+    async getRoundSkip(issueKey) {
+      return getOr(keys.roundSkip(issueKey), null);
+    },
+
+    async saveRoundSkip(issueKey, record) {
+      await kvs.set(keys.roundSkip(issueKey), record);
+      return record;
+    },
+
+    async deleteRoundSkip(issueKey) {
+      await kvs.delete(keys.roundSkip(issueKey));
+    },
+
+    // ---- App Settings ----------------------------------------------------
+    async getSettings(scopeKey = 'default') {
+      return getOr(keys.settings(scopeKey), null);
+    },
+
+    async saveSettings(record, scopeKey = 'default') {
+      await kvs.set(keys.settings(scopeKey), record);
+      return record;
+    },
+
     // ---- Audit -----------------------------------------------------------
     /** Idempotent: the key is built from the entry id and time, so a retry overwrites itself. */
     async appendAudit(entry) {

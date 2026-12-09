@@ -175,12 +175,24 @@ function QuestionCard({ question, index, state, reload }) {
           {/* Suggested answers players pick from, plus the free-text choice. */}
           {questionOptions(question).length > 0 ? (
             <div className="sy-qr__options">
-              <span className="sy-qr__sources-label">Suggested answers</span>
+              <span className="sy-qr__sources-label">Answer choices</span>
               <ol className="sy-qr__options-list">
-                {questionOptions(question).map((option) => (
-                  <li key={option}>{option}</li>
+                {questionOptions(question).map((option, optionIdx) => (
+                  <li key={option} className="sy-qr__option-card">
+                    <span className="sy-qa-checkbox" aria-hidden="true" />
+                    <span className="sy-qa-letter" aria-hidden="true">
+                      {String.fromCharCode(65 + optionIdx)}
+                    </span>
+                    <span className="sy-qr__option-text">{option}</span>
+                  </li>
                 ))}
-                <li className="sy-qr__options-custom">{`${CUSTOM_ANSWER_LABEL} (free text)`}</li>
+                <li className="sy-qr__option-card sy-qr__options-custom">
+                  <span className="sy-qa-checkbox" aria-hidden="true" />
+                  <span className="sy-qa-letter" aria-hidden="true">
+                    {String.fromCharCode(65 + questionOptions(question).length)}
+                  </span>
+                  <span className="sy-qr__option-text">{`${CUSTOM_ANSWER_LABEL} (free text)`}</span>
+                </li>
               </ol>
             </div>
           ) : null}
@@ -213,7 +225,7 @@ function QuestionCard({ question, index, state, reload }) {
           {error ? <ErrorPanel error={error} /> : null}
 
           <div className="sy-qr__actions">
-            <Button size="sm" disabled={isBusy} onClick={startEdit}>
+            <Button variant="secondary" size="sm" disabled={isBusy} onClick={startEdit}>
               Edit
             </Button>
             <Button
@@ -402,7 +414,7 @@ export default function QuestionReviewView({ state, reload, navigate }) {
     <section className="sy-qr" aria-labelledby="sy-qr-title">
       <header className="sy-qr__header">
         <h2 id="sy-qr-title" className="sy-qr__title">
-          Review questions
+          3 questions before estimation
         </h2>
         <p className="sy-qr__intro">
           Check the questions before the team sees them. Players answer privately, and answers stay hidden

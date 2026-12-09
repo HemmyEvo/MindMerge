@@ -199,10 +199,10 @@ function ResolutionTab({ state, reload }) {
       {controls.decisionForm ? (
         <section className="sy-resolve__section" aria-labelledby="sy-resolve-decisions">
           <h3 id="sy-resolve-decisions" className="sy-resolve__subtitle">
-            Agreed behaviour
+            The Merge · Choose what should happen
           </h3>
           <p className="sy-resolve__intro">
-            For each question, pick the answer the team agreed on, or write the behaviour in your own words.
+            The PM decides. Nothing is agreed automatically. Pick the behaviour, edit the examples, then approve.
           </p>
 
           {questions.map((question) => (

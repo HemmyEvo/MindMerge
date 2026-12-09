@@ -29,6 +29,8 @@ import { questionService } from '../services/questionService';
 import { comparisonService } from '../services/comparisonService';
 import { resolutionService } from '../services/resolutionService';
 import { getRiskPreview as getRiskPreviewService } from '../services/riskPreview';
+import { readinessService } from '../services/readinessService';
+import { settingsService } from '../services/settingsService';
 import { getAgreedExamples as getAgreedExamplesService, pickIssueKey } from '../services/agreedExamplesReader';
 import { mcpConnectionService } from '../services/mcpConnectionService';
 import { userDirectoryService } from '../services/userDirectoryService';
@@ -490,7 +492,40 @@ resolver.define('getText', (req) => {
 });
 
 resolver.define('startRound', startRound);
+export const listRiskyStories = guarded(({ accountId, input }) =>
+  readinessService.listRiskyStories({ projectKey: input && input.projectKey, accountId })
+);
+
+export const skipRound = guarded(({ accountId, input }) =>
+  readinessService.skipRound({ issueKey: input && input.issueKey, reason: input && input.reason, accountId })
+);
+
+export const unskipRound = guarded(({ accountId, input }) =>
+  readinessService.unskipRound({ issueKey: input && input.issueKey, accountId })
+);
+
+export const getSettings = guarded(({ accountId }) =>
+  settingsService.getSettings({ accountId })
+);
+
+export const updateSettings = guarded(({ accountId, input }) =>
+  settingsService.updateSettings({ accountId, patch: input })
+);
+
+export const testNotificationWebhook = guarded(({ accountId, input }) =>
+  settingsService.testNotificationWebhook({
+    accountId,
+    webhookUrl: input && input.webhookUrl,
+  })
+);
+
 resolver.define('getRiskPreview', getRiskPreview);
+resolver.define('listRiskyStories', listRiskyStories);
+resolver.define('skipRound', skipRound);
+resolver.define('unskipRound', unskipRound);
+resolver.define('getSettings', getSettings);
+resolver.define('updateSettings', updateSettings);
+resolver.define('testNotificationWebhook', testNotificationWebhook);
 resolver.define('getStoryRoundSummary', getStoryRoundSummary);
 resolver.define('getMcpStatus', getMcpStatus);
 resolver.define('invitePlayers', invitePlayers);

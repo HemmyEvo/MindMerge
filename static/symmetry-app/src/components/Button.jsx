@@ -1,6 +1,6 @@
 const VARIANT_CLASSES = {
   primary:
-    'text-[color:var(--sy-on-brand)] bg-[var(--sy-brand)] shadow-[var(--sy-shadow-raised)] enabled:hover:bg-[var(--sy-brand-hover)] enabled:hover:shadow-[var(--sy-shadow-overlay)] enabled:active:bg-[var(--sy-brand-pressed)] enabled:active:shadow-none',
+    'text-[color:var(--sy-on-brand)] bg-[var(--sy-brand)] [background-image:var(--sy-btn-primary)] shadow-[var(--sy-shadow-primary)] enabled:hover:brightness-110 enabled:hover:shadow-[var(--sy-shadow-overlay)] enabled:active:brightness-95 enabled:active:shadow-none',
   secondary:
     'text-[color:var(--sy-text)] bg-[var(--sy-surface-raised)] border-[color:var(--sy-border-strong)] enabled:hover:bg-[var(--sy-subtle-hover)] enabled:active:bg-[var(--sy-neutral-hover)]',
   danger:
@@ -71,7 +71,7 @@ export default function Button({
           aria-hidden="true"
         />
       ) : null}
-      <span className="min-w-0">{children}</span>
+      <span className="sy-btn__content min-w-0">{children}</span>
     </button>
   );
 }
