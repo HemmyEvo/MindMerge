@@ -16,7 +16,7 @@ So we asked: **what if a team's minds could merge before any estimation or devel
 
 ## What it does
 
-MindMerge for Jira is the **Human-AI Intent Guardrail**: people and AI coding agents agree on what a story means, then MindMerge checks the agent built that meaning. Steps 1–4 happen **before estimation**; step 5 **after coding**.
+MindMerge for Jira is the **Human-AI Intent Guardrail**: people and AI coding agents agree on what a story means, then MindMerge checks the agent built that meaning. Steps 1–4 happen **before estimation**; step 5 **after coding**. Only risky stories get a round; everything else goes straight to estimation.
 
 1. **Discover:** 8 explainable rules flag risky stories, such as past bugs in the same area, missing acceptance criteria, payment or security terms, and unhappy paths. AI then points out gaps the rules miss, like *"what if the customer closes the bank's security check?"* It never changes the score. The PM starts or skips the round.
 2. **Answer:** PM, developer, QA and the AI agent answer privately.
@@ -26,12 +26,12 @@ MindMerge for Jira is the **Human-AI Intent Guardrail**: people and AI coding ag
 
 ## Why it's different
 
-**Teams already trust planning poker:** everyone sizes a story privately, then reveals, so nobody is swayed by the first voice. **Nobody does that for meaning. MindMerge does.**
+**Teams already trust planning poker:** everyone sizes a story privately, then reveals, so nobody is swayed by the first voice. **Nobody does that for hidden assumptions. MindMerge does, before they become escaped defects.**
 
 The idea is not just AI writing questions. It is the full chain: *independent human and AI readings → hidden disagreement found → human-approved intent → versioned agreement → alignment checked after coding.*
 
 - **Story quality checkers** check the wording. **MindMerge** checks whether people, and the AI agent, understand it the same way.
-- **Planning poker** aligns the size of the work. **MindMerge** aligns its meaning, with the same private-answer-then-reveal ritual, before estimation.
+- **Planning poker** aligns the effort. **MindMerge** surfaces hidden assumptions, with the same private-answer-then-reveal ritual, before estimation.
 - **AI coding agents** speed up building. **MindMerge** makes the agent help agree the intent before it builds.
 - **Test generation and code review** check the build. **MindMerge** checks the agent's tests against what the team approved.
 
@@ -60,15 +60,15 @@ MindMerge is a Forge app that exposes **five tools through the Atlassian MCP ser
 - `report_tests`: reports its tests against that version
 - `get_test_check`: gets contradictions back to fix
 
-**Built for trust:** one permission check on every tool, issue-level access, answers hidden until the reveal, and the agreement version travels with every report, so a stale report never shows as current. **See it working:** in the demo video at 1:10 (the agent answers), 1:45 (no approved version, no build), 2:10 (reads version 1 and reports tests), 2:22 (contradictions found, corrected and re-checked) and 2:45 (connecting an agent in three steps).
+**Built for trust:** one permission check on every tool, issue-level access, answers hidden until the reveal, and the agreement version travels with every report, so a stale report never shows as current. If nothing is approved yet, the agent is told the story isn't aligned, so it asks instead of guessing. **See it working:** in the demo video at 1:20 (the agent answers), 1:55 (not aligned yet: ask, don't guess), 2:20 (reads version 1 and reports tests), 2:32 (contradictions found, corrected and re-checked) and 2:55 (connecting an agent in three steps).
 
 ### Best Agents (Rovo)
 
-MindMerge includes a **`rovo:agent` module**: the MindMerge agent, with two actions, `start_round` and `get_round_result`. Anyone on the team can start a round on a story, or get a round's result, straight from Rovo chat. **See it:** in the demo video at 3:08.
+MindMerge includes a **`rovo:agent` module**: the MindMerge agent, with two actions, `start_round` and `get_round_result`. Anyone on the team can start a round on a story, or get a round's result, straight from Rovo chat. **See it:** in the demo video at 3:18.
 
 ### Best apps with Teamwork Graph integration
 
-MindMerge **consumes data from the Teamwork Graph API** to find past bugs related to a story. Those bugs raise the risk score and appear as the reason behind each question (*"Why asked: BUG-512"*), with Jira search as a fallback. **See it:** in the demo video at 0:52.
+MindMerge **consumes data from the Teamwork Graph API** to find past bugs related to a story. Those bugs raise the risk score and appear as the reason behind each question (*"Why asked: BUG-512"*), with Jira search as a fallback. **See it:** in the demo video at 1:02.
 
 ## Challenges we ran into
 
