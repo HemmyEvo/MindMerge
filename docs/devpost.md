@@ -1,127 +1,194 @@
-> **AI makes software development faster. MindMerge makes sure we're building the right thing.**
+# MindMerge for Jira — Different minds. One intent.
+
+> **AI makes software development faster. MindMerge asks the question that must come first: do the people and AI agents building a feature actually expect the same behaviour?**
+
+**The Human–AI Intent Guardrail · Atlassian Codegeist 2026 · Apps for Software Teams**
+
+**The problem in one sentence:** Software teams lack a reliable way to verify that humans and AI coding agents share the same understanding of requirements before development begins.
+
+**The idea in one line:** **Planning poker aligns effort. MindMerge aligns understanding.**
+
+---
 
 ## Inspiration
 
-**Discover the hidden assumption before it becomes a costly defect.**
+### Friday, 9:04 PM. One £180 purchase. Two charges.
 
-It is one of the most common problems in software, in every industry and every team. A product manager, a developer, a tester and an AI coding agent can read the same Jira story, agree with every word, and still picture different outcomes. Nobody checks that they share the same understanding, so the gap surfaces late, as a defect, rework or an unhappy customer. The later it surfaces, the more it costs.
+Chloe buys concert tickets. She taps **Pay**. The bank receives the request, but the application never gets the response. Ten seconds later, the interface says **“Payment failed. Try again.”** Chloe retries. Two charges appear for one purchase.
 
-Refinement meetings make this worse, not better. Everyone nods, the first confident reading wins, and **agreeing out loud is mistaken for understanding the same thing.**
+This is a **fictional, illustrative FinTech scenario**, not a documented customer incident or a measured loss. But the underlying engineering failure is real: **a timeout is not necessarily a failed payment**. If a team fails to specify how unknown payment outcomes and retries work, the system can create an independent duplicate charge.
 
-In our demo story, the bank takes too long to reply, the app says *"Payment failed. Try again."*, and Chloe is charged twice. Everyone followed the story. **They just never read it the same way.**
+Now rewind to Monday. The Jira story said, “If payment fails, show an error and allow retry.” Sarah the PM expected **pending**. James the developer expected **failed**. Olivia in QA expected a **safe retry of the same logical operation**. The AI coding agent read “retry” as a **new payment operation**.
 
-AI coding agents now build straight from Jira stories. They never ask *"what did you mean?"*, and the tests they write agree with their own reading. AI makes software development faster; it also makes a misread story ship faster.
+They were all reading the same words. They were not imagining the same system.
 
-So we asked: **what if a team's minds could merge before any estimation or development begins?**
+This is the gap MindMerge exists to close. Refinement may check whether a story looks ready, while a coding agent may confidently implement and test its own assumptions. **Written clarity does not guarantee shared understanding.**
+
+### Our guiding question
+
+> **“Do the people and AI agents responsible for this feature actually expect the same behaviour?”**
+
+Teams already understand planning poker: people estimate independently, then reveal, to avoid anchoring. We adapted that ritual from *estimating work* to *checking meaning*. The difference is consequential: **find the disagreement before discovering the defect.**
 
 ## What it does
 
-MindMerge for Jira is the **Human-AI Intent Guardrail**: people and AI coding agents agree on what a story means, then MindMerge checks the agent built that meaning. Steps 1–4 happen **before estimation**; step 5 **after coding**.
+**MindMerge for Jira** is a risk-triggered, human-approved **intent alignment and reported-test verification workflow**. It does not replace product refinement, Jira, QA or code review. It connects them with an explicit, versioned agreement.
 
-1. **Discover:** 8 explainable rules flag risky stories, such as past bugs in the same area, missing acceptance criteria, payment or security terms, and unhappy paths. AI then points out gaps the rules miss, like *"what if the customer closes the bank's security check?"* It never changes the score. The PM starts or skips the round.
-2. **Answer:** PM, developer, QA and the AI agent answer privately.
-3. **Reveal:** answers grouped by outcome: *"Same story, three different outcomes."*
-4. **Merge:** the PM approves versioned Given / When / Then. Then the team estimates.
-5. **Verify:** the agent's tests are checked against the agreement and corrected.
+### 1. Discover — check only stories that need it
+
+Eight explainable, configurable risk rules examine signals such as known bugs, missing acceptance criteria, important failure paths and high-impact operations. A high-risk story can trigger a short round **before estimation**. The PM can start or skip a round with an audit reason. AI can suggest additional questions; it does not silently rewrite the rule-based risk score.
+
+Where enabled, relevant Jira history, linked Confluence material or Teamwork Graph context can explain **why a question matters**. A historical issue such as `KAN-15` (“Customer charged twice after bank timeout”) can accompany a timeout question rather than being a generic AI guess. **Never assume every environment has Teamwork Graph enabled; Jira search is a supported fallback.**
+
+### 2. Answer — independent interpretation before discussion
+
+The PM, developer, QA and AI coding agent respond separately to focused *“what happens if?”* scenarios. Answers remain private until the round is closed, enforced **on the server**, not merely hidden in the UI. The AI coding agent joins through the Atlassian MCP interface as a participant—not as an authority deciding what the humans intended.
+
+### 3. Reveal — compare behaviour, not vocabulary
+
+MindMerge compares **observable expectations**: payment state, retry operation identity, customer message, and later reconciliation. *“Keep pending”* and *“outcome unresolved”* may be compatible; *“mark failed and create a new charge”* is not. It shows the raw answers, explainable conflicts, supporting evidence and uncertainty.
+
+**The wow moment:** **One Jira story. Four readers. Three expected outcomes.** The problem becomes visible before anyone estimates or codes it.
+
+### 4. Merge — one approved, versioned intent
+
+The PM resolves the disagreement and approves clear **Given / When / Then** acceptance examples in Jira. For the payment demo:
+
+- **Timeout:** if the provider does not respond, the payment outcome stays **unresolved/pending**, not definitively failed.
+- **Retry:** a retry of the same logical purchase **must not initiate an independent duplicate charge**.
+- **Delayed confirmation:** reconcile the provider's final outcome, update the order and notify the customer.
+
+The PM reviews and approves the change. The agreement has a version and becomes the reference for humans and coding agents. A subsequent relevant story edit marks earlier agreement/report state **stale**, rather than silently treating it as current.
+
+### 5. Verify → correct → recheck — after development
+
+The coding agent reads **Agreement v1** through MCP. It submits a report of its test expectations. In our **controlled demo**, an earlier draft still assumes that a timeout means `FAILED` and that a retry starts a new charge. MindMerge identifies **two contradictory reported expectations**. The agent updates the report, and the follow-up comparison shows **zero detected contradictions**, with **one unmatched scenario still awaiting human review**.
+
+**Important boundary:** This checks **reported test expectations against approved intent**. It does **not** prove executable tests pass, inspect implementation code or guarantee production safety. We show that limitation in the product rather than hiding it.
 
 ## Why it's different
 
-**Teams already trust planning poker:** everyone sizes a story privately, then reveals, so nobody is swayed by the first voice. **Nobody does that for meaning. MindMerge does.**
+| Existing practice | The question it usually answers | MindMerge adds |
+|---|---|---|
+| Story-quality review | “Is this written clearly?” | “Do the readers expect the same behaviour?” |
+| Planning poker | “How much effort will this take?” | Private interpretation, reveal and agreement **before** estimation |
+| Acceptance-criteria generation | “What tests could we write?” | Human approval of the **disputed meaning**, not just generated criteria |
+| AI coding and test generation | “Can we build and test this quickly?” | Coding agents participate in agreement and have **reported expectations checked** afterward |
 
-The idea is not just AI writing questions. It is the full chain: *independent human and AI readings → hidden disagreement found → human-approved intent → versioned agreement → alignment checked after coding.*
-
-- **Story quality checkers** check the wording. **MindMerge** checks whether people, and the AI agent, understand it the same way.
-- **Planning poker** aligns the size of the work. **MindMerge** aligns its meaning, with the same private-answer-then-reveal ritual, before estimation.
-- **AI coding agents** speed up building. **MindMerge** makes the agent help agree the intent before it builds.
-- **Test generation and code review** check the build. **MindMerge** checks the agent's tests against what the team approved.
+MindMerge does not claim to have invented requirements refinement, blind voting, BDD or semantic comparison. **Its differentiation is the complete, Jira-native chain:** **independent human–AI readings → evidence-backed disagreement → human-approved versioned intent → agent-reported test check → correction.**
 
 ## How we built it
 
-Native to Jira, built entirely on **Atlassian Forge**.
+Our architecture is **Forge-first**, bringing the workflow directly to Jira. The implementation design includes:
 
-[Upload MindMerge_Architecture.png here]
+- **Jira + Atlassian Forge:** issue-level context, app UI, round orchestration, server-side authorization and versioned persistence.
+- **Atlassian MCP (`rovo:mcp`):** five designed tools connect coding agents to the same intent lifecycle: `get_open_questions`, `submit_answer`, `get_agreed_examples`, `report_tests` and `get_test_check`.
+- **Rovo agent:** start a round and retrieve its result from conversational actions where enabled.
+- **Teamwork Graph / Jira fallback:** related historical work and defect evidence for grounded risk questions, according to installation capabilities.
+- **Context-aware AI:** scenario suggestions and structured behavioural comparison. Deterministic rules handle risk scoring and state, with AI output validated before presentation.
+- **Trust boundaries:** permissions on every tool, PM-only approval, private answers until reveal, version checks, protected audit history and explicit data-egress disclosure for external providers.
 
-- **Atlassian MCP:** five tools let any MCP-capable coding agent take part, all behind one permission check.
-- **Rovo agent:** start a round or explain a reveal from chat.
-- **Teamwork Graph:** finds related past bugs, with Jira search as a fallback.
-- **Forge:** issue panel, project and global pages, queues, an issue-created trigger, and Forge storage for rounds and versioned agreements.
-- **AI where it helps:** suggests gaps the risk rules miss, writes the questions and compares answers by meaning. Risk scoring stays plain rules; AI advises and never changes a score.
-- **Privacy on the server:** answers are redacted per viewer; hidden answers never reach the browser.
+**Architecture:** [Add a verified repository-hosted architecture image before submission.]
 
-## Bonus prizes: how MindMerge qualifies
+**Implementation status note:** The slide deck and demo script describe the **intended workflow**. For the final submission, retain each integration claim only if the deployed Forge build actually demonstrates it. Show actual MCP invocations, not mock terminal output, when claiming the MCP bonus.
 
-### Best app with Atlassian MCP (our lead entry)
+## Bonus prizes — our targeted entries
 
-MindMerge is a Forge app that exposes **five tools through the Atlassian MCP server using the `rovo:mcp` module**. Through them, the AI coding agent works as a member of the team, not as a tool on the side.
+### Primary: Best app with Atlassian MCP
 
-- `get_open_questions`: reads the questions for its story
-- `submit_answer`: answers privately, like every teammate
-- `get_agreed_examples`: reads the approved agreement and version
-- `report_tests`: reports its tests against that version
-- `get_test_check`: gets contradictions back to fix
+The core idea makes MCP functional rather than decorative. An AI coding agent joins the same independent interpretation round as people, retrieves only the approved version of intent, submits its test expectations and receives contradictions. Our **five-tool interface** is designed around permission checks, versioning and a refusal to invent approval when no agreement exists.
 
-**Built for trust:** one permission check on every tool, issue-level access, answers hidden until the reveal, and the agreement version travels with every report, so a stale report never shows as current. **See it working:** in the demo video at 1:10 (the agent answers), 1:45 (no approved version, no build), 2:10 (reads version 1 and reports tests), 2:22 (contradictions found, corrected and re-checked) and 2:45 (connecting an agent in three steps).
+**Demo evidence:** Agent answer → pre-approval “not aligned yet” response → read v1 → report contradictions → corrected report → MCP connection walkthrough. **Final video timestamps: [UPDATE AFTER RECORDING].**
 
-### Best Agents (Rovo)
+### Best Agents — Rovo
 
-MindMerge includes a **`rovo:agent` module**: the MindMerge agent, with two actions, `start_round` and `get_round_result`. Anyone on the team can start a round on a story, or get a round's result, straight from Rovo chat. **See it:** in the demo video at 3:08.
+The MindMerge Rovo agent can offer `start_round` and `get_round_result` actions, so Jira users can enter the workflow from chat. **Include this entry only if the relevant qualifying Forge module is deployed and demonstrated.**
 
 ### Best apps with Teamwork Graph integration
 
-MindMerge **consumes data from the Teamwork Graph API** to find past bugs related to a story. Those bugs raise the risk score and appear as the reason behind each question (*"Why asked: BUG-512"*), with Jira search as a fallback. **See it:** in the demo video at 0:52.
+When the Teamwork Graph API is available and authorized, connected issues can provide historical context for why a question was generated. **Show a real response from the graph and how it changes a specific round.** Jira search alone is not evidence of Teamwork Graph integration.
+
+### Marketplace category
+
+Marketplace publication is a separate eligibility requirement, **not** automatically met by building a Forge app. Only enter if the listing requirement is fulfilled by the competition deadline.
+
+The official rules permit at most **one grand prize and one bonus prize** per submission. We prioritize a genuine working integration over trying to claim every bonus category.
+
+## Who it's for — and why it matters beyond FinTech
+
+MindMerge is **horizontal**: the workflow stays the same while the risk signals, source policies and people change by domain.
+
+| Industry | Example disagreement | What early agreement protects |
+|---|---|---|
+| FinTech | Timeout: failed or unresolved? | Duplicate-payment behaviour |
+| Healthcare | “Urgent” alert: immediately or in a queue? | Correct escalation requirements |
+| Insurance | Which claim needs manual review? | Consistent claim handling |
+| E-commerce | Is a discount refundable after return? | Consistent pricing and refunds |
+| Travel | Booking confirmation times out: retry? | Duplicate-reservation handling |
+| Public services | When is an application complete? | Consistent processing rules |
+
+This is **cross-industry potential, not proof of readiness for regulated use**. Healthcare, financial and government deployments require domain-specific evaluation, security review, policy sources and appropriate expert approval.
 
 ## Challenges we ran into
 
-- Separating a real difference in behaviour from a difference in wording.
-- Keeping answers private until everyone has answered, enforced on the server, not just hidden in the UI.
-- Treating the AI agent as a participant with its own reading, not as an assistant.
-- Keeping the story, agreement version and test report in step when any of them changes.
-- Adding a guardrail without adding a meeting.
+The hardest part is **not** generating questions. It is separating different words with the *same* observable outcome from confident answers with *different* outcomes. We also had to make privacy a server-side invariant, protect approval ownership, handle stories and test reports changing versions, and keep a new process short enough to fit a real sprint.
+
+An additional challenge is honest AI assurance: a comparison of reported tests is useful, but it is **not** code inspection. The UI makes that distinction visible.
 
 ## Accomplishments that we're proud of
 
-- **One loop from refinement to release:** discover, answer, reveal, merge, then verify after coding.
-- **One approved meaning for people and agents:** a versioned agreement the coding agent reads through MCP.
-- **A real correction loop:** contradictions are flagged, sent back and re-checked; a stale report never shows as current.
-- **The MindMerge Challenge:** judges answer a sample story in 60 seconds and see how differently a team reads it.
-- **Honest by design:** MindMerge checks what tests expect and says plainly: *Code: not inspected.*
+- A clearly defined, **risk-triggered** alignment ritual, deliberately placed before estimation.
+- A complete narrative from hidden ambiguity to **approved acceptance examples** and post-development **reported-test contradiction detection**.
+- A human-in-control workflow with privacy, authorization and version drift built into the design.
+- An interactive **MindMerge Challenge** concept: answer a fresh sample scenario privately and see the team's interpretations in about 60 seconds.
+- A technically credible boundary: **“Code not inspected.”** We would rather show uncertainty than give false confidence.
 
-## Impact: what we measure
+**Before publishing:** Change the bullets above from designed/demonstrated to **implemented** only after verifying the release build. Add a real screenshot and source link for each milestone you claim.
 
-A strong problem needs evidence, not claims of savings. In our pilot rounds with real teams we record:
+## Results and how we'll evaluate impact
 
-- **Stories and participants:** [__] stories, [__] people across PM, development and QA, plus the AI agent.
-- **Real disagreements found:** [__] meaningful differences uncovered at the reveal.
-- **Scope changed:** [__] stories whose requirements changed after the reveal, before estimation.
-- **Contradictions caught:** [__] agent test contradictions detected and resolved before release.
-- **Time cost:** [__] minutes per person per round (median).
+We are **not inventing a “bugs prevented” figure**. Instead, we focus on reproducible evidence that supports the product's hypothesis:
+
+| Evidence | What to report |
+|---|---|
+| Consequential disagreements | `[ACTUAL]` disagreements resolved before coding / `[ACTUAL]` stories |
+| Behavioural comparison quality | Precision, recall, **false-agreement rate**, and adjudication method on held-out pairs |
+| Question quality | `[ACTUAL]` practitioner usefulness ratings; source-grounding checks |
+| Team effort | Median completion time and manual overrides |
+| Agent correction | Verified tool call logs showing reported contradictions → correction → recheck |
+| Context value | Comparison with and without Jira/Confluence/Graph evidence (ablation) |
+
+**Proposed North Star:** **Consequential requirement disagreements resolved before coding, per month.** A companion quality metric is **Intent Alignment Rate**: in-scope risky stories with current approval and a current report showing no contradictions and no unmatched expectations, divided by all in-scope risky stories. Neither metric proves code correctness or financial loss prevented.
+
+**Measured pilot results: [INSERT ACTUAL DATA OR OMIT THIS PARAGRAPH].** Do not publish placeholder brackets as results.
 
 ## What we learned
 
-**Agreeing on the words of a story is not agreeing on what it means.** Longer documents and better prompts don't close that gap; asking everyone the same concrete question, privately, does. The best guardrail fits the work teams already do and leaves the final decision with a person.
+**A “Ready” Jira story isn't necessarily a shared mental model.** More documentation and faster code generation may leave the mismatch untouched. A short private-answer ritual can make assumptions visible. Then a human decision—not a model's popularity vote—defines the intended behaviour. Agents should consume that decision as a versioned contract, and their subsequent **reported expectations** should remain accountable to it.
 
-## What's next for MindMerge for Jira: The Human-AI Intent Guardrail
+## What's next for MindMerge for Jira: The Human–AI Intent Guardrail
 
-- **Now · Prove it:** pilot with payments and security teams, set baselines, list on the Marketplace.
-- **Next · Learn:** risk weights from past outcomes, Confluence specs, test checks on every pull request.
-- **Later · Close the loop:** check the code itself, cross-team stories, misreading insights.
+**Now:** Prove the whole Forge flow on fresh installs; run real pilot rounds and labelled comparisons; demonstrate private answers, agent access and versioned correction. **Next:** Marketplace validation, richer Confluence context, optional PR-level test-report ingestion, broader team pilots. **Later:** executable test/code verification, cross-team alignment and industry-tailored rule packs validated with experts.
 
-**North Star:** *Risky stories released as agreed*, the share of stories that needed a round and shipped with no contradiction and no reopened bug against the agreed version.
+## Try the MindMerge Challenge
 
-## Try it in 60 seconds
+**Judge path (about 60 seconds once installed):** Open **MindMerge Challenge** → answer the discount-code question privately → reveal how the sample team interpreted it → inspect the different expected outcomes. Then open **KAN-19** for the full FinTech journey.
 
-1. Install MindMerge using the link below.
-2. Open **MindMerge Challenge** from the Apps menu and answer one question about a discount code.
-3. Compare your reading with the sample team's, then open **PAY-318** for the full round.
+**Judging access / links**
 
-## Links
+- **Forge installation link:** `[INSERT VERIFIED INSTALLATION LINK]`
+- **Demo video (public, under five minutes):** `[INSERT PUBLIC VIDEO LINK]`
+- **Source repository:** https://github.com/HemmyEvo/symmetry-for-jira
+- **Setup and MCP guide:** https://github.com/HemmyEvo/symmetry-for-jira#readme
+- **Architecture and presentation deck:** `[INSERT VERIFIED PUBLIC LINK]`
+- **MCP and bonus timestamps:** `[UPDATE AGAINST FINAL VIDEO]`
 
-- **Install MindMerge (Forge):** [Add the Forge installation link]
-- **Demo video:** [Add the public YouTube link]
-- **Source code:** https://github.com/HemmyEvo/symmetry-for-jira
-- **Setup and MCP connection guide:** https://github.com/HemmyEvo/symmetry-for-jira#readme
-- **Presentation deck (PDF):** https://github.com/HemmyEvo/symmetry-for-jira/blob/main/docs/MindMerge_Deck_v10.pdf
+---
 
-**Building faster matters. Building the right thing matters more.** MindMerge bridges the gap between what is written, what is understood and what is built.
+### Building faster matters. Building the right thing matters more.
 
-**Different minds. One intent.** Thank you, Atlassian, Devpost and the judges. We'd love your feedback, and to build what comes next with you. *Emma · Shilpa · Charvi*
+**MindMerge for Jira bridges what is written, what is understood, and what is built—without confusing a reported match with proof that code is correct.**
+
+**Different minds. One intent.**
+
+*Emma · Shilpa · Charvi — Thank you, Atlassian, Devpost and the Codegeist judges.*
