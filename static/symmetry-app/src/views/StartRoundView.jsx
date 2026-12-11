@@ -5,6 +5,7 @@ import Card from '../components/Card';
 import Chip from '../components/Chip';
 import ErrorPanel from '../components/ErrorPanel';
 import PageHead from '../components/PageHead';
+import SkipReasonModal from '../components/SkipReasonModal';
 import Spinner from '../components/Spinner';
 import StoryCombobox from '../components/StoryCombobox';
 import { getAgreedExamples, getRiskPreview, getStoryRoundSummary, skipRound, startRound } from '../api/resolvers';
@@ -253,17 +254,19 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
     if (key) navigate('round', { issueKey: key });
   }
 
-  const [skipReason, setSkipReason] = useState('Already discussed in refinement');
+  const [skipOpen, setSkipOpen] = useState(false);
   const [skipState, setSkipState] = useState({ status: 'idle', error: null, skipped: null });
 
-  async function handleSkip() {
+  async function handleSkip(reason) {
     if (!key) return;
     setSkipState({ status: 'sending', error: null, skipped: null });
-    const res = await skipRound(key, skipReason);
+    const res = await skipRound(key, reason);
+    if (!mounted.current) return;
     if (!res.ok) {
       setSkipState({ status: 'error', error: res.error, skipped: null });
       return;
     }
+    setSkipOpen(false);
     setSkipState({ status: 'done', error: null, skipped: res.result && res.result.readiness });
   }
 
@@ -283,7 +286,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
         <PageHead eyebrow="Story check" title="Start a round" subtitle={introText} />
       )}
 
-      {embedded ? null : (
+      {embedded || initialKey ? null : (
         // Story dropdown. `selectKey` stays the only way a key gets chosen.
         <Card className="sy-start__picker" as="section" aria-labelledby="sy-start-picker-title">
           <h2 id="sy-start-picker-title" className="sy-start__picker-title">
@@ -392,22 +395,12 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
           <Button variant="primary" onClick={handleStart}>
             Start round
           </Button>
-          <select
-            aria-label="Skip reason"
-            value={skipReason}
-            disabled={skipState.status === 'sending'}
-            onChange={(e) => setSkipReason(e.target.value)}
-          >
-            <option value="Already discussed in refinement">Already discussed in refinement</option>
-            <option value="Low business risk">Low business risk</option>
-            <option value="Covered by existing tests">Covered by existing tests</option>
-          </select>
           <Button
             variant="secondary"
             loading={skipState.status === 'sending'}
-            onClick={handleSkip}
+            onClick={() => setSkipOpen(true)}
           >
-            Skip with reason
+            Skip
           </Button>
           {embedded ? null : (
             <Button variant="subtle" onClick={() => navigate('home')}>
@@ -416,6 +409,14 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
           )}
         </div>
       ) : null}
+
+      <SkipReasonModal
+        open={skipOpen}
+        issueKey={key}
+        busy={skipState.status === 'sending'}
+        onConfirm={handleSkip}
+        onCancel={() => setSkipOpen(false)}
+      />
     </section>
   );
 }

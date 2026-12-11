@@ -22,7 +22,7 @@ import { CALL_TIMEOUT_MS } from '../api/client';
  * }}
  */
 export function useMcpStatus() {
-  const [snapshot, setSnapshot] = useState({ state: 'loading', lastCallAt: null });
+  const [snapshot, setSnapshot] = useState({ state: 'loading', lastCallAt: null, connectedAgents: [] });
   const mounted = useRef(true);
   const latestCall = useRef(0);
 
@@ -33,7 +33,7 @@ export function useMcpStatus() {
     const isCurrent = () => mounted.current && latestCall.current === callId;
 
     // Keep the last known lastCallAt while the new read runs.
-    setSnapshot((prev) => ({ state: 'loading', lastCallAt: prev.lastCallAt }));
+    setSnapshot((prev) => ({ state: 'loading', lastCallAt: prev.lastCallAt, connectedAgents: prev.connectedAgents }));
 
     // Race against a timer so 'loading' cannot last forever.
     let timer;
@@ -52,13 +52,14 @@ export function useMcpStatus() {
 
     if (!isCurrent()) return;
     if (outcome && outcome.ok && outcome.result && typeof outcome.result === 'object') {
-      const { connected, lastCallAt } = outcome.result;
+      const { connected, lastCallAt, connectedAgents } = outcome.result;
       setSnapshot({
         state: connected === true ? 'connected' : 'not-connected',
         lastCallAt: connected === true && lastCallAt ? lastCallAt : null,
+        connectedAgents: Array.isArray(connectedAgents) ? connectedAgents : [],
       });
     } else {
-      setSnapshot({ state: 'error', lastCallAt: null });
+      setSnapshot({ state: 'error', lastCallAt: null, connectedAgents: [] });
     }
   }, []);
 
@@ -70,5 +71,5 @@ export function useMcpStatus() {
     };
   }, [refresh]);
 
-  return { state: snapshot.state, lastCallAt: snapshot.lastCallAt, refresh };
+  return { state: snapshot.state, lastCallAt: snapshot.lastCallAt, connectedAgents: snapshot.connectedAgents, refresh };
 }

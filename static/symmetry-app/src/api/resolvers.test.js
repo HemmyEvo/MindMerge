@@ -77,6 +77,7 @@ const CASES = [
   ],
   ['getStoryRoundSummary', ['SYM-1'], 'getStoryRoundSummary', { issueKey: 'SYM-1' }],
   ['getMcpStatus', [], 'getMcpStatus', {}],
+  ['setConnectedAgents', [['kiro', 'claude-code']], 'setConnectedAgents', { agents: ['kiro', 'claude-code'] }],
   ['reportTests', ['SYM-1', [{ name: 't' }]], 'reportTests', { issueKey: 'SYM-1', tests: [{ name: 't' }] }],
   ['getTestCheck', ['SYM-1'], 'getTestCheck', { issueKey: 'SYM-1' }],
   ['getTestCheck', ['SYM-1', 'tc1'], 'getTestCheck', { issueKey: 'SYM-1', testCheckId: 'tc1' }],
@@ -109,7 +110,6 @@ const CASES = [
   ['unskipRound', ['SYM-1'], 'unskipRound', { issueKey: 'SYM-1' }],
   ['getSettings', [], 'getSettings', {}],
   ['updateSettings', [{ questionsPerRound: 4 }], 'updateSettings', { questionsPerRound: 4 }],
-  ['testNotificationWebhook', ['https://hooks.slack.com/services/T/B/X'], 'testNotificationWebhook', { webhookUrl: 'https://hooks.slack.com/services/T/B/X' }],
 ];
 
 describe('api/resolvers.js', () => {

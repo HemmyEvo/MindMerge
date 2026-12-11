@@ -41,7 +41,12 @@ describe('nextConnectionRecord', () => {
 describe('mcpConnectionService', () => {
   test('getStatus is not connected when no record exists', async () => {
     const svc = createMcpConnectionService({ repo: fakeRepo() });
-    expect(await svc.getStatus({ accountId: 'a1' })).toEqual({ connected: false, firstCallAt: null, lastCallAt: null });
+    expect(await svc.getStatus({ accountId: 'a1' })).toEqual({
+      connected: false,
+      firstCallAt: null,
+      lastCallAt: null,
+      connectedAgents: [],
+    });
     expect(await svc.isConnected('a1')).toBe(false);
   });
 
@@ -51,8 +56,27 @@ describe('mcpConnectionService', () => {
     await svc.recordCall({ accountId: 'a1' });
     t = T2;
     await svc.recordCall({ accountId: 'a1' });
-    expect(await svc.getStatus({ accountId: 'a1' })).toEqual({ connected: true, firstCallAt: T1, lastCallAt: T2 });
+    expect(await svc.getStatus({ accountId: 'a1' })).toEqual({
+      connected: true,
+      firstCallAt: T1,
+      lastCallAt: T2,
+      connectedAgents: [],
+    });
     expect(await svc.isConnected('a1')).toBe(true);
     expect(await svc.isConnected('a2')).toBe(false);
+  });
+
+  test('setConnectedAgents stores allowed agent IDs without marking connected until an MCP call occurs', async () => {
+    const svc = createMcpConnectionService({ repo: fakeRepo(), now: () => '2026-12-09T12:00:00Z' });
+    const res = await svc.setConnectedAgents({
+      accountId: 'a1',
+      agents: ['kiro', 'claude-code', 'kiro', 'unknown-agent'],
+    });
+    expect(res.connected).toBe(false);
+    expect(res.connectedAgents).toEqual(['kiro', 'claude-code']);
+
+    const status = await svc.getStatus({ accountId: 'a1' });
+    expect(status.connected).toBe(false);
+    expect(status.connectedAgents).toEqual(['kiro', 'claude-code']);
   });
 });

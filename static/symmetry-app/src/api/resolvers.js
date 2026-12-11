@@ -112,6 +112,9 @@ export const getStoryRoundSummary = (issueKey) => callResolver('getStoryRoundSum
 /** No payload: the server reads the caller from the Forge context. */
 export const getMcpStatus = () => callResolver('getMcpStatus', {});
 
+export const setConnectedAgents = (agents) =>
+  callResolver('setConnectedAgents', { agents: Array.isArray(agents) ? agents : [] });
+
 // --- Test Check (issueKey is sent because the global page has no issue context) ---
 
 export const reportTests = (issueKey, tests) => callResolver('reportTests', { issueKey, tests });
@@ -179,6 +182,3 @@ export const unskipRound = (issueKey) =>
 export const getSettings = () => callResolver('getSettings', {});
 
 export const updateSettings = (patch) => callResolver('updateSettings', patch || {});
-
-export const testNotificationWebhook = (webhookUrl) =>
-  callResolver('testNotificationWebhook', webhookUrl ? { webhookUrl } : {});

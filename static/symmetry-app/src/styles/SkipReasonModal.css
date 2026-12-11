@@ -1,0 +1,67 @@
+.sy-skip-modal {
+  display: grid;
+  gap: var(--sy-space-3);
+}
+
+.sy-skip-modal__lead {
+  margin: 0;
+  color: var(--sy-text-subtle);
+  font-size: var(--sy-text-sm);
+}
+
+.sy-skip-modal__list {
+  display: grid;
+  gap: var(--sy-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sy-skip-modal__option {
+  display: flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-surface-sunken);
+  color: var(--sy-text);
+  font-size: var(--sy-text-sm);
+  cursor: pointer;
+}
+
+.sy-skip-modal__option--checked {
+  border-color: var(--sy-brand);
+  background: var(--sy-blue-bg);
+}
+
+.sy-skip-modal__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--sy-border-strong);
+  border-radius: 4px;
+  background: var(--sy-surface-raised);
+  color: transparent;
+}
+
+.sy-skip-modal__check--on {
+  border-color: var(--sy-brand);
+  background: var(--sy-brand);
+  color: var(--sy-on-brand);
+}
+
+.sy-skip-modal__custom {
+  width: 100%;
+  padding: var(--sy-space-2) var(--sy-space-3);
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-input);
+  color: var(--sy-text);
+  font: inherit;
+  font-size: var(--sy-text-sm);
+  resize: vertical;
+}

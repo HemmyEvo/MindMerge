@@ -258,14 +258,6 @@ permissions:
     # read:jira-user: used only by the user search and name lookup
     # (GET /user/search and GET /user/bulk), always called with asUser().
     - read:jira-user
-  external:
-    fetch:
-      backend:
-        - address: api.openai.com
-        - address: generativelanguage.googleapis.com
-        - address: hooks.slack.com
-        - address: '*.webhook.office.com'
-        - address: discord.com
 app:
   runtime:
     name: nodejs24.x

@@ -85,6 +85,14 @@ export function createJiraClient() {
       return toResult(response);
     },
 
+    /** Site base URL for building direct MindMerge round links in emails. */
+    async getServerInfo() {
+      const response = await api.asUser().requestJira(route`/rest/api/3/serverInfo`, {
+        headers: { Accept: 'application/json' },
+      });
+      return toResult(response);
+    },
+
     /** Remote links, used to find linked Confluence pages. */
     async getRemoteLinks(issueKey) {
       const response = await api

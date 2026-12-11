@@ -8,6 +8,7 @@ import EmptyState from '../components/EmptyState';
 import ErrorPanel from '../components/ErrorPanel';
 import PageHead from '../components/PageHead';
 import RoundFilters, { EMPTY_FILTERS } from '../components/RoundFilters';
+import SkipReasonModal from '../components/SkipReasonModal';
 import Spinner from '../components/Spinner';
 import { listAllMyRounds, listRiskyStories, skipRound, unskipRound } from '../api/resolvers';
 import { useNow } from '../hooks/useNow';
@@ -85,7 +86,7 @@ function RiskyStoryRow({ story, busyKey, onStart, onOpen, onSkip, onUnskip }) {
               variant="secondary"
               size="sm"
               loading={busy}
-              onClick={() => onSkip(story.key, 'Already discussed in refinement')}
+              onClick={() => onSkip(story.key)}
             >
               Skip
             </Button>
@@ -165,6 +166,7 @@ export default function RoundsView({ navigate }) {
   const riskyCall = useResolverCall(listRiskyStories);
   const [skipBusy, setSkipBusy] = useState('');
   const [skipError, setSkipError] = useState(null);
+  const [skipTarget, setSkipTarget] = useState('');
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const now = useNow(TICK_MS);
 
@@ -200,7 +202,7 @@ export default function RoundsView({ navigate }) {
   const lowStories = useMemo(() => riskyStories.filter((s) => s.score < threshold), [riskyStories, threshold]);
 
   const openRound = (issueKey) => navigate('round', { issueKey });
-  const startRound = (issueKey) => navigate('start', issueKey ? { issueKey } : undefined);
+  const startRound = (issueKey) => navigate('start', issueKey ? { issue: issueKey } : undefined);
 
   async function handleSkip(issueKey, reason) {
     setSkipBusy(issueKey);
@@ -211,6 +213,7 @@ export default function RoundsView({ navigate }) {
       setSkipError(res.error);
       return;
     }
+    setSkipTarget('');
     runRisky();
   }
 
@@ -236,10 +239,16 @@ export default function RoundsView({ navigate }) {
   const riskyLoading = (riskyCall.status === 'idle' || riskyCall.status === 'loading') && !riskyHasData;
   const riskyError = riskyCall.status === 'error';
 
+  const roundCloses = (riskyCall.data && riskyCall.data.roundCloses) || 'BEFORE_ESTIMATION';
+  const discoverEyebrow =
+    roundCloses === 'BEFORE_SPRINT_PLANNING'
+      ? 'Discover · before sprint planning'
+      : 'Discover · before estimation';
+
   return (
     <section>
       <PageHead
-        eyebrow="Discover · before estimation"
+        eyebrow={discoverEyebrow}
         title="Stories worth a round"
         subtitle={`MindMerge scored ${riskyStories.length} Ready ${riskyStories.length === 1 ? 'story' : 'stories'} with simple rules, no AI. Scores of ${threshold} or more recommend a round. The PM can select any critical story or skip a recommendation with a reason.`}
       >
@@ -312,7 +321,10 @@ export default function RoundsView({ navigate }) {
                         busyKey={skipBusy}
                         onStart={startRound}
                         onOpen={openRound}
-                        onSkip={handleSkip}
+                        onSkip={(issueKey) => {
+                          setSkipError(null);
+                          setSkipTarget(issueKey);
+                        }}
                         onUnskip={handleUnskip}
                       />
                     ))}
@@ -336,7 +348,10 @@ export default function RoundsView({ navigate }) {
                         busyKey={skipBusy}
                         onStart={startRound}
                         onOpen={openRound}
-                        onSkip={handleSkip}
+                        onSkip={(issueKey) => {
+                          setSkipError(null);
+                          setSkipTarget(issueKey);
+                        }}
                         onUnskip={handleUnskip}
                       />
                     ))}
@@ -411,6 +426,16 @@ export default function RoundsView({ navigate }) {
       ) : null}
         </div>
       )}
+
+      <SkipReasonModal
+        open={Boolean(skipTarget)}
+        issueKey={skipTarget}
+        busy={Boolean(skipTarget && skipBusy === skipTarget)}
+        onConfirm={(reason) => handleSkip(skipTarget, reason)}
+        onCancel={() => {
+          if (!skipBusy) setSkipTarget('');
+        }}
+      />
     </section>
   );
 }

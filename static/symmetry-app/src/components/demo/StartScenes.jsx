@@ -42,7 +42,10 @@ export function StoryDropdownScene({ highlight }) {
         </ul>
       </Part>
       <Part name="start-button" active={highlight}>
-        <FakeButton primary>Start round</FakeButton>
+        <div className="sy-demo__row">
+          <FakeButton primary>Start round</FakeButton>
+          <FakeButton>Skip (reason modal)</FakeButton>
+        </div>
       </Part>
       <Part name="risk" active={highlight}>
         <p className="sy-demo__note">
@@ -93,7 +96,7 @@ export function ApproveScene({ highlight }) {
           <Chip tone="blue">QA</Chip>
           <Chip tone="ai">AI</Chip>
         </div>
-        <p className="sy-demo__muted">The AI role needs a connected MCP.</p>
+        <p className="sy-demo__muted">Human dropdown: PM, DEV, QA (auto-filled from Settings). AI joins via MCP &amp; gets a direct round email link.</p>
       </Part>
       <FakeButton primary>Approve and invite</FakeButton>
     </div>

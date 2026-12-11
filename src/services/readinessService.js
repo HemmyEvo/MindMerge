@@ -230,7 +230,7 @@ export function createReadinessService({
 
     // Highest risk score first, then key.
     stories.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
-    return { stories, threshold: settings.riskThreshold || RISK_THRESHOLD };
+    return { stories, threshold: settings.riskThreshold || RISK_THRESHOLD, roundCloses: settings.roundCloses };
   }
 
   return { skipRound, unskipRound, listRiskyStories };

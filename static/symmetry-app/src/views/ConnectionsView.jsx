@@ -33,7 +33,7 @@ export default function ConnectionsView({ section }) {
   const [disconnectOpen, setDisconnectOpen] = useState(false);
   const [copiedStep, setCopiedStep] = useState('');
   const urlRef = useRef(null);
-  // This is historical tool usage, not a live or per-client connection check.
+  // Connection status is detected automatically when an MCP client calls any tool.
   const { state: mcpState, lastCallAt, refresh } = useMcpStatus();
   // One heading ref per section, so focus can move to the requested one.
   const headings = useRef({});
@@ -223,9 +223,44 @@ export default function ConnectionsView({ section }) {
           </p>
         ) : null}
 
+        <div className="sy-connections__agents-box">
+          <div className="sy-connections__agents-head">
+            <h3>AI coding agents</h3>
+            <Chip tone={mcpState === 'connected' ? 'success' : 'neutral'} symbol="">
+              {mcpState === 'connected' ? 'MCP connected' : 'Not connected yet'}
+            </Chip>
+          </div>
+          <p className="text-[color:var(--sy-text-subtle)] text-[length:var(--sy-text-sm)]">
+            Connection is detected automatically when any AI coding agent calls MindMerge MCP. Click an agent below
+            to view its setup steps.
+          </p>
+          <ul className="sy-connections__agent-list">
+            {MCP_AGENTS.map((agent) => {
+              const isSelected = selectedAgent === agent.id;
+              return (
+                <li
+                  key={agent.id}
+                  className={`sy-connections__agent-item${isSelected ? ' sy-connections__agent-item--selected' : ''}`}
+                >
+                  <button
+                    type="button"
+                    className="sy-connections__agent-name"
+                    onClick={() => {
+                      setSelectedAgent(agent.id);
+                      setCopiedStep('');
+                    }}
+                  >
+                    {agent.name}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
         <div className="flex flex-col gap-2">
           <label htmlFor="mcp-agent-select" className="font-semibold">
-            Choose your AI agent
+            Setup guide for agent
           </label>
           <select
             id="mcp-agent-select"

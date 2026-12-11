@@ -110,4 +110,48 @@ describe('settingsService', () => {
     expect(disabledVague.reasons.some((r) => r.code === 'VAGUE_WORDS')).toBe(false);
     expect(disabledVague.needsRound).toBe(false);
   });
+
+  test('updateSettings normalizes teamRoles to valid human roles (PM, DEV, QA), deduplicates accountId, and rejects AI', async () => {
+    const repo = createFakeRepo();
+    const service = createSettingsService({
+      getRepo: () => repo,
+      getJiraClient: () => createFakeJira({ canEdit: true }),
+      getMcpStatus: async () => ({ connected: false }),
+      audit: jest.fn(async () => {}),
+    });
+
+    const updated = await service.updateSettings({
+      accountId: 'acc-1',
+      patch: {
+        teamRoles: [
+          { accountId: 'u-1', displayName: 'Ada', role: 'DEV' },
+          { accountId: 'u-1', displayName: 'Ada', role: 'QA' },
+          { accountId: 'u-3', displayName: 'Grace', role: 'PM' },
+        ],
+      },
+    });
+
+    expect(updated.settings.teamRoles).toEqual([
+      { accountId: 'u-1', displayName: 'Ada', role: 'DEV' },
+      { accountId: 'u-3', displayName: 'Grace', role: 'PM' },
+    ]);
+
+    await expect(
+      service.updateSettings({
+        accountId: 'acc-1',
+        patch: {
+          teamRoles: [{ accountId: 'u-2', displayName: 'Bot', role: 'AI' }],
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+
+    await expect(
+      service.updateSettings({
+        accountId: 'acc-1',
+        patch: {
+          teamRoles: [{ accountId: '', displayName: 'Blank', role: 'DEV' }],
+        },
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+  });
 });

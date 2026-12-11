@@ -409,12 +409,14 @@ function Regenerate({ state, reload }) {
  */
 export default function QuestionReviewView({ state, reload, navigate }) {
   const questions = sortByPosition(state && state.questions);
+  const roundCloses = state && state.round ? state.round.roundCloses : 'BEFORE_ESTIMATION';
+  const closePhrase = roundCloses === 'BEFORE_SPRINT_PLANNING' ? 'before sprint planning' : 'before estimation';
 
   return (
     <section className="sy-qr" aria-labelledby="sy-qr-title">
       <header className="sy-qr__header">
         <h2 id="sy-qr-title" className="sy-qr__title">
-          3 questions before estimation
+          {`${questions.length || 3} ${questions.length === 1 ? 'question' : 'questions'} ${closePhrase}`}
         </h2>
         <p className="sy-qr__intro">
           Check the questions before the team sees them. Players answer privately, and answers stay hidden

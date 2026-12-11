@@ -40,6 +40,7 @@ import { AppError, ErrorCodes } from '../lib/errors';
 import { settingsService } from './settingsService';
 import { createNotificationService } from './notificationService';
 import { notifyIssueUsers } from './jiraWriter';
+import { createJiraClient } from './jiraClient';
 import { MAX_REGENERATIONS } from '../lib/limits';
 
 /** Marks a question the PM wrote (the AI worker uses 'AI' and 'CHECKLIST'). */
@@ -107,6 +108,10 @@ export function createQuestionService({
     createNotificationService({
       getStoredSettings: () => settingsService.getStoredSettings(),
       notifyJiraUsers: notifyIssueUsers,
+      getSiteUrl: async () => {
+        const res = await createJiraClient().getServerInfo();
+        return res && res.ok && res.data ? res.data.baseUrl : '';
+      },
     }).notifyRoundOpened(payload),
 }) {
   /**
@@ -384,7 +389,11 @@ export function createQuestionService({
   async function approveQuestions({ roundId, accountId, timeLimitMinutes } = {}) {
     const round = await loadEditableRound({ roundId, accountId });
 
-    const limit = timeLimitMinutes === undefined || timeLimitMinutes === null ? DEFAULT_TIME_LIMIT_MINUTES : timeLimitMinutes;
+    const defaultLimit = round.roundCloses === 'BEFORE_SPRINT_PLANNING' ? 4320 : DEFAULT_TIME_LIMIT_MINUTES;
+    const limit = timeLimitMinutes === undefined || timeLimitMinutes === null ? defaultLimit : timeLimitMinutes;
+    const minQuestions = Number.isInteger(round.targetQuestionCount) && round.targetQuestionCount >= 2
+      ? Math.min(MIN_QUESTIONS, round.targetQuestionCount)
+      : MIN_QUESTIONS;
     const questions = await loadQuestions(round.id);
     const players = await repo.getPlayers(round.id);
 
@@ -397,8 +406,8 @@ export function createQuestionService({
     if (round.generation && round.generation.state === GenerationState.QUEUED) {
       reasons.push('Questions are still being generated. Wait until they are ready.');
     }
-    if (questions.length < MIN_QUESTIONS || questions.length > MAX_QUESTIONS) {
-      reasons.push(`A round needs ${MIN_QUESTIONS} to ${MAX_QUESTIONS} questions (it has ${questions.length}).`);
+    if (questions.length < minQuestions || questions.length > MAX_QUESTIONS) {
+      reasons.push(`A round needs ${minQuestions} to ${MAX_QUESTIONS} questions (it has ${questions.length}).`);
     }
     questions.forEach((q) => {
       const length = typeof q.text === 'string' ? q.text.trim().length : 0;

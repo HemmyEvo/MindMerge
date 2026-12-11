@@ -27,9 +27,10 @@ import { buildRevealView } from './comparisonService';
 import { getContext, fetchStory } from './contextService';
 import { computeStoryHash, hasStoryChanged } from '../lib/storyHash';
 import { mcpConnectionService } from './mcpConnectionService';
-import { settingsService } from './settingsService';
+import { settingsService, normalizeSettings } from './settingsService';
 import { createNotificationService } from './notificationService';
 import { notifyIssueUsers } from './jiraWriter';
+import { createJiraClient } from './jiraClient';
 import { computeRisk } from './riskService';
 import { writeAudit, ActorType, AuditAction } from './audit';
 import { AppError, ErrorCodes } from '../lib/errors';
@@ -104,9 +105,20 @@ export function createRoundService({
   isMcpConnected = (aiAccountId) => mcpConnectionService.isConnected(aiAccountId),
   notifyInvite = (payload) =>
     createNotificationService({
-      getStoredSettings: () => settingsService.getStoredSettings(),
       notifyJiraUsers: notifyIssueUsers,
+      getSiteUrl: async () => {
+        const res = await createJiraClient().getServerInfo();
+        return res && res.ok && res.data ? res.data.baseUrl : '';
+      },
     }).notifyRoundInvited(payload),
+  getCustomRoles = async () => {
+    try {
+      const settings = await settingsService.getStoredSettings();
+      return Array.isArray(settings && settings.customRoles) ? settings.customRoles : [];
+    } catch {
+      return [];
+    }
+  },
 }) {
   /**
    * Hands the question job to the queue and records the outcome on the round.
@@ -190,8 +202,18 @@ export function createRoundService({
     //    sample data and never calls Jira (R-RE-2.7). Only an unreadable story throws.
     const context = await loadContext(issueKey, { mode, cloudId });
 
+    // Load saved site/project settings for LIVE rounds (falls back to defaults in tests).
+    const storedSettings = mode === 'LIVE' && typeof repo.getSettings === 'function'
+      ? await repo.getSettings('default')
+      : null;
+    const settings = normalizeSettings(storedSettings);
+
     // 3) Deterministic risk rules, no AI (R-RE-3.1, R-RE-3.5).
-    const risk = scoreRisk(context);
+    const risk = scoreRisk(context, {
+      threshold: settings.riskThreshold,
+      enabledSignals: settings.enabledSignals,
+      suggestOnRiskyStories: settings.suggestOnRiskyStories,
+    });
 
     // 4) Create the DRAFT round (R-RE-1.2). The repository adds the JUDGE
     //    sandbox marker (R-RE-1.4). timerEndsAt is set later, when the round opens.
@@ -205,6 +227,7 @@ export function createRoundService({
       pmAccountId: accountId,
       context,
       risk,
+      ...(mode === 'LIVE' ? { roundCloses: settings.roundCloses, targetQuestionCount: settings.questionsPerRound } : {}),
       ...(storyHash ? { storyHash, stale: null } : {}),
       timerEndsAt: null,
       createdAt,
@@ -285,13 +308,17 @@ export function createRoundService({
     if (!Array.isArray(invitees) || invitees.length === 0) {
       throw new AppError(ErrorCodes.INVALID_INPUT, 'At least one invitee is required.');
     }
+    const customRoles = await getCustomRoles();
+    const allowedCustom = new Set(Array.isArray(customRoles) ? customRoles : []);
     for (const invitee of invitees) {
       if (!invitee || typeof invitee.accountId !== 'string' || !invitee.accountId) {
         throw new AppError(ErrorCodes.INVALID_INPUT, 'Each invitee needs an account id.');
       }
-      if (!INVITE_ROLES.includes(invitee.role)) {
-        throw new AppError(ErrorCodes.INVALID_INPUT, 'Role must be PM, DEV, QA or AI.');
+      const rawRole = typeof invitee.role === 'string' ? invitee.role.trim() : '';
+      if (!INVITE_ROLES.includes(rawRole) && !allowedCustom.has(rawRole)) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, 'Role must be PM, DEV, QA, AI, or a configured company role.');
       }
+      invitee.role = rawRole;
     }
 
     if (round.status !== RoundStatus.DRAFT && round.status !== RoundStatus.OPEN) {

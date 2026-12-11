@@ -19,6 +19,7 @@
 import { getContext } from './contextService';
 import { computeRisk } from './riskService';
 import { computeReadiness } from './readinessService';
+import { normalizeSettings } from './settingsService';
 import { getRepository } from '../storage/repository';
 
 /**
@@ -33,14 +34,31 @@ export async function getRiskPreview({ issueKey, mode = 'LIVE', cloudId }, deps 
   const loadContext = deps.getContext || getContext;
   const scoreRisk = deps.computeRisk || computeRisk;
 
+  let repo = null;
+  let storedSettings = null;
+  if (mode === 'LIVE' && issueKey) {
+    try {
+      repo = (deps.getRepo || getRepository)();
+      if (typeof repo.getSettings === 'function') {
+        storedSettings = await repo.getSettings('default');
+      }
+    } catch {
+      repo = null;
+    }
+  }
+  const settings = normalizeSettings(storedSettings);
+
   const context = await loadContext(issueKey, { mode, cloudId });
-  const risk = scoreRisk(context);
+  const risk = scoreRisk(context, {
+    threshold: settings.riskThreshold,
+    enabledSignals: settings.enabledSignals,
+    suggestOnRiskyStories: settings.suggestOnRiskyStories,
+  });
   const result = { risk };
 
   // Include Ready check status (M9) when repository is available.
-  if (mode === 'LIVE' && issueKey) {
+  if (mode === 'LIVE' && issueKey && repo) {
     try {
-      const repo = (deps.getRepo || getRepository)();
       const round = await repo.findActiveLiveRound(issueKey);
       const skip = typeof repo.getRoundSkip === 'function' ? await repo.getRoundSkip(issueKey) : null;
       result.readiness = computeReadiness({ round, skip, risk });

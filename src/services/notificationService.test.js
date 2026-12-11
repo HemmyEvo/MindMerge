@@ -1,4 +1,9 @@
-import { createNotificationService, isValidWebhookUrl, buildRoundNotificationPayload } from './notificationService';
+import {
+  createNotificationService,
+  isValidWebhookUrl,
+  buildRoundNotificationPayload,
+  buildRoundUrl,
+} from './notificationService';
 
 describe('isValidWebhookUrl', () => {
   test('accepts empty values and public https URLs', () => {
@@ -17,56 +22,62 @@ describe('isValidWebhookUrl', () => {
 });
 
 describe('notificationService', () => {
-  test('notifyRoundInvited posts JSON payload and sends Jira email when configured', async () => {
-    const fetchImpl = jest.fn(async () => ({ ok: true, status: 200 }));
+  test('notifyRoundInvited sends Jira email with direct round link and no external fetch', async () => {
     const notifyJiraUsers = jest.fn(async () => ({ sent: true, count: 2, status: 204 }));
     const service = createNotificationService({
-      getStoredSettings: async () => ({ notificationWebhookUrl: 'https://hooks.slack.com/services/T/B/X' }),
-      fetchImpl,
       notifyJiraUsers,
+      getSiteUrl: async () => 'https://emmanuel22.atlassian.net',
+      getAppCtx: () => ({
+        appAri: { appId: 'ari:cloud:ecosystem::app/1821caa6-467f-4397-a4e2-eb9147c1c451' },
+        environmentId: 'env-prod-1',
+      }),
     });
 
     const res = await service.notifyRoundInvited({
-      issueKey: 'KAN-13',
+      issueKey: 'KAN-19',
       summary: 'Pay by card',
       roundId: 'r1',
       invitees: [{ accountId: 'u1', role: 'DEV' }, { accountId: 'u2', role: 'QA' }],
     });
 
+    const expectedUrl = 'https://emmanuel22.atlassian.net/jira/apps/1821caa6-467f-4397-a4e2-eb9147c1c451/env-prod-1/round/KAN-19';
     expect(res.sent).toBe(true);
-    expect(res.status).toBe(200);
     expect(res.email).toEqual({ sent: true, count: 2, status: 204 });
     expect(notifyJiraUsers).toHaveBeenCalledWith(
       expect.objectContaining({
-        issueKey: 'KAN-13',
+        issueKey: 'KAN-19',
         accountIds: ['u1', 'u2'],
+        textBody: expect.stringContaining(expectedUrl),
+        htmlBody: expect.stringContaining(`href="${expectedUrl}"`),
       }),
     );
-    expect(fetchImpl).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchImpl.mock.calls[0];
-    expect(url).toBe('https://hooks.slack.com/services/T/B/X');
-    const body = JSON.parse(init.body);
-    expect(body.event).toBe('mindmerge.round.invited');
-    expect(body.roles).toEqual(['DEV', 'QA']);
-    expect(body.text).toContain('KAN-13');
   });
 
-  test('notifyRoundOpened never throws when fetch fails', async () => {
-    const fetchImpl = jest.fn(async () => {
+  test('buildRoundUrl builds direct app round URL and falls back cleanly', () => {
+    expect(
+      buildRoundUrl({
+        siteUrl: 'https://acme.atlassian.net/',
+        appId: 'ari:cloud:ecosystem::app/1821caa6-467f-4397-a4e2-eb9147c1c451',
+        environmentId: 'env-1',
+        issueKey: 'KAN-19',
+      }),
+    ).toBe('https://acme.atlassian.net/jira/apps/1821caa6-467f-4397-a4e2-eb9147c1c451/env-1/round/KAN-19');
+  });
+
+  test('notifyRoundOpened never throws when notifyJiraUsers rejects', async () => {
+    const notifyJiraUsers = jest.fn(async () => {
       throw new Error('ECONNRESET');
     });
-    const service = createNotificationService({
-      getStoredSettings: async () => ({ notificationWebhookUrl: 'https://discord.com/api/webhooks/1/2' }),
-      fetchImpl,
-    });
+    const service = createNotificationService({ notifyJiraUsers });
 
     const res = await service.notifyRoundOpened({
       issueKey: 'KAN-13',
       roundId: 'r1',
       timeLimitMinutes: 60,
+      accountIds: ['u1'],
     });
     expect(res.sent).toBe(false);
-    expect(res.webhook).toEqual({ sent: false, reason: 'NETWORK_ERROR' });
+    expect(res.email).toEqual({ sent: false, reason: 'ERROR' });
   });
 
   test('buildRoundNotificationPayload builds readable messages for all events', () => {

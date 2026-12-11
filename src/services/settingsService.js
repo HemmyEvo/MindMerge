@@ -7,7 +7,7 @@ import { createJiraClient } from './jiraClient';
 import { mcpConnectionService } from './mcpConnectionService';
 import { writeAudit, ActorType, AuditAction } from './audit';
 import { RISK_THRESHOLD, MAX_RISK_SCORE } from './riskService';
-import { createNotificationService, isValidWebhookUrl } from './notificationService';
+import { isValidWebhookUrl } from './notificationService';
 import { AppError, ErrorCodes } from '../lib/errors';
 
 export const ROUND_CLOSE_OPTIONS = Object.freeze([
@@ -31,6 +31,51 @@ export const RISK_RULE_CATALOG = Object.freeze([
 
 const VALID_CLOSE_VALUES = new Set(ROUND_CLOSE_OPTIONS.map((o) => o.value));
 const VALID_RULE_CODES = new Set(RISK_RULE_CATALOG.map((r) => r.code));
+const VALID_HUMAN_ROLES = new Set(['PM', 'DEV', 'QA']);
+
+const MAX_CUSTOM_ROLE_LENGTH = 40;
+
+function isValidHumanRole(role) {
+  if (typeof role !== 'string') return false;
+  const trimmed = role.trim();
+  if (!trimmed || trimmed.length > MAX_CUSTOM_ROLE_LENGTH) return false;
+  const lower = trimmed.toLowerCase();
+  return lower !== 'ai' && lower !== 'ai agent';
+}
+
+function normalizeCustomRoles(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  const list = [];
+  for (const item of raw) {
+    if (!isValidHumanRole(item)) continue;
+    const trimmed = item.trim();
+    const key = trimmed.toLowerCase();
+    if (key === 'pm' || key === 'dev' || key === 'qa' || seen.has(key)) continue;
+    seen.add(key);
+    list.push(trimmed);
+  }
+  return list;
+}
+
+function normalizeTeamRoles(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  const list = [];
+  for (const item of raw) {
+    if (!item || typeof item.accountId !== 'string' || !item.accountId.trim()) continue;
+    if (!isValidHumanRole(item.role)) continue;
+    const accountId = item.accountId.trim();
+    if (seen.has(accountId)) continue;
+    seen.add(accountId);
+    list.push({
+      accountId,
+      displayName: typeof item.displayName === 'string' && item.displayName.trim() ? item.displayName.trim() : accountId,
+      role: item.role.trim(),
+    });
+  }
+  return list;
+}
 
 export const DEFAULT_SETTINGS = Object.freeze({
   roundCloses: 'BEFORE_ESTIMATION',
@@ -40,6 +85,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // PM approval for Jira writes is always enforced by the backend.
   pmApprovesChanges: true,
   notificationWebhookUrl: '',
+  customRoles: Object.freeze([]),
+  teamRoles: Object.freeze([]),
   enabledSignals: Object.freeze({
     PAST_BUGS: true,
     THIN_OR_MISSING_AC: true,
@@ -78,6 +125,8 @@ export function normalizeSettings(stored) {
     notificationWebhookUrl: isValidWebhookUrl(src.notificationWebhookUrl)
       ? String(src.notificationWebhookUrl || '').trim()
       : '',
+    customRoles: normalizeCustomRoles(src.customRoles),
+    teamRoles: normalizeTeamRoles(src.teamRoles),
     enabledSignals,
   };
 }
@@ -135,6 +184,8 @@ export function createSettingsService({
         riskThreshold: stored.riskThreshold,
         pmApprovesChanges: stored.pmApprovesChanges,
         notificationWebhookUrl: stored.notificationWebhookUrl,
+        customRoles: stored.customRoles,
+        teamRoles: stored.teamRoles,
         enabledSignals: stored.enabledSignals,
       },
       options: {
@@ -150,7 +201,11 @@ export function createSettingsService({
           lastCallAt: (mcpStatus && mcpStatus.lastCallAt) || null,
         },
         rovoAgent: { status: 'AVAILABLE' },
-        teamworkGraph: { status: 'OPTIONAL' },
+        teamworkGraph: {
+          status: typeof process !== 'undefined' && process.env && process.env.TWG_RELATED_STORIES_QUERY_KEY
+            ? 'CONFIGURED'
+            : 'OPTIONAL',
+        },
       },
       permissions: { canEdit },
       updatedAt: stored.updatedAt,
@@ -179,6 +234,8 @@ export function createSettingsService({
       riskThreshold: current.riskThreshold,
       pmApprovesChanges: true,
       notificationWebhookUrl: current.notificationWebhookUrl,
+      customRoles: current.customRoles,
+      teamRoles: current.teamRoles,
       enabledSignals: { ...current.enabledSignals },
     };
 
@@ -217,6 +274,33 @@ export function createSettingsService({
         throw new AppError(ErrorCodes.INVALID_INPUT, 'Notification webhook URL must be a valid public https:// URL.');
       }
       next.notificationWebhookUrl = patch.notificationWebhookUrl.trim();
+    }
+
+    if (patch.customRoles !== undefined) {
+      if (!Array.isArray(patch.customRoles)) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, 'customRoles must be an array.');
+      }
+      for (const roleName of patch.customRoles) {
+        if (!isValidHumanRole(roleName)) {
+          throw new AppError(ErrorCodes.INVALID_INPUT, 'Custom role names must be 1-40 characters and cannot be AI.');
+        }
+      }
+      next.customRoles = normalizeCustomRoles(patch.customRoles);
+    }
+
+    if (patch.teamRoles !== undefined) {
+      if (!Array.isArray(patch.teamRoles)) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, 'teamRoles must be an array.');
+      }
+      for (const entry of patch.teamRoles) {
+        if (!entry || typeof entry.accountId !== 'string' || !entry.accountId.trim()) {
+          throw new AppError(ErrorCodes.INVALID_INPUT, 'Each team role entry requires an accountId.');
+        }
+        if (!isValidHumanRole(entry.role)) {
+          throw new AppError(ErrorCodes.INVALID_INPUT, 'Human team roles must be valid non-AI role names.');
+        }
+      }
+      next.teamRoles = normalizeTeamRoles(patch.teamRoles);
     }
 
     if (patch.enabledSignals !== undefined) {
@@ -264,30 +348,7 @@ export function createSettingsService({
     return getSettings({ accountId });
   }
 
-  /** Sends a test payload to the configured or supplied webhook URL (PM/admin only). */
-  async function testNotificationWebhook({ accountId, webhookUrl } = {}) {
-    if (!accountId) {
-      throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to test webhook notifications.');
-    }
-    const allowed = await canUserEditSettings();
-    if (!allowed) {
-      throw new AppError(ErrorCodes.FORBIDDEN, 'Only a PM or project administrator can test webhook notifications.');
-    }
-    if (webhookUrl !== undefined && !isValidWebhookUrl(webhookUrl)) {
-      throw new AppError(ErrorCodes.INVALID_INPUT, 'Notification webhook URL must be a valid public https:// URL.');
-    }
-    const notifier = createNotificationService({ getStoredSettings, fetchImpl });
-    const result = await notifier.sendTestNotification({ webhookUrl });
-    if (!result.sent) {
-      const reason = result.reason === 'NOT_CONFIGURED'
-        ? 'Enter and save a webhook URL first.'
-        : `Webhook test failed (${result.reason || `HTTP ${result.status || 'error'}`}).`;
-      throw new AppError(ErrorCodes.UPSTREAM_ERROR, reason);
-    }
-    return { sent: true, status: result.status || 200 };
-  }
-
-  return { getStoredSettings, getSettings, updateSettings, testNotificationWebhook };
+  return { getStoredSettings, getSettings, updateSettings };
 }
 
 export const settingsService = createSettingsService();

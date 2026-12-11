@@ -117,6 +117,13 @@ export const getStoryRoundSummary = guarded(async ({ accountId, input }) => {
  */
 export const getMcpStatus = guarded(({ accountId }) => mcpConnectionService.getStatus({ accountId }));
 
+export const setConnectedAgents = guarded(({ accountId, input }) =>
+  mcpConnectionService.setConnectedAgents({
+    accountId,
+    agents: input && input.agents,
+  })
+);
+
 /** PM invites players (R-RE-4.4). Only the PM check happens in the service. */
 export const invitePlayers = guarded(({ accountId, input }) =>
   roundService.invitePlayers({
@@ -512,22 +519,15 @@ export const updateSettings = guarded(({ accountId, input }) =>
   settingsService.updateSettings({ accountId, patch: input })
 );
 
-export const testNotificationWebhook = guarded(({ accountId, input }) =>
-  settingsService.testNotificationWebhook({
-    accountId,
-    webhookUrl: input && input.webhookUrl,
-  })
-);
-
 resolver.define('getRiskPreview', getRiskPreview);
 resolver.define('listRiskyStories', listRiskyStories);
 resolver.define('skipRound', skipRound);
 resolver.define('unskipRound', unskipRound);
 resolver.define('getSettings', getSettings);
 resolver.define('updateSettings', updateSettings);
-resolver.define('testNotificationWebhook', testNotificationWebhook);
 resolver.define('getStoryRoundSummary', getStoryRoundSummary);
 resolver.define('getMcpStatus', getMcpStatus);
+resolver.define('setConnectedAgents', setConnectedAgents);
 resolver.define('invitePlayers', invitePlayers);
 resolver.define('getRoundState', getRoundState);
 resolver.define('listMyRounds', listMyRounds);

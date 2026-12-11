@@ -1,12 +1,37 @@
 /**
- * Outbound webhook notification service for MindMerge round invitations
- * and round openings (Slack, Discord, Microsoft Teams, or generic HTTPS webhooks).
+ * In-platform notification service for MindMerge round invitations
+ * and round openings (via Jira issue notifications).
  *
- * All sends are best-effort and time-bounded so a slow or failing webhook
- * never blocks PM actions like inviting players or approving questions.
+ * External webhooks are disabled so all data stays inside Atlassian
+ * (required for Runs on Atlassian eligibility).
  */
 
-const WEBHOOK_TIMEOUT_MS = 4000;
+import { getAppContext } from '@forge/api';
+
+const APP_UUID_RE = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+
+/** Extracts the UUID from a Forge appId or ARI string. */
+export function extractAppUuid(appId) {
+  if (typeof appId !== 'string') return '';
+  const match = appId.match(APP_UUID_RE);
+  return match ? match[1] : '';
+}
+
+/**
+ * Builds a direct link to the MindMerge round (`/jira/apps/<appId>/<envId>/round/<issueKey>`),
+ * falling back to `/browse/<issueKey>` only when app/environment IDs are unavailable.
+ */
+export function buildRoundUrl({ siteUrl, appId, environmentId, issueKey }) {
+  const cleanSite = typeof siteUrl === 'string' ? siteUrl.trim().replace(/\/+$/, '') : '';
+  const cleanKey = typeof issueKey === 'string' ? issueKey.trim() : '';
+  if (!cleanSite || !cleanKey) return '';
+  const appUuid = extractAppUuid(appId);
+  const envId = typeof environmentId === 'string' ? environmentId.trim() : '';
+  if (appUuid && envId) {
+    return `${cleanSite}/jira/apps/${appUuid}/${envId}/round/${cleanKey}`;
+  }
+  return `${cleanSite}/browse/${cleanKey}`;
+}
 
 /**
  * Validates an optional webhook URL. Empty string is allowed (disables webhook).
@@ -48,15 +73,17 @@ export function buildRoundNotificationPayload({
   roundId,
   roles = [],
   timeLimitMinutes,
+  roundUrl = '',
 }) {
   const title = summary ? `${issueKey}: ${summary}` : issueKey;
   const roleText = roles.length > 0 ? ` (${roles.join(', ')})` : '';
-  const text =
+  const baseText =
     event === 'mindmerge.round.opened'
       ? `MindMerge round is now OPEN for ${title}. Submit your private answers${timeLimitMinutes ? ` within ${timeLimitMinutes} min` : ''}.`
       : event === 'mindmerge.webhook.test'
         ? 'MindMerge webhook test successful! Team round notifications will appear here.'
         : `You have been invited to a MindMerge alignment round on ${title}${roleText}. Open MindMerge for Jira to review and answer privately.`;
+  const text = roundUrl ? `${baseText}\nOpen MindMerge round: ${roundUrl}` : baseText;
 
   return {
     event,
@@ -67,58 +94,108 @@ export function buildRoundNotificationPayload({
     roundId: roundId || null,
     roles,
     timeLimitMinutes: timeLimitMinutes || null,
+    ...(roundUrl ? { roundUrl } : {}),
   };
 }
 
+/** Escapes HTML special characters for safe email rendering. */
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/** Builds clean plain-text and HTML email content with a direct round link. */
+function buildEmailContent({ event, issueKey, summary, roles = [], timeLimitMinutes, roundUrl = '' }) {
+  const title = summary ? `${issueKey}: ${summary}` : issueKey;
+  const safeTitle = escapeHtml(title);
+  const safeKey = escapeHtml(issueKey);
+  const safeUrl = roundUrl ? escapeHtml(roundUrl) : '';
+  const roleLabel = roles.length > 0 ? roles.join(', ') : '';
+
+  if (event === 'mindmerge.round.opened') {
+    const subject = `MindMerge round is open: ${title}`;
+    const timeLine = timeLimitMinutes
+      ? `Please submit your private answers within ${timeLimitMinutes} minutes.`
+      : 'Please submit your private answers when you are ready.';
+    const textBody = [
+      `Hi,`,
+      ``,
+      `The MindMerge alignment round for ${title} is now open.`,
+      timeLine,
+      `Your answers remain private until everyone submits or the round closes.`,
+      ...(roundUrl ? ['', `Open the round directly:`, roundUrl] : []),
+    ].join('\n');
+    const htmlBody = [
+      `<p>Hi,</p>`,
+      `<p>The MindMerge alignment round for <strong>${safeTitle}</strong> is now open.</p>`,
+      `<p>${escapeHtml(timeLine)} Your answers remain private until everyone submits or the round closes.</p>`,
+      ...(safeUrl ? [`<p><a href="${safeUrl}">Open MindMerge round for ${safeKey}</a></p>`] : []),
+    ].join('');
+    return { subject, textBody, htmlBody };
+  }
+
+  const subject = `You're invited to a MindMerge round on ${title}`;
+  const roleSentence = roleLabel
+    ? `You have been invited (${roleLabel}) to a MindMerge alignment round on ${title}.`
+    : `You have been invited to a MindMerge alignment round on ${title}.`;
+  const textBody = [
+    `Hi,`,
+    ``,
+    roleSentence,
+    `Review the story's scenario questions and submit your answers privately before coding begins.`,
+    ...(roundUrl ? ['', `Open the round directly:`, roundUrl] : []),
+  ].join('\n');
+  const htmlBody = [
+    `<p>Hi,</p>`,
+    `<p>${roleLabel ? `You have been invited (<strong>${escapeHtml(roleLabel)}</strong>) to a MindMerge alignment round on <strong>${safeTitle}</strong>.` : `You have been invited to a MindMerge alignment round on <strong>${safeTitle}</strong>.`}</p>`,
+    `<p>Review the story's scenario questions and submit your answers privately before coding begins.</p>`,
+    ...(safeUrl ? [`<p><a href="${safeUrl}">Open MindMerge round for ${safeKey}</a></p>`] : []),
+  ].join('');
+  return { subject, textBody, htmlBody };
+}
+
 export function createNotificationService({
-  getStoredSettings,
-  fetchImpl = typeof fetch === 'function' ? fetch : null,
   notifyJiraUsers = null,
+  getSiteUrl = null,
+  getAppCtx = () => getAppContext(),
 } = {}) {
-  async function postWebhook(webhookUrl, payload) {
-    const url = typeof webhookUrl === 'string' ? webhookUrl.trim() : '';
-    if (!url) return { sent: false, reason: 'NOT_CONFIGURED' };
-    if (!isValidWebhookUrl(url)) return { sent: false, reason: 'INVALID_URL' };
-    if (typeof fetchImpl !== 'function') return { sent: false, reason: 'FETCH_UNAVAILABLE' };
-
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), WEBHOOK_TIMEOUT_MS) : null;
-
+  async function resolveRoundUrl(issueKey) {
+    if (!issueKey) return '';
+    let appId = '';
+    let environmentId = '';
     try {
-      const res = await fetchImpl(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        ...(controller ? { signal: controller.signal } : {}),
-      });
-      return { sent: Boolean(res && res.ok), status: res ? res.status : 0 };
-    } catch (err) {
-      return { sent: false, reason: err && err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR' };
-    } finally {
-      if (timer) clearTimeout(timer);
+      const ctx = typeof getAppCtx === 'function' ? getAppCtx() : null;
+      appId = (ctx && (ctx.appAri && ctx.appAri.appId ? ctx.appAri.appId : ctx.appId)) || '';
+      environmentId = (ctx && ctx.environmentId) || '';
+    } catch (_err) {
+      appId = '';
+      environmentId = '';
     }
+    let siteUrl = '';
+    if (typeof getSiteUrl === 'function') {
+      try {
+        siteUrl = (await getSiteUrl()) || '';
+      } catch (_err) {
+        siteUrl = '';
+      }
+    }
+    return buildRoundUrl({ siteUrl, appId, environmentId, issueKey });
   }
 
-  async function resolveWebhookUrl() {
-    if (typeof getStoredSettings !== 'function') return '';
-    const settings = await getStoredSettings();
-    return settings && typeof settings.notificationWebhookUrl === 'string'
-      ? settings.notificationWebhookUrl.trim()
-      : '';
-  }
-
-  async function sendJiraEmail({ issueKey, summary, accountIds, subject, text, round }) {
+  async function sendJiraEmail({ issueKey, accountIds, subject, textBody, htmlBody, round }) {
     if (typeof notifyJiraUsers !== 'function') return { sent: false, reason: 'NOT_CONFIGURED' };
     const ids = [...new Set((Array.isArray(accountIds) ? accountIds : []).filter(Boolean))];
     if (!issueKey || ids.length === 0) return { sent: false, reason: 'NO_RECIPIENTS' };
-    const title = summary ? `${issueKey}: ${summary}` : issueKey;
     try {
       return await notifyJiraUsers({
         issueKey,
         accountIds: ids,
-        subject: subject || `MindMerge: ${title}`,
-        textBody: text,
-        htmlBody: `<p>${String(text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`,
+        subject,
+        textBody,
+        htmlBody,
         round,
       });
     } catch (_err) {
@@ -126,74 +203,57 @@ export function createNotificationService({
     }
   }
 
-  async function notifyRoundInvited({ issueKey, summary, roundId, invitees = [], round } = {}) {
+  async function notifyRoundInvited({ issueKey, summary, invitees = [], round } = {}) {
     try {
       const roles = [...new Set(invitees.map((i) => i && i.role).filter(Boolean))];
       const accountIds = invitees.map((i) => i && i.accountId).filter(Boolean);
-      const payload = buildRoundNotificationPayload({
+      const roundUrl = await resolveRoundUrl(issueKey);
+      const emailContent = buildEmailContent({
         event: 'mindmerge.round.invited',
         issueKey,
         summary,
-        roundId,
         roles,
+        roundUrl,
       });
       const emailResult = await sendJiraEmail({
         issueKey,
-        summary,
         accountIds,
-        subject: `MindMerge round invitation: ${issueKey}`,
-        text: payload.text,
+        ...emailContent,
         round,
       });
-      const webhookUrl = await resolveWebhookUrl();
-      const webhookResult = webhookUrl ? await postWebhook(webhookUrl, payload) : { sent: false, reason: 'NOT_CONFIGURED' };
       return {
-        sent: Boolean(emailResult.sent || webhookResult.sent),
+        sent: Boolean(emailResult.sent),
         email: emailResult,
-        webhook: webhookResult,
-        ...(webhookResult.status ? { status: webhookResult.status } : {}),
       };
     } catch (_err) {
       return { sent: false, reason: 'ERROR' };
     }
   }
 
-  async function notifyRoundOpened({ issueKey, summary, roundId, timeLimitMinutes, accountIds = [], round } = {}) {
+  async function notifyRoundOpened({ issueKey, summary, timeLimitMinutes, accountIds = [], round } = {}) {
     try {
-      const payload = buildRoundNotificationPayload({
+      const roundUrl = await resolveRoundUrl(issueKey);
+      const emailContent = buildEmailContent({
         event: 'mindmerge.round.opened',
         issueKey,
         summary,
-        roundId,
         timeLimitMinutes,
+        roundUrl,
       });
       const emailResult = await sendJiraEmail({
         issueKey,
-        summary,
         accountIds,
-        subject: `MindMerge round is open: ${issueKey}`,
-        text: payload.text,
+        ...emailContent,
         round,
       });
-      const webhookUrl = await resolveWebhookUrl();
-      const webhookResult = webhookUrl ? await postWebhook(webhookUrl, payload) : { sent: false, reason: 'NOT_CONFIGURED' };
       return {
-        sent: Boolean(emailResult.sent || webhookResult.sent),
+        sent: Boolean(emailResult.sent),
         email: emailResult,
-        webhook: webhookResult,
-        ...(webhookResult.status ? { status: webhookResult.status } : {}),
       };
     } catch (_err) {
       return { sent: false, reason: 'ERROR' };
     }
   }
 
-  async function sendTestNotification({ webhookUrl } = {}) {
-    const target = typeof webhookUrl === 'string' && webhookUrl.trim() ? webhookUrl.trim() : await resolveWebhookUrl();
-    if (!target) return { sent: false, reason: 'NOT_CONFIGURED' };
-    const payload = buildRoundNotificationPayload({ event: 'mindmerge.webhook.test', issueKey: 'TEST' });
-    return postWebhook(target, payload);
-  }
-
-  return { notifyRoundInvited, notifyRoundOpened, sendTestNotification };
+  return { notifyRoundInvited, notifyRoundOpened };
 }

@@ -85,7 +85,7 @@ export const PHASES = Object.freeze([
     beat(
       'start-pick',
       'Pick a story',
-      'To start a round, open the Start page and choose a story in the Story dropdown. Type a few words or a key like PAY-318 and I\'ll search your stories for you.',
+      'Click Start round on any risky story in Rounds to auto-select it, or pick one in the Story dropdown and I will search Jira. You can also click Skip to choose a skip reason in the modal.',
       'story-dropdown',
       'dropdown',
       'pointing',
@@ -93,7 +93,7 @@ export const PHASES = Object.freeze([
     beat(
       'start-press',
       'Press Start round',
-      'Then press Start round. First I do a quick risk check. I look for vague wording or missing acceptance criteria, and I read linked Confluence pages and past bugs like BUG-512 for context.',
+      'When you press Start round, I run a risk check across 8 explainable rules, looking for vague wording, missing acceptance criteria, linked Confluence pages, and past bugs like BUG-512.',
       'story-dropdown',
       'start-button',
       'thinking',
@@ -109,7 +109,7 @@ export const PHASES = Object.freeze([
     beat(
       'start-approve',
       'You approve with a time limit',
-      'You read the questions, edit them if you like, and approve them. You also set a time limit for the round, anywhere from 5 minutes up to 30 days.',
+      'You review the questions, edit them if needed, and approve. Set a time limit from 5 minutes to 30 days, and configure default round close rules and team roles in Settings.',
       'approve',
       'time-limit',
       'pointing',
@@ -117,7 +117,7 @@ export const PHASES = Object.freeze([
     beat(
       'start-invite',
       'Invite your players',
-      'Then invite players as PM, DEV, QA or AI. The AI role needs an AI coding agent connected through MCP first. I\'ll show you how at the end.',
+      'Invite players as PM, DEV, QA or AI. Human roles (PM, DEV, QA) auto-fill from Settings, while AI agents join via MCP. Invited players get a Jira email link straight to the round.',
       'approve',
       'invite',
       'idle',
@@ -128,7 +128,7 @@ export const PHASES = Object.freeze([
     beat(
       'answer-private',
       'Answers stay private',
-      'Each player answers privately, and you only ever see your own answer. All answers stay hidden until everyone is done or the timer ends. Nobody can peek early.',
+      'Each player answers privately by choosing option A, B, C, or D (or writing their own answer). All answers stay hidden until everyone finishes or the timer ends.',
       'answering',
       'status',
       'idle',
@@ -208,8 +208,8 @@ export const PHASES = Object.freeze([
   phase('connect', 'Connect AI and MindMerge Challenge', 'Bring in an AI agent, or just try it out.', [
     beat(
       'connect-page',
-      'Connect an AI agent',
-      'To let an AI coding agent join, open the Connections page and choose your client. Step-by-step setup and removal instructions are available for Kiro, Claude, Codex, VS Code Copilot, and other MCP clients.',
+      'Connect AI agents',
+      'Open Connections for separate Rovo agent and MCP tools pages. You can connect multiple AI agents—like Kiro, Claude, Codex, and VS Code Copilot—and track every connected agent.',
       'connections',
       'kiro',
       'pointing',

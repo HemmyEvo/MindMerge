@@ -4,7 +4,7 @@
 //     runAiTask('questionWriter', input)
 // and always get back `{ data, meta }`. This file enforces, in one place:
 //   - versioned prompt templates (id + version recorded in meta)  R-QW-1.2
-//   - provider order: Forge LLM first, then OpenAI / Gemini        R-QW-1.3/4
+//   - provider order: Forge LLM only (keeps all AI data inside Atlassian)
 //   - temperature 0 and zero tools                                 R-QW-1.6/9
 //   - JSON parsing + strict schema validation                      R-QW-1.10
 //   - exactly one repair retry                                     R-QW-1.11
@@ -20,8 +20,6 @@
 // name) throw, because those are bugs we want to see in tests.
 
 import { createForgeLlmProvider } from './providers/forgeLlm.js';
-import { createOpenAiProvider } from './providers/openai.js';
-import { createGeminiProvider } from './providers/gemini.js';
 import { isProviderUnavailable } from './providers/providerTypes.js';
 import { validateAgainstSchema } from './schemaValidator.js';
 import { logAiEvent, startTimer } from './safeLog.js';
@@ -70,13 +68,11 @@ export function registerTask(taskDef, registry = defaultRegistry) {
 // Providers
 // ---------------------------------------------------------------------------
 /**
- * Default provider order. Forge LLM keeps data inside Atlassian, so it goes
- * first. The external providers throw ProviderUnavailableError when their
- * encrypted API key is not set, so listing them here is safe: the gateway
- * simply skips whichever ones are not configured.
+ * Default provider list. Only Forge LLM is used so all AI requests remain
+ * inside Atlassian (required for Runs on Atlassian eligibility).
  */
 export function getDefaultProviders() {
-  return [createForgeLlmProvider(), createOpenAiProvider(), createGeminiProvider()];
+  return [createForgeLlmProvider()];
 }
 
 // ---------------------------------------------------------------------------

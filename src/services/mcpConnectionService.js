@@ -26,25 +26,67 @@ export function nextConnectionRecord(existing, accountId, nowIso) {
   return { accountId, firstCallAt, lastCallAt };
 }
 
+const ALLOWED_AGENT_IDS = new Set([
+  'kiro',
+  'claude-code',
+  'claude-desktop',
+  'codex',
+  'vscode',
+  'other',
+]);
+
 export function createMcpConnectionService({ repo, now = () => new Date().toISOString() }) {
   return {
     /** Records one MCP call for the account (upsert by account id). */
     async recordCall({ accountId }) {
       const existing = await repo.getMcpConnection(accountId);
-      const record = nextConnectionRecord(existing, accountId, now());
+      const record = {
+        ...nextConnectionRecord(existing, accountId, now()),
+        connectedAgents: existing && Array.isArray(existing.connectedAgents) ? existing.connectedAgents : [],
+      };
       await repo.saveMcpConnection(record);
       return record;
     },
 
-    /** Returns { connected, firstCallAt, lastCallAt }. */
+    /** Saves the list of AI agents marked as connected by this account. */
+    async setConnectedAgents({ accountId, agents } = {}) {
+      const clean = [...new Set(
+        (Array.isArray(agents) ? agents : []).filter((id) => typeof id === 'string' && ALLOWED_AGENT_IDS.has(id)),
+      )];
+      const existing = await repo.getMcpConnection(accountId);
+      const record = {
+        accountId,
+        firstCallAt: (existing && existing.firstCallAt) || null,
+        lastCallAt: (existing && existing.lastCallAt) || null,
+        connectedAgents: clean,
+        updatedAt: now(),
+      };
+      await repo.saveMcpConnection(record);
+      return {
+        connected: Boolean(record.firstCallAt),
+        firstCallAt: record.firstCallAt,
+        lastCallAt: record.lastCallAt,
+        connectedAgents: clean,
+      };
+    },
+
+    /** Returns { connected, firstCallAt, lastCallAt, connectedAgents }. */
     async getStatus({ accountId }) {
       const record = await repo.getMcpConnection(accountId);
-      if (!record) return { connected: false, firstCallAt: null, lastCallAt: null };
-      return { connected: true, firstCallAt: record.firstCallAt, lastCallAt: record.lastCallAt };
+      if (!record) return { connected: false, firstCallAt: null, lastCallAt: null, connectedAgents: [] };
+      const connectedAgents = Array.isArray(record.connectedAgents) ? record.connectedAgents : [];
+      return {
+        connected: Boolean(record.firstCallAt),
+        firstCallAt: record.firstCallAt || null,
+        lastCallAt: record.lastCallAt || null,
+        connectedAgents,
+      };
     },
 
     async isConnected(accountId) {
-      return Boolean(await repo.getMcpConnection(accountId));
+      const record = await repo.getMcpConnection(accountId);
+      if (!record) return false;
+      return Boolean(record.firstCallAt);
     },
   };
 }

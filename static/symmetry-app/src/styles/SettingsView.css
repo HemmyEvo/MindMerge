@@ -168,3 +168,25 @@
   color: var(--sy-success-text);
   font-size: var(--sy-text-xs);
 }
+
+.sy-settings__card--full {
+  grid-column: 1 / -1;
+}
+
+.sy-role-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sy-space-2);
+}
+
+.sy-role-form__search {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.sy-role-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

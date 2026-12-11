@@ -8,9 +8,12 @@ export function AnsweringScene({ highlight }) {
       <p className="sy-demo__label">Question 1 of 3</p>
       <p><strong>What happens if the payment provider times out after 10 seconds on a £180 ticket order?</strong></p>
       <Part name="form" active={highlight}>
-        <div className="sy-demo__input sy-demo__input--area">
-          Keep the payment UNRESOLVED, show Pending, and do not initiate a second charge.
-        </div>
+        <ul className="sy-demo__options">
+          <li className="is-selected"><strong>A.</strong> Keep the payment UNRESOLVED, show Pending, and block duplicate charges.</li>
+          <li><strong>B.</strong> Mark FAILED and start a new payment operation on retry.</li>
+          <li><strong>C.</strong> Hold order until bank confirms via webhook.</li>
+          <li><strong>D.</strong> Write your own answer (free text).</li>
+        </ul>
         <p className="sy-demo__muted">Only you can see your answer.</p>
       </Part>
       <Part name="status" active={highlight}>

@@ -137,11 +137,18 @@ export function createQuestionGenerationWorker({ getRepo, runTask, audit, now, l
 
     // 5) Choose the final list. `meta.fallback` means the gateway gave up, so
     //    its (empty) data must not be trusted.
+    const storedSettings = typeof repo.getSettings === 'function' ? await repo.getSettings('default') : null;
+    const configuredCount = Number.isInteger(round.targetQuestionCount)
+      ? round.targetQuestionCount
+      : (storedSettings && Number.isInteger(storedSettings.questionsPerRound) ? storedSettings.questionsPerRound : MIN_QUESTIONS);
+    const targetCount = Math.max(2, Math.min(MAX_QUESTIONS, configuredCount));
+    const minNeeded = Math.min(MIN_QUESTIONS, targetCount);
+
     let origin = QuestionOrigin.AI;
-    let chosen = kept.slice(0, MAX_QUESTIONS);
-    if (meta.fallback || chosen.length < MIN_QUESTIONS) {
+    let chosen = kept.slice(0, targetCount);
+    if (meta.fallback || chosen.length < minNeeded) {
       origin = QuestionOrigin.CHECKLIST;
-      chosen = checklistQuestions(input.context, input.risk).slice(0, MAX_QUESTIONS);
+      chosen = checklistQuestions(input.context, input.risk).slice(0, targetCount);
     }
     if (chosen.length === 0) {
       // Only possible when the context holds no source_ref at all.
