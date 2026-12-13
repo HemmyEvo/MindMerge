@@ -9,7 +9,7 @@
  */
 import { wrapUntrusted } from '../untrusted';
 
-const ALLOWED_LABELS = new Set(['A', 'B', 'C', 'D', 'E']);
+const ALLOWED_LABELS = new Set(Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i)));
 
 function formatContextForPrompt(context) {
   if (!context || typeof context !== 'object') return null;
@@ -52,7 +52,7 @@ RULES:
   - "DIFFERENT": at least two answers expect meaningfully different outcomes or rules.
   - "UNCLEAR": answers are too vague, off-topic or contradictory to tell if they agree.
 - groups holds one object per distinct OUTCOME (1 group when AGREED, 2+ when DIFFERENT or UNCLEAR).
-- Each group has "outcome" (short plain description, <= 200 chars) and "labels" (list of the answer labels A..E that share that outcome).
+- Each group has "outcome" (short plain description, <= 200 chars) and "labels" (list of the answer labels A..Z that share that outcome).
 - Use ONLY the answer labels present in the input. Every label must appear once across all groups.
 - Never include person names or roles. Refer to answers by label if needed.
 - reason: one plain sentence <= 200 chars explaining why you chose the verdict.

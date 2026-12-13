@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Card from '../components/Card.jsx';
 import Chip from '../components/Chip.jsx';
 import Button from '../components/Button.jsx';
@@ -10,6 +10,7 @@ import { useMcpStatus } from '../hooks/useMcpStatus.js';
 import { buildMcpUrl, MCP_TOOLS } from '../lib/mcpInfo.js';
 import { getAgentInstructions, MCP_AGENTS } from '../lib/mcpAgents.js';
 import { copyToClipboard } from '../lib/clipboard.js';
+import { setConnectedAgents } from '../api/resolvers';
 import { Check, Copy } from 'lucide-react';
 import '../styles/ConnectionsView.css';
 
@@ -34,9 +35,69 @@ export default function ConnectionsView({ section }) {
   const [copiedStep, setCopiedStep] = useState('');
   const urlRef = useRef(null);
   // Connection status is detected automatically when an MCP client calls any tool.
-  const { state: mcpState, lastCallAt, refresh } = useMcpStatus();
+  const { state: mcpState, lastCallAt, connectedAgents, refresh } = useMcpStatus();
   // One heading ref per section, so focus can move to the requested one.
   const headings = useRef({});
+
+  // "My agents": the agents this user marked as set up. Forge cannot tell us
+  // which MCP client made a call, so the user tells us instead. The list is
+  // saved per Atlassian account in Forge storage (setConnectedAgents); the
+  // server reads the account from the signed Forge context, never the payload.
+  const [myAgents, setMyAgents] = useState([]);
+  const [showAllAgents, setShowAllAgents] = useState(false);
+  const [agentsSaving, setAgentsSaving] = useState(false);
+  const [agentsError, setAgentsError] = useState('');
+  // Only the first server answer picks the default guide, so a later refresh
+  // never jumps away from the guide the user is reading.
+  const pickedInitialAgent = useRef(false);
+
+  // Copy the saved list from the status read into local state.
+  // Skipped while loading or after a failed read: a failed read reports an
+  // empty list, which must not wipe the agents already on screen.
+  useEffect(() => {
+    if (mcpState === 'loading' || mcpState === 'error') return;
+    if (!Array.isArray(connectedAgents)) return;
+    setMyAgents(connectedAgents);
+    if (!pickedInitialAgent.current && connectedAgents.length > 0) {
+      pickedInitialAgent.current = true;
+      setSelectedAgent(connectedAgents[0]);
+    }
+  }, [connectedAgents, mcpState]);
+
+  // With saved agents, show only those until the user expands the list.
+  // The user's agents always come first, in the catalog order.
+  const visibleAgents = useMemo(() => {
+    const mine = MCP_AGENTS.filter((agent) => myAgents.includes(agent.id));
+    if (mine.length > 0 && !showAllAgents) return mine;
+    const others = MCP_AGENTS.filter((agent) => !myAgents.includes(agent.id));
+    return [...mine, ...others];
+  }, [myAgents, showAllAgents]);
+
+  const lastCallText =
+    lastCallAt && !Number.isNaN(new Date(lastCallAt).getTime()) ? new Date(lastCallAt).toLocaleString() : '';
+
+  const isSelectedMine = myAgents.includes(selectedAgent);
+
+  // Adds or removes the selected agent from the saved list. The server
+  // returns the cleaned list, which becomes the new local state.
+  const toggleSelectedAgent = useCallback(async () => {
+    const next = isSelectedMine
+      ? myAgents.filter((id) => id !== selectedAgent)
+      : [...myAgents, selectedAgent];
+    setAgentsSaving(true);
+    setAgentsError('');
+    const res = await setConnectedAgents(next);
+    setAgentsSaving(false);
+    if (!res || !res.ok) {
+      setAgentsError('Could not save your agents. Try again.');
+      return;
+    }
+    const saved = res.result && Array.isArray(res.result.connectedAgents) ? res.result.connectedAgents : next;
+    setMyAgents(saved);
+    // Removing the last agent shows the full list again.
+    if (saved.length === 0) setShowAllAgents(false);
+    announce(isSelectedMine ? 'Removed from your agents.' : 'Marked as set up.');
+  }, [isSelectedMine, myAgents, selectedAgent, announce]);
 
   const mcpUrl = buildMcpUrl(APP_ID);
   const selectedAgentInfo = MCP_AGENTS.find((agent) => agent.id === selectedAgent) || MCP_AGENTS[0];
@@ -225,18 +286,25 @@ export default function ConnectionsView({ section }) {
 
         <div className="sy-connections__agents-box">
           <div className="sy-connections__agents-head">
-            <h3>AI coding agents</h3>
+            <h3>{myAgents.length > 0 ? 'Your AI coding agents' : 'Setup guides by AI coding agent'}</h3>
+            {/* One account-wide status. Forge reports THAT an MCP call happened
+                for this account, not WHICH client made it, so we never claim a
+                specific agent is connected. */}
             <Chip tone={mcpState === 'connected' ? 'success' : 'neutral'} symbol="">
-              {mcpState === 'connected' ? 'MCP connected' : 'Not connected yet'}
+              {mcpState === 'connected'
+                ? `Connected${lastCallText ? ` · last call ${lastCallText}` : ''}`
+                : 'Not connected yet'}
             </Chip>
           </div>
           <p className="text-[color:var(--sy-text-subtle)] text-[length:var(--sy-text-sm)]">
-            Connection is detected automatically when any AI coding agent calls MindMerge MCP. Click an agent below
-            to view its setup steps.
+            {myAgents.length > 0
+              ? 'These are the agents you marked as set up. The status covers all of them, because Atlassian Forge does not report which client made a call.'
+              : 'Select an agent to view its setup steps. When you finish, mark it as set up so it shows here first. Atlassian Forge does not report which client made a call.'}
           </p>
           <ul className="sy-connections__agent-list">
-            {MCP_AGENTS.map((agent) => {
+            {visibleAgents.map((agent) => {
               const isSelected = selectedAgent === agent.id;
+              const isMine = myAgents.includes(agent.id);
               return (
                 <li
                   key={agent.id}
@@ -245,45 +313,51 @@ export default function ConnectionsView({ section }) {
                   <button
                     type="button"
                     className="sy-connections__agent-name"
+                    aria-pressed={isSelected}
                     onClick={() => {
                       setSelectedAgent(agent.id);
                       setCopiedStep('');
                     }}
                   >
                     {agent.name}
+                    {isMine ? <span className="sr-only"> (set up)</span> : null}
                   </button>
+                  {isMine ? (
+                    <Chip tone="success" symbol="">
+                      Set up
+                    </Chip>
+                  ) : null}
                 </li>
               );
             })}
           </ul>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="mcp-agent-select" className="font-semibold">
-            Setup guide for agent
-          </label>
-          <select
-            id="mcp-agent-select"
-            className="min-h-10 w-full max-w-sm rounded-[var(--sy-radius)] border border-[color:var(--sy-border-strong)] bg-[var(--sy-input)] px-3 py-2 text-[color:var(--sy-text)] focus-visible:outline-2 focus-visible:outline-[var(--sy-border-focus)]"
-            value={selectedAgent}
-            onChange={(event) => {
-              setSelectedAgent(event.target.value);
-              setCopiedStep('');
-            }}
-          >
-            {MCP_AGENTS.map((agent) => (
-              <option key={agent.id} value={agent.id}>
-                {agent.name}
-              </option>
-            ))}
-          </select>
+          {/* Expand or collapse the agents the user has not set up. */}
+          {myAgents.length > 0 && myAgents.length < MCP_AGENTS.length ? (
+            <div>
+              <Button variant="subtle" size="sm" onClick={() => setShowAllAgents((open) => !open)}>
+                {showAllAgents ? 'Show only my agents' : 'Set up another agent'}
+              </Button>
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Button
+            variant={isSelectedMine ? 'secondary' : 'primary'}
+            loading={agentsSaving}
+            onClick={toggleSelectedAgent}
+          >
+            {isSelectedMine ? `Remove ${selectedAgentInfo.name} from my agents` : `Mark ${selectedAgentInfo.name} as set up`}
+          </Button>
           <Button variant="secondary" onClick={() => setDisconnectOpen(true)}>
             Disconnect from {selectedAgentInfo.name}
           </Button>
         </div>
+        {agentsError ? (
+          <p className="sy-connections__status" role="alert">
+            {agentsError}
+          </p>
+        ) : null}
 
         <h3>Connect {selectedAgentInfo.name} step by step</h3>
         {selectedAgent === 'kiro' ? (

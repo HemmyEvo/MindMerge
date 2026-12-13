@@ -1,5 +1,5 @@
 import { createSettingsService, DEFAULT_SETTINGS } from './settingsService';
-import { computeRisk } from './riskService';
+import { computeRisk, MAX_RISK_SCORE } from './riskService';
 
 function createFakeRepo(initial = null) {
   let stored = initial;
@@ -42,7 +42,11 @@ describe('settingsService', () => {
 
     const res = await service.getSettings({ accountId: 'acc-1' });
     expect(res.settings).toEqual(DEFAULT_SETTINGS);
-    expect(res.ruleCatalog).toHaveLength(8);
+    // 9 rules, and their points add up to the maximum score (20), so the
+    // catalog shown in Settings cannot drift from riskService.computeRisk.
+    expect(res.ruleCatalog).toHaveLength(9);
+    expect(res.ruleCatalog.reduce((sum, rule) => sum + rule.points, 0)).toBe(MAX_RISK_SCORE);
+    expect(res.ruleCatalog.map((rule) => rule.code)).toContain('MISSING_EDGE_CASES');
     expect(res.connections.mcp.status).toBe('CONNECTED');
     expect(res.connections.mcp.connected).toBe(true);
     expect(res.permissions.canEdit).toBe(true);
@@ -109,6 +113,69 @@ describe('settingsService', () => {
     });
     expect(disabledVague.reasons.some((r) => r.code === 'VAGUE_WORDS')).toBe(false);
     expect(disabledVague.needsRound).toBe(false);
+  });
+
+  describe('invite presets (saved teams)', () => {
+    const makeService = (repo) =>
+      createSettingsService({
+        getRepo: () => repo,
+        getJiraClient: () => createFakeJira({ canEdit: true }),
+        getMcpStatus: async () => ({ connected: false }),
+        audit: jest.fn(async () => {}),
+      });
+
+    const squad = {
+      id: 'preset-1',
+      name: 'Checkout squad',
+      members: [
+        { accountId: 'u-1', displayName: 'Charvi', role: 'DEV', participation: 'BOTH' },
+        { accountId: 'u-2', displayName: 'Ada', role: 'Designer', participation: 'PERSON' },
+        { accountId: 'u-3', displayName: 'Bot owner', role: 'ignored', participation: 'AGENT' },
+      ],
+    };
+
+    test('saves a valid preset; agent-only members store no human role', async () => {
+      const repo = createFakeRepo();
+      const service = makeService(repo);
+      const updated = await service.updateSettings({
+        accountId: 'acc-1',
+        patch: { customRoles: ['Designer'], invitePresets: [squad] },
+      });
+      expect(updated.settings.invitePresets).toEqual([
+        {
+          id: 'preset-1',
+          name: 'Checkout squad',
+          members: [
+            { accountId: 'u-1', displayName: 'Charvi', role: 'DEV', participation: 'BOTH' },
+            { accountId: 'u-2', displayName: 'Ada', role: 'Designer', participation: 'PERSON' },
+            { accountId: 'u-3', displayName: 'Bot owner', role: '', participation: 'AGENT' },
+          ],
+        },
+      ]);
+    });
+
+    test('rejects a preset with an unknown human role, a blank name, or no members', async () => {
+      const service = makeService(createFakeRepo());
+      const bad = [
+        { ...squad, members: [{ accountId: 'u-1', role: 'Astronaut', participation: 'PERSON' }] },
+        { ...squad, name: '   ' },
+        { ...squad, members: [] },
+      ];
+      for (const preset of bad) {
+        await expect(
+          service.updateSettings({ accountId: 'acc-1', patch: { invitePresets: [preset] } }),
+        ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+      }
+    });
+
+    test('removing a company role drops preset members who used it', async () => {
+      const repo = createFakeRepo();
+      const service = makeService(repo);
+      await service.updateSettings({ accountId: 'acc-1', patch: { customRoles: ['Designer'], invitePresets: [squad] } });
+      const after = await service.updateSettings({ accountId: 'acc-1', patch: { customRoles: [] } });
+      const members = after.settings.invitePresets[0].members.map((m) => m.accountId);
+      expect(members).toEqual(['u-1', 'u-3']);
+    });
   });
 
   test('updateSettings normalizes teamRoles to valid human roles (PM, DEV, QA), deduplicates accountId, and rejects AI', async () => {

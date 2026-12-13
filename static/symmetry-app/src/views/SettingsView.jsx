@@ -7,15 +7,16 @@ import Chip from '../components/Chip.jsx';
 import ErrorPanel from '../components/ErrorPanel.jsx';
 import PageHead from '../components/PageHead.jsx';
 import Spinner from '../components/Spinner.jsx';
-import UserSearch from '../components/UserSearch.jsx';
 import { getSettings, updateSettings } from '../api/resolvers';
 import { useResolverCall } from '../hooks/useResolverCall';
-import { roleLabel } from '../shared/helpers';
 import '../styles/SettingsView.css';
 
 // The build version is injected by Vite (`define` in vite.config.mjs). In a unit
 // test or an unusual build it may not exist, so the read is guarded.
 const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '';
+
+/** Highest possible risk score: the 9 rules add up to 20 (riskService.MAX_RISK_SCORE). */
+const MAX_SCORE = 20;
 
 function SettingToggle({ checked, disabled = false, label, onChange }) {
   return (
@@ -50,9 +51,6 @@ export default function SettingsView() {
 
   const [draft, setDraft] = useState(null);
   const [savedNotice, setSavedNotice] = useState(false);
-  const [rolePerson, setRolePerson] = useState(null);
-  const [roleChoice, setRoleChoice] = useState('DEV');
-  const [rolePickerKey, setRolePickerKey] = useState(0);
   const [newCustomRole, setNewCustomRole] = useState('');
 
   useEffect(() => {
@@ -78,7 +76,6 @@ export default function SettingsView() {
         draft.suggestOnRiskyStories !== data.settings.suggestOnRiskyStories ||
         draft.riskThreshold !== data.settings.riskThreshold ||
         JSON.stringify(draft.customRoles || []) !== JSON.stringify(data.settings.customRoles || []) ||
-        JSON.stringify(draft.teamRoles || []) !== JSON.stringify(data.settings.teamRoles || []) ||
         JSON.stringify(draft.enabledSignals) !== JSON.stringify(data.settings.enabledSignals)),
   );
 
@@ -90,8 +87,9 @@ export default function SettingsView() {
       questionsPerRound: draft.questionsPerRound,
       suggestOnRiskyStories: draft.suggestOnRiskyStories,
       riskThreshold: draft.riskThreshold,
+      // teamRoles and invitePresets are left out on purpose: the server keeps
+      // the stored values for any field missing from the patch.
       customRoles: draft.customRoles || [],
-      teamRoles: draft.teamRoles || [],
       enabledSignals: draft.enabledSignals,
     });
     if (res.ok && res.result) {
@@ -101,37 +99,8 @@ export default function SettingsView() {
     }
   }
 
-  function handleAddTeamRole() {
-    if (!draft || !rolePerson || !rolePerson.accountId) return;
-    setSavedNotice(false);
-    const existing = Array.isArray(draft.teamRoles) ? draft.teamRoles : [];
-    const filtered = existing.filter((r) => r.accountId !== rolePerson.accountId);
-    setDraft({
-      ...draft,
-      teamRoles: [
-        ...filtered,
-        {
-          accountId: rolePerson.accountId,
-          displayName: rolePerson.displayName || rolePerson.accountId,
-          role: roleChoice,
-        },
-      ],
-    });
-    setRolePerson(null);
-    setRolePickerKey((k) => k + 1);
-  }
-
-  function handleRemoveTeamRole(accountId) {
-    if (!draft) return;
-    setSavedNotice(false);
-    setDraft({
-      ...draft,
-      teamRoles: (draft.teamRoles || []).filter((r) => r.accountId !== accountId),
-    });
-  }
-
-  function handleAddCustomRole() {
-    if (!draft) return;
+  async function handleAddCustomRole() {
+    if (!draft || !canEdit || busy) return;
     const trimmed = newCustomRole.trim();
     if (!trimmed || trimmed.length > 40) return;
     const lower = trimmed.toLowerCase();
@@ -141,22 +110,49 @@ export default function SettingsView() {
       setNewCustomRole('');
       return;
     }
-    setSavedNotice(false);
-    setDraft({
+    const nextCustomRoles = [...existing, trimmed];
+    const nextDraft = {
       ...draft,
-      customRoles: [...existing, trimmed],
-    });
+      customRoles: nextCustomRoles,
+    };
+    setSavedNotice(false);
+    setDraft(nextDraft);
     setNewCustomRole('');
+    const res = await saver.run({
+      roundCloses: nextDraft.roundCloses,
+      questionsPerRound: nextDraft.questionsPerRound,
+      suggestOnRiskyStories: nextDraft.suggestOnRiskyStories,
+      riskThreshold: nextDraft.riskThreshold,
+      customRoles: nextCustomRoles,
+      enabledSignals: nextDraft.enabledSignals,
+    });
+    if (res.ok && res.result) {
+      setDraft(res.result.settings);
+      setSavedNotice(true);
+    }
   }
 
-  function handleRemoveCustomRole(roleName) {
-    if (!draft) return;
-    setSavedNotice(false);
-    setDraft({
+  async function handleRemoveCustomRole(roleName) {
+    if (!draft || !canEdit || busy) return;
+    const nextCustomRoles = (draft.customRoles || []).filter((r) => r !== roleName);
+    const nextDraft = {
       ...draft,
-      customRoles: (draft.customRoles || []).filter((r) => r !== roleName),
+      customRoles: nextCustomRoles,
+    };
+    setSavedNotice(false);
+    setDraft(nextDraft);
+    const res = await saver.run({
+      roundCloses: nextDraft.roundCloses,
+      questionsPerRound: nextDraft.questionsPerRound,
+      suggestOnRiskyStories: nextDraft.suggestOnRiskyStories,
+      riskThreshold: nextDraft.riskThreshold,
+      customRoles: nextCustomRoles,
+      enabledSignals: nextDraft.enabledSignals,
     });
-    if (roleChoice === roleName) setRoleChoice('DEV');
+    if (res.ok && res.result) {
+      setDraft(res.result.settings);
+      setSavedNotice(true);
+    }
   }
 
   function toggleSignal(code, nextVal) {
@@ -256,6 +252,27 @@ export default function SettingsView() {
                 </select>
               </label>
 
+              <label className="sy-setting-row">
+                <span>Story risk score threshold</span>
+                <select
+                  aria-label="Story risk score threshold"
+                  className="sy-setting-select"
+                  value={draft.riskThreshold}
+                  disabled={!canEdit || busy}
+                  onChange={(e) => {
+                    setSavedNotice(false);
+                    setDraft({ ...draft, riskThreshold: Number(e.target.value) });
+                  }}
+                >
+                  {/* 1 to the maximum score: the 9 rules add up to 20 points. */}
+                  {Array.from({ length: MAX_SCORE }, (_, i) => i + 1).map((score) => (
+                    <option key={score} value={score}>
+                      {score === 6 ? '6 (default)' : String(score)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
               <div className="sy-setting-row">
                 <span>Suggest rounds on risky stories (score {draft.riskThreshold}+)</span>
                 <SettingToggle
@@ -278,6 +295,11 @@ export default function SettingsView() {
                   onChange={() => {}}
                 />
               </div>
+
+              <div className="sy-setting-row">
+                <span>AI suggestions</span>
+                <span className="sy-setting-note">Advice only · max 2 · score unchanged</span>
+              </div>
             </div>
           </Card>
 
@@ -289,9 +311,13 @@ export default function SettingsView() {
           >
             <h2 id="settings-risk-title">Risk signals</h2>
             <div className="sy-settings__rows">
-              {ruleCatalog.map((rule) => (
+              <div className="sy-setting-row">
+                <strong>Risk signal</strong>
+                <strong>Points</strong>
+              </div>
+              {ruleCatalog.map((rule, index) => (
                 <div key={rule.code} className="sy-setting-row">
-                  <span>{rule.label}</span>
+                  <span>{`${index + 1}. ${rule.label}`}</span>
                   <span className="sy-setting-row__right">
                     <strong className="sy-setting-points">+{rule.points}</strong>
                     <SettingToggle
@@ -304,6 +330,7 @@ export default function SettingsView() {
                 </div>
               ))}
             </div>
+            <div className="sy-settings__note">{`Maximum score: ${MAX_SCORE}`}</div>
           </Card>
 
           <Card
@@ -363,10 +390,11 @@ export default function SettingsView() {
             aria-labelledby="settings-roles-title"
             className="sy-settings__card sy-settings__card--full"
           >
-            <h2 id="settings-roles-title">Team roles</h2>
+            <h2 id="settings-roles-title">Company roles</h2>
             <p className="sy-settings__lead">
-              Define company roles and assign default round roles to teammates so inviting them auto-selects their role.
-              Real human teammates cannot be assigned the AI agent role.
+              Add your company&apos;s roles once. They are saved in this Jira site&apos;s MindMerge storage and appear in
+              the role dropdown every time a PM invites players. To reuse the same people, save them as a team preset
+              from the invite form.
             </p>
             <div className="sy-setting-webhook mb-4">
               <label htmlFor="sy-custom-role-input" className="sy-setting-webhook__label">
@@ -417,66 +445,9 @@ export default function SettingsView() {
                 </ul>
               ) : null}
             </div>
-            <div className="sy-role-form">
-              <div className="sy-role-form__search">
-                <UserSearch
-                  key={rolePickerKey}
-                  label="Teammate"
-                  value={rolePerson}
-                  onChange={setRolePerson}
-                  disabled={!canEdit || busy}
-                />
-              </div>
-              <select
-                aria-label="Default role"
-                className="sy-setting-select"
-                value={roleChoice}
-                disabled={!canEdit || busy}
-                onChange={(e) => setRoleChoice(e.target.value)}
-              >
-                <option value="PM">Product manager</option>
-                <option value="DEV">Developer</option>
-                <option value="QA">QA engineer</option>
-                {(draft.customRoles || []).map((roleName) => (
-                  <option key={roleName} value={roleName}>
-                    {roleName}
-                  </option>
-                ))}
-              </select>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!canEdit || busy || !rolePerson || !rolePerson.accountId}
-                onClick={handleAddTeamRole}
-              >
-                Assign role
-              </Button>
-            </div>
-            {(draft.teamRoles || []).length > 0 ? (
-              <ul className="sy-role-list">
-                {draft.teamRoles.map((member) => (
-                  <li key={member.accountId} className="sy-setting-row">
-                    <span>{member.displayName || member.accountId}</span>
-                    <span className="sy-setting-row__right">
-                      <Chip tone="blue" symbol="">
-                        {roleLabel(member.role)}
-                      </Chip>
-                      <Button
-                        variant="subtle"
-                        size="sm"
-                        disabled={!canEdit || busy}
-                        aria-label={`Remove role for ${member.displayName || member.accountId}`}
-                        onClick={() => handleRemoveTeamRole(member.accountId)}
-                      >
-                        <Trash2 size={14} aria-hidden="true" />
-                      </Button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="sy-settings__lead">No default teammate roles assigned yet.</p>
-            )}
+            {(draft.customRoles || []).length === 0 ? (
+              <p className="sy-settings__lead">No company roles yet. Product manager, Developer and QA engineer are always available.</p>
+            ) : null}
           </Card>
         </div>
       ) : null}

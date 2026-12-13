@@ -8,7 +8,7 @@ import PageHead from '../components/PageHead';
 import SkipReasonModal from '../components/SkipReasonModal';
 import Spinner from '../components/Spinner';
 import StoryCombobox from '../components/StoryCombobox';
-import { getAgreedExamples, getRiskPreview, getStoryRoundSummary, skipRound, startRound } from '../api/resolvers';
+import { dismissAiSuggestion, getAgreedExamples, getRiskPreview, getStoryRoundSummary, skipRound, startRound } from '../api/resolvers';
 import { buildViewModel, isValidIssueKey, statusLabel, toDisplayError } from '../shared/helpers';
 import { startControls } from '../lib/startControl';
 import '../styles/StartRoundView.css';
@@ -46,10 +46,11 @@ function normalizeKey(value) {
 }
 
 /** Story risk block. Renders nothing when there is no risk to show. */
-function RiskBlock({ risk, readiness }) {
+function RiskBlock({ risk, readiness, aiSuggestions = [], canDismiss = false, onDismissAi, dismissBusyIndex = null }) {
   if (!risk || !risk.level) return null;
   const flags = Array.isArray(risk.flags) ? risk.flags : [];
   const reasons = Array.isArray(risk.reasons) ? risk.reasons : [];
+  const suggestions = Array.isArray(aiSuggestions) ? aiSuggestions : [];
   const hasScore = typeof risk.score === 'number';
   const threshold = typeof risk.threshold === 'number' ? risk.threshold : 6;
   return (
@@ -87,6 +88,30 @@ function RiskBlock({ risk, readiness }) {
           ))}
         </ul>
       )}
+      {suggestions.length > 0 ? (
+        <div className="sy-ai-suggestions">
+          {suggestions.map((s) => (
+            <div key={s.index} className="sy-ai-suggestion">
+              <div className="sy-ai-suggestion__head">
+                <span className="sy-ai-suggestion__badge">AI suggestion</span>
+                <strong className="sy-ai-suggestion__label">{s.label}</strong>
+                {canDismiss && onDismissAi ? (
+                  <button
+                    type="button"
+                    className="sy-ai-suggestion__dismiss"
+                    disabled={dismissBusyIndex === s.index}
+                    onClick={() => onDismissAi(s.index)}
+                  >
+                    Dismiss
+                  </button>
+                ) : null}
+              </div>
+              <p className="sy-ai-suggestion__reason">{s.reason}</p>
+              <p className="sy-ai-suggestion__note">Advice only · doesn&apos;t change the risk score</p>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -211,6 +236,11 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
     setPreview({
       status: 'ready',
       risk: riskRes.ok && riskRes.result ? riskRes.result.risk || null : null,
+      aiSuggestions:
+        riskRes.ok && riskRes.result && Array.isArray(riskRes.result.aiSuggestions)
+          ? riskRes.result.aiSuggestions
+          : [],
+      canDismiss: Boolean(riskRes.ok && riskRes.result && riskRes.result.canDismiss),
       examples: examplesRes.ok ? buildViewModel({ agreed: examplesRes.result }) : null,
       notes,
     });
@@ -256,6 +286,20 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
 
   const [skipOpen, setSkipOpen] = useState(false);
   const [skipState, setSkipState] = useState({ status: 'idle', error: null, skipped: null });
+  const [dismissBusyIndex, setDismissBusyIndex] = useState(null);
+
+  async function handleDismissAi(index) {
+    if (!key || dismissBusyIndex !== null) return;
+    setDismissBusyIndex(index);
+    const res = await dismissAiSuggestion(key, index);
+    setDismissBusyIndex(null);
+    if (res.ok && res.result) {
+      setPreview((prev) => ({
+        ...prev,
+        aiSuggestions: Array.isArray(res.result.aiSuggestions) ? res.result.aiSuggestions : [],
+      }));
+    }
+  }
 
   async function handleSkip(reason) {
     if (!key) return;
@@ -368,7 +412,14 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
               {note}
             </Banner>
           ))}
-          <RiskBlock risk={preview.risk} readiness={skipState.skipped || (preview.raw && preview.raw.readiness)} />
+          <RiskBlock
+            risk={preview.risk}
+            readiness={skipState.skipped || (preview.raw && preview.raw.readiness)}
+            aiSuggestions={preview.aiSuggestions}
+            canDismiss={preview.canDismiss}
+            onDismissAi={handleDismissAi}
+            dismissBusyIndex={dismissBusyIndex}
+          />
           <ExamplesBlock model={preview.examples} />
         </Card>
       ) : null}

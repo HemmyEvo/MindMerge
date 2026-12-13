@@ -11,9 +11,9 @@ function sampleRefs() {
 }
 
 describe('scripted judge questions', () => {
-  test('has 4 questions with unique ids q1 to q4', () => {
-    expect(SCRIPTED_QUESTIONS).toHaveLength(4);
-    expect(SCRIPTED_QUESTIONS.map((q) => q.id)).toEqual(['q1', 'q2', 'q3', 'q4']);
+  test('has 5 questions with unique ids q1 to q5', () => {
+    expect(SCRIPTED_QUESTIONS).toHaveLength(5);
+    expect(SCRIPTED_QUESTIONS.map((q) => q.id)).toEqual(['q1', 'q2', 'q3', 'q4', 'q5']);
   });
 
   test('every source_ref exists in the sample context', () => {
@@ -24,10 +24,9 @@ describe('scripted judge questions', () => {
     }
   });
 
-  test('picks: 2 to 3 per question, unique pickKey, answer within limit', () => {
+  test('picks: 4 per question, unique pickKey, answer within limit', () => {
     for (const q of SCRIPTED_QUESTIONS) {
-      expect(q.picks.length).toBeGreaterThanOrEqual(2);
-      expect(q.picks.length).toBeLessThanOrEqual(3);
+      expect(q.picks).toHaveLength(4);
       const keys = q.picks.map((p) => p.pickKey);
       expect(new Set(keys).size).toBe(keys.length);
       for (const p of q.picks) {
@@ -40,7 +39,7 @@ describe('scripted judge questions', () => {
 
   test('buildJudgeQuestions returns saved-question rows tagged JUDGE', () => {
     const rows = buildJudgeQuestions('round-1');
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(5);
     for (const row of rows) {
       expect(row.origin).toBe('JUDGE');
       expect(row.generation).toBe(1);

@@ -10,7 +10,8 @@ import PageHead from '../components/PageHead';
 import RoundFilters, { EMPTY_FILTERS } from '../components/RoundFilters';
 import SkipReasonModal from '../components/SkipReasonModal';
 import Spinner from '../components/Spinner';
-import { listAllMyRounds, listRiskyStories, skipRound, unskipRound } from '../api/resolvers';
+import StoryTable from '../components/StoryTable';
+import { dismissAiSuggestion, listAllMyRounds, listRiskyStories, skipRound, unskipRound } from '../api/resolvers';
 import { useNow } from '../hooks/useNow';
 import { useResolverCall } from '../hooks/useResolverCall';
 import { formatUpdated } from '../lib/relativeTime';
@@ -34,73 +35,6 @@ function rolesOf(round) {
 }
 
 /** One round as a card. The issue key is the main (keyboard friendly) button. */
-const READINESS_TAG = {
-  NEEDS_ROUND: { label: 'Needs a round', tone: 'warning' },
-  ROUND_OPEN: { label: 'Round in progress', tone: 'info' },
-  AGREED: { label: 'Agreed', tone: 'success' },
-  NOT_NEEDED: { label: 'Not needed', tone: 'success' },
-  SKIPPED: { label: 'Skipped by PM', tone: 'neutral' },
-  OUT_OF_DATE: { label: 'Out of date', tone: 'danger' },
-};
-
-function RiskyStoryRow({ story, busyKey, onStart, onOpen, onSkip, onUnskip }) {
-  const ready = story.readiness || { status: story.needsRound ? 'NEEDS_ROUND' : 'NOT_NEEDED' };
-  const tag = READINESS_TAG[ready.status] || { label: ready.status, tone: 'neutral' };
-  const busy = busyKey === story.key;
-  const hasRound = Boolean(story.roundId);
-  const reasons = Array.isArray(story.reasons) ? story.reasons : [];
-
-  return (
-    <li className="sy-backlog-row">
-      <div className="sy-backlog-row__main">
-        <div className="sy-backlog-row__title">
-          <span className="sy-rounds-card__key">{story.key}</span>
-          <span>{story.title}</span>
-        </div>
-        <p className="sy-backlog-row__reasons">
-          {reasons.length > 0
-            ? reasons.map((r) => `${r.label} +${r.points}`).join(' · ')
-            : 'No warning signs found'}
-          {ready.reason ? ` · Reason: ${ready.reason}` : ''}
-        </p>
-      </div>
-      <span className={story.score >= story.threshold ? 'sy-rscore sy-rscore--hi' : 'sy-rscore'}>{story.score}</span>
-      <Chip tone={tag.tone} symbol="">
-        {tag.label}
-      </Chip>
-      <div className="sy-backlog-row__actions">
-        {hasRound ? (
-          <Button variant="secondary" size="sm" onClick={() => onOpen(story.key)}>
-            Open <ArrowRight size={14} aria-hidden="true" />
-          </Button>
-        ) : ready.status === 'SKIPPED' ? (
-          <Button variant="secondary" size="sm" loading={busy} onClick={() => onUnskip(story.key)}>
-            Undo skip
-          </Button>
-        ) : story.needsRound ? (
-          <>
-            <Button variant="primary" size="sm" onClick={() => onStart(story.key)}>
-              Start round <ArrowRight size={14} aria-hidden="true" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              loading={busy}
-              onClick={() => onSkip(story.key)}
-            >
-              Skip
-            </Button>
-          </>
-        ) : (
-          <Button variant="secondary" size="sm" onClick={() => onStart(story.key)}>
-            Start anyway
-          </Button>
-        )}
-      </div>
-    </li>
-  );
-}
-
 function RoundCard({ round, nowMs, onOpen }) {
   const chip = chipFor(round, nowMs);
   const roles = rolesOf(round);
@@ -198,11 +132,130 @@ export default function RoundsView({ navigate }) {
     [riskyCall.data],
   );
   const threshold = (riskyCall.data && riskyCall.data.threshold) || 6;
-  const worthStories = useMemo(() => riskyStories.filter((s) => s.score >= threshold), [riskyStories, threshold]);
-  const lowStories = useMemo(() => riskyStories.filter((s) => s.score < threshold), [riskyStories, threshold]);
+
+  // The server lists a capped number of the most recently updated open
+  // stories; say so, so a missing story is not a mystery.
+  const riskyTruncated = Boolean(riskyCall.data && riskyCall.data.truncated);
+  const riskyLimit = (riskyCall.data && riskyCall.data.limit) || riskyStories.length;
+  // Always shown, so the scope of the list is never a mystery; the warning
+  // tone is used only when Jira really had more issues than the cap.
+  const truncatedNotice = (
+    <Banner tone={riskyTruncated ? 'warning' : 'info'} title="Review Coverage & Scope" className="sy-rounds__banner">
+      {`Covers up to ${riskyTruncated ? riskyLimit : 200} recently updated open issues. Older stories can be reviewed separately through Story Check.`}
+    </Banner>
+  );
+
+  // Sprint planning (flow step 8). `ready` and `sprint` come from the server,
+  // so the Definition of Ready is decided in one place (readinessService).
+  const sprintsAvailable = !(riskyCall.data && riskyCall.data.sprintsAvailable === false);
+
+  // Table filters. Memoized so the table's per-filter counts are not
+  // recomputed on every render (the `test` functions would be new each time).
+  const worthFilters = useMemo(
+    () => [
+      { value: 'all', label: 'All stories', test: () => true },
+      { value: 'worth', label: 'Worth a round', test: (s) => s.score >= threshold || Boolean(s.roundId) },
+      { value: 'low', label: 'Not needed', test: (s) => !(s.score >= threshold || Boolean(s.roundId)) },
+      { value: 'skipped', label: 'Skipped by PM', test: (s) => s.readiness && s.readiness.status === 'SKIPPED' },
+      { value: 'agreed', label: 'Agreed', test: (s) => s.readiness && s.readiness.status === 'AGREED' },
+      { value: 'stale', label: 'Stale – story changed', test: (s) => s.readiness && s.readiness.status === 'OUT_OF_DATE' },
+    ],
+    [threshold],
+  );
+  // Sprint readiness shows sprint stories by default: those are the ones a
+  // team is about to build. The backlog is one click away (card or filter).
+  const sprintFilters = useMemo(
+    () => [
+      { value: 'inSprint', label: 'Stories in a sprint', test: (s) => Boolean(s.sprint) },
+      { value: 'notMet', label: 'In a sprint, DoR not met', test: (s) => Boolean(s.sprint) && s.ready !== true },
+      { value: 'active', label: 'Current sprint', test: (s) => s.sprint === 'ACTIVE' },
+      { value: 'future', label: 'Upcoming sprint', test: (s) => s.sprint === 'FUTURE' },
+      { value: 'backlog', label: 'Backlog (not in a sprint)', test: (s) => !s.sprint },
+      { value: 'all', label: 'All stories', test: () => true },
+    ],
+    [],
+  );
+  const [sprintFilter, setSprintFilter] = useState('inSprint');
+
+  /** Summary card numbers: total, DoR met and not met per sprint bucket. */
+  const sprintSummary = useMemo(() => {
+    const bucket = () => ({ total: 0, met: 0, notMet: 0 });
+    const out = { active: bucket(), future: bucket(), backlog: bucket() };
+    for (const s of riskyStories) {
+      const b = s.sprint === 'ACTIVE' ? out.active : s.sprint === 'FUTURE' ? out.future : out.backlog;
+      b.total += 1;
+      if (s.ready === true) b.met += 1;
+      else b.notMet += 1;
+    }
+    return out;
+  }, [riskyStories]);
+
+  /** Definition of Ready state of one story, shown in the table's DoR column. */
+  const sprintGroupOf = (s) => {
+    if (s.sprint && s.ready !== true) return { label: 'DoR not met – in sprint', tone: 'danger' };
+    if (s.ready === true) return { label: 'DoR met', tone: 'success' };
+    return { label: 'In progress – DoR review', tone: 'warning' };
+  };
 
   const openRound = (issueKey) => navigate('round', { issueKey });
   const startRound = (issueKey) => navigate('start', issueKey ? { issue: issueKey } : undefined);
+
+  /**
+   * Actions for one row on the "Worth a round" tab:
+   *  - a round exists            -> Open
+   *  - PM skipped it             -> Undo skip
+   *  - recommended (score >= T)  -> Start round + Skip (with a reason)
+   *  - not recommended           -> Start anyway (the PM override)
+   */
+  // `compact` (table row): only the main action, so rows stay narrow. The
+  // Details dialog (compact = false) also offers Skip. Skip closes the
+  // Details dialog first, because the skip-reason dialog opens on top.
+  const renderWorthActions = (s, { compact = false, closeDetails } = {}) => {
+    const busy = skipBusy === s.key;
+    if (s.roundId) {
+      return (
+        <Button variant="secondary" size="sm" onClick={() => openRound(s.key)}>
+          Open <ArrowRight size={14} aria-hidden="true" />
+        </Button>
+      );
+    }
+    if (s.readiness && s.readiness.status === 'SKIPPED') {
+      return (
+        <Button variant="secondary" size="sm" loading={busy} onClick={() => handleUnskip(s.key)}>
+          Undo skip
+        </Button>
+      );
+    }
+    if (s.needsRound) {
+      return (
+        <>
+          <Button variant="primary" size="sm" onClick={() => startRound(s.key)}>
+            Start round <ArrowRight size={14} aria-hidden="true" />
+          </Button>
+          {compact ? null : (
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={busy}
+              onClick={() => {
+                if (closeDetails) closeDetails();
+                setSkipError(null);
+                setSkipTarget(s.key);
+              }}
+            >
+              Skip
+            </Button>
+          )}
+        </>
+      );
+    }
+    return (
+      <Button variant="secondary" size="sm" onClick={() => startRound(s.key)}>
+        Start anyway
+      </Button>
+    );
+  };
+
 
   async function handleSkip(issueKey, reason) {
     setSkipBusy(issueKey);
@@ -229,6 +282,13 @@ export default function RoundsView({ navigate }) {
     runRisky();
   }
 
+  async function handleDismissAiSuggestion(issueKey, index) {
+    const res = await dismissAiSuggestion(issueKey, index);
+    if (res.ok) {
+      runRisky();
+    }
+  }
+
   // A reload keeps the old list on screen; the spinner is for the first load.
   const hasData = data !== null && data !== undefined;
   const isLoading = (status === 'idle' || status === 'loading') && !hasData;
@@ -249,8 +309,8 @@ export default function RoundsView({ navigate }) {
     <section>
       <PageHead
         eyebrow={discoverEyebrow}
-        title="Stories worth a round"
-        subtitle={`MindMerge scored ${riskyStories.length} Ready ${riskyStories.length === 1 ? 'story' : 'stories'} with simple rules, no AI. Scores of ${threshold} or more recommend a round. The PM can select any critical story or skip a recommendation with a reason.`}
+        title="Rounds"
+        subtitle="Find stories that need alignment, run rounds with your team, and confirm they meet the Definition of Ready before sprint planning. AI may point out gaps the rules miss, but it never changes a score."
       >
         <Button variant="secondary" onClick={() => navigate('settings')}>
           View risk rules
@@ -268,7 +328,7 @@ export default function RoundsView({ navigate }) {
           className={tab === 'worth' ? 'sy-rounds__tab sy-rounds__tab--active' : 'sy-rounds__tab'}
           onClick={() => setTab('worth')}
         >
-          Worth a round
+          Discover
         </button>
         <button
           type="button"
@@ -277,11 +337,89 @@ export default function RoundsView({ navigate }) {
           className={tab === 'my' ? 'sy-rounds__tab sy-rounds__tab--active' : 'sy-rounds__tab'}
           onClick={() => setTab('my')}
         >
-          {`My rounds (${rounds.length})`}
+          {`Active rounds (${rounds.length})`}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'sprint'}
+          className={tab === 'sprint' ? 'sy-rounds__tab sy-rounds__tab--active' : 'sy-rounds__tab'}
+          onClick={() => setTab('sprint')}
+        >
+          Sprint readiness
         </button>
       </div>
 
-      {tab === 'worth' ? (
+      {tab === 'sprint' ? (
+        <div role="tabpanel">
+          {riskyLoading ? (
+            <div className="sy-rounds__loading">
+              <Spinner label="Checking sprint readiness" />
+            </div>
+          ) : null}
+          {riskyError ? <ErrorPanel error={riskyCall.error} onRetry={riskyCall.retry} /> : null}
+          {riskyHasData && !riskyError ? (
+            <>
+              <Banner tone="info" title="DoR Compliance" className="sy-rounds__banner">
+                DoR met when team-agreed, risk-cleared, or a PM-approved rationale for skipping the review round is
+                documented. If the story changes later, MindMerge marks the earlier agreement as stale so outdated
+                intent is not silently reused.
+              </Banner>
+              {truncatedNotice}
+              {!sprintsAvailable ? (
+                <Banner tone="warning" title="Sprint data is not available" className="sy-rounds__banner">
+                  Jira did not return sprint information. This usually means these projects have no Scrum board.
+                  Readiness is still shown below.
+                </Banner>
+              ) : null}
+              {/* Summary first: the PM sees sprint health at a glance. Each card
+                  filters the table below; the selected one is highlighted. */}
+              <div className="sy-sprint-cards" role="group" aria-label="Sprint readiness summary">
+                {[
+                  { key: 'active', title: 'Current sprint', data: sprintSummary.active },
+                  { key: 'future', title: 'Upcoming sprint', data: sprintSummary.future },
+                  { key: 'backlog', title: 'Backlog', data: sprintSummary.backlog },
+                ].map((card) => (
+                  <button
+                    key={card.key}
+                    type="button"
+                    aria-pressed={sprintFilter === card.key}
+                    className={sprintFilter === card.key ? 'sy-sprint-card sy-sprint-card--active' : 'sy-sprint-card'}
+                    onClick={() => setSprintFilter(card.key)}
+                  >
+                    <span className="sy-sprint-card__title">{card.title}</span>
+                    <span className="sy-sprint-card__count">
+                      {`${card.data.total} ${card.data.total === 1 ? 'story' : 'stories'}`}
+                    </span>
+                    <span className="sy-sprint-card__split">
+                      {`${card.data.met} DoR met · `}
+                      {card.data.notMet > 0 ? <strong>{`${card.data.notMet} not met`}</strong> : '0 not met'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <Card className="sy-rounds__group">
+                <div className="sy-rounds__group-head">
+                  <h2>Definition of Ready by story</h2>
+                </div>
+                <StoryTable
+                  stories={riskyStories}
+                  filters={sprintFilters}
+                  filterValue={sprintFilter}
+                  onFilterChange={setSprintFilter}
+                  groupOf={sprintGroupOf}
+                  caption="Stories with their sprint and Definition of Ready"
+                  emptyText={
+                    sprintFilter === 'backlog'
+                      ? 'No backlog stories.'
+                      : 'No stories in a sprint match this filter. Choose Backlog to see stories not yet planned.'
+                  }
+                />
+              </Card>
+            </>
+          ) : null}
+        </div>
+      ) : tab === 'worth' ? (
         <div role="tabpanel">
           {skipError ? <ErrorPanel error={skipError} /> : null}
           {riskyLoading ? (
@@ -305,58 +443,22 @@ export default function RoundsView({ navigate }) {
           ) : null}
           {riskyHasData && !riskyError && riskyStories.length > 0 ? (
             <>
+              {truncatedNotice}
               <Card className="sy-rounds__group">
                 <div className="sy-rounds__group-head">
-                  <h2>{`Worth a round (${worthStories.length})`}</h2>
-                  <Chip tone="warning" symbol="">{`Score ${threshold}+`}</Chip>
+                  {/* The count moved here from the old page subtitle. Scoring uses simple rules, no AI. */}
+                  <h2>{`${riskyStories.length} open ${riskyStories.length === 1 ? 'story' : 'stories'} ranked by risk`}</h2>
+                  <Chip tone="warning" symbol="">{`Score ${threshold}+ recommends a round`}</Chip>
                 </div>
-                {worthStories.length === 0 ? (
-                  <p className="sy-rounds__group-empty">No stories scored {threshold} or higher.</p>
-                ) : (
-                  <ul className="sy-backlog-list">
-                    {worthStories.map((s) => (
-                      <RiskyStoryRow
-                        key={s.key}
-                        story={s}
-                        busyKey={skipBusy}
-                        onStart={startRound}
-                        onOpen={openRound}
-                        onSkip={(issueKey) => {
-                          setSkipError(null);
-                          setSkipTarget(issueKey);
-                        }}
-                        onUnskip={handleUnskip}
-                      />
-                    ))}
-                  </ul>
-                )}
-              </Card>
-
-              <Card className="sy-rounds__group">
-                <div className="sy-rounds__group-head">
-                  <h2>{`Not needed (${lowStories.length})`}</h2>
-                  <Chip tone="success" symbol="">Go straight to estimation</Chip>
-                </div>
-                {lowStories.length === 0 ? (
-                  <p className="sy-rounds__group-empty">Every open story scored {threshold} or higher.</p>
-                ) : (
-                  <ul className="sy-backlog-list">
-                    {lowStories.map((s) => (
-                      <RiskyStoryRow
-                        key={s.key}
-                        story={s}
-                        busyKey={skipBusy}
-                        onStart={startRound}
-                        onOpen={openRound}
-                        onSkip={(issueKey) => {
-                          setSkipError(null);
-                          setSkipTarget(issueKey);
-                        }}
-                        onUnskip={handleUnskip}
-                      />
-                    ))}
-                  </ul>
-                )}
+                <StoryTable
+                  stories={riskyStories}
+                  filters={worthFilters}
+                  renderActions={renderWorthActions}
+                  canDismiss={Boolean(riskyCall.data && riskyCall.data.canDismiss)}
+                  onDismissAiSuggestion={handleDismissAiSuggestion}
+                  caption="Open stories ranked by risk score"
+                  emptyText="No stories match this filter."
+                />
               </Card>
             </>
           ) : null}

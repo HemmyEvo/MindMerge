@@ -89,6 +89,83 @@ export function createKvsRepository({ kvs, WhereConditions }) {
     },
 
     /**
+     * Deletes every LIVE round record and its related child records.
+     *
+     * Judge sandbox rounds and all non-round app records are deliberately
+     * excluded. Each round is deleted only after the round record has been
+     * verified as LIVE, so a malformed or stale key cannot remove a Judge round.
+     */
+    async deleteAllLiveRounds() {
+      const liveRounds = [];
+      let cursor;
+      do {
+        let query = kvs
+          .query()
+          .where('key', WhereConditions.beginsWith('round#'))
+          .limit(KVS_PAGE_SIZE);
+        if (cursor !== undefined) query = query.cursor(cursor);
+        const page = await query.getMany();
+        for (const item of page.results || []) {
+          const round = item && item.value;
+          if (round && round.mode === 'LIVE') liveRounds.push(round);
+        }
+        cursor = page.nextCursor;
+      } while (cursor);
+
+      let deleted = 0;
+      for (const round of liveRounds) {
+        const roundId = round.id;
+        const stored = await getOr(keys.round(roundId), null);
+        if (!stored || stored.mode !== 'LIVE') continue;
+
+        const questions = await getOr(keys.questions(roundId), []);
+        const players = await getOr(keys.players(roundId), []);
+        const toDelete = [
+          keys.players(roundId),
+          keys.questions(roundId),
+          keys.examples(roundId),
+        ];
+
+        for (const question of questions) {
+          toDelete.push(keys.comparison(roundId, question.id), keys.decision(roundId, question.id));
+          for (const player of players) {
+            toDelete.push(keys.answer(roundId, question.id, player.id));
+          }
+        }
+
+        let auditCursor;
+        do {
+          let auditQuery = kvs
+            .query()
+            .where('key', WhereConditions.beginsWith(keys.auditPrefix(roundId)))
+            .limit(KVS_PAGE_SIZE);
+          if (auditCursor !== undefined) auditQuery = auditQuery.cursor(auditCursor);
+          const auditPage = await auditQuery.getMany();
+          for (const item of auditPage.results || []) toDelete.push(item.key);
+          auditCursor = auditPage.nextCursor;
+        } while (auditCursor);
+
+        for (const key of toDelete) await kvs.delete(key);
+        await kvs.delete(keys.round(roundId));
+        deleted += 1;
+      }
+
+      let activeCursor;
+      do {
+        let activeQuery = kvs
+          .query()
+          .where('key', WhereConditions.beginsWith(keys.activeRoundModePrefix('LIVE')))
+          .limit(KVS_PAGE_SIZE);
+        if (activeCursor !== undefined) activeQuery = activeQuery.cursor(activeCursor);
+        const activePage = await activeQuery.getMany();
+        for (const item of activePage.results || []) await kvs.delete(item.key);
+        activeCursor = activePage.nextCursor;
+      } while (activeCursor);
+
+      return { deleted };
+    },
+
+    /**
      * Returns the issue's active LIVE round, or null (R-MCP-2.7). Used by MCP
      * and Rovo tools. It reads only the LIVE index entry and re-checks the
      * round's own mode, so a JUDGE sandbox round can never be returned.
@@ -474,6 +551,16 @@ export function createKvsRepository({ kvs, WhereConditions }) {
 
     async deleteRoundSkip(issueKey) {
       await kvs.delete(keys.roundSkip(issueKey));
+    },
+
+    // ---- AI Risk Suggestions (CR-1) -------------------------------------
+    async getAiSuggestions(issueKey) {
+      return getOr(keys.aiSuggestions(issueKey), null);
+    },
+
+    async saveAiSuggestions(issueKey, record) {
+      await kvs.set(keys.aiSuggestions(issueKey), record);
+      return record;
     },
 
     // ---- App Settings ----------------------------------------------------

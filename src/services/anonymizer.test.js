@@ -166,7 +166,7 @@ describe('anonymizeAnswers: round-trip properties', () => {
     ];
     for (let i = 0; i < 20; i += 1) {
       const { labeled, labelMap } = anonymizeAnswers(input);
-      expect(labeled.map((l) => l.label)).toEqual(LABELS);
+      expect(labeled.map((l) => l.label)).toEqual(LABELS.slice(0, input.length));
       expect(Object.values(labelMap).sort()).toEqual(['p1', 'p2', 'p3', 'p4', 'p5']);
       labeled.forEach((l) => {
         expect(input.find((r) => r.playerId === labelMap[l.label]).text).toBe(l.text);
@@ -182,10 +182,10 @@ describe('anonymizeAnswers: edge cases', () => {
     });
   });
 
-  test('exactly 5 answers is accepted, 6 throws', () => {
+  test('up to LABELS.length answers is accepted, one more throws', () => {
     const mk = (n) => Array.from({ length: n }, (_, i) => ({ playerId: `p${i}`, text: `t${i}` }));
-    expect(anonymizeAnswers(mk(5)).labeled).toHaveLength(5);
-    expect(() => anonymizeAnswers(mk(6))).toThrow();
+    expect(anonymizeAnswers(mk(LABELS.length)).labeled).toHaveLength(LABELS.length);
+    expect(() => anonymizeAnswers(mk(LABELS.length + 1))).toThrow();
   });
 
   test('duplicate texts from different players get distinct labels and ids', () => {

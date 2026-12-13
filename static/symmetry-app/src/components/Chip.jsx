@@ -44,6 +44,9 @@ const TONE_CLASSES = {
  *  - children: the text (required for the chip to mean anything)
  */
 export default function Chip({ tone = 'neutral', symbol, className = '', children }) {
+  // A chip with no text means nothing, so render nothing at all instead of an
+  // empty colored pill. Callers can hide a chip by passing an empty label.
+  if (children === null || children === undefined || children === '') return null;
   const safeTone = Object.prototype.hasOwnProperty.call(DEFAULT_SYMBOLS, tone) ? tone : 'neutral';
   // A string `symbol` overrides the icon; undefined uses the tone's lucide icon.
   const ToneIcon = symbol === undefined ? DEFAULT_SYMBOLS[safeTone] : null;

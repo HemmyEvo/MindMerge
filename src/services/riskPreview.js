@@ -20,6 +20,8 @@ import { getContext } from './contextService';
 import { computeRisk } from './riskService';
 import { computeReadiness } from './readinessService';
 import { normalizeSettings } from './settingsService';
+import { getOrGenerateAiSuggestions } from './riskSuggestionService';
+import { createJiraClient } from './jiraClient';
 import { getRepository } from '../storage/repository';
 
 /**
@@ -56,7 +58,7 @@ export async function getRiskPreview({ issueKey, mode = 'LIVE', cloudId }, deps 
   });
   const result = { risk };
 
-  // Include Ready check status (M9) when repository is available.
+  // Include Ready check status (M9) and AI risk suggestions (CR-1) when repository is available.
   if (mode === 'LIVE' && issueKey && repo) {
     try {
       const round = await repo.findActiveLiveRound(issueKey);
@@ -64,6 +66,31 @@ export async function getRiskPreview({ issueKey, mode = 'LIVE', cloudId }, deps 
       result.readiness = computeReadiness({ round, skip, risk });
     } catch {
       // Non-fatal: preview still returns risk when storage is not wired in tests.
+    }
+
+    if (context && context.story) {
+      const loadAi = deps.getAiSuggestions || getOrGenerateAiSuggestions;
+      const aiSuggestions = await loadAi(
+        { issueKey, mode, story: context.story, reasons: risk.reasons, repo },
+        deps,
+      );
+      if (Array.isArray(aiSuggestions) && aiSuggestions.length > 0) {
+        result.aiSuggestions = aiSuggestions;
+      }
+      try {
+        const client = (deps.getJiraClient || createJiraClient)();
+        const permRes = await client.getMyPermissions(issueKey.trim(), ['EDIT_ISSUES']);
+        result.canDismiss = Boolean(
+          permRes &&
+            permRes.ok &&
+            permRes.data &&
+            permRes.data.permissions &&
+            permRes.data.permissions.EDIT_ISSUES &&
+            permRes.data.permissions.EDIT_ISSUES.havePermission,
+        );
+      } catch {
+        result.canDismiss = false;
+      }
     }
   }
 

@@ -60,9 +60,9 @@ const VALID_MODES = ['LIVE', 'JUDGE'];
 /** Jira project key: starts with a letter, then letters, digits or "_" (2 to 10 chars is Jira's default). */
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]{1,9}$/;
 
-/** Roles an invitee may have, and the A to E anonymization limit (R-RE-4.4). */
+/** Roles an invitee may have, and the A to Z anonymization limit. */
 const INVITE_ROLES = ['PM', 'DEV', 'QA', 'AI'];
-export const MAX_PLAYERS = 5;
+export const MAX_PLAYERS = 26;
 
 /** Longest answer accepted, in characters, after trimming. */
 export const MAX_ANSWER_LENGTH = 2000;

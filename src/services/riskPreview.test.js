@@ -21,4 +21,42 @@ describe('getRiskPreview', () => {
     );
     expect(result).toEqual({ risk: { level: 'LOW', flags: [] } });
   });
+
+  test('attaches aiSuggestions without changing risk score, threshold, or reasons', async () => {
+    const risk = { level: 'HIGH', score: 10, threshold: 6, reasons: [{ code: 'MONEY', label: 'Money', points: 3 }], flags: [] };
+    const fakeRepo = {
+      findActiveLiveRound: jest.fn().mockResolvedValue(null),
+      getRoundSkip: jest.fn().mockResolvedValue(null),
+      getAiSuggestions: jest.fn().mockResolvedValue(null),
+      saveAiSuggestions: jest.fn().mockResolvedValue({}),
+    };
+    const fakeClient = {
+      getMyPermissions: jest.fn().mockResolvedValue({
+        ok: true,
+        data: { permissions: { EDIT_ISSUES: { havePermission: true } } },
+      }),
+    };
+    const runAiTask = jest.fn().mockResolvedValue({
+      data: { suggestions: [{ label: '3DS pop-up closed', reason: 'Unclear what happens if closed.' }] },
+      meta: { fallback: false },
+    });
+
+    const result = await getRiskPreview(
+      { issueKey: 'PAY-318', mode: 'LIVE' },
+      {
+        getContext: async () => ({ story: { summary: 'Pay by card', text: 'Checkout', acceptanceCriteria: 'Paid' }, warnings: [] }),
+        computeRisk: () => risk,
+        getRepo: () => fakeRepo,
+        getJiraClient: () => fakeClient,
+        runAiTask,
+      },
+    );
+
+    expect(result.risk.score).toBe(10);
+    expect(result.risk.reasons).toEqual(risk.reasons);
+    expect(result.aiSuggestions).toEqual([
+      { index: 0, label: '3DS pop-up closed', reason: 'Unclear what happens if closed.' },
+    ]);
+    expect(result.canDismiss).toBe(true);
+  });
 });

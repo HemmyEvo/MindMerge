@@ -253,19 +253,19 @@ describe('invitePlayers (R-RE-4.4)', () => {
     expect(deps.audit).toHaveBeenCalledWith(expect.objectContaining({ action: 'PLAYER_INVITE_REJECTED', actorAccountId: 'dev-1' }));
   });
 
-  test('enforces the 5-player cap, counting simulated players', async () => {
+  test('enforces the player cap, counting simulated players', async () => {
     const { service, repo, deps, roundId } = await withRound();
     // A simulated teammate already occupies a seat (R-RE-7.4).
     repo.players.get(roundId).push({ id: `${roundId}:sim:dev:DEV`, accountId: 'sim:dev', role: 'DEV', simulated: true });
 
+    const fillerInvitees = Array.from({ length: MAX_PLAYERS - 2 }, (_, i) => ({
+      accountId: `filler-${i}`,
+      role: i === 0 ? 'AI' : 'DEV',
+    }));
     const ok = await service.invitePlayers({
       roundId,
       accountId: 'pm-1',
-      invitees: [
-        { accountId: 'qa-1', role: 'QA' },
-        { accountId: 'ai-1', role: 'AI' },
-        { accountId: 'dev-2', role: 'DEV' },
-      ],
+      invitees: fillerInvitees,
     });
     expect(ok.total).toBe(MAX_PLAYERS);
 
@@ -282,14 +282,14 @@ describe('invitePlayers (R-RE-4.4)', () => {
       service.invitePlayers({
         roundId,
         accountId: 'pm-1',
-        invitees: [{ accountId: 'qa-1', role: 'QA' }, { accountId: 'qa-9', role: 'QA' }],
+        invitees: [{ accountId: 'filler-0', role: 'AI' }, { accountId: 'qa-9', role: 'QA' }],
       })
     ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
     expect(repo.players.get(roundId)).toHaveLength(MAX_PLAYERS);
 
     // Re-inviting an existing seat at the cap is still a harmless no-op.
     await expect(
-      service.invitePlayers({ roundId, accountId: 'pm-1', invitees: [{ accountId: 'qa-1', role: 'QA' }] })
+      service.invitePlayers({ roundId, accountId: 'pm-1', invitees: [{ accountId: 'filler-0', role: 'AI' }] })
     ).resolves.toMatchObject({ added: 0, total: MAX_PLAYERS });
   });
 

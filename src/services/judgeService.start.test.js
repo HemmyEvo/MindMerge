@@ -73,17 +73,22 @@ describe('startJudgeRound (no external calls)', () => {
     expect(round.sandbox).toBe(true);
 
     const players = await repo.getPlayers(roundId);
-    expect(players).toHaveLength(4);
+    expect(players).toHaveLength(5);
     expect(players[0].displayLabel).toBe('You');
-    expect(players.slice(1).map((p) => p.displayLabel)).toEqual(['Sim PM', 'Sim Dev', 'Sim QA']);
+    expect(players.slice(1).map((p) => p.displayLabel)).toEqual([
+      'Sarah (PM)',
+      'James (developer)',
+      'Olivia (QA)',
+      'AI coding agent',
+    ]);
 
     const questions = await repo.getQuestions(roundId);
-    expect(questions).toHaveLength(4);
+    expect(questions).toHaveLength(5);
 
-    // 4 questions x 3 simulated players = 12 stored answers (the viewer has none yet).
+    // 5 questions x 4 simulated players = 20 stored answers (the viewer has none yet).
     const answers = await repo.getAnswers(roundId, questions, players);
     const list = Array.isArray(answers) ? answers : Object.values(answers).flat();
-    expect(list.filter(Boolean)).toHaveLength(12);
+    expect(list.filter(Boolean)).toHaveLength(20);
 
     // Audit goes through the real writeAudit, which tags JUDGE rows as sandbox.
     expect(auditRows.length).toBeGreaterThan(0);

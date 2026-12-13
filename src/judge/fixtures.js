@@ -1,115 +1,111 @@
 /**
- * Static fixtures for Judge Mode (R-JM-3.1, R-JM-4.1).
+ * Static fixtures for MindMerge Challenge (SUB-77).
  *
  * A Judge round never calls the AI. Instead of the comparison worker asking a
  * model, `comparisonFor` returns a ready-made comparison record, and
- * `draftsFor` returns ready-made Given / When / Then drafts. All text is static.
+ * `draftsFor` returns the 5 ready-made Given / When / Then PM decisions.
  *
- * Shape rules (the task 1.5 test checks them against the real AI schemas):
- *  - groups use labels A..D exactly once each (4 players)
+ * Shape rules:
+ *  - groups use labels A..E exactly once each (viewer + 4 simulated teammates)
  *  - reasons and outcomes are at most 200 characters
  *  - drafts respect the drafter limits (given/when 300, then 500 characters)
  *
  * This file must not import src/ai/ or src/dev/.
  */
 
-// Same limits as the example drafter. Copied (not imported) to keep src/ai/ out of runtime code.
 const MAX_GIVEN_LENGTH = 300;
 const MAX_WHEN_LENGTH = 300;
 const MAX_THEN_LENGTH = 500;
 
-/** Labels handed out in player order. */
-const LABELS = ['A', 'B', 'C', 'D'];
+/** Labels handed out in player order: viewer (A), PM (B), DEV (C), QA (D), AI (E). */
+const LABELS = ['A', 'B', 'C', 'D', 'E'];
 
-/**
- * How the three simulated players (indexes 0..2, i.e. PM, DEV, QA) are grouped
- * for each question, plus where the viewer lands.
- *
- * `simGroups`: groups of simulated players, each with a short outcome text.
- * `viewerJoins`: pickKey -> index of the simGroups entry the viewer joins.
- * Any pick not listed forms its own group, named by `viewerOutcomes[pickKey]`.
- *
- * These groupings assume the scripted simulated answers from
- * simulatedAnswers.js: q1 all reject, q2 PM replaces / DEV stacks / QA blocks,
- * q3 three different readings, q4 all exclude sale items.
- */
 const SPECS = {
   q1: {
-    // AGREED whatever the viewer picks: both quick-picks reject the code.
-    verdict: () => 'AGREED',
-    reason: () => 'Everyone expects an expired code to be rejected with no discount.',
-    impact: () => 'LOW',
-    impactReason: () => 'Team is aligned on rejecting expired discount codes.',
-    impactCitations: () => ['STORY'],
-    simGroups: [{ outcome: 'Expired code is rejected, no discount', sims: [0, 1, 2] }],
-    viewerJoins: { reject: 0, 'reject-silent': 0 },
+    verdict: () => 'DIFFERENT',
+    reason: () => '3 readings: Sarah & Olivia keep access until year end, James stops access with no refund, and the AI agent refunds unused months.',
+    impact: () => 'HIGH',
+    impactReason: () => 'Annual cancellation access and refund rules directly affect revenue and support complaints.',
+    impactCitations: () => ['SUP-882'],
+    simGroups: [
+      { outcome: 'Keep access until paid year ends, no refund', sims: [0, 2] },
+      { outcome: 'Stop access now, no refund', sims: [1] },
+      { outcome: 'Stop access now and refund unused months', sims: [3] },
+    ],
+    viewerJoins: { 'keep-no-refund': 0, 'stop-no-refund': 1, 'stop-refund-unused': 2 },
+    viewerOutcomes: { 'customer-choice': 'Let the customer choose: keep access or part refund' },
   },
   q2: {
     verdict: () => 'DIFFERENT',
-    reason: () => 'The team is split on what happens when a second code is applied.',
+    reason: () => '3 readings: Sarah & Olivia show pending, James lets the payment finish then refunds, and the AI agent stops the renewal.',
     impact: () => 'HIGH',
-    impactReason: () => 'Stacking two discount codes risks double-discounting checkout orders.',
-    impactCitations: () => ['STORY'],
+    impactReason: () => 'Cancelling mid-renewal risks double-charging or orphaned payment states.',
+    impactCitations: () => ['BUG-640'],
     simGroups: [
-      { outcome: 'Second code replaces the first', sims: [0] },
-      { outcome: 'Both codes stack', sims: [1] },
-      { outcome: 'Second code is blocked', sims: [2] },
+      { outcome: 'Show cancellation as pending until result known', sims: [0, 2] },
+      { outcome: 'Let payment finish, then refund it', sims: [1] },
+      { outcome: 'Stop the renewal payment if possible', sims: [3] },
     ],
-    viewerJoins: { replace: 0, stack: 1, block: 2 },
+    viewerJoins: { 'show-pending': 0, 'finish-then-refund': 1, 'stop-renewal': 2 },
+    viewerOutcomes: { 'cancel-next-cycle': 'Let renewal finish and cancel from next billing cycle' },
   },
   q3: {
-    verdict: () => 'UNCLEAR',
-    reason: () => 'The answers do not describe the same situation, so the rule is unclear.',
-    impact: () => 'NEEDS_REVIEW',
-    impactReason: () => 'Rule is undefined and needs a product decision before implementation.',
-    impactCitations: () => [],
-    // PM leans "remove the code" but is unsure, DEV needs a decision,
-    // QA cannot test it yet. A viewer who picks "block-checkout" is alone.
+    verdict: () => 'DIFFERENT',
+    reason: () => '3 readings: Sarah & Olivia keep data for a recovery period, James deletes it straight away, and the AI agent lets customers download it.',
+    impact: () => 'MEDIUM',
+    impactReason: () => 'Data deletion timing affects privacy compliance and accidental-cancellation recovery.',
+    impactCitations: () => ['CONF-PRIVACY'],
     simGroups: [
-      { outcome: 'Code is probably removed, but unsure', sims: [0] },
-      { outcome: 'Story does not say, needs a decision', sims: [1] },
-      { outcome: 'Cannot be tested until defined', sims: [2] },
+      { outcome: 'Keep for a set recovery period, then delete', sims: [0, 2] },
+      { outcome: 'Delete straight away except legally required', sims: [1] },
+      { outcome: 'Let the customer download before deletion', sims: [3] },
     ],
-    viewerJoins: { 'remove-code': 0, 'not-sure': 1 },
-    viewerOutcomes: { 'block-checkout': 'Checkout is blocked until fixed' },
+    viewerJoins: { 'recovery-period': 0, 'delete-now': 1, 'download-first': 2 },
+    viewerOutcomes: { 'read-only': 'Keep data and give read-only access' },
   },
   q4: {
-    // Depends on the pick: agree with the team (exclude) or differ (stack).
-    verdict: (pickKey) => (pickKey === 'exclude-sale' ? 'AGREED' : 'DIFFERENT'),
+    verdict: (pickKey) => (pickKey === 'restore-same' ? 'AGREED' : 'DIFFERENT'),
     reason: (pickKey) =>
-      pickKey === 'exclude-sale'
-        ? 'Everyone expects codes to skip items that are already on sale.'
-        : 'The team expects sale items to be excluded, but one answer stacks both discounts.',
-    impact: (pickKey) => (pickKey === 'exclude-sale' ? 'LOW' : 'MEDIUM'),
+      pickKey === 'restore-same'
+        ? 'Everyone chose to restore the same subscription with no extra charge.'
+        : 'The team agreed to restore the same subscription, but one answer differed.',
+    impact: (pickKey) => (pickKey === 'restore-same' ? 'LOW' : 'MEDIUM'),
     impactReason: (pickKey) =>
-      pickKey === 'exclude-sale'
-        ? 'Sale item exclusion is agreed across answers.'
-        : 'Unclear discount margin impact on already-discounted items.',
-    impactCitations: () => ['STORY'],
-    simGroups: [{ outcome: 'Code skips sale items', sims: [0, 1, 2] }],
-    viewerJoins: { 'exclude-sale': 0 },
-    viewerOutcomes: { 'stack-sale': 'Code stacks on the sale price' },
+      pickKey === 'restore-same'
+        ? 'Reactivation behaviour is aligned across the team.'
+        : 'Reactivating a cancelled plan needs one consistent rule.',
+    impactCitations: () => ['BUG-655'],
+    simGroups: [{ outcome: 'Restore the same subscription, no extra charge', sims: [0, 1, 2, 3] }],
+    viewerJoins: { 'restore-same': 0 },
+    viewerOutcomes: {
+      'new-subscription': 'Start a new subscription and billing cycle',
+      'push-renewal': 'Restore it and push next renewal date back',
+      'after-period': 'Only allow reactivation after current period ends',
+    },
+  },
+  q5: {
+    verdict: () => 'DIFFERENT',
+    reason: () => '3 readings: Sarah & AI keep access until paid period ends, James stops access now, and Olivia lets another member take over.',
+    impact: () => 'HIGH',
+    impactReason: () => 'Family plan members could lose access unexpectedly without a clear rule.',
+    impactCitations: () => ['SUP-910'],
+    simGroups: [
+      { outcome: 'Everyone keeps access until paid period ends', sims: [0, 3] },
+      { outcome: 'Stop access for everyone now', sims: [1] },
+      { outcome: 'Let another member take over the plan', sims: [2] },
+    ],
+    viewerJoins: { 'keep-until-end': 0, 'stop-everyone': 1, 'take-over': 2 },
+    viewerOutcomes: { 'move-free': 'Move members to free individual accounts' },
   },
 };
 
-/**
- * Build the comparison record for one question.
- *
- * @param {string} questionId 'q1'..'q4'.
- * @param {string} pickKey The viewer's quick-pick for that question.
- * @param {Array<{id: string}>} players Expected order: the viewer FIRST, then the
- *   3 simulated players (PM, DEV, QA). Labels A..D follow this order.
- * @param {string} roundId Stored on the record.
- * @returns {object} Record for `repo.saveComparison`.
- */
 export function comparisonFor(questionId, pickKey, players, roundId) {
   const spec = SPECS[questionId];
   if (!spec) throw new Error(`No judge fixture for question ${questionId}`);
   if (!Array.isArray(players) || players.length !== LABELS.length) {
-    throw new Error('Judge fixtures need exactly 4 players: viewer first, then 3 simulated');
+    throw new Error('Judge fixtures need exactly 5 players: viewer first, then 4 simulated');
   }
 
-  // Label -> real player id. Server-only, never sent to clients.
   const labelMap = {};
   LABELS.forEach((label, i) => {
     labelMap[label] = players[i].id;
@@ -118,90 +114,77 @@ export function comparisonFor(questionId, pickKey, players, roundId) {
   const viewerLabel = LABELS[0];
   const simLabel = (simIndex) => LABELS[simIndex + 1];
 
-  // Start from the simulated groups, then place the viewer.
-  const groups = spec.simGroups.map((g) => ({ outcome: g.outcome, labels: g.sims.map(simLabel) }));
-  const joinIndex = spec.viewerJoins[pickKey];
-  if (Number.isInteger(joinIndex)) {
-    groups[joinIndex].labels.unshift(viewerLabel);
+  const groups = spec.simGroups.map((g) => ({
+    outcome: g.outcome,
+    labels: g.sims.map(simLabel),
+  }));
+
+  const joined = spec.viewerJoins[pickKey];
+  if (joined !== undefined) {
+    groups[joined] = {
+      outcome: groups[joined].outcome,
+      labels: [viewerLabel, ...groups[joined].labels],
+    };
   } else {
-    const outcome = (spec.viewerOutcomes && spec.viewerOutcomes[pickKey]) || 'Different reading';
-    groups.push({ outcome, labels: [viewerLabel] });
+    const ownOutcome =
+      (spec.viewerOutcomes && spec.viewerOutcomes[pickKey]) || 'A different behaviour specified by the reviewer';
+    groups.push({ outcome: ownOutcome, labels: [viewerLabel] });
   }
 
-  const verdict = spec.verdict(pickKey);
   return {
+    id: `${roundId}:${questionId}`,
     roundId,
     questionId,
-    aiVerdict: verdict,
-    verdict,
+    verdict: spec.verdict(pickKey),
     reason: spec.reason(pickKey),
     impact: spec.impact(pickKey),
     impactReason: spec.impactReason(pickKey),
     impactCitations: spec.impactCitations(pickKey),
     groups,
     labelMap,
-    templateVersion: 'judge-fixture',
     fallback: false,
   };
 }
 
-// 1 to 2 drafts per question. Text is static and short.
+/** Static PM decisions (Given / When / Then) for SUB-77. */
 const DRAFTS = {
-  q1: [
-    {
-      given: 'A shopper has an expired discount code',
-      when: 'They apply the code at checkout',
-      then: 'The code is rejected, the total does not change, and the shopper sees an expiry message.',
-    },
-  ],
-  q2: [
-    {
-      given: 'A shopper has already applied one discount code',
-      when: 'They apply a second code to the same order',
-      then: 'The second code replaces the first, so only one code is active at a time.',
-    },
-  ],
-  q3: [
-    {
-      given: 'A code with a minimum order value is applied',
-      when: 'The cart drops below that minimum',
-      then: 'The code is removed and the shopper is told the minimum is no longer met.',
-    },
-  ],
-  q4: [
-    {
-      given: 'The cart holds items that are already on sale',
-      when: 'The shopper applies a discount code',
-      then: 'The code skips sale items. Only full-price items get the discount.',
-    },
-    {
-      given: 'The cart holds both sale and full-price items',
-      when: 'The shopper applies a discount code',
-      then: 'Only the full-price items are discounted. Sale items keep their sale price.',
-    },
-  ],
+  q1: {
+    given: 'an annual subscriber cancels halfway through the year',
+    when: 'the cancellation is confirmed',
+    then: 'access continues until the paid year ends, and no further payments are taken',
+  },
+  q2: {
+    given: 'a renewal payment is still going through',
+    when: 'the customer cancels',
+    then: 'the cancellation shows as pending, and if the renewal succeeds it is refunded in full',
+  },
+  q3: {
+    given: 'a subscription has ended',
+    when: '30 days pass',
+    then: 'the data is deleted, except what the law requires us to keep, and the customer can download it during those 30 days',
+  },
+  q4: {
+    given: 'a cancelled subscription is still inside its paid period',
+    when: 'the customer reactivates',
+    then: 'the same subscription continues with no extra charge',
+  },
+  q5: {
+    given: 'the owner of a family plan cancels',
+    when: 'the cancellation is confirmed',
+    then: 'every member keeps access until the paid period ends and is told by email',
+  },
 };
 
-/**
- * Draft examples for the given questions.
- *
- * @param {string[]} questionIds Ids such as ['q1','q2'].
- * @returns {Array<{questionId, position, given, when, then, origin}>}
- *   `position` is the 1-based order inside that question's drafts.
- */
 export function draftsFor(questionIds) {
-  const out = [];
-  (Array.isArray(questionIds) ? questionIds : []).forEach((questionId) => {
-    (DRAFTS[questionId] || []).forEach((d, i) => {
-      out.push({
-        questionId,
-        position: i + 1,
-        given: d.given.slice(0, MAX_GIVEN_LENGTH),
-        when: d.when.slice(0, MAX_WHEN_LENGTH),
-        then: d.then.slice(0, MAX_THEN_LENGTH),
-        origin: 'TEMPLATE',
-      });
-    });
+  return (questionIds || []).map((questionId) => {
+    const draft = DRAFTS[questionId];
+    if (!draft) throw new Error(`No judge draft for question ${questionId}`);
+    return {
+      questionId,
+      given: draft.given.slice(0, MAX_GIVEN_LENGTH),
+      when: draft.when.slice(0, MAX_WHEN_LENGTH),
+      then: draft.then.slice(0, MAX_THEN_LENGTH),
+      origin: 'TEMPLATE',
+    };
   });
-  return out;
 }

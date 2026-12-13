@@ -133,7 +133,7 @@ describe('inviteRule', () => {
   });
 
   test('blocks at the player cap and for duplicates', () => {
-    expect(inviteRule(state(5), 'abc', 'DEV').reason).toMatch(/at most 5/);
+    expect(inviteRule(state(clientLimits.MAX_PLAYERS), 'abc', 'DEV').reason).toMatch(/at most 26/);
     expect(inviteRule(state(2), 'abc', 'DEV', [{ accountId: 'abc', role: 'DEV' }]).allowed).toBe(false);
     expect(inviteRule(state(2), 'abc', 'QA', [{ accountId: 'abc', role: 'DEV' }]).allowed).toBe(true);
   });

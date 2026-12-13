@@ -9,6 +9,10 @@
  * the repository on each call, so tests can swap it with setRepository().
  */
 import { getRepository } from '../storage/repository';
+import { AppError, ErrorCodes } from '../lib/errors';
+
+/** Most people checked in one call: the round's 26-player cap. */
+const MAX_CHECKED_ACCOUNTS = 26;
 
 /** Returns the later of two ISO timestamps (ISO strings sort lexically). */
 function laterOf(a, b) {
@@ -81,6 +85,39 @@ export function createMcpConnectionService({ repo, now = () => new Date().toISOS
         lastCallAt: record.lastCallAt || null,
         connectedAgents,
       };
+    },
+
+    /**
+     * For the invite form: has each of these people connected an AI agent?
+     *
+     * Privacy: only the PM of the round may ask, and the answer is a plain
+     * true/false per account. No timestamps, agent names or tool history are
+     * returned, so the PM learns exactly what the server's own invite check
+     * (roundService.invitePlayers -> isMcpConnected) would decide, nothing more.
+     *
+     * @returns {Promise<{ connections: Object<string, boolean> }>}
+     */
+    async getConnectionsForRound({ accountId, roundId, accountIds } = {}) {
+      if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in.');
+      if (typeof roundId !== 'string' || !roundId || roundId.length > 200) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, 'A round id is required.');
+      }
+      if (!Array.isArray(accountIds) || accountIds.length === 0 || accountIds.length > MAX_CHECKED_ACCOUNTS) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, `Send between 1 and ${MAX_CHECKED_ACCOUNTS} account ids.`);
+      }
+      const round = await repo.getRound(roundId);
+      // Same message for "no such round" and "not your round", so the check
+      // cannot be used to probe which round ids exist.
+      if (!round || round.mode !== 'LIVE' || round.pmAccountId !== accountId) {
+        throw new AppError(ErrorCodes.FORBIDDEN, 'Only the PM of this round can check agent connections.');
+      }
+      const ids = [...new Set(accountIds.filter((id) => typeof id === 'string' && id && id.length <= 128))];
+      const connections = {};
+      for (const id of ids) {
+        const record = await repo.getMcpConnection(id);
+        connections[id] = Boolean(record && record.firstCallAt);
+      }
+      return { connections };
     },
 
     async isConnected(accountId) {

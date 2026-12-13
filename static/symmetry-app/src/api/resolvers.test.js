@@ -78,6 +78,12 @@ const CASES = [
   ['getStoryRoundSummary', ['SYM-1'], 'getStoryRoundSummary', { issueKey: 'SYM-1' }],
   ['getMcpStatus', [], 'getMcpStatus', {}],
   ['setConnectedAgents', [['kiro', 'claude-code']], 'setConnectedAgents', { agents: ['kiro', 'claude-code'] }],
+  [
+    'getAgentConnections',
+    ['r1', ['a1', 'a2']],
+    'getAgentConnections',
+    { roundId: 'r1', accountIds: ['a1', 'a2'] },
+  ],
   ['reportTests', ['SYM-1', [{ name: 't' }]], 'reportTests', { issueKey: 'SYM-1', tests: [{ name: 't' }] }],
   ['getTestCheck', ['SYM-1'], 'getTestCheck', { issueKey: 'SYM-1' }],
   ['getTestCheck', ['SYM-1', 'tc1'], 'getTestCheck', { issueKey: 'SYM-1', testCheckId: 'tc1' }],
@@ -108,6 +114,7 @@ const CASES = [
   ['listRiskyStories', ['PROJ'], 'listRiskyStories', { projectKey: 'PROJ' }],
   ['skipRound', ['SYM-1', 'Low risk'], 'skipRound', { issueKey: 'SYM-1', reason: 'Low risk' }],
   ['unskipRound', ['SYM-1'], 'unskipRound', { issueKey: 'SYM-1' }],
+  ['dismissAiSuggestion', ['SYM-1', 0], 'dismissAiSuggestion', { issueKey: 'SYM-1', index: 0 }],
   ['getSettings', [], 'getSettings', {}],
   ['updateSettings', [{ questionsPerRound: 4 }], 'updateSettings', { questionsPerRound: 4 }],
 ];
@@ -160,14 +167,22 @@ describe('api/resolvers.js', () => {
     }
   });
 
-  test('only invitePlayers and getUsers carry account IDs', async () => {
+  // getAgentConnections sends the people being invited (never the caller);
+  // the server only answers the PM of that round, with true/false per person.
+  test('only invitePlayers, getUsers and getAgentConnections carry account IDs', async () => {
     const carrying = [];
     for (const [fn, args] of CASES) {
       mockInvoke.mockClear();
       await api[fn](...args);
       if (/accountId/i.test(JSON.stringify(mockInvoke.mock.calls[0][1]))) carrying.push(fn);
     }
-    expect([...new Set(carrying)].sort()).toEqual(['getUsers', 'invitePlayers']);
+    expect([...new Set(carrying)].sort()).toEqual(['getAgentConnections', 'getUsers', 'invitePlayers']);
+  });
+
+  test('getAgentConnections sends at most 26 account IDs', async () => {
+    const many = Array.from({ length: 30 }, (_, i) => `a${i}`);
+    await api.getAgentConnections('r1', many);
+    expect(mockInvoke.mock.calls[0][1].accountIds).toHaveLength(26);
   });
 
   test('invitePlayers forwards only accountId and role per invitee', async () => {

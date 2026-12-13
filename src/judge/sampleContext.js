@@ -1,4 +1,4 @@
-import { JUDGE_ISSUE_KEY, SAMPLE_PAST_BUGS, buildSampleStory } from './sampleStory';
+import { JUDGE_ISSUE_KEY, SAMPLE_PAGES, SAMPLE_PAST_BUGS, buildSampleStory } from './sampleStory';
 
 /**
  * Bundled sample context for Judge Mode (R-RE-2.7).
@@ -12,7 +12,7 @@ import { JUDGE_ISSUE_KEY, SAMPLE_PAST_BUGS, buildSampleStory } from './sampleSto
 export function getJudgeSampleContext() {
   return {
     story: buildSampleStory(),
-    pages: [],
+    pages: SAMPLE_PAGES.map((p) => ({ ...p })),
     // Copies, so callers can never mutate the shared sample data.
     pastBugs: SAMPLE_PAST_BUGS.map((bug) => ({ ...bug, components: [...bug.components], labels: [...bug.labels] })),
     warnings: [],

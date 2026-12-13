@@ -17,15 +17,21 @@ export const ROUND_CLOSE_OPTIONS = Object.freeze([
 
 export const QUESTION_COUNT_OPTIONS = Object.freeze([2, 3, 4, 5]);
 
-/** Catalog of the 8 deterministic risk rules from riskService.js. */
+/**
+ * Catalog of the 9 deterministic risk rules from riskService.js, in display
+ * order. Points must match riskService.computeRisk; they add up to
+ * MAX_RISK_SCORE (20). THIN_OR_MISSING_AC keeps its old code so on/off
+ * choices saved before the rename still apply.
+ */
 export const RISK_RULE_CATALOG = Object.freeze([
-  { code: 'PAST_BUGS', label: 'Linked to past bugs', points: 3 },
-  { code: 'THIN_OR_MISSING_AC', label: 'No or thin acceptance criteria (< 20 words)', points: 3 },
+  { code: 'THIN_OR_MISSING_AC', label: 'Ambiguous acceptance criteria', points: 3 },
+  { code: 'MISSING_EDGE_CASES', label: 'Missing edge cases (empty input, limits, duplicates)', points: 3 },
   { code: 'MONEY_SECURITY_PII', label: 'Money, security or personal data', points: 3 },
-  { code: 'UNHAPPY_PATH', label: 'Unhappy path with no detail', points: 2 },
-  { code: 'VAGUE_WORDS', label: 'Vague words (“fast”, “handle errors”)', points: 2 },
-  { code: 'EXTERNAL_SYSTEM', label: 'Another system involved', points: 2 },
+  { code: 'PAST_BUGS', label: 'Linked to past bugs', points: 3 },
   { code: 'UNANSWERED_COMMENT', label: 'Unanswered question in comments', points: 2 },
+  { code: 'UNHAPPY_PATH', label: 'Unhappy path with inadequate detail', points: 2 },
+  { code: 'EXTERNAL_SYSTEM', label: 'Another system involved', points: 2 },
+  { code: 'VAGUE_WORDS', label: 'Vague words (“fast”, “handle errors”)', points: 1 },
   { code: 'AI_ASSIGNEE', label: 'Assigned to an AI coding agent', points: 1 },
 ]);
 
@@ -34,6 +40,19 @@ const VALID_RULE_CODES = new Set(RISK_RULE_CATALOG.map((r) => r.code));
 const VALID_HUMAN_ROLES = new Set(['PM', 'DEV', 'QA']);
 
 const MAX_CUSTOM_ROLE_LENGTH = 40;
+
+/**
+ * Invite presets ("saved teams"): named lists of people the PM invites often,
+ * each with how they take part (themselves, their AI agent, or both) and a
+ * human role. Limits keep the settings record small and match the 26-player
+ * round cap.
+ */
+const MAX_PRESETS = 20;
+const MAX_PRESET_NAME_LENGTH = 40;
+const MAX_PRESET_MEMBERS = 26;
+const MAX_ACCOUNT_ID_LENGTH = 128;
+const MAX_DISPLAY_NAME_LENGTH = 100;
+const PRESET_PARTICIPATION = new Set(['PERSON', 'AGENT', 'BOTH']);
 
 function isValidHumanRole(role) {
   if (typeof role !== 'string') return false;
@@ -77,6 +96,54 @@ function normalizeTeamRoles(raw) {
   return list;
 }
 
+/**
+ * Cleans one preset member. Returns null for anything malformed, so bad data
+ * in storage is dropped instead of breaking the settings page.
+ * The role must be a known human role (PM/DEV/QA or a company role) unless
+ * only the AI agent takes part, in which case no human role is stored.
+ */
+function normalizePresetMember(raw, allowedHumanRoles) {
+  if (!raw || typeof raw.accountId !== 'string') return null;
+  const accountId = raw.accountId.trim();
+  if (!accountId || accountId.length > MAX_ACCOUNT_ID_LENGTH) return null;
+  const participation = PRESET_PARTICIPATION.has(raw.participation) ? raw.participation : 'PERSON';
+  const role = typeof raw.role === 'string' ? raw.role.trim() : '';
+  if (participation !== 'AGENT' && !allowedHumanRoles.has(role)) return null;
+  const displayName = typeof raw.displayName === 'string' && raw.displayName.trim()
+    ? raw.displayName.trim().slice(0, MAX_DISPLAY_NAME_LENGTH)
+    : accountId;
+  return { accountId, displayName, role: participation === 'AGENT' ? '' : role, participation };
+}
+
+/** Cleans the preset list: valid names, unique ids, no duplicate members, size limits. */
+function normalizeInvitePresets(raw, customRoles) {
+  if (!Array.isArray(raw)) return [];
+  const allowedHumanRoles = new Set(['PM', 'DEV', 'QA', ...customRoles]);
+  const seenIds = new Set();
+  const list = [];
+  for (const item of raw) {
+    if (list.length >= MAX_PRESETS) break;
+    if (!item || typeof item.name !== 'string') continue;
+    const name = item.name.trim();
+    if (!name || name.length > MAX_PRESET_NAME_LENGTH) continue;
+    const id = typeof item.id === 'string' && item.id.trim() ? item.id.trim().slice(0, 64) : '';
+    if (!id || seenIds.has(id)) continue;
+    const members = [];
+    const seenMembers = new Set();
+    for (const m of Array.isArray(item.members) ? item.members : []) {
+      const clean = normalizePresetMember(m, allowedHumanRoles);
+      if (!clean || seenMembers.has(clean.accountId)) continue;
+      seenMembers.add(clean.accountId);
+      members.push(clean);
+      if (members.length >= MAX_PRESET_MEMBERS) break;
+    }
+    if (members.length === 0) continue;
+    seenIds.add(id);
+    list.push({ id, name, members });
+  }
+  return list;
+}
+
 export const DEFAULT_SETTINGS = Object.freeze({
   roundCloses: 'BEFORE_ESTIMATION',
   questionsPerRound: 3,
@@ -87,9 +154,11 @@ export const DEFAULT_SETTINGS = Object.freeze({
   notificationWebhookUrl: '',
   customRoles: Object.freeze([]),
   teamRoles: Object.freeze([]),
+  invitePresets: Object.freeze([]),
   enabledSignals: Object.freeze({
     PAST_BUGS: true,
     THIN_OR_MISSING_AC: true,
+    MISSING_EDGE_CASES: true,
     MONEY_SECURITY_PII: true,
     UNHAPPY_PATH: true,
     VAGUE_WORDS: true,
@@ -110,6 +179,7 @@ export function normalizeSettings(stored) {
     enabledSignals[code] = raw !== false;
   }
 
+  const customRoles = normalizeCustomRoles(src.customRoles);
   return {
     roundCloses: VALID_CLOSE_VALUES.has(src.roundCloses) ? src.roundCloses : DEFAULT_SETTINGS.roundCloses,
     questionsPerRound: QUESTION_COUNT_OPTIONS.includes(src.questionsPerRound)
@@ -125,8 +195,11 @@ export function normalizeSettings(stored) {
     notificationWebhookUrl: isValidWebhookUrl(src.notificationWebhookUrl)
       ? String(src.notificationWebhookUrl || '').trim()
       : '',
-    customRoles: normalizeCustomRoles(src.customRoles),
+    customRoles,
     teamRoles: normalizeTeamRoles(src.teamRoles),
+    // Presets are cleaned against the company roles, so a removed company
+    // role also drops preset members that used it as their human role.
+    invitePresets: normalizeInvitePresets(src.invitePresets, customRoles),
     enabledSignals,
   };
 }
@@ -186,6 +259,7 @@ export function createSettingsService({
         notificationWebhookUrl: stored.notificationWebhookUrl,
         customRoles: stored.customRoles,
         teamRoles: stored.teamRoles,
+        invitePresets: stored.invitePresets,
         enabledSignals: stored.enabledSignals,
       },
       options: {
@@ -236,6 +310,7 @@ export function createSettingsService({
       notificationWebhookUrl: current.notificationWebhookUrl,
       customRoles: current.customRoles,
       teamRoles: current.teamRoles,
+      invitePresets: current.invitePresets,
       enabledSignals: { ...current.enabledSignals },
     };
 
@@ -303,6 +378,25 @@ export function createSettingsService({
       next.teamRoles = normalizeTeamRoles(patch.teamRoles);
     }
 
+    if (patch.invitePresets !== undefined) {
+      if (!Array.isArray(patch.invitePresets)) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, 'invitePresets must be an array.');
+      }
+      if (patch.invitePresets.length > MAX_PRESETS) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, `You can save at most ${MAX_PRESETS} team presets.`);
+      }
+      // Cleaned against the company roles that will be saved with this update.
+      const cleaned = normalizeInvitePresets(patch.invitePresets, next.customRoles);
+      // Reject instead of silently dropping, so the PM learns a preset was invalid.
+      if (cleaned.length !== patch.invitePresets.length) {
+        throw new AppError(
+          ErrorCodes.INVALID_INPUT,
+          `Each team preset needs a unique id, a name of 1-${MAX_PRESET_NAME_LENGTH} characters, and at least one person with a valid role.`
+        );
+      }
+      next.invitePresets = cleaned;
+    }
+
     if (patch.enabledSignals !== undefined) {
       if (!patch.enabledSignals || typeof patch.enabledSignals !== 'object') {
         throw new AppError(ErrorCodes.INVALID_INPUT, 'enabledSignals must be an object.');
@@ -348,7 +442,43 @@ export function createSettingsService({
     return getSettings({ accountId });
   }
 
-  return { getStoredSettings, getSettings, updateSettings };
+  /**
+   * Production administration action: deletes every LIVE round.
+   * It requires a Jira project administrator and an exact one-time text
+   * confirmation so a stale UI or accidental call cannot erase round data.
+   */
+  async function resetAllLiveRounds({ accountId, confirmation } = {}) {
+    if (!accountId) {
+      throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to reset production rounds.');
+    }
+    if (confirmation !== 'RESET PRODUCTION ROUNDS') {
+      throw new AppError(ErrorCodes.INVALID_INPUT, 'Exact reset confirmation is required.');
+    }
+    const allowed = await canUserEditSettings();
+    if (!allowed) {
+      throw new AppError(ErrorCodes.FORBIDDEN, 'Only a Jira administrator can reset production rounds.');
+    }
+
+    const repo = getRepo();
+    if (typeof repo.deleteAllLiveRounds !== 'function') {
+      throw new AppError(ErrorCodes.INTERNAL_ERROR, 'This storage backend does not support a production round reset.');
+    }
+
+    const timestamp = now();
+    const result = await repo.deleteAllLiveRounds();
+    await audit({
+      action: AuditAction.ALL_LIVE_ROUNDS_RESET,
+      actorType: ActorType.HUMAN,
+      actorAccountId: accountId,
+      roundId: 'production-reset',
+      mode: 'LIVE',
+      detail: { deleted: result.deleted },
+      createdAt: timestamp,
+    });
+    return { deleted: result.deleted };
+  }
+
+  return { getStoredSettings, getSettings, updateSettings, resetAllLiveRounds };
 }
 
 export const settingsService = createSettingsService();

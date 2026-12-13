@@ -20,6 +20,7 @@ import { computeRisk, RISK_THRESHOLD } from './riskService';
 import { normalizeSettings } from './settingsService';
 import { quoteJqlValue } from './contextService';
 import { writeAudit, ActorType, AuditAction } from './audit';
+import { hashStoryText, visibleSuggestionsFromRecord } from './riskSuggestionService';
 import { getRepository } from '../storage/repository';
 import { RoundStatus } from '../storage/stateMachine';
 import { adfToText, splitAcceptanceCriteria } from '../lib/adf';
@@ -34,11 +35,120 @@ export const ReadinessStatus = Object.freeze({
   OUT_OF_DATE: 'OUT_OF_DATE',
 });
 
-const MAX_RISKY_STORIES = 25;
+/**
+ * Most issues one Rounds page load reads from Jira. The table pages through
+ * them in the browser, so the risk ranking is correct across ALL pages (Jira
+ * can only sort by its own fields, not by our score). Each story costs a few
+ * storage reads, so this stays well inside the resolver time limit. The UI
+ * says so when the list is cut off (`truncated`).
+ */
+const MAX_RISKY_STORIES = 200;
+/** Issues per Jira search request (the enhanced search page size). */
+const JIRA_PAGE_SIZE = 50;
+/** Stories scored at the same time, so storage is not hit with 200 reads at once. */
+const SCORING_BATCH_SIZE = 25;
+
+/** Runs `fn` over `items` in batches of `size`, keeping the input order. */
+async function mapInBatches(items, size, fn) {
+  const out = [];
+  for (let i = 0; i < items.length; i += size) {
+    out.push(...(await Promise.all(items.slice(i, i + size).map(fn))));
+  }
+  return out;
+}
+
+/**
+ * Same story test as the Story Check picker (storySearchService.isStoryLevel):
+ * hierarchy level 0 (so no epics or sub-tasks) and not a Bug. This is why the
+ * JQL asks for standardIssueTypes() instead of `issuetype = Story`: many
+ * team-managed and business projects use "Task" for stories, and a site with
+ * no type named "Story" makes `issuetype = Story` a JQL error.
+ */
+function isStoryLevel(issue) {
+  const type = issue && issue.fields && issue.fields.issuetype;
+  if (!type || type.hierarchyLevel !== 0) return false;
+  return typeof type.name === 'string' && type.name.trim().toLowerCase() !== 'bug';
+}
+
+/**
+ * Latest LIVE round of a story, INCLUDING a finished (DONE) one.
+ *
+ * Why not repo.findActiveLiveRound: that one hides DONE rounds on purpose (MCP
+ * tools must only see rounds people can still answer). Readiness needs the
+ * finished round too, or an agreed story would look like it never had a round.
+ * The active-round index keeps pointing at the round after it is DONE, which
+ * is the same lookup roundService.getStoryRoundSummary uses.
+ */
+async function findLatestLiveRound(repo, issueKey) {
+  // Repositories without the index lookup (e.g. simple test fakes) fall back
+  // to the active-only lookup: still correct, just without DONE rounds.
+  if (typeof repo.getActiveRoundId !== 'function' || typeof repo.getRound !== 'function') {
+    return repo.findActiveLiveRound(issueKey);
+  }
+  const roundId = await repo.getActiveRoundId('LIVE', issueKey);
+  if (!roundId) return null;
+  const round = await repo.getRound(roundId);
+  // Re-check the mode so a JUDGE sandbox round can never leak into real data.
+  return round && round.mode === 'LIVE' ? round : null;
+}
+
+/**
+ * Sprint membership for a set of story keys (flow step 8).
+ *
+ * Uses JQL's openSprints()/futureSprints() functions, so it needs only the
+ * existing read:jira-work scope and asUser() search, with no Jira Software API
+ * calls or new scopes. The query is limited to the keys we already listed, so
+ * it costs at most 2 searches. Projects without Jira Software boards make the
+ * sprint functions fail; we then report `available: false` and the UI shows a
+ * note instead of breaking the whole list.
+ *
+ * @returns {Promise<{ available: boolean, active: Set<string>, future: Set<string> }>}
+ */
+async function findSprintMembership(client, issueKeys) {
+  const empty = { available: true, active: new Set(), future: new Set() };
+  if (!issueKeys.length) return empty;
+  // Chunks of JIRA_PAGE_SIZE keys: each answer then fits in one result page.
+  const chunks = [];
+  for (let i = 0; i < issueKeys.length; i += JIRA_PAGE_SIZE) chunks.push(issueKeys.slice(i, i + JIRA_PAGE_SIZE));
+  const run = async (sprintFunction) => {
+    const found = new Set();
+    for (const chunk of chunks) {
+      const keyList = chunk.map((k) => quoteJqlValue(k)).join(', ');
+      const res = await client.searchJql(`key in (${keyList}) AND sprint in ${sprintFunction}`, ['summary'], chunk.length);
+      if (!res || !res.ok || !res.data) return null;
+      for (const issue of Array.isArray(res.data.issues) ? res.data.issues : []) found.add(issue.key);
+    }
+    return found;
+  };
+  try {
+    const [active, future] = await Promise.all([run('openSprints()'), run('futureSprints()')]);
+    if (!active || !future) return { available: false, active: new Set(), future: new Set() };
+    return { available: true, active, future };
+  } catch (_err) {
+    return { available: false, active: new Set(), future: new Set() };
+  }
+}
 const STORY_JQL_FIELDS = ['summary', 'description', 'components', 'labels', 'issuelinks', 'issuetype', 'status'];
+
+/**
+ * Definition of Ready (flow step 7): a story may go into a sprint when the
+ * team agreed on it, the risk check said no round was needed, or the PM
+ * skipped the round with a reason. Every other status still needs work.
+ */
+const READY_STATUSES = new Set([ReadinessStatus.AGREED, ReadinessStatus.NOT_NEEDED, ReadinessStatus.SKIPPED]);
+
+/** True when a readiness status meets the Definition of Ready. */
+export function isReady(status) {
+  return READY_STATUSES.has(status);
+}
 
 /** Derive the Ready check status for one story from round, skip, and risk. */
 export function computeReadiness({ round, skip, risk }) {
+  // A round the PM threw away and restarted (abandonedReason) is closed as
+  // DONE but never reached agreement, so it counts as "no round".
+  if (round && round.status === RoundStatus.DONE && round.abandonedReason) {
+    round = null;
+  }
   if (round && round.stale && round.stale.state === 'STALE') {
     return { status: ReadinessStatus.OUT_OF_DATE, reason: 'Story changed after agreement.' };
   }
@@ -162,6 +272,48 @@ export function createReadinessService({
     return { issueKey: key, cleared: true };
   }
 
+  /** PM dismisses one AI risk suggestion on an issue (CR-1). */
+  async function dismissAiSuggestion({ issueKey, index, accountId } = {}) {
+    await assertCanEdit(issueKey, accountId);
+    if (!Number.isInteger(index) || index < 0 || index > 1) {
+      throw new AppError(ErrorCodes.INVALID_INPUT, 'A valid suggestion index (0 or 1) is required.');
+    }
+
+    const repo = getRepo();
+    const key = issueKey.trim();
+    const cached = typeof repo.getAiSuggestions === 'function' ? await repo.getAiSuggestions(key) : null;
+    if (!cached || !Array.isArray(cached.suggestions) || index >= cached.suggestions.length) {
+      return { issueKey: key, aiSuggestions: [] };
+    }
+
+    const existingDismissed = Array.isArray(cached.dismissedIndices) ? cached.dismissedIndices : [];
+    const nextDismissed = existingDismissed.includes(index) ? existingDismissed : [...existingDismissed, index];
+    const updated = {
+      ...cached,
+      dismissedIndices: nextDismissed,
+      dismissedBy: accountId,
+      dismissedAt: now(),
+    };
+    if (typeof repo.saveAiSuggestions === 'function') {
+      await repo.saveAiSuggestions(key, updated);
+    }
+
+    await audit({
+      action: AuditAction.AI_SUGGESTION_DISMISSED,
+      actorType: ActorType.HUMAN,
+      actorAccountId: accountId,
+      roundId: `ai-suggestion:${key}`,
+      mode: 'LIVE',
+      detail: { issueKey: key, index },
+      createdAt: updated.dismissedAt,
+    });
+
+    return {
+      issueKey: key,
+      aiSuggestions: visibleSuggestionsFromRecord(updated, updated.hash),
+    };
+  }
+
   /**
    * Single-JQL ranked list of stories for "Stories worth a round" (M8).
    * Pure rule-based scoring, no AI calls.
@@ -177,16 +329,33 @@ export function createReadinessService({
 
     const cleanProject = typeof projectKey === 'string' ? projectKey.trim() : '';
     const projectClause = cleanProject ? `project = ${quoteJqlValue(cleanProject)} AND ` : '';
-    const jql = `${projectClause}issuetype = Story AND statusCategory != Done ORDER BY updated DESC`;
+    // Done work needs no round, so finished issues are left out on purpose.
+    const jql = `${projectClause}issuetype in standardIssueTypes() AND statusCategory != Done ORDER BY updated DESC`;
 
-    const res = await client.searchJql(jql, STORY_JQL_FIELDS, MAX_RISKY_STORIES);
-    if (!res || !res.ok || !res.data) {
-      throw new AppError(ErrorCodes.UPSTREAM_ERROR, 'Could not load stories from Jira.');
-    }
+    // Follow Jira's page token until we have MAX_RISKY_STORIES issues or Jira
+    // has no more. The first page failing is an error; a later page failing
+    // keeps what we have and reports the list as cut off.
+    const rawIssues = [];
+    let pageToken;
+    let truncated = false;
+    do {
+      const res = await client.searchJql(jql, STORY_JQL_FIELDS, JIRA_PAGE_SIZE, pageToken);
+      if (!res || !res.ok || !res.data) {
+        if (rawIssues.length === 0) {
+          throw new AppError(ErrorCodes.UPSTREAM_ERROR, 'Could not load stories from Jira.');
+        }
+        truncated = true;
+        break;
+      }
+      const page = Array.isArray(res.data.issues) ? res.data.issues : [];
+      rawIssues.push(...page);
+      pageToken = typeof res.data.nextPageToken === 'string' && res.data.nextPageToken ? res.data.nextPageToken : undefined;
+      if (page.length === 0) pageToken = undefined; // defensive: never loop on empty pages
+    } while (pageToken && rawIssues.length < MAX_RISKY_STORIES);
+    if (pageToken) truncated = true; // stopped at the cap with more left in Jira
 
-    const issues = Array.isArray(res.data.issues) ? res.data.issues : [];
-    const stories = await Promise.all(
-      issues.map(async (issue) => {
+    const issues = rawIssues.slice(0, MAX_RISKY_STORIES).filter(isStoryLevel);
+    const stories = await mapInBatches(issues, SCORING_BATCH_SIZE, async (issue) => {
         const fields = issue.fields || {};
         const { description: rawDesc, summary } = fields;
         const plainDesc = typeof rawDesc === 'string' ? rawDesc : adfToText(rawDesc);
@@ -209,9 +378,16 @@ export function createReadinessService({
             suggestOnRiskyStories: settings.suggestOnRiskyStories,
           },
         );
-        const round = await repo.findActiveLiveRound(issue.key);
+        // Include finished rounds, so an agreed story shows as AGREED (step 7).
+        const latestRound = await findLatestLiveRound(repo, issue.key);
+        // A thrown-away (abandoned) round does not count as this story's round.
+        const round = latestRound && !(latestRound.status === RoundStatus.DONE && latestRound.abandonedReason)
+          ? latestRound
+          : null;
         const skip = typeof repo.getRoundSkip === 'function' ? await repo.getRoundSkip(issue.key) : null;
         const readiness = computeReadiness({ round, skip, risk });
+        const cachedAi = typeof repo.getAiSuggestions === 'function' ? await repo.getAiSuggestions(issue.key) : null;
+        const aiSuggestions = visibleSuggestionsFromRecord(cachedAi, hashStoryText(story));
 
         return {
           key: issue.key,
@@ -221,19 +397,54 @@ export function createReadinessService({
           threshold: risk.threshold,
           needsRound: risk.needsRound,
           reasons: risk.reasons,
+          aiSuggestions,
           readiness,
+          // Definition of Ready (step 7), computed once here so every screen agrees.
+          ready: isReady(readiness.status),
           roundId: round ? round.id : null,
           roundStatus: round ? round.status : null,
         };
-      }),
-    );
+    });
+
+    // Sprint planning (step 8): which listed stories are already in a sprint.
+    const sprints = await findSprintMembership(client, stories.map((s) => s.key));
+    for (const story of stories) {
+      // An active sprint wins if Jira reports both (a story carried over).
+      story.sprint = sprints.active.has(story.key) ? 'ACTIVE' : sprints.future.has(story.key) ? 'FUTURE' : null;
+    }
+
+    // Check whether the viewer can dismiss AI suggestions (PM / EDIT_ISSUES).
+    let canDismiss = false;
+    if (stories.length > 0 && typeof client.getMyPermissions === 'function') {
+      try {
+        const permRes = await client.getMyPermissions(stories[0].key, ['EDIT_ISSUES']);
+        canDismiss = Boolean(
+          permRes &&
+            permRes.ok &&
+            permRes.data &&
+            permRes.data.permissions &&
+            permRes.data.permissions.EDIT_ISSUES &&
+            permRes.data.permissions.EDIT_ISSUES.havePermission,
+        );
+      } catch {
+        canDismiss = false;
+      }
+    }
 
     // Highest risk score first, then key.
     stories.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
-    return { stories, threshold: settings.riskThreshold || RISK_THRESHOLD, roundCloses: settings.roundCloses };
+    return {
+      stories,
+      threshold: settings.riskThreshold || RISK_THRESHOLD,
+      roundCloses: settings.roundCloses,
+      sprintsAvailable: sprints.available,
+      canDismiss,
+      truncated,
+      limit: MAX_RISKY_STORIES,
+    };
   }
 
-  return { skipRound, unskipRound, listRiskyStories };
+  return { skipRound, unskipRound, dismissAiSuggestion, listRiskyStories };
 }
 
 export const readinessService = createReadinessService();

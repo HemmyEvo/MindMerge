@@ -168,7 +168,7 @@ export default function HomeView({ navigate, notice }) {
           <FeatureCard
             icon={ClipboardCheck}
             title="01 · Discover"
-            text="Scores Ready stories, suggests the risky ones, and asks the questions nobody asked. The PM can start or skip a round."
+            text="Scores Ready stories, suggests the risky ones, points out gaps the rules miss, and asks the questions nobody asked."
             onOpen={() => navigate('rounds')}
           />
           <FeatureCard

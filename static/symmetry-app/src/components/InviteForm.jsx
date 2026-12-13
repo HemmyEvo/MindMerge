@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { view } from '@forge/bridge';
 import '../styles/InviteForm.css';
-import { getSettings, invitePlayers } from '../api/resolvers';
+import { getAgentConnections, getSettings, invitePlayers, updateSettings } from '../api/resolvers';
 import { useMcpStatus } from '../hooks/useMcpStatus';
 import { mcpGate } from '../lib/mcpGate';
 import { useAnnounce } from '../hooks/useAnnounce';
@@ -12,6 +12,34 @@ import Chip from './Chip';
 import ErrorPanel from './ErrorPanel';
 import Field from './Field';
 import UserSearch from './UserSearch';
+
+/** How each selected person takes part in the round. */
+const PARTICIPATION = Object.freeze({
+  PERSON: 'PERSON', // the person answers with their human role
+  AGENT: 'AGENT', // only their AI agent answers (role AI)
+  BOTH: 'BOTH', // the person AND their AI agent answer, as two separate players
+});
+
+/** Shows whether a person has connected an AI agent (undefined = still checking). */
+function AgentStatusChip({ connected }) {
+  if (connected === true) {
+    return <Chip tone="success">AI agent connected</Chip>;
+  }
+  if (connected === false) {
+    return <Chip tone="danger">No AI agent connected</Chip>;
+  }
+  return (
+    <Chip tone="neutral" symbol="">
+      Checking AI agent…
+    </Chip>
+  );
+}
+
+const PARTICIPATION_OPTIONS = [
+  { value: PARTICIPATION.PERSON, label: 'Person only' },
+  { value: PARTICIPATION.AGENT, label: 'Their AI agent only' },
+  { value: PARTICIPATION.BOTH, label: 'Person and their AI agent' },
+];
 
 /**
  * Player invitations for the PM's review screen (R-GP-6.8, R-GP-6.9).
@@ -36,8 +64,24 @@ export default function InviteForm({ state, reload, navigate }) {
 
   const [selectedPeople, setSelectedPeople] = useState([]); // Array<{ accountId, displayName }>
   const [role, setRole] = useState('');
-  const [teamRoles, setTeamRoles] = useState([]);
+  // Who takes part for each selected person: the person, their AI agent, or both.
+  // An agent is the person's own MCP client (Kiro, Claude Code...) signed in as
+  // that person, so it joins as a second player row with the role AI.
+  const [participation, setParticipation] = useState(PARTICIPATION.PERSON);
+  // People whose AI agent could not be invited (no MCP activity yet).
+  const [agentFailures, setAgentFailures] = useState([]);
+  // Cache of "has this person connected an AI agent?": { [accountId]: true | false }.
+  // Missing key = not checked yet. Filled by the effect further down.
+  const [agentConnections, setAgentConnections] = useState({});
+  const [agentCheckFailed, setAgentCheckFailed] = useState(false);
   const [customRoles, setCustomRoles] = useState([]);
+  // Team presets: saved lists of people (with role and participation) the PM
+  // invites often. Stored in the app's settings record in Forge storage.
+  const [presets, setPresets] = useState([]);
+  const [presetId, setPresetId] = useState('');
+  const [presetName, setPresetName] = useState('');
+  const [presetBusy, setPresetBusy] = useState(false);
+  const [presetError, setPresetError] = useState(null);
   // People invited from this form, kept so we can show names and catch duplicates.
   const [invitedHere, setInvitedHere] = useState([]);
   const [sending, setSending] = useState(false);
@@ -49,11 +93,11 @@ export default function InviteForm({ state, reload, navigate }) {
     let active = true;
     getSettings().then((res) => {
       if (active && res && res.ok && res.result && res.result.settings) {
-        if (Array.isArray(res.result.settings.teamRoles)) {
-          setTeamRoles(res.result.settings.teamRoles);
-        }
         if (Array.isArray(res.result.settings.customRoles)) {
           setCustomRoles(res.result.settings.customRoles);
+        }
+        if (Array.isArray(res.result.settings.invitePresets)) {
+          setPresets(res.result.settings.invitePresets);
         }
       }
     });
@@ -62,11 +106,13 @@ export default function InviteForm({ state, reload, navigate }) {
     };
   }, []);
 
-  // Real humans can be assigned PM, DEV, QA, or any custom company role (never AI agent).
+  // Real humans can be assigned PM, DEV, QA, or any company role from
+  // Settings (never the AI agent role; agents use the "Who takes part" choice).
+  const customRoleNames = [...new Set(customRoles)];
   const humanRoleOptions = [
     { label: roleLabel('PM'), value: 'PM' },
     ...INVITE_ROLE_OPTIONS.filter((option) => option.value !== 'AI'),
-    ...customRoles.map((name) => ({ label: name, value: name })),
+    ...customRoleNames.map((name) => ({ label: name, value: name })),
   ];
 
   const handlePersonPicked = (nextPerson) => {
@@ -76,12 +122,6 @@ export default function InviteForm({ state, reload, navigate }) {
       return [...prev, nextPerson];
     });
     setFormKey((k) => k + 1);
-    if (!role) {
-      const assigned = teamRoles.find((r) => r.accountId === nextPerson.accountId);
-      if (assigned && assigned.role && assigned.role !== 'AI') {
-        setRole(assigned.role);
-      }
-    }
   };
 
   const removeSelectedPerson = (accountId) => {
@@ -89,8 +129,55 @@ export default function InviteForm({ state, reload, navigate }) {
   };
 
   const roundId = state && state.round ? state.round.id : undefined;
+
+  // Check agent connections for everyone on screen (picked people + the
+  // chosen preset) as soon as they appear, so the PM sees the problem BEFORE
+  // pressing Invite. Only unknown ids are sent; answers are cached.
+  const presetForCheck = presets.find((p) => p.id === presetId) || null;
+  const idsToCheck = [
+    ...selectedPeople.map((p) => p.accountId),
+    ...(presetForCheck ? presetForCheck.members.map((m) => m.accountId) : []),
+  ].filter((id, i, all) => id && all.indexOf(id) === i && agentConnections[id] === undefined);
+  const idsKey = idsToCheck.join(',');
+  useEffect(() => {
+    if (!roundId || !idsKey) return undefined;
+    let active = true;
+    getAgentConnections(roundId, idsKey.split(',')).then((res) => {
+      if (!active) return;
+      if (res && res.ok && res.result && res.result.connections) {
+        setAgentCheckFailed(false);
+        setAgentConnections((prev) => ({ ...prev, ...res.result.connections }));
+      } else {
+        // The server still enforces the rule at invite time; we only lose the early warning.
+        setAgentCheckFailed(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [roundId, idsKey]);
+
+  /**
+   * Forget the "not connected" answers so they are checked again. Used after a
+   * teammate says they finished MCP setup; connected answers stay cached.
+   */
+  const recheckAgents = () => {
+    setAgentConnections((prev) => {
+      const next = {};
+      for (const [id, connected] of Object.entries(prev)) if (connected) next[id] = true;
+      return next;
+    });
+  };
+
+  /** Name list for messages: "Charvi, Ada". */
+  const namesOf = (people) => people.map((p) => p.displayName || p.accountId).join(', ');
+
   const players = summarizePlayers(state);
   const remainingSlots = Math.max(0, MAX_PLAYERS - players.length);
+  const includesPerson = participation !== PARTICIPATION.AGENT;
+  const includesAgent = participation !== PARTICIPATION.PERSON;
+  // "Both" uses two player slots per person: one human row and one AI row.
+  const slotsNeeded = selectedPeople.length * (participation === PARTICIPATION.BOTH ? 2 : 1);
   const batchRule = (() => {
     if (players.length >= MAX_PLAYERS) {
       return { allowed: false, reason: `A round can have at most ${MAX_PLAYERS} players.` };
@@ -98,30 +185,45 @@ export default function InviteForm({ state, reload, navigate }) {
     if (selectedPeople.length === 0) {
       return { allowed: false, reason: 'Add one or more people to invite.' };
     }
-    if (selectedPeople.length > remainingSlots) {
+    if (slotsNeeded > remainingSlots) {
       return {
         allowed: false,
-        reason: `Only ${remainingSlots} player ${remainingSlots === 1 ? 'slot' : 'slots'} left in this round (max ${MAX_PLAYERS}).`,
+        reason: `This needs ${slotsNeeded} player slots, but only ${remainingSlots} ${remainingSlots === 1 ? 'is' : 'are'} left in this round (max ${MAX_PLAYERS}).`,
       };
     }
-    if (!role) {
+    // A human role is only needed when the person takes part themselves.
+    if (includesPerson && !role) {
       return { allowed: false, reason: 'Pick a role for the selected people.' };
     }
+    // Block BEFORE sending when someone's agent is requested but they have not
+    // connected one. (The server enforces the same rule; this is the early flag.)
+    if (includesAgent) {
+      const missing = selectedPeople.filter((p) => agentConnections[p.accountId] === false);
+      if (missing.length > 0) {
+        return {
+          allowed: false,
+          agentMissing: true,
+          reason: `${namesOf(missing)} ${missing.length === 1 ? 'has' : 'have'} not connected an AI agent to Mindmerge MCP. Ask them to set it up on the Connections page, or choose "Person only".`,
+        };
+      }
+    }
+    const wantedRoles = [...(includesPerson ? [role] : []), ...(includesAgent ? ['AI'] : [])];
     const alreadyInvited = selectedPeople.find((p) =>
-      invitedHere.some((inv) => inv.accountId === p.accountId && inv.role === role),
+      wantedRoles.every((r) => invitedHere.some((inv) => inv.accountId === p.accountId && inv.role === r)),
     );
     if (alreadyInvited) {
       return {
         allowed: false,
-        reason: `${alreadyInvited.displayName || alreadyInvited.accountId} is already invited with that role.`,
+        reason: `${alreadyInvited.displayName || alreadyInvited.accountId} is already invited that way.`,
       };
     }
     return { allowed: true, reason: null };
   })();
 
-  // Only the AI role is blocked by the gate; other roles are unaffected.
-  const aiBlocked = role === 'AI' && !gate.aiAllowed;
-  const canSubmit = batchRule.allowed && !aiBlocked;
+  // The server decides whether each invitee's AI agent may join: it checks
+  // THAT person's MCP activity, not the PM's. So the PM's own MCP status does
+  // not block inviting someone else's agent here.
+  const canSubmit = batchRule.allowed;
   // The "round is full" case matters straight away; other reasons are shown
   // only once the PM has started filling in the form.
   const isFull = batchRule.reason !== null && batchRule.reason.startsWith('A round');
@@ -158,14 +260,165 @@ export default function InviteForm({ state, reload, navigate }) {
     return true;
   };
 
+  /**
+   * Invites a list of entries: { person: { accountId, displayName }, role, participation }.
+   * Shared by the normal form (everyone gets the same role) and team presets
+   * (each person keeps their own role).
+   *
+   *  1. People who take part themselves are sent in one batch per human role.
+   *  2. AI agents are sent one call per person. The server rejects the whole
+   *     batch if ANY AI invitee has no MCP activity, so one call each means a
+   *     person without an agent never blocks everyone else, and we can say
+   *     exactly whose agent is missing.
+   *
+   * @returns {Promise<{ ok: boolean, agentFailures: object[] }>} ok is false
+   *   when a human batch failed (the error is shown and nothing after it runs).
+   */
+  const invitePeople = async (entries) => {
+    setAgentFailures([]);
+
+    const byRole = new Map();
+    for (const entry of entries) {
+      if (entry.participation === PARTICIPATION.AGENT) continue;
+      if (!byRole.has(entry.role)) byRole.set(entry.role, []);
+      byRole.get(entry.role).push(entry.person);
+    }
+    for (const [humanRole, people] of byRole) {
+      const ok = await sendInviteBatch(people, humanRole);
+      if (!ok) return { ok: false, agentFailures: [] };
+    }
+
+    const agentEntries = entries.filter((e) => e.participation !== PARTICIPATION.PERSON);
+    const failed = [];
+    if (agentEntries.length > 0) {
+      setSending(true);
+      setError(null);
+      const added = [];
+      for (const { person } of agentEntries) {
+        const response = await invitePlayers(roundId, [{ accountId: person.accountId, role: 'AI' }]);
+        if (response && response.ok) {
+          added.push(person);
+        } else {
+          failed.push({ person, error: response || { ok: false } });
+        }
+      }
+      setSending(false);
+      if (added.length > 0) {
+        setInvitedHere((list) => [
+          ...list,
+          ...added.map((p) => ({
+            accountId: p.accountId,
+            role: 'AI',
+            displayName: p.displayName ? `${p.displayName} (AI agent)` : '',
+            isMe: false,
+          })),
+        ]);
+        announce(added.length > 1 ? `${added.length} AI agents invited` : 'AI agent invited');
+        if (typeof reload === 'function') await reload();
+      }
+      setAgentFailures(failed);
+    }
+    return { ok: true, agentFailures: failed };
+  };
+
   const onInvite = async (event) => {
     event.preventDefault();
     if (!canSubmit || sending) return;
-    const ok = await sendInviteBatch(selectedPeople, role);
-    if (ok) {
-      setSelectedPeople([]);
+    const result = await invitePeople(
+      selectedPeople.map((person) => ({ person, role: includesPerson ? role : '', participation })),
+    );
+    // Keep the selection after a failed batch so the PM can fix it and retry.
+    if (!result.ok) return;
+    // Keep only the people whose agent could not be invited, to retry later.
+    setSelectedPeople(result.agentFailures.map((f) => f.person));
+    if (result.agentFailures.length === 0) {
       setRole('');
-      setFormKey((k) => k + 1);
+      setParticipation(PARTICIPATION.PERSON);
+    }
+    setFormKey((k) => k + 1);
+  };
+
+  // --- Team presets -------------------------------------------------------
+
+  const selectedPreset = presets.find((p) => p.id === presetId) || null;
+  const presetSlots = selectedPreset
+    ? selectedPreset.members.reduce((n, m) => n + (m.participation === PARTICIPATION.BOTH ? 2 : 1), 0)
+    : 0;
+  const presetFits = presetSlots <= remainingSlots;
+  // Preset members whose agent should join but who have no connected agent.
+  const presetAgentMissing = selectedPreset
+    ? selectedPreset.members.filter(
+      (m) => m.participation !== PARTICIPATION.PERSON && agentConnections[m.accountId] === false,
+    )
+    : [];
+
+  /** Saves the full preset list through the permission-checked settings resolver. */
+  const savePresets = async (nextPresets) => {
+    setPresetBusy(true);
+    setPresetError(null);
+    const res = await updateSettings({ invitePresets: nextPresets });
+    setPresetBusy(false);
+    if (!res || !res.ok) {
+      setPresetError(res || { ok: false });
+      return false;
+    }
+    const saved = res.result && res.result.settings && Array.isArray(res.result.settings.invitePresets)
+      ? res.result.settings.invitePresets
+      : nextPresets;
+    setPresets(saved);
+    return true;
+  };
+
+  /** Saves the people currently selected, with the chosen role and participation. */
+  const onSavePreset = async () => {
+    const name = presetName.trim();
+    if (!name || selectedPeople.length === 0 || (includesPerson && !role) || presetBusy) return;
+    const preset = {
+      // Random id is fine here: it only has to be unique within this list.
+      id: `preset-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      name,
+      members: selectedPeople.map((p) => ({
+        accountId: p.accountId,
+        displayName: p.displayName || p.accountId,
+        role: includesPerson ? role : '',
+        participation,
+      })),
+    };
+    if (await savePresets([...presets, preset])) {
+      setPresetName('');
+      setPresetId(preset.id);
+      announce(`Team preset ${name} saved`);
+    }
+  };
+
+  /** Invites every member of the selected preset in one go. */
+  const onInvitePreset = async () => {
+    if (!selectedPreset || !presetFits || sending) return;
+    const missing = new Set(presetAgentMissing.map((m) => m.accountId));
+    const entries = [];
+    for (const m of selectedPreset.members) {
+      let participation = m.participation;
+      // Known not connected: skip the agent part instead of sending a call
+      // the server would reject. "Both" becomes "Person only".
+      if (missing.has(m.accountId)) {
+        if (participation === PARTICIPATION.AGENT) continue;
+        participation = PARTICIPATION.PERSON;
+      }
+      entries.push({
+        person: { accountId: m.accountId, displayName: m.displayName },
+        role: m.role,
+        participation,
+      });
+    }
+    if (entries.length > 0) await invitePeople(entries);
+  };
+
+  const onDeletePreset = async () => {
+    if (!selectedPreset || presetBusy) return;
+    const name = selectedPreset.name;
+    if (await savePresets(presets.filter((p) => p.id !== selectedPreset.id))) {
+      setPresetId('');
+      announce(`Team preset ${name} deleted`);
     }
   };
 
@@ -201,7 +454,7 @@ export default function InviteForm({ state, reload, navigate }) {
         <h3 id="sy-invite-title" className="sy-invite__title">
           Players
         </h3>
-        <span className="sy-invite__count">{`${players.length} of 5`}</span>
+        <span className="sy-invite__count">{`${players.length} of ${MAX_PLAYERS}`}</span>
       </header>
 
       {/* Current players: role only, because player IDs are anonymized. */}
@@ -243,6 +496,80 @@ export default function InviteForm({ state, reload, navigate }) {
 
       {isFull ? <Banner tone="warning">{batchRule.reason}</Banner> : null}
 
+      {/* Team presets: invite a saved group in one click instead of re-adding
+          the same people every round. Each member keeps their own role. */}
+      {presets.length > 0 ? (
+        <div className="sy-invite__form">
+          <p className="sy-invite__subtitle">Invite a saved team</p>
+          <Field label="Team preset">
+            <select value={presetId} disabled={sending || presetBusy} onChange={(e) => setPresetId(e.target.value)}>
+              <option value="">Choose a team</option>
+              {presets.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {`${p.name} (${p.members.length} ${p.members.length === 1 ? 'person' : 'people'})`}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {selectedPreset ? (
+            <ul className="sy-invite__players" aria-label={`Members of ${selectedPreset.name}`}>
+              {selectedPreset.members.map((m) => (
+                <li key={m.accountId} className="sy-invite__player">
+                  <span className="sy-invite__player-name">{m.displayName || m.accountId}</span>
+                  {m.participation !== PARTICIPATION.AGENT ? (
+                    <Chip tone="neutral" symbol="">
+                      {roleLabel(m.role)}
+                    </Chip>
+                  ) : null}
+                  {m.participation !== PARTICIPATION.PERSON ? (
+                    <AgentStatusChip connected={agentConnections[m.accountId]} />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {presetAgentMissing.length > 0 ? (
+            <Banner
+              tone="error"
+              title="AI agent not connected"
+              action={
+                <Button size="sm" variant="secondary" onClick={recheckAgents}>
+                  Check again
+                </Button>
+              }
+            >
+              {`${namesOf(presetAgentMissing)} ${presetAgentMissing.length === 1 ? 'has' : 'have'} not connected an AI agent to Mindmerge MCP. Their AI agent will be skipped; everyone else in the team is still invited.`}
+            </Banner>
+          ) : null}
+          {selectedPreset && !presetFits ? (
+            <p className="sy-invite__hint">
+              {`This team needs ${presetSlots} player slots, but only ${remainingSlots} ${remainingSlots === 1 ? 'is' : 'are'} left.`}
+            </p>
+          ) : null}
+          <div className="sy-invite__actions">
+            <Button
+              variant="primary"
+              loading={sending}
+              disabled={
+                !selectedPreset ||
+                !presetFits ||
+                presetBusy ||
+                // Nothing left to send: every member is agent-only and none is connected.
+                selectedPreset.members.every(
+                  (m) => m.participation === PARTICIPATION.AGENT && agentConnections[m.accountId] === false,
+                )
+              }
+              onClick={onInvitePreset}
+            >
+              {selectedPreset ? `Invite ${selectedPreset.name}` : 'Invite team'}
+            </Button>
+            <Button variant="subtle" loading={presetBusy} disabled={!selectedPreset || sending} onClick={onDeletePreset}>
+              Delete preset
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       <form className="sy-invite__form" onSubmit={onInvite} noValidate>
         <p className="sy-invite__subtitle">Invite players</p>
         <UserSearch key={formKey} label="Add people" value={null} onChange={handlePersonPicked} disabled={sending} />
@@ -252,6 +579,8 @@ export default function InviteForm({ state, reload, navigate }) {
             {selectedPeople.map((p) => (
               <li key={p.accountId} className="sy-invite__player">
                 <span className="sy-invite__player-name">{p.displayName || p.accountId}</span>
+                {/* Agent status only matters when their AI agent should take part. */}
+                {includesAgent ? <AgentStatusChip connected={agentConnections[p.accountId]} /> : null}
                 <Button
                   type="button"
                   size="sm"
@@ -267,14 +596,13 @@ export default function InviteForm({ state, reload, navigate }) {
           </ul>
         ) : null}
 
-        <Field label="Role for selected people">
+        <Field label="Who takes part">
           <select
-            value={role === 'AI' ? '' : role}
+            value={participation}
             disabled={sending}
-            onChange={(event) => setRole(event.target.value)}
+            onChange={(event) => setParticipation(event.target.value)}
           >
-            <option value="">Choose a role</option>
-            {humanRoleOptions.map((option) => (
+            {PARTICIPATION_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -282,8 +610,42 @@ export default function InviteForm({ state, reload, navigate }) {
           </select>
         </Field>
 
-        {/* Explains why the AI role is unavailable and how to fix it (R-GP-8.5, 8.11, 8.12). */}
-        {/* A load error uses the error tone and offers Retry; otherwise it is an info note. */}
+        {/* The human role only matters when the person answers themselves. */}
+        {includesPerson ? (
+          <Field label="Role for selected people">
+            <select
+              value={role === 'AI' ? '' : role}
+              disabled={sending}
+              onChange={(event) => setRole(event.target.value)}
+            >
+              <option value="">Choose a role</option>
+              {humanRoleOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : null}
+
+        {includesAgent ? (
+          <p className="sy-invite__hint">
+            Each person&apos;s AI agent joins as a separate player with the AI role. It can only be invited after
+            that person has connected their agent to Mindmerge MCP on the Connections page.
+            {participation === PARTICIPATION.BOTH ? ' Each person uses two player slots.' : ''}
+          </p>
+        ) : null}
+
+        {agentFailures.length > 0 ? (
+          <Banner tone="warning" title="Some AI agents were not invited">
+            {`${agentFailures
+              .map((f) => f.person.displayName || f.person.accountId)
+              .join(', ')} ${agentFailures.length === 1 ? 'has' : 'have'} not connected an AI agent to Mindmerge MCP yet. They are still selected, so you can try again once they finish setup.`}
+          </Banner>
+        ) : null}
+
+        {/* Only the "Invite me as my AI agent" shortcut depends on YOUR MCP status
+            (R-GP-8.5, 8.11, 8.12). A load error offers Retry; otherwise it is an info note. */}
         {!gate.aiAllowed ? (
           <Banner
             tone={mcp.state === 'error' ? 'error' : 'info'}
@@ -308,19 +670,70 @@ export default function InviteForm({ state, reload, navigate }) {
           </Banner>
         ) : null}
 
-        {!batchRule.allowed && !isFull && (selectedPeople.length > 0 || role) ? (
+        {batchRule.agentMissing ? (
+          <Banner
+            tone="error"
+            title="AI agent not connected"
+            action={
+              <Button size="sm" variant="secondary" onClick={recheckAgents}>
+                Check again
+              </Button>
+            }
+          >
+            {batchRule.reason}
+          </Banner>
+        ) : !batchRule.allowed && !isFull && (selectedPeople.length > 0 || role) ? (
           <p className="sy-invite__hint">{batchRule.reason}</p>
+        ) : null}
+
+        {includesAgent && agentCheckFailed ? (
+          <p className="sy-invite__hint">
+            Could not check AI agent connections right now. You can still invite; Mindmerge checks again when you do.
+          </p>
         ) : null}
 
         <div className="sy-invite__actions">
           <Button type="submit" variant="primary" loading={sending} disabled={!canSubmit}>
-            {selectedPeople.length > 1 ? `Invite ${selectedPeople.length} players` : 'Invite player'}
+            {slotsNeeded > 1 ? `Invite ${slotsNeeded} players` : 'Invite player'}
           </Button>
           <Button variant="secondary" disabled={sending || !canInviteMe} onClick={onInviteMe}>
             Invite me as my AI agent
           </Button>
         </div>
+
+        {/* Save the current selection (people + role + participation) for next time. */}
+        {selectedPeople.length > 0 && (!includesPerson || role) ? (
+          <div className="sy-invite__actions">
+            <Field label="Save these people as a team preset">
+              <input
+                type="text"
+                maxLength={40}
+                placeholder="e.g. Checkout squad"
+                value={presetName}
+                disabled={presetBusy || sending}
+                onChange={(e) => setPresetName(e.target.value)}
+                onKeyDown={(e) => {
+                  // Enter here saves the preset; it must not submit (and send) the invites.
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    onSavePreset();
+                  }
+                }}
+              />
+            </Field>
+            <Button
+              variant="secondary"
+              loading={presetBusy}
+              disabled={!presetName.trim() || sending}
+              onClick={onSavePreset}
+            >
+              Save preset
+            </Button>
+          </div>
+        ) : null}
       </form>
+
+      {presetError ? <ErrorPanel error={presetError} /> : null}
 
       {error ? <ErrorPanel error={error} /> : null}
     </section>

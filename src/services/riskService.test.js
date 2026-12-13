@@ -197,17 +197,17 @@ describe('computeRisk robustness', () => {
     });
   });
 
-  it('treats an empty context as missing acceptance criteria only (MEDIUM)', () => {
+  it('treats an empty context as ambiguous criteria plus missing edge cases (score 6)', () => {
     expect(computeRisk(undefined)).toMatchObject({
       level: 'MEDIUM',
       flags: [{ code: 'MISSING_ACCEPTANCE_CRITERIA', detail: {} }],
-      score: 3,
+      score: 6,
       threshold: 6,
-      needsRound: false,
+      needsRound: true,
     });
   });
 
-  it('scores PAY-318 style risky stories above threshold 6 using the 8-rule checklist', () => {
+  it('scores PAY-318 style risky stories above threshold 6 using the 9-rule checklist', () => {
     const r = computeRisk({
       story: {
         summary: 'Pay by card at checkout',
@@ -219,17 +219,72 @@ describe('computeRisk robustness', () => {
       },
       pastBugs: [{ key: 'BUG-512', components: ['Payments'] }],
     });
-    expect(r.score).toBe(16);
+    // 3 ambiguous AC + 3 edge cases + 3 money + 3 past bugs + 2 comment
+    // + 2 unhappy path + 2 external system + 1 AI assignee = 19.
+    expect(r.score).toBe(19);
     expect(r.threshold).toBe(6);
     expect(r.needsRound).toBe(true);
+    // Same order as the rule catalog shown in Settings.
     expect(r.reasons.map((x) => x.code)).toEqual([
-      'PAST_BUGS',
       'THIN_OR_MISSING_AC',
+      'MISSING_EDGE_CASES',
       'MONEY_SECURITY_PII',
+      'PAST_BUGS',
+      'UNANSWERED_COMMENT',
       'UNHAPPY_PATH',
       'EXTERNAL_SYSTEM',
-      'UNANSWERED_COMMENT',
       'AI_ASSIGNEE',
     ]);
+  });
+});
+
+describe('computeRisk 9-rule points', () => {
+  const longAc =
+    'Given a wallet balance of 10 when the shopper pays 5 then the balance shows 5 and a receipt is emailed to the shopper right away';
+
+  it('can never score above the maximum of 20', () => {
+    const r = computeRisk({
+      story: {
+        summary: 'Fast card checkout',
+        text: 'If the bank fails, retry via the payment gateway.',
+        acceptanceCriteria: '',
+        components: ['Payments'],
+        hasUnansweredComment: true,
+        assignedToAi: true,
+      },
+      pastBugs: [{ key: 'BUG-1', components: ['Payments'] }],
+    });
+    // Every rule fires: 3+3+3+3+2+2+2+1+1.
+    expect(r.score).toBe(20);
+    expect(r.reasons).toHaveLength(9);
+  });
+
+  it('Missing edge cases (+3) fires when nothing mentions empty input, limits or duplicates', () => {
+    const r = computeRisk({ story: { summary: 'Show wallet', text: 'Show the balance.', acceptanceCriteria: longAc } });
+    expect(r.reasons.find((x) => x.code === 'MISSING_EDGE_CASES')).toMatchObject({ points: 3 });
+  });
+
+  it.each(['empty', 'limit', 'maximum', 'duplicate', 'already exists', 'invalid'])(
+    'Missing edge cases does not fire when the story mentions "%s"',
+    (term) => {
+      const r = computeRisk({ story: { summary: 'Show wallet', text: `Handle the ${term} case.`, acceptanceCriteria: longAc } });
+      expect(r.reasons.map((x) => x.code)).not.toContain('MISSING_EDGE_CASES');
+    },
+  );
+
+  it('Ambiguous acceptance criteria (+3) fires for vague wording even in long criteria', () => {
+    const r = computeRisk({ story: { summary: 'Show wallet', text: 'Show it.', acceptanceCriteria: `${longAc} and it should be fast` } });
+    const ac = r.reasons.find((x) => x.code === 'THIN_OR_MISSING_AC');
+    expect(ac).toMatchObject({ points: 3, label: 'Ambiguous acceptance criteria (vague wording)' });
+  });
+
+  it('Vague words are worth +1', () => {
+    const r = computeRisk({ story: { summary: 'Fast wallet', text: 'Show it.', acceptanceCriteria: longAc } });
+    expect(r.reasons.find((x) => x.code === 'VAGUE_WORDS')).toMatchObject({ points: 1 });
+  });
+
+  it('a disabled signal is skipped', () => {
+    const r = computeRisk({ story: {} }, { enabledSignals: { MISSING_EDGE_CASES: false } });
+    expect(r.reasons.map((x) => x.code)).not.toContain('MISSING_EDGE_CASES');
   });
 });

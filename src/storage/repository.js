@@ -10,6 +10,7 @@
  *   saveRound(round)                          -> round
  *   getActiveRoundId(mode, issueKey)          -> roundId | null
  *   setActiveRoundId(mode, issueKey, roundId)
+ *   deleteAllLiveRounds()                    -> { deleted } (KVS only; deletes LIVE rounds, never JUDGE)
  *   findActiveLiveRound(issueKey)             -> round | null (LIVE only, not DONE; JUDGE never returned)
  *   listActiveRounds(mode, projectKey)        -> [{ issueKey, roundId }] (index entries only)
  *   listAllActiveRounds(mode)                 -> { entries: [{ issueKey, roundId }], truncated } (all projects, max 200 entries)

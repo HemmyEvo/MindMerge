@@ -79,20 +79,21 @@ describe('addSimulatedPlayers', () => {
     expect(audit).toHaveBeenCalledTimes(1);
   });
 
-  test('simulated players count toward the 5-player cap', async () => {
-    // PM + 3 real = 4 seats; adding DEV and QA would make 6.
-    const { service, state, audit } = setup({ extraPlayers: [real(1, 'DEV'), real(2, 'QA'), real(3, 'AI')] });
+  test('simulated players count toward the player cap', async () => {
+    // PM + 24 real = 25 seats (with MAX_PLAYERS=26); adding DEV and QA would make 27.
+    const extraPlayers = Array.from({ length: 24 }, (_, i) => real(i + 1, i % 2 === 0 ? 'DEV' : 'QA'));
+    const { service, state, audit } = setup({ extraPlayers });
     await expect(service.addSimulatedPlayers({ roundId: 'r1', accountId: 'pm-1' })).rejects.toMatchObject({
       code: 'INVALID_INPUT',
     });
-    expect(state.players).toHaveLength(4);
+    expect(state.players).toHaveLength(25);
     // The rejection is audited and nothing was saved.
     expect(audit).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'PLAYER_INVITE_REJECTED', detail: expect.objectContaining({ reason: 'PLAYER_CAP' }) })
     );
     // One seat left: a single role still fits.
     await expect(service.addSimulatedPlayers({ roundId: 'r1', accountId: 'pm-1', roles: ['QA'] })).resolves.toMatchObject({
-      total: 5,
+      total: 26,
     });
   });
 

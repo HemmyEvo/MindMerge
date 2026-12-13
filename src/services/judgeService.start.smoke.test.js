@@ -21,9 +21,9 @@ test('startJudgeRound seeds a sandbox round and reuses it on the second call', a
   const first = await service.startJudgeRound({ accountId: 'u1' });
   expect(first).toEqual({ roundId: 'judge:u1', status: 'OPEN', reused: false });
   const players = await repo.getPlayers('judge:u1');
-  expect(players.map((p) => p.role)).toEqual(['PM', 'PM', 'DEV', 'QA']);
+  expect(players.map((p) => p.role)).toEqual(['PM', 'PM', 'DEV', 'QA', 'AI']);
   expect(players[0].displayLabel).toBe('You');
-  expect((await repo.getQuestions('judge:u1')).length).toBe(4);
+  expect((await repo.getQuestions('judge:u1')).length).toBe(5);
   expect((await repo.getRound('judge:u1')).sandbox).toBe(true);
   expect(audits[0].action).toBe('JUDGE_ROUND_STARTED');
 

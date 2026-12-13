@@ -135,7 +135,7 @@ const CHECKOUT_STORIES = [
     description: [
       { h: 'User story' },
       {
-        p: 'As a customer, I can pay by card. If the payment fails, I see an error and can try again.',
+        p: 'As a customer, I want to pay by card at checkout so that my order is confirmed straight away.',
       },
       { h: 'Context (PAY-318)' },
       {
@@ -144,9 +144,9 @@ const CHECKOUT_STORIES = [
       { h: 'Acceptance criteria' },
       {
         list: [
-          'Valid card accepted',
-          'Success shows confirmation',
-          'Failure shows an error with Try again',
+          'The customer can pay by card.',
+          'If the payment fails, show "Payment failed. Try again."',
+          'A confirmation email is sent after payment.',
         ],
       },
     ],

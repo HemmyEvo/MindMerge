@@ -61,5 +61,9 @@ Thumbs.db
 # Word temp files
 ~$*
 
-# Word temp files
-~$*
+# Kiro specs and hooks
+.kiro/
+
+# Local scratch / temp agent files
+.agents-*.txt
+_to_delete/

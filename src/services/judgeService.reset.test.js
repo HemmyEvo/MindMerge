@@ -96,7 +96,7 @@ describe('resetJudgeRound', () => {
 
     for (const key of [...played, ...oldAuditKeys]) expect(store.has(key)).toBe(false);
     expect(await repo.listComparisons('judge:u1')).toEqual([]);
-    expect([...store.keys()].filter((k) => k.startsWith('answer#'))).toHaveLength(12);
+    expect([...store.keys()].filter((k) => k.startsWith('answer#'))).toHaveLength(20);
     expect([...store.keys()].some((k) => k.startsWith('decision#'))).toBe(false);
 
     // Only the new start and reset audit rows remain.

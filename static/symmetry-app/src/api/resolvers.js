@@ -7,7 +7,8 @@ import { buildSubmitPayload } from '../shared/helpers';
  * Every function builds its payload from explicit arguments, so nothing else
  * can slip in. The caller's identity is never sent: the server reads it from
  * the Forge invocation context. The only account IDs sent are the invitees in
- * `invitePlayers` and the lookup list in `getUsers`.
+ * `invitePlayers`, the lookup list in `getUsers`, and the people being invited
+ * in `getAgentConnections` (PM-only on the server).
  *
  * Each call uses a string literal name so the static compliance test can
  * check it against the server's resolver.define(...) list.
@@ -112,6 +113,13 @@ export const getStoryRoundSummary = (issueKey) => callResolver('getStoryRoundSum
 /** No payload: the server reads the caller from the Forge context. */
 export const getMcpStatus = () => callResolver('getMcpStatus', {});
 
+/** PM only: { connections: { [accountId]: boolean } } for the invite form. */
+export const getAgentConnections = (roundId, accountIds) =>
+  callResolver('getAgentConnections', {
+    roundId,
+    accountIds: Array.isArray(accountIds) ? accountIds.slice(0, 26) : [],
+  });
+
 export const setConnectedAgents = (agents) =>
   callResolver('setConnectedAgents', { agents: Array.isArray(agents) ? agents : [] });
 
@@ -176,6 +184,9 @@ export const skipRound = (issueKey, reason) =>
 
 export const unskipRound = (issueKey) =>
   callResolver('unskipRound', { issueKey });
+
+export const dismissAiSuggestion = (issueKey, index) =>
+  callResolver('dismissAiSuggestion', { issueKey, index });
 
 // --- Settings (backed by KVS + live Jira/MCP status) ------------------------
 

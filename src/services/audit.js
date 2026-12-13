@@ -38,6 +38,7 @@ export const ActorType = Object.freeze({
  * query and stops typos. Add new names here as new services appear.
  */
 export const AuditAction = Object.freeze({
+  ALL_LIVE_ROUNDS_RESET: 'ALL_LIVE_ROUNDS_RESET',
   ROUND_CREATED: 'ROUND_CREATED',
   ROUND_STATUS_CHANGED: 'ROUND_STATUS_CHANGED',
   ROUND_STALE_DETECTED: 'ROUND_STALE_DETECTED',
@@ -88,6 +89,8 @@ export const AuditAction = Object.freeze({
   // Round skipped / unskipped by PM (M9).
   ROUND_SKIPPED: 'ROUND_SKIPPED',
   ROUND_UNSKIPPED: 'ROUND_UNSKIPPED',
+  // AI risk suggestion dismissed by PM (CR-1).
+  AI_SUGGESTION_DISMISSED: 'AI_SUGGESTION_DISMISSED',
 });
 
 // Detail keys that could hold what a player typed. They are dropped, not

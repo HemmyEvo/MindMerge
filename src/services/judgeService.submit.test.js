@@ -72,7 +72,7 @@ describe('submitJudgeAnswers', () => {
     const players = await repo.getPlayers('judge:u1');
     const ordered = [...players.filter((p) => !p.simulated), ...players.filter((p) => p.simulated)];
     const comparisons = await repo.listComparisons('judge:u1');
-    expect(comparisons).toHaveLength(4);
+    expect(comparisons).toHaveLength(5);
     for (const q of SCRIPTED_QUESTIONS) {
       const expected = comparisonFor(q.id, q.picks[0].pickKey, ordered, 'judge:u1');
       expect(comparisons.find((c) => c.questionId === q.id).verdict).toBe(expected.verdict);
@@ -97,7 +97,7 @@ describe('submitJudgeAnswers', () => {
     const viewer = players.find((p) => p.accountId === 'u1');
     const questions = await repo.getQuestions('judge:u1');
     const stored = (await repo.getAnswers('judge:u1', questions, players)).filter((a) => a.playerId === viewer.id);
-    expect(stored.map((a) => a.questionId).sort()).toEqual(['q1', 'q2', 'q3', 'q4']);
+    expect(stored.map((a) => a.questionId).sort()).toEqual(['q1', 'q2', 'q3', 'q4', 'q5']);
     expect(stored.find((a) => a.questionId === 'q1').text).toBe(SCRIPTED_QUESTIONS[0].picks[0].answerText);
     expect(enqueue).toHaveBeenCalledWith(ANSWER_COMPARISON_QUEUE, { roundId: 'judge:u1' });
   });

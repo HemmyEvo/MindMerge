@@ -38,8 +38,8 @@ export const MAX_TIME_LIMIT_MINUTES = 43200;
 
 /** Default time limit: 24 hours. */
 export const DEFAULT_TIME_LIMIT_MINUTES = 1440;
-/** A round holds at most five players, the PM included (A to E anonymization). */
-export const MAX_PLAYERS = 5;
+/** A round holds up to 26 players, the PM included (A to Z anonymization). */
+export const MAX_PLAYERS = 26;
 /** Roles the PM can pick when inviting. The PM player is created when the round starts. */
 export const INVITE_ROLES = ['DEV', 'QA', 'AI'];
 

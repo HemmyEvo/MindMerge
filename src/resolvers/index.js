@@ -117,6 +117,19 @@ export const getStoryRoundSummary = guarded(async ({ accountId, input }) => {
  */
 export const getMcpStatus = guarded(({ accountId }) => mcpConnectionService.getStatus({ accountId }));
 
+/**
+ * Invite form: which of these people have connected an AI agent? PM of the
+ * round only; returns true/false per account id. The caller comes from the
+ * signed context, never the payload.
+ */
+export const getAgentConnections = guarded(({ accountId, input }) =>
+  mcpConnectionService.getConnectionsForRound({
+    accountId,
+    roundId: input && input.roundId,
+    accountIds: input && input.accountIds,
+  })
+);
+
 export const setConnectedAgents = guarded(({ accountId, input }) =>
   mcpConnectionService.setConnectedAgents({
     accountId,
@@ -511,6 +524,14 @@ export const unskipRound = guarded(({ accountId, input }) =>
   readinessService.unskipRound({ issueKey: input && input.issueKey, accountId })
 );
 
+export const dismissAiSuggestion = guarded(({ accountId, input }) =>
+  readinessService.dismissAiSuggestion({
+    issueKey: input && input.issueKey,
+    index: input && input.index,
+    accountId,
+  })
+);
+
 export const getSettings = guarded(({ accountId }) =>
   settingsService.getSettings({ accountId })
 );
@@ -519,15 +540,25 @@ export const updateSettings = guarded(({ accountId, input }) =>
   settingsService.updateSettings({ accountId, patch: input })
 );
 
+export const resetAllLiveRounds = guarded(({ accountId, input }) =>
+  settingsService.resetAllLiveRounds({
+    accountId,
+    confirmation: input && input.confirmation,
+  })
+);
+
 resolver.define('getRiskPreview', getRiskPreview);
 resolver.define('listRiskyStories', listRiskyStories);
 resolver.define('skipRound', skipRound);
 resolver.define('unskipRound', unskipRound);
+resolver.define('dismissAiSuggestion', dismissAiSuggestion);
 resolver.define('getSettings', getSettings);
 resolver.define('updateSettings', updateSettings);
+resolver.define('resetAllLiveRounds', resetAllLiveRounds);
 resolver.define('getStoryRoundSummary', getStoryRoundSummary);
 resolver.define('getMcpStatus', getMcpStatus);
 resolver.define('setConnectedAgents', setConnectedAgents);
+resolver.define('getAgentConnections', getAgentConnections);
 resolver.define('invitePlayers', invitePlayers);
 resolver.define('getRoundState', getRoundState);
 resolver.define('listMyRounds', listMyRounds);

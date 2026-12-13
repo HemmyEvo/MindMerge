@@ -29,7 +29,7 @@ describe('COMPARISON_SCHEMA (R-CE-1.7)', () => {
   test('rejects bad verdict, bad label, empty groups, long reason, extra and missing fields', () => {
     const bad = (patch) => validateAgainstSchema(COMPARISON_SCHEMA, { ...ok, ...patch }).valid;
     expect(bad({ verdict: 'MAYBE' })).toBe(false);
-    expect(bad({ groups: [{ outcome: 'x', labels: ['F'] }] })).toBe(false);
+    expect(bad({ groups: [{ outcome: 'x', labels: ['1'] }] })).toBe(false);
     expect(bad({ groups: [] })).toBe(false);
     expect(bad({ reason: 'x'.repeat(201) })).toBe(false);
     expect(bad({ extra: 1 })).toBe(false);
@@ -140,7 +140,7 @@ describe('prompt through the gateway', () => {
       question: { text: 'Q?' },
       answers: [
         { label: 'A', text: 'one', name: 'Alice', accountId: 'acc-1', role: 'PM' },
-        { label: 'Z', text: 'ghost' },
+        { label: '1', text: 'ghost' },
       ],
     });
     expect(user).not.toMatch(/Alice|acc-1|PM/);

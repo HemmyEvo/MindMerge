@@ -5,10 +5,15 @@ import { MAX_ANSWER_LENGTH } from '../services/roundService';
 describe('simulated answers', () => {
   const roles = SIMULATED_PLAYERS.map((p) => p.role);
 
-  test('there are three players with sim: account ids', () => {
-    expect(roles).toEqual(['PM', 'DEV', 'QA']);
-    expect(SIMULATED_PLAYERS.map((p) => p.accountId)).toEqual(['sim:PM', 'sim:DEV', 'sim:QA']);
-    expect(SIMULATED_PLAYERS.map((p) => p.displayLabel)).toEqual(['Sim PM', 'Sim Dev', 'Sim QA']);
+  test('there are four players with sim: account ids', () => {
+    expect(roles).toEqual(['PM', 'DEV', 'QA', 'AI']);
+    expect(SIMULATED_PLAYERS.map((p) => p.accountId)).toEqual(['sim:PM', 'sim:DEV', 'sim:QA', 'sim:AI']);
+    expect(SIMULATED_PLAYERS.map((p) => p.displayLabel)).toEqual([
+      'Sarah (PM)',
+      'James (developer)',
+      'Olivia (QA)',
+      'AI coding agent',
+    ]);
   });
 
   test('every scripted question has a valid answer for each role', () => {
@@ -24,7 +29,7 @@ describe('simulated answers', () => {
 
   test('player rows have unique ids and the stored shape', () => {
     const rows = buildSimulatedPlayers('judge:acc-1');
-    expect(new Set(rows.map((r) => r.id)).size).toBe(3);
+    expect(new Set(rows.map((r) => r.id)).size).toBe(4);
     for (const row of rows) {
       expect(row).toMatchObject({ done: true, simulated: true });
       expect(row.id).toContain('judge:acc-1');

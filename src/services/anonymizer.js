@@ -9,8 +9,8 @@
 //                 before anything reaches a browser or MCP client.
 import { randomInt } from 'crypto';
 
-// Labels are fixed at A..E because a round has at most 5 players (R-CE-1.12).
-export const LABELS = ['A', 'B', 'C', 'D', 'E'];
+// Labels are A..Z so a round supports up to 26 players.
+export const LABELS = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
 
 // Fisher-Yates shuffle returning a NEW array.
 // `random(n)` must return an integer in [0, n). It is injectable so tests

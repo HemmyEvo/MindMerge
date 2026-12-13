@@ -69,6 +69,7 @@ export default function JudgeView({ onRoundMode }) {
   const [busy, setBusy] = useState(null); // 'start' | 'submit' | 'reset' | null
   const [choices, setChoices] = useState({}); // questionId -> pickKey or OWN_ANSWER
   const [texts, setTexts] = useState({}); // questionId -> typed answer
+  const [step, setStep] = useState(0); // current question index (0..4)
   const [confirmReset, setConfirmReset] = useState(false);
 
   // Ignore results that arrive after the screen is gone.
@@ -146,6 +147,7 @@ export default function JudgeView({ onRoundMode }) {
     await act('reset', () => resetJudgeRound(), () => {
       setChoices({});
       setTexts({});
+      setStep(0);
     });
   };
 
@@ -173,71 +175,123 @@ export default function JudgeView({ onRoundMode }) {
 
     if (status === 'OPEN') {
       const canSubmit = Boolean(answers) && busy === null;
+      const safeStep = questions.length > 0 ? Math.min(step, questions.length - 1) : 0;
+      const currentQ = questions[safeStep] || null;
+      const currentChoice = currentQ ? choices[currentQ.id] : null;
+      const currentText = currentQ ? texts[currentQ.id] || '' : '';
+      const currentAnswered = Boolean(
+        currentChoice &&
+          (currentChoice !== OWN_ANSWER ||
+            (currentText.trim().length > 0 && currentText.trim().length <= MAX_ANSWER_LENGTH)),
+      );
+      const progressPct = questions.length > 0 ? Math.round(((safeStep + 1) / questions.length) * 100) : 0;
+
       return (
         <section className="sy-judge__form" aria-labelledby="sy-judge-answers">
-          <h2 id="sy-judge-answers">Your answers</h2>
-          <p className="sy-judge__lead">Answers are private. Your teammates' answers appear after you submit.</p>
-          <ol className="sy-judge__list">
-            {questions.map((q, index) => {
-              const name = `judge-q-${q.id}`;
-              const choice = choices[q.id];
-              const text = texts[q.id] || '';
-              return (
-                <li key={q.id}>
-                  <Card className="sy-judge__card">
-                    <fieldset className="sy-judge__options" disabled={busy !== null}>
-                      <legend className="sy-judge__question">
-                        <span className="sy-sr-only">{`Question ${index + 1}: `}</span>
-                        {q.text}
-                      </legend>
-                      {(picks[q.id] || []).map((pick) => (
-                        <ChoiceCard
-                          key={pick.pickKey}
-                          name={name}
-                          value={pick.pickKey}
-                          label={pick.label}
-                          checked={choice === pick.pickKey}
-                          onChange={() => setChoices({ ...choices, [q.id]: pick.pickKey })}
-                        />
-                      ))}
-                      <ChoiceCard
-                        name={name}
-                        value={OWN_ANSWER}
-                        label="Write my own answer"
-                        checked={choice === OWN_ANSWER}
-                        onChange={() => setChoices({ ...choices, [q.id]: OWN_ANSWER })}
-                      />
-                    </fieldset>
-                    {choice === OWN_ANSWER ? (
-                      <label className="sy-judge__own">
-                        <span className="sy-sr-only">{`Your own answer to question ${index + 1}`}</span>
-                        <textarea
-                          rows={3}
-                          value={text}
-                          maxLength={MAX_ANSWER_LENGTH}
-                          disabled={busy !== null}
-                          onChange={(e) => setTexts({ ...texts, [q.id]: e.target.value })}
-                        />
-                      </label>
-                    ) : null}
-                  </Card>
-                </li>
-              );
-            })}
-          </ol>
-          <div className="sy-judge__actions">
-            <Button variant="primary" loading={busy === 'submit'} disabled={!canSubmit} onClick={submit}>
-              Reveal the team’s readings
-            </Button>
-            {!answers ? <p className="sy-judge__helper">Answer every question to submit.</p> : null}
+          <Card className="sy-judge__card">
+            <div className="sy-judge__story-head">
+              <strong>SUB-77 · Customers can cancel their subscription anytime</strong>
+              <span className="sy-judge__eyebrow">Risk score: 8 · Sample story only</span>
+            </div>
+            <p>
+              As a subscriber, I want to cancel my subscription at any time so that I control my membership and future
+              payments.
+            </p>
+            <p className="sy-judge__eyebrow">
+              Acceptance criteria: The subscriber can cancel from Account settings · A confirmation message is shown ·
+              No further payments are taken after cancelling.
+            </p>
+          </Card>
+
+          <div className="sy-judge__progress">
+            <div className="sy-judge__progress-head">
+              <h2 id="sy-judge-answers">{`Question ${safeStep + 1} of ${questions.length || 5}`}</h2>
+              <span className="sy-judge__eyebrow">Answers stay private until the reveal</span>
+            </div>
+            <progress className="sy-judge__bar" value={progressPct} max={100} aria-label="Challenge progress" />
           </div>
+
+          {currentQ ? (
+            <Card className="sy-judge__card">
+              <fieldset className="sy-judge__options" disabled={busy !== null}>
+                <legend className="sy-judge__question">{currentQ.text}</legend>
+                {currentQ.why_asked ? (
+                  <p className="sy-judge__eyebrow">{`Why we ask: ${currentQ.why_asked}`}</p>
+                ) : null}
+                {(picks[currentQ.id] || []).map((pick) => (
+                  <ChoiceCard
+                    key={pick.pickKey}
+                    name={`judge-q-${currentQ.id}`}
+                    value={pick.pickKey}
+                    label={pick.label}
+                    checked={currentChoice === pick.pickKey}
+                    onChange={() => setChoices({ ...choices, [currentQ.id]: pick.pickKey })}
+                  />
+                ))}
+                <ChoiceCard
+                  name={`judge-q-${currentQ.id}`}
+                  value={OWN_ANSWER}
+                  label="Write my own answer"
+                  checked={currentChoice === OWN_ANSWER}
+                  onChange={() => setChoices({ ...choices, [currentQ.id]: OWN_ANSWER })}
+                />
+              </fieldset>
+              {currentChoice === OWN_ANSWER ? (
+                <label className="sy-judge__own">
+                  <span className="sy-sr-only">{`Your own answer to question ${safeStep + 1}`}</span>
+                  <textarea
+                    rows={3}
+                    value={currentText}
+                    maxLength={MAX_ANSWER_LENGTH}
+                    disabled={busy !== null}
+                    placeholder="Type your expected behaviour..."
+                    onChange={(e) => setTexts({ ...texts, [currentQ.id]: e.target.value })}
+                  />
+                </label>
+              ) : null}
+            </Card>
+          ) : null}
+
+          <div className="sy-judge__actions">
+            <Button
+              variant="secondary"
+              disabled={safeStep === 0 || busy !== null}
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+            >
+              Back
+            </Button>
+            {safeStep < questions.length - 1 ? (
+              <Button
+                variant="primary"
+                disabled={!currentAnswered || busy !== null}
+                onClick={() => setStep((s) => Math.min(questions.length - 1, s + 1))}
+              >
+                Next
+              </Button>
+            ) : (
+              <Button variant="primary" loading={busy === 'submit'} disabled={!canSubmit} onClick={submit}>
+                Reveal the team’s readings
+              </Button>
+            )}
+          </div>
+          {!currentAnswered ? <p className="sy-judge__helper">Pick an answer or write your own to continue.</p> : null}
         </section>
       );
     }
 
     if (REVEALED_STATUSES.has(status)) {
-      // Read-only: no override and no "Start resolution", so nothing can be saved.
-      return <RevealView state={state} reload={() => load(true)} readOnly />;
+      const comps = Array.isArray(state && state.comparisons) ? state.comparisons : [];
+      const agreedCount = comps.filter((c) => c && c.verdict === 'AGREED').length;
+      const gapCount = Math.max(0, questions.length - agreedCount);
+      return (
+        <div className="sy-judge__form">
+          <Banner tone="warning" title={`The team agreed on only ${agreedCount} of ${questions.length || 5} questions.`}>
+            {`${gapCount} hidden gaps found · 0 lines of code written. See how Sarah (PM), James (developer), Olivia (QA), and the AI coding agent answered below.`}
+          </Banner>
+          {/* Read-only: no override and no "Start resolution", so nothing can be saved. */}
+          <RevealView state={state} reload={() => load(true)} readOnly />
+        </div>
+      );
     }
 
     // CLOSED (or any other status before the reveal): comparing, answers hidden.
@@ -284,15 +338,15 @@ export default function JudgeView({ onRoundMode }) {
         </p>
         <pre className="sy-judge__trace">
 {[
-  '1. MCP get_agreed_examples({ issueKey: "JUDGE-SAMPLE" })',
-  '   -> { version: 1, examples: [{ given: "One discount code active", when: "Apply second code", then: "Second code replaces first" }] }',
+  '1. MCP get_agreed_examples({ issueKey: "SUB-77" })',
+  '   -> { version: 1, examples: [{ given: "a cancelled subscription is still inside its paid period", when: "the customer reactivates", then: "the same subscription continues with no extra charge" }] }',
   '',
-  '2. MCP report_tests({ issueKey: "JUDGE-SAMPLE", example_version: 1, tests: [...] })',
+  '2. MCP report_tests({ issueKey: "SUB-77", example_version: 1, tests: [...] })',
   '   -> { testCheckId: "tc-sample", status: "PENDING" }',
   '',
-  '3. MCP get_test_check({ issueKey: "JUDGE-SAMPLE" })',
+  '3. MCP get_test_check({ issueKey: "SUB-77" })',
   '   -> Agreement: Approved v1 · Reported tests: Contradictions · Code: Not inspected',
-  '   -> Catch: "test_stack_discounts" labeled CONTRADICTS (expects stacking both codes).',
+  '   -> Catch: "test_new_subscription_on_reactivate" labeled CONTRADICTS (expects creating a second subscription).',
 ].join('\n')}
         </pre>
       </Card>

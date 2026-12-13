@@ -62,7 +62,7 @@ describe('judge comparison timeout', () => {
 
     // Free text has no fixture, so only 3 comparisons exist and the round waits.
     expect((await repo.getRound('judge:u1')).status).toBe('CLOSED');
-    expect(await repo.listComparisons('judge:u1')).toHaveLength(3);
+    expect(await repo.listComparisons('judge:u1')).toHaveLength(4);
 
     clock.ms += JUDGE_COMPARISON_TIMEOUT_MS;
     await service.getJudgeRoundState({ accountId: 'u1' });
@@ -76,10 +76,11 @@ describe('judge comparison timeout', () => {
     const byQuestion = Object.fromEntries((await repo.listComparisons('judge:u1')).map((c) => [c.questionId, c]));
     expect(byQuestion.q2).toMatchObject({ verdict: 'UNCLEAR', fallback: true, reason: 'Automatic comparison timed out' });
     expect(byQuestion.q2.groups).toHaveLength(1);
-    expect(byQuestion.q2.groups[0].labels).toEqual(['A', 'B', 'C', 'D']);
-    expect(byQuestion.q1.verdict).toBe('AGREED');
-    expect(byQuestion.q3.verdict).toBe('UNCLEAR');
+    expect(byQuestion.q2.groups[0].labels).toEqual(['A', 'B', 'C', 'D', 'E']);
+    expect(byQuestion.q1.verdict).toBe('DIFFERENT');
+    expect(byQuestion.q3.verdict).toBe('DIFFERENT');
     expect(byQuestion.q4.verdict).toBe('AGREED');
+    expect(byQuestion.q5.verdict).toBe('DIFFERENT');
     expect(byQuestion.q3.fallback).toBe(false);
   });
 

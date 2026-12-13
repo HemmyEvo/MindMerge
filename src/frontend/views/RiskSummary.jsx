@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heading, Inline, List, ListItem, Lozenge, SectionMessage, Stack, Text } from '@forge/react';
+import { Box, Button, Heading, Inline, List, ListItem, Lozenge, SectionMessage, Stack, Strong, Text } from '@forge/react';
 
 /**
  * Shows the story risk check (R-RE-5.2).
@@ -37,11 +37,12 @@ export function describeFlag(flag) {
   }
 }
 
-const RiskSummary = ({ risk }) => {
+const RiskSummary = ({ risk, aiSuggestions, canDismiss = false, onDismissAiSuggestion, dismissBusyIndex = null }) => {
   if (!risk || !risk.level) return null;
 
   const flags = Array.isArray(risk.flags) ? risk.flags : [];
   const reasons = Array.isArray(risk.reasons) ? risk.reasons : [];
+  const suggestions = Array.isArray(aiSuggestions) ? aiSuggestions : [];
   const hasScore = typeof risk.score === 'number';
   const threshold = typeof risk.threshold === 'number' ? risk.threshold : 6;
 
@@ -73,6 +74,34 @@ const RiskSummary = ({ risk }) => {
           ))}
         </List>
       )}
+      {suggestions.length > 0 ? (
+        <Stack space="space.100">
+          {suggestions.map((s) => (
+            <Box key={s.index} padding="space.100" backgroundColor="color.background.discovery">
+              <Stack space="space.050">
+                <Inline space="space.100" alignBlock="center" spread="space-between">
+                  <Inline space="space.100" alignBlock="center">
+                    <Lozenge appearance="new">AI suggestion</Lozenge>
+                    <Strong>{s.label}</Strong>
+                  </Inline>
+                  {canDismiss && onDismissAiSuggestion ? (
+                    <Button
+                      appearance="subtle"
+                      spacing="compact"
+                      isDisabled={dismissBusyIndex === s.index}
+                      onClick={() => onDismissAiSuggestion(s.index)}
+                    >
+                      Dismiss
+                    </Button>
+                  ) : null}
+                </Inline>
+                <Text>{s.reason}</Text>
+                <Text>Advice only · doesn&apos;t change the risk score</Text>
+              </Stack>
+            </Box>
+          ))}
+        </Stack>
+      ) : null}
     </Stack>
   );
 };

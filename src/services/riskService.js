@@ -14,11 +14,19 @@ export const RiskFlag = Object.freeze({
 
 export const RiskLevel = Object.freeze({ LOW: 'LOW', MEDIUM: 'MEDIUM', HIGH: 'HIGH' });
 
-// MindMerge 8-rule risk scoring (System Design v2, section 4 & 8).
-// Score >= 6 suggests a round; max possible score is 18.
+// MindMerge 9-rule risk scoring. Score >= 6 suggests a round; the maximum
+// possible score is 20 (3+3+3+3+2+2+2+1+1).
 export const RISK_THRESHOLD = 6;
-export const MAX_RISK_SCORE = 18;
+export const MAX_RISK_SCORE = 20;
 const THIN_AC_WORD_LIMIT = 20;
+
+// Words that show the story already thinks about edge cases: empty input,
+// limits and duplicates. If none appear anywhere, edge cases are missing.
+const EDGE_CASE_TERMS = [
+  'empty', 'blank', 'null', 'none', 'zero', 'missing', 'invalid',
+  'limit', 'limits', 'maximum', 'minimum', 'max', 'min', 'exceed', 'exceeds', 'too long', 'too many',
+  'boundary', 'negative', 'duplicate', 'duplicates', 'already exists', 'twice', 'same twice',
+];
 
 const MONEY_SECURITY_TERMS = [
   'pay', 'payment', 'charge', 'discount', 'login', 'password', 'delete',
@@ -124,29 +132,38 @@ export function computeRisk(context, options = {}) {
   // 0 flags = LOW, 1 flag = MEDIUM, 2 or more = HIGH (kept for existing callers).
   const level = flags.length === 0 ? RiskLevel.LOW : flags.length === 1 ? RiskLevel.MEDIUM : RiskLevel.HIGH;
 
-  // 8-rule weighted risk score (threshold 6, max 18).
+  // 9-rule weighted risk score (threshold 6, max 20). Reasons are pushed in
+  // the same order as the rule catalog in settingsService.RISK_RULE_CATALOG.
   const fullText = `${story.summary || ''}\n${story.text || ''}\n${story.acceptanceCriteria || ''}`;
   const reasons = [];
 
-  if (isSignalOn('PAST_BUGS') && relatedBugKeys.length > 0) {
-    reasons.push({
-      code: 'PAST_BUGS',
-      label: 'Linked to past bugs',
-      points: 3,
-      detail: { bugKeys: relatedBugKeys },
-    });
-  }
-
+  // 1. Ambiguous acceptance criteria (+3): none written, too short to pin
+  //    behaviour down (< 20 words), or vague words inside the criteria.
+  //    Code kept as THIN_OR_MISSING_AC so saved on/off settings still apply.
   const acWords = wordCount(story.acceptanceCriteria);
-  if (isSignalOn('THIN_OR_MISSING_AC') && acWords < THIN_AC_WORD_LIMIT) {
+  const acVague = findVagueTerms(story.acceptanceCriteria);
+  if (isSignalOn('THIN_OR_MISSING_AC') && (acWords < THIN_AC_WORD_LIMIT || acVague.length > 0)) {
+    const why = acWords === 0 ? 'none written' : acWords < THIN_AC_WORD_LIMIT ? 'too short' : 'vague wording';
     reasons.push({
       code: 'THIN_OR_MISSING_AC',
-      label: acWords === 0 ? 'No acceptance criteria' : 'Thin acceptance criteria',
+      label: `Ambiguous acceptance criteria (${why})`,
       points: 3,
-      detail: { wordCount: acWords },
+      detail: { wordCount: acWords, words: acVague },
     });
   }
 
+  // 2. Missing edge cases (+3): nothing about empty input, limits or duplicates.
+  const edgeTerms = findTerms(fullText, EDGE_CASE_TERMS);
+  if (isSignalOn('MISSING_EDGE_CASES') && edgeTerms.length === 0) {
+    reasons.push({
+      code: 'MISSING_EDGE_CASES',
+      label: 'Missing edge cases (empty input, limits, duplicates)',
+      points: 3,
+      detail: {},
+    });
+  }
+
+  // 3. Money, security or personal data (+3).
   const moneyTerms = isSignalOn('MONEY_SECURITY_PII') ? findTerms(fullText, MONEY_SECURITY_TERMS) : [];
   if (moneyTerms.length > 0) {
     reasons.push({
@@ -157,25 +174,38 @@ export function computeRisk(context, options = {}) {
     });
   }
 
+  // 4. Linked to past bugs (+3).
+  if (isSignalOn('PAST_BUGS') && relatedBugKeys.length > 0) {
+    reasons.push({
+      code: 'PAST_BUGS',
+      label: 'Linked to past bugs',
+      points: 3,
+      detail: { bugKeys: relatedBugKeys },
+    });
+  }
+
+  // 5. Unanswered question in comments (+2).
+  if (isSignalOn('UNANSWERED_COMMENT') && hasUnansweredComment(story)) {
+    reasons.push({
+      code: 'UNANSWERED_COMMENT',
+      label: 'Unanswered question in comments',
+      points: 2,
+      detail: {},
+    });
+  }
+
+  // 6. Unhappy path with inadequate detail (+2).
   const unhappyTerms = isSignalOn('UNHAPPY_PATH') ? findTerms(fullText, UNHAPPY_PATH_TERMS) : [];
   if (unhappyTerms.length > 0) {
     reasons.push({
       code: 'UNHAPPY_PATH',
-      label: 'Unhappy path with no detail',
+      label: 'Unhappy path with inadequate detail',
       points: 2,
       detail: { terms: unhappyTerms },
     });
   }
 
-  if (isSignalOn('VAGUE_WORDS') && vague.length > 0) {
-    reasons.push({
-      code: 'VAGUE_WORDS',
-      label: 'Vague words',
-      points: 2,
-      detail: { words: vague },
-    });
-  }
-
+  // 7. Another system involved (+2).
   const systemTerms = isSignalOn('EXTERNAL_SYSTEM') ? findTerms(fullText, EXTERNAL_SYSTEM_TERMS) : [];
   if (systemTerms.length > 0) {
     reasons.push({
@@ -186,15 +216,17 @@ export function computeRisk(context, options = {}) {
     });
   }
 
-  if (isSignalOn('UNANSWERED_COMMENT') && hasUnansweredComment(story)) {
+  // 8. Vague words (+1).
+  if (isSignalOn('VAGUE_WORDS') && vague.length > 0) {
     reasons.push({
-      code: 'UNANSWERED_COMMENT',
-      label: 'Unanswered question in comments',
-      points: 2,
-      detail: {},
+      code: 'VAGUE_WORDS',
+      label: 'Vague words',
+      points: 1,
+      detail: { words: vague },
     });
   }
 
+  // 9. Assigned to an AI coding agent (+1).
   if (isSignalOn('AI_ASSIGNEE') && story.assignedToAi === true) {
     reasons.push({
       code: 'AI_ASSIGNEE',

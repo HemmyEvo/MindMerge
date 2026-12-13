@@ -18,7 +18,7 @@ import { validateAgainstSchema } from '../schemaValidator.js';
 
 export const VERDICTS = ['AGREED', 'DIFFERENT', 'UNCLEAR'];
 export const IMPACT_LEVELS = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'NEEDS_REVIEW'];
-export const ANSWER_LABELS = ['A', 'B', 'C', 'D', 'E'];
+export const ANSWER_LABELS = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
 export const MAX_REASON_LENGTH = 200;
 export const MAX_CITATIONS = 10;
 export const FALLBACK_REASON = 'Automatic comparison unavailable';
