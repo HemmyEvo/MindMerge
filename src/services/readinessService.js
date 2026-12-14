@@ -44,9 +44,9 @@ export const ReadinessStatus = Object.freeze({
  */
 const MAX_RISKY_STORIES = 200;
 /** Issues per Jira search request (the enhanced search page size). */
-const JIRA_PAGE_SIZE = 50;
+const JIRA_PAGE_SIZE = 100;
 /** Stories scored at the same time, so storage is not hit with 200 reads at once. */
-const SCORING_BATCH_SIZE = 50;
+const SCORING_BATCH_SIZE = 100;
 
 /** Runs `fn` over `items` in batches of `size`, keeping the input order. */
 async function mapInBatches(items, size, fn) {
@@ -111,10 +111,14 @@ async function findSprintMembership(client, issueKeys) {
   const chunks = [];
   for (let i = 0; i < issueKeys.length; i += JIRA_PAGE_SIZE) chunks.push(issueKeys.slice(i, i + JIRA_PAGE_SIZE));
   const run = async (sprintFunction) => {
+    const pages = await Promise.all(
+      chunks.map((chunk) => {
+        const keyList = chunk.map((k) => quoteJqlValue(k)).join(', ');
+        return client.searchJql(`key in (${keyList}) AND sprint in ${sprintFunction}`, ['summary'], chunk.length);
+      }),
+    );
     const found = new Set();
-    for (const chunk of chunks) {
-      const keyList = chunk.map((k) => quoteJqlValue(k)).join(', ');
-      const res = await client.searchJql(`key in (${keyList}) AND sprint in ${sprintFunction}`, ['summary'], chunk.length);
+    for (const res of pages) {
       if (!res || !res.ok || !res.data) return null;
       for (const issue of Array.isArray(res.data.issues) ? res.data.issues : []) found.add(issue.key);
     }

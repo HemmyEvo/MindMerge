@@ -1,8 +1,8 @@
 import { invoke } from '@forge/bridge';
 
 // If a resolver has not answered after this long, give up and report TIMEOUT
-// so a screen never shows an endless spinner (same limit as useRoundState).
-export const CALL_TIMEOUT_MS = 15000;
+// so a screen never shows an endless spinner (matches Forge's 25s limit).
+export const CALL_TIMEOUT_MS = 25000;
 
 /**
  * Calls a backend resolver and never throws.

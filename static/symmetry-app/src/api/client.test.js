@@ -39,11 +39,11 @@ describe('callResolver', () => {
     expect(await callResolver('x', {})).toEqual({ ok: true, result: undefined });
   });
 
-  test('timeout: resolves { ok: false, error: { code: "TIMEOUT" } } after 15 seconds', async () => {
-    expect(CALL_TIMEOUT_MS).toBe(15000);
+  test('timeout: resolves { ok: false, error: { code: "TIMEOUT" } } after 25 seconds', async () => {
+    expect(CALL_TIMEOUT_MS).toBe(25000);
     mockInvoke.mockReturnValue(new Promise(() => {})); // never settles
     const pending = callResolver('getRoundState', {});
-    jest.advanceTimersByTime(14999);
+    jest.advanceTimersByTime(24999);
     let settled = false;
     pending.then(() => { settled = true; });
     await Promise.resolve();
