@@ -41,7 +41,7 @@ export const MCP_TOOLS = Object.freeze([
   }),
   Object.freeze({
     name: 'report_tests',
-    purpose: 'Report your tests so Mindmerge can check them against the agreed examples.',
+    purpose: 'Report your tests so MindMerge can check them against the agreed examples.',
     active: true,
   }),
   Object.freeze({

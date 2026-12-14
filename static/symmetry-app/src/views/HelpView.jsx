@@ -92,7 +92,7 @@ export default function HelpView({ navigate }) {
       <Card as="section" aria-labelledby="help-tour-title" className="sy-help__card">
         <h2 id="help-tour-title">Guided walkthrough</h2>
         <p>
-          A friendly guide explains Mindmerge phase by phase, using made-up demo screens. It shows none of your Jira
+          A friendly guide explains MindMerge phase by phase, using made-up demo screens. It shows none of your Jira
           data and changes nothing.
         </p>
         <div className="sy-help__actions">

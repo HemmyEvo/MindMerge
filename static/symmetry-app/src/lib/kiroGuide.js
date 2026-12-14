@@ -1,4 +1,4 @@
-// Data for the "Connect Kiro to Mindmerge" walkthrough (seven card steps).
+// Data for the "Connect Kiro to MindMerge" walkthrough (seven card steps).
 // Data only. The illustration file names match GUIDE_FILES in
 // scripts/generate-kiro-guide-images.js, in the same order.
 
@@ -20,15 +20,15 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
   Object.freeze({
     id: 'enable-tools',
     kind: 'card',
-    title: 'Turn on the Mindmerge tools',
-    text: 'An admin turns on the five Mindmerge tools in Atlassian Administration.',
+    title: 'Turn on the MindMerge tools',
+    text: 'An admin turns on the five MindMerge tools in Atlassian Administration.',
     instructions: Object.freeze([
-      'An admin opens Atlassian Administration, then Apps, Sites, the site, Connected apps, Mindmerge and View app details.',
+      'An admin opens Atlassian Administration, then Apps, Sites, the site, Connected apps, MindMerge and View app details.',
       'Open Tools and turn on the five tools.',
     ]),
     image: Object.freeze({
       file: 'step-1-enable-tools.svg',
-      alt: 'Illustration of an admin page that lists the five Mindmerge tools, each with its switch turned on.',
+      alt: 'Illustration of an admin page that lists the five MindMerge tools, each with its switch turned on.',
     }),
   }),
   Object.freeze({
@@ -107,7 +107,7 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
     id: 'try-tool',
     kind: 'card',
     title: 'Try a tool',
-    text: 'Ask Kiro to call a Mindmerge tool.',
+    text: 'Ask Kiro to call a MindMerge tool.',
     instructions: Object.freeze([
       'Ask Kiro: "Call get_open_questions for PROJ-123."',
       'Any reply, even "no round yet", shows the connection works.',

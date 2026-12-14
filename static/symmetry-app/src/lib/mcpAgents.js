@@ -52,19 +52,19 @@ export function getAgentInstructions(agentId, url) {
       return {
         connect: [
           { text: 'Open Customize → Connectors, choose Add, then Add custom connector.' },
-          { text: 'Enter the Mindmerge MCP URL below and continue.' },
+          { text: 'Enter the MindMerge MCP URL below and continue.' },
           config(endpoint),
           { text: 'Choose OAuth if prompted, add the connector, then connect and sign in.' },
         ],
         disconnect: [
-          { text: 'Open Customize → Connectors and find Mindmerge.' },
+          { text: 'Open Customize → Connectors and find MindMerge.' },
           { text: 'Open its three-dot menu, choose Remove, and confirm.' },
         ],
       };
     case 'codex':
       return {
         connect: [
-          { text: 'Add Mindmerge as a remote MCP server from a terminal:' },
+          { text: 'Add MindMerge as a remote MCP server from a terminal:' },
           config(`codex mcp add mindmerge --url "${endpoint}"`),
           { text: 'Complete sign-in if prompted, then restart Codex and check its MCP server list.' },
         ],
@@ -80,7 +80,7 @@ export function getAgentInstructions(agentId, url) {
       return {
         connect: [
           { text: 'In VS Code, run “MCP: Add Server” from the Command Palette.' },
-          { text: 'Choose HTTP, paste the Mindmerge URL below, and name the server "mindmerge".' },
+          { text: 'Choose HTTP, paste the MindMerge URL below, and name the server "mindmerge".' },
           config(endpoint),
           { text: 'Choose a configuration scope, approve the server, and sign in if prompted.' },
         ],

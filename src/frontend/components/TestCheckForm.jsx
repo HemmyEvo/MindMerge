@@ -73,7 +73,7 @@ const TestCheckForm = ({ hasExamples = true, onSubmitted }) => {
     const result = outcome.result || {};
     setNotice(
       result.warning
-        || 'Tests submitted. Mindmerge is checking them against the agreed examples.'
+        || 'Tests submitted. MindMerge is checking them against the agreed examples.'
     );
     if (typeof onSubmitted === 'function') onSubmitted(result);
   };
@@ -86,7 +86,7 @@ const TestCheckForm = ({ hasExamples = true, onSubmitted }) => {
         <SectionMessage appearance="information" title="No approved examples yet">
           <Text>
             You can report your tests now. The report will wait until the examples are approved,
-            then Mindmerge will check it.
+            then MindMerge will check it.
           </Text>
         </SectionMessage>
       )}

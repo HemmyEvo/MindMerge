@@ -181,6 +181,7 @@ export function draftsFor(questionIds) {
     if (!draft) throw new Error(`No judge draft for question ${questionId}`);
     return {
       questionId,
+      position: 1,
       given: draft.given.slice(0, MAX_GIVEN_LENGTH),
       when: draft.when.slice(0, MAX_WHEN_LENGTH),
       then: draft.then.slice(0, MAX_THEN_LENGTH),

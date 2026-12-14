@@ -64,7 +64,7 @@ const renderRoundView = (data, reload, issueKey) => {
       return (
         <SectionMessage appearance="information" title="Answers are not revealed yet">
           <Text>
-            This round is still in progress. Answers stay private until the reveal. Use the Mindmerge panel on the
+            This round is still in progress. Answers stay private until the reveal. Use the MindMerge panel on the
             issue to take part.
           </Text>
         </SectionMessage>
@@ -78,7 +78,7 @@ const renderRoundView = (data, reload, issueKey) => {
           issueKey={issueKey}
           whenNotFound={
             <SectionMessage appearance="information" title="No active round">
-              <Text>There is no active Mindmerge round for this issue. A PM can start one from the issue panel.</Text>
+              <Text>There is no active MindMerge round for this issue. A PM can start one from the issue panel.</Text>
             </SectionMessage>
           }
         />
@@ -94,10 +94,10 @@ const RoundDetail = ({ issueKey, onBack }) => {
 
   let body;
   if (status === 'loading') {
-    body = <Spinner label="Loading Mindmerge" />;
+    body = <Spinner label="Loading MindMerge" />;
   } else if (status === 'error') {
     // ErrorPanel maps FORBIDDEN to the friendly "You are not part of this round."
-    body = <ErrorPanel error={error} title="Mindmerge could not open this round" onRetry={retry} />;
+    body = <ErrorPanel error={error} title="MindMerge could not open this round" onRetry={retry} />;
   } else {
     body = renderRoundView(data, reload, issueKey);
   }
@@ -105,7 +105,7 @@ const RoundDetail = ({ issueKey, onBack }) => {
   return (
     <Stack space="space.200">
       <Inline space="space.200" alignBlock="center">
-        <Heading size="large">{`Mindmerge: ${issueKey}`}</Heading>
+        <Heading size="large">{`MindMerge: ${issueKey}`}</Heading>
         <Button onClick={onBack}>All my rounds</Button>
       </Inline>
       {body}
@@ -145,7 +145,7 @@ const RoundList = ({ projectKey, onSelect }) => {
 
   return (
     <Stack space="space.200">
-      <Heading size="large">Mindmerge rounds</Heading>
+      <Heading size="large">MindMerge rounds</Heading>
       {list.rounds.length === 0 ? (
         <SectionMessage appearance="information" title="No rounds to show">
           <Text>You are not part of any active round in this project yet.</Text>

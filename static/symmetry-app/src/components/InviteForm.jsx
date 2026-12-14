@@ -203,7 +203,7 @@ export default function InviteForm({ state, reload, navigate }) {
         return {
           allowed: false,
           agentMissing: true,
-          reason: `${namesOf(missing)} ${missing.length === 1 ? 'has' : 'have'} not connected an AI agent to Mindmerge MCP. Ask them to set it up on the Connections page, or choose "Person only".`,
+          reason: `${namesOf(missing)} ${missing.length === 1 ? 'has' : 'have'} not connected an AI agent to MindMerge MCP. Ask them to set it up on the Connections page, or choose "Person only".`,
         };
       }
     }
@@ -538,7 +538,7 @@ export default function InviteForm({ state, reload, navigate }) {
                 </Button>
               }
             >
-              {`${namesOf(presetAgentMissing)} ${presetAgentMissing.length === 1 ? 'has' : 'have'} not connected an AI agent to Mindmerge MCP. Their AI agent will be skipped; everyone else in the team is still invited.`}
+              {`${namesOf(presetAgentMissing)} ${presetAgentMissing.length === 1 ? 'has' : 'have'} not connected an AI agent to MindMerge MCP. Their AI agent will be skipped; everyone else in the team is still invited.`}
             </Banner>
           ) : null}
           {selectedPreset && !presetFits ? (
@@ -631,7 +631,7 @@ export default function InviteForm({ state, reload, navigate }) {
         {includesAgent ? (
           <p className="sy-invite__hint">
             Each person&apos;s AI agent joins as a separate player with the AI role. It can only be invited after
-            that person has connected their agent to Mindmerge MCP on the Connections page.
+            that person has connected their agent to MindMerge MCP on the Connections page.
             {participation === PARTICIPATION.BOTH ? ' Each person uses two player slots.' : ''}
           </p>
         ) : null}
@@ -640,7 +640,7 @@ export default function InviteForm({ state, reload, navigate }) {
           <Banner tone="warning" title="Some AI agents were not invited">
             {`${agentFailures
               .map((f) => f.person.displayName || f.person.accountId)
-              .join(', ')} ${agentFailures.length === 1 ? 'has' : 'have'} not connected an AI agent to Mindmerge MCP yet. They are still selected, so you can try again once they finish setup.`}
+              .join(', ')} ${agentFailures.length === 1 ? 'has' : 'have'} not connected an AI agent to MindMerge MCP yet. They are still selected, so you can try again once they finish setup.`}
           </Banner>
         ) : null}
 
@@ -688,7 +688,7 @@ export default function InviteForm({ state, reload, navigate }) {
 
         {includesAgent && agentCheckFailed ? (
           <p className="sy-invite__hint">
-            Could not check AI agent connections right now. You can still invite; Mindmerge checks again when you do.
+            Could not check AI agent connections right now. You can still invite; MindMerge checks again when you do.
           </p>
         ) : null}
 

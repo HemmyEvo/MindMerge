@@ -5,7 +5,7 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Mindmerge for Jira
+      title: MindMerge for Jira
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
   # Project page that hosts the full-width reveal comparison view (task 4.7).
   # It reuses the issue panel's resolver function so all server-side checks apply.
@@ -15,8 +15,8 @@ modules:
       resolver:
         function: resolver
       render: native
-      title: Mindmerge for Jira
-  # Global page (Apps menu) with the full Mindmerge for Jira app. Custom UI is approved
+      title: MindMerge for Jira
+  # Global page (Apps menu) with the full MindMerge for Jira app. Custom UI is approved
   # for this module only; the issue panel and project page stay UI Kit.
   # Only one jira:globalPage is allowed per app. It reuses the shared resolver.
   jira:globalPage:
@@ -24,12 +24,12 @@ modules:
       resource: symmetry-app
       resolver:
         function: resolver
-      title: Mindmerge for Jira
+      title: MindMerge for Jira
       layout: blank
   # MCP server for external AI agents. `tools` lists ACTION KEYS (not tool names).
   rovo:mcp:
     - key: symmetry-mcp-tools
-      name: Mindmerge MCP
+      name: MindMerge MCP
       tools:
         - get-open-questions
         - submit-answer
@@ -41,12 +41,12 @@ modules:
   # Its actions are NOT in the rovo:mcp tools list above.
   rovo:agent:
     - key: symmetry-agent
-      name: Mindmerge
+      name: MindMerge
       description: Starts alignment rounds on Jira stories and reports their results.
       prompt: resource:agent-resource;prompts/symmetry-agent-prompt.txt
       conversationStarters:
-        - Start a Mindmerge round for a story
-        - What is the result of the Mindmerge round on a story?
+        - Start a MindMerge round for a story
+        - What is the result of the MindMerge round on a story?
       actions:
         - start-round
         - get-round-result
@@ -68,7 +68,7 @@ modules:
       name: submit_answer
       function: mcp-submit-answer
       actionVerb: CREATE
-      description: Use to submit your own reading of one scenario question from an open Mindmerge round. Answer what you would build, not what others want. Call once per question. Other answers stay hidden until the reveal.
+      description: Use to submit your own reading of one scenario question from an open MindMerge round. Answer what you would build, not what others want. Call once per question. Other answers stay hidden until the reveal.
       inputs:
         issueKey:
           title: Issue key
@@ -100,7 +100,7 @@ modules:
       name: report_tests
       function: mcp-report-tests
       actionVerb: CREATE
-      description: Use after writing tests for a Jira story to report them so Mindmerge can check them against the agreed examples. Returns a testCheckId; poll get_test_check for the result. Send at most 50 tests per call.
+      description: Use after writing tests for a Jira story to report them so MindMerge can check them against the agreed examples. Returns a testCheckId; poll get_test_check for the result. Send at most 50 tests per call.
       inputs:
         issueKey:
           title: Issue key
@@ -138,7 +138,7 @@ modules:
       name: start_round
       function: rovo-start-round
       actionVerb: CREATE
-      description: Use when the user wants to start a Mindmerge alignment round for a Jira story. Needs the issue key. Returns the round status; people then answer in the issue panel.
+      description: Use when the user wants to start a MindMerge alignment round for a Jira story. Needs the issue key. Returns the round status; people then answer in the issue panel.
       inputs:
         issueKey:
           title: Issue key
@@ -149,7 +149,7 @@ modules:
       name: get_round_result
       function: rovo-get-round-result
       actionVerb: GET
-      description: Use when the user asks how a Mindmerge round is going or what it found. Needs the issue key. Returns status and, only after the reveal, the outcome per question.
+      description: Use when the user asks how a MindMerge round is going or what it found. Needs the issue key. Returns status and, only after the reveal, the outcome per question.
       inputs:
         issueKey:
           title: Issue key

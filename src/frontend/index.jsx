@@ -145,13 +145,13 @@ const App = () => {
 
   // 1. First load: show a spinner.
   if (status === 'loading') {
-    return <Spinner label="Loading Mindmerge" />;
+    return <Spinner label="Loading MindMerge" />;
   }
 
   // 2. The resolver failed, the network dropped, or the load timed out:
   //    explain and offer "Try again" (never an endless spinner, R-RE-5.6).
   if (status === 'error') {
-    return <ErrorPanel error={error} title="Mindmerge could not load" onRetry={retry} />;
+    return <ErrorPanel error={error} title="MindMerge could not load" onRetry={retry} />;
   }
 
   // 3. We have data: route to the right view. Dev tools (server-decided via
@@ -274,7 +274,7 @@ const renderView = (data, reload, options = {}) => {
 const Root = () => {
   const context = useProductContext();
   if (!context) {
-    return <Spinner label="Loading Mindmerge" />;
+    return <Spinner label="Loading MindMerge" />;
   }
   return isBugIssueType(context) ? <BugCheckView /> : <App />;
 };

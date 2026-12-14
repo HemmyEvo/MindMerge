@@ -250,7 +250,7 @@ export default function HomeView({ navigate, notice }) {
 
       <Card as="section" className="sy-home__how" aria-labelledby="sy-home-how-title">
         <h2 id="sy-home-how-title" className="sy-home__section-title">
-          Target Atlassian integrations
+          Atlassian integrations
         </h2>
         <div className="sy-home__integrations">
           {INTEGRATIONS.map((name) => (

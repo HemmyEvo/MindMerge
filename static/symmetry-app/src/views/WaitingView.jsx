@@ -150,7 +150,7 @@ export default function WaitingView({ state, reload }) {
 
   const title = isClosed ? 'Comparing answers' : 'Waiting for others';
   const text = isClosed
-    ? 'The round is closed. Mindmerge is comparing the answers, and this page updates by itself.'
+    ? 'The round is closed. MindMerge is comparing the answers, and this page updates by itself.'
     : 'You have finished. This page updates by itself as the other players answer.';
 
   let onErrorRetry = reload;

@@ -131,7 +131,7 @@ const TestCheckResult = ({ result, agreed = null, onRefresh }) => {
         {statusBar}
         <Heading size="small">Test check results</Heading>
         <Spinner label="Checking your tests against the agreed examples" />
-        <Text>Mindmerge is checking your tests. This usually takes a short while.</Text>
+        <Text>MindMerge is checking your tests. This usually takes a short while.</Text>
         <Inline>
           <Button onClick={refresh}>Refresh</Button>
         </Inline>

@@ -23,7 +23,7 @@ describe('step lists', () => {
 
   test('seven walkthrough steps in order with text and alt text', () => {
     expect(KIRO_GUIDE_STEPS.map((s) => s.title)).toEqual([
-      'Turn on the Mindmerge tools',
+      'Turn on the MindMerge tools',
       'Copy the MCP server URL',
       'Open the MCP settings in Kiro',
       'Add the server',

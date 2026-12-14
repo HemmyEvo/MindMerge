@@ -54,11 +54,11 @@ const phase = (id, title, summary, beats) =>
   Object.freeze({ id, title, summary, beats: Object.freeze(beats) });
 
 export const PHASES = Object.freeze([
-  phase('welcome', 'Welcome', 'What Mindmerge is and why rounds are blind.', [
+  phase('welcome', 'Welcome', 'What MindMerge is and why rounds are blind.', [
     beat(
       'welcome-hi',
       'Hi, I am your guide',
-      'Hi! I\'ll show you how Mindmerge works using made-up screens, so nothing you see here is your real Jira. Our demo story is "PAY-318 Retry failed payment at checkout".',
+      'Hi! I\'ll show you how MindMerge works using made-up screens, so nothing you see here is your real Jira. Our demo story is "PAY-318 Retry failed payment at checkout".',
       'welcome',
       'story',
       'celebrating',

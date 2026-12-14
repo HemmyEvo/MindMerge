@@ -53,7 +53,7 @@ export function ConnectionsScene({ highlight }) {
     <div className="sy-demo__stack">
       <p className="sy-demo__label">Connections</p>
       <Part name="status" active={highlight}>
-        <p><Chip tone="amber">Not connected yet</Chip> No AI agent has called Mindmerge.</p>
+        <p><Chip tone="amber">Not connected yet</Chip> No AI agent has called MindMerge.</p>
       </Part>
       <Part name="kiro" active={highlight}>
         <p className="sy-demo__field-label">Kiro guide: step 2 of 7</p>

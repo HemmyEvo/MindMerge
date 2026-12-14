@@ -84,7 +84,7 @@ export function buildViewModel({ state = null, agreed = null } = {}) {
   const version = Number.isInteger(a.version) && a.version >= 1 ? a.version : 1;
   const out = { ...base, source: 'LIVE', sandbox: false, version };
   if (a.unsupportedSchemaVersion) {
-    return { ...out, kind: 'WARNING', warning: 'These examples were saved by a newer version of Mindmerge and cannot be shown here.' };
+    return { ...out, kind: 'WARNING', warning: 'These examples were saved by a newer version of MindMerge and cannot be shown here.' };
   }
   if (a.malformed) {
     return { ...out, kind: 'WARNING', warning: 'The saved examples on this issue could not be read. Ask the PM to approve them again.' };

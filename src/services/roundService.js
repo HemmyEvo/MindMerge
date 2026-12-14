@@ -352,7 +352,7 @@ export function createRoundService({
         });
         throw new AppError(
           ErrorCodes.INVALID_STATE,
-          'That person has not connected an AI agent to Mindmerge MCP yet. Set up MCP on the Connections page first.'
+          'That person has not connected an AI agent to MindMerge MCP yet. Set up MCP on the Connections page first.'
         );
       }
     }
