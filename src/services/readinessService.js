@@ -46,7 +46,7 @@ const MAX_RISKY_STORIES = 200;
 /** Issues per Jira search request (the enhanced search page size). */
 const JIRA_PAGE_SIZE = 50;
 /** Stories scored at the same time, so storage is not hit with 200 reads at once. */
-const SCORING_BATCH_SIZE = 25;
+const SCORING_BATCH_SIZE = 50;
 
 /** Runs `fn` over `items` in batches of `size`, keeping the input order. */
 async function mapInBatches(items, size, fn) {
@@ -355,7 +355,28 @@ export function createReadinessService({
     if (pageToken) truncated = true; // stopped at the cap with more left in Jira
 
     const issues = rawIssues.slice(0, MAX_RISKY_STORIES).filter(isStoryLevel);
-    const stories = await mapInBatches(issues, SCORING_BATCH_SIZE, async (issue) => {
+    const issueKeys = issues.map((i) => i.key);
+
+    // Run per-story KVS reads, sprint membership JQL, and PM permission check in parallel.
+    const permPromise =
+      issues.length > 0 && typeof client.getMyPermissions === 'function'
+        ? client
+            .getMyPermissions(issues[0].key, ['EDIT_ISSUES'])
+            .then((permRes) =>
+              Boolean(
+                permRes &&
+                  permRes.ok &&
+                  permRes.data &&
+                  permRes.data.permissions &&
+                  permRes.data.permissions.EDIT_ISSUES &&
+                  permRes.data.permissions.EDIT_ISSUES.havePermission,
+              ),
+            )
+            .catch(() => false)
+        : Promise.resolve(false);
+
+    const [stories, sprints, canDismiss] = await Promise.all([
+      mapInBatches(issues, SCORING_BATCH_SIZE, async (issue) => {
         const fields = issue.fields || {};
         const { description: rawDesc, summary } = fields;
         const plainDesc = typeof rawDesc === 'string' ? rawDesc : adfToText(rawDesc);
@@ -378,15 +399,16 @@ export function createReadinessService({
             suggestOnRiskyStories: settings.suggestOnRiskyStories,
           },
         );
-        // Include finished rounds, so an agreed story shows as AGREED (step 7).
-        const latestRound = await findLatestLiveRound(repo, issue.key);
+        // Fetch round, skip, and cached AI suggestions in parallel.
+        const [latestRound, skip, cachedAi] = await Promise.all([
+          findLatestLiveRound(repo, issue.key),
+          typeof repo.getRoundSkip === 'function' ? repo.getRoundSkip(issue.key) : Promise.resolve(null),
+          typeof repo.getAiSuggestions === 'function' ? repo.getAiSuggestions(issue.key) : Promise.resolve(null),
+        ]);
         // A thrown-away (abandoned) round does not count as this story's round.
-        const round = latestRound && !(latestRound.status === RoundStatus.DONE && latestRound.abandonedReason)
-          ? latestRound
-          : null;
-        const skip = typeof repo.getRoundSkip === 'function' ? await repo.getRoundSkip(issue.key) : null;
+        const round =
+          latestRound && !(latestRound.status === RoundStatus.DONE && latestRound.abandonedReason) ? latestRound : null;
         const readiness = computeReadiness({ round, skip, risk });
-        const cachedAi = typeof repo.getAiSuggestions === 'function' ? await repo.getAiSuggestions(issue.key) : null;
         const aiSuggestions = visibleSuggestionsFromRecord(cachedAi, hashStoryText(story));
 
         return {
@@ -404,31 +426,14 @@ export function createReadinessService({
           roundId: round ? round.id : null,
           roundStatus: round ? round.status : null,
         };
-    });
+      }),
+      findSprintMembership(client, issueKeys),
+      permPromise,
+    ]);
 
-    // Sprint planning (step 8): which listed stories are already in a sprint.
-    const sprints = await findSprintMembership(client, stories.map((s) => s.key));
     for (const story of stories) {
       // An active sprint wins if Jira reports both (a story carried over).
       story.sprint = sprints.active.has(story.key) ? 'ACTIVE' : sprints.future.has(story.key) ? 'FUTURE' : null;
-    }
-
-    // Check whether the viewer can dismiss AI suggestions (PM / EDIT_ISSUES).
-    let canDismiss = false;
-    if (stories.length > 0 && typeof client.getMyPermissions === 'function') {
-      try {
-        const permRes = await client.getMyPermissions(stories[0].key, ['EDIT_ISSUES']);
-        canDismiss = Boolean(
-          permRes &&
-            permRes.ok &&
-            permRes.data &&
-            permRes.data.permissions &&
-            permRes.data.permissions.EDIT_ISSUES &&
-            permRes.data.permissions.EDIT_ISSUES.havePermission,
-        );
-      } catch {
-        canDismiss = false;
-      }
     }
 
     // Highest risk score first, then key.
