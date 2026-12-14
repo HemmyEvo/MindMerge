@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
-import { Check, Trash2 } from 'lucide-react';
+import { Check, Moon, Sun, Trash2 } from 'lucide-react';
 import Banner from '../components/Banner.jsx';
 import Button from '../components/Button.jsx';
 import Card from '../components/Card.jsx';
@@ -19,6 +19,21 @@ const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '
 const MAX_SCORE = 20;
 
 function SettingToggle({ checked, disabled = false, label, onChange }) {
+  async function handleThemeSelect(nextTheme) {
+    if (nextTheme === theme) return;
+    if (typeof onThemeChange === 'function') {
+      onThemeChange(nextTheme);
+    } else {
+      document.documentElement.setAttribute('data-color-mode', nextTheme);
+    }
+    if (draft) {
+      setDraft({ ...draft, theme: nextTheme });
+    }
+    if (canEdit && !busy) {
+      await saver.run({ theme: nextTheme });
+    }
+  }
+
   return (
     <button
       type="button"
@@ -45,7 +60,7 @@ function SettingToggle({ checked, disabled = false, label, onChange }) {
  * (`getSettings` / `updateSettings`), live MCP connection state, and
  * Jira permission checks.
  */
-export default function SettingsView() {
+export default function SettingsView({ theme = 'light', onThemeChange }) {
   const loader = useResolverCall(getSettings);
   const saver = useResolverCall(updateSettings);
 
@@ -175,6 +190,21 @@ export default function SettingsView() {
   const rovoConn = connections.rovoAgent || { status: 'AVAILABLE' };
   const graphConn = connections.teamworkGraph || { status: 'OPTIONAL' };
 
+  async function handleThemeSelect(nextTheme) {
+    if (nextTheme === theme) return;
+    if (typeof onThemeChange === 'function') {
+      onThemeChange(nextTheme);
+    } else {
+      document.documentElement.setAttribute('data-color-mode', nextTheme);
+    }
+    if (draft) {
+      setDraft({ ...draft, theme: nextTheme });
+    }
+    if (canEdit && !busy) {
+      await saver.run({ theme: nextTheme });
+    }
+  }
+
   return (
     <section className="sy-settings">
       <PageHead
@@ -299,6 +329,34 @@ export default function SettingsView() {
               <div className="sy-setting-row">
                 <span>AI suggestions</span>
                 <span className="sy-setting-note">Advice only · max 2 · score unchanged</span>
+              </div>
+
+              <div className="sy-setting-row">
+                <span>Appearance</span>
+                <div className="sy-theme-toggle" role="group" aria-label="Theme mode">
+                  <button
+                    type="button"
+                    aria-pressed={theme !== 'dark'}
+                    className={
+                      theme !== 'dark' ? 'sy-theme-toggle__btn sy-theme-toggle__btn--active' : 'sy-theme-toggle__btn'
+                    }
+                    onClick={() => handleThemeSelect('light')}
+                  >
+                    <Sun size={14} aria-hidden="true" />
+                    Light
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={theme === 'dark'}
+                    className={
+                      theme === 'dark' ? 'sy-theme-toggle__btn sy-theme-toggle__btn--active' : 'sy-theme-toggle__btn'
+                    }
+                    onClick={() => handleThemeSelect('dark')}
+                  >
+                    <Moon size={14} aria-hidden="true" />
+                    Dark
+                  </button>
+                </div>
               </div>
             </div>
           </Card>

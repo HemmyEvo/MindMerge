@@ -180,6 +180,40 @@
   gap: var(--sy-space-2);
 }
 
+.sy-theme-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--sy-border-strong);
+  border-radius: var(--sy-radius-btn);
+  background: var(--sy-surface-sunken);
+  gap: 2px;
+}
+
+.sy-theme-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: calc(var(--sy-radius-btn) - 2px);
+  background: transparent;
+  color: var(--sy-text-subtle);
+  font: inherit;
+  font-size: var(--sy-text-xs);
+  font-weight: var(--sy-weight-medium, 500);
+  cursor: pointer;
+}
+
+.sy-theme-toggle__btn:hover {
+  color: var(--sy-text);
+}
+
+.sy-theme-toggle__btn--active {
+  background: var(--sy-surface-raised);
+  color: var(--sy-text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 .sy-role-form__search {
   flex: 1 1 16rem;
   min-width: 0;

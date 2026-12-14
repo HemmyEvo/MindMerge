@@ -149,6 +149,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   questionsPerRound: 3,
   suggestOnRiskyStories: true,
   riskThreshold: RISK_THRESHOLD,
+  theme: 'light',
   // PM approval for Jira writes is always enforced by the backend.
   pmApprovesChanges: true,
   notificationWebhookUrl: '',
@@ -191,6 +192,7 @@ export function normalizeSettings(stored) {
     riskThreshold: Number.isInteger(src.riskThreshold) && src.riskThreshold >= 1 && src.riskThreshold <= MAX_RISK_SCORE
       ? src.riskThreshold
       : DEFAULT_SETTINGS.riskThreshold,
+    theme: src.theme === 'dark' || src.theme === 'light' ? src.theme : DEFAULT_SETTINGS.theme,
     pmApprovesChanges: true,
     notificationWebhookUrl: isValidWebhookUrl(src.notificationWebhookUrl)
       ? String(src.notificationWebhookUrl || '').trim()
@@ -255,6 +257,7 @@ export function createSettingsService({
         questionsPerRound: stored.questionsPerRound,
         suggestOnRiskyStories: stored.suggestOnRiskyStories,
         riskThreshold: stored.riskThreshold,
+        theme: stored.theme,
         pmApprovesChanges: stored.pmApprovesChanges,
         notificationWebhookUrl: stored.notificationWebhookUrl,
         customRoles: stored.customRoles,
@@ -306,6 +309,7 @@ export function createSettingsService({
       questionsPerRound: current.questionsPerRound,
       suggestOnRiskyStories: current.suggestOnRiskyStories,
       riskThreshold: current.riskThreshold,
+      theme: current.theme,
       pmApprovesChanges: true,
       notificationWebhookUrl: current.notificationWebhookUrl,
       customRoles: current.customRoles,
@@ -342,6 +346,13 @@ export function createSettingsService({
         throw new AppError(ErrorCodes.INVALID_INPUT, `Risk threshold must be an integer between 1 and ${MAX_RISK_SCORE}.`);
       }
       next.riskThreshold = threshold;
+    }
+
+    if (patch.theme !== undefined) {
+      if (patch.theme !== 'light' && patch.theme !== 'dark') {
+        throw new AppError(ErrorCodes.INVALID_INPUT, 'Theme must be "light" or "dark".');
+      }
+      next.theme = patch.theme;
     }
 
     if (patch.notificationWebhookUrl !== undefined) {
