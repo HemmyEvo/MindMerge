@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import Button from './Button';
 import Chip from './Chip';
 import StoryDetailsDialog from './StoryDetailsDialog';
-import { SPRINT_LABEL, statusTagOf } from '../lib/storyStatus';
 import '../styles/StoryTable.css';
 
 /** Rows per page the user can pick. */
@@ -111,7 +110,7 @@ export default function StoryTable({
     );
   };
 
-  const columnCount = 4 + (groupOf ? 1 : 0);
+  const columnCount = 3 + (groupOf ? 1 : 0);
 
   return (
     <div className="sy-story-table">
@@ -145,7 +144,6 @@ export default function StoryTable({
             <tr>
               {sortHeader('key', 'Story')}
               {sortHeader('score', 'Score')}
-              <th scope="col" className="sy-story-table__th">Status</th>
               {groupOf ? <th scope="col" className="sy-story-table__th">DoR</th> : null}
               <th scope="col" className="sy-story-table__th sy-story-table__th--actions">
                 <span className="sr-only">Actions</span>
@@ -161,15 +159,12 @@ export default function StoryTable({
               </tr>
             ) : (
               pageRows.map((s) => {
-                const tag = statusTagOf(s);
                 const group = groupOf ? groupOf(s) : null;
                 return (
                   <tr key={s.key}>
                     <td className="sy-story-table__story">
                       <span className="sy-story-table__key">{s.key}</span>
                       <span className="sy-story-table__summary">{s.title}</span>
-                      {/* Sprint is a short hint under the title instead of its own column. */}
-                      {s.sprint ? <span className="sy-story-table__hint">{SPRINT_LABEL[s.sprint]}</span> : null}
                       {Array.isArray(s.aiSuggestions) && s.aiSuggestions.length > 0 ? (
                         <div className="sy-story-table__ai">
                           {s.score < s.threshold ? (
@@ -196,11 +191,6 @@ export default function StoryTable({
                     </td>
                     <td>
                       <span className={s.score >= s.threshold ? 'sy-rscore sy-rscore--hi' : 'sy-rscore'}>{s.score}</span>
-                    </td>
-                    <td>
-                      <Chip tone={tag.tone} symbol="">
-                        {tag.label}
-                      </Chip>
                     </td>
                     {group ? (
                       <td>

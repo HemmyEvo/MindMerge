@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import Button from './Button';
 import Chip from './Chip';
-import { SPRINT_LABEL, statusTagOf } from '../lib/storyStatus';
+import { statusTagOf } from '../lib/storyStatus';
 
 /**
  * Details of one story from the Rounds tables: everything that does not fit
@@ -93,16 +93,6 @@ export default function StoryDetailsDialog({ story, group, actions, canDismiss =
                       {group.label}
                     </Chip>
                   </dd>
-                </div>
-              ) : null}
-              <div>
-                <dt>Sprint</dt>
-                <dd>{story.sprint ? SPRINT_LABEL[story.sprint] : 'Not in a sprint'}</dd>
-              </div>
-              {story.status ? (
-                <div>
-                  <dt>Jira status</dt>
-                  <dd>{story.status}</dd>
                 </div>
               ) : null}
             </dl>

@@ -102,7 +102,7 @@ export default function RoundsView({ navigate }) {
   const openRound = (issueKey) => navigate('round', { issueKey });
   const startRound = (issueKey) => navigate('start', issueKey ? { issue: issueKey } : undefined);
 
-  const renderWorthActions = (s, { compact = false, closeDetails } = {}) => {
+  const renderWorthActions = (s, { closeDetails } = {}) => {
     const busy = skipBusy === s.key;
     if (s.roundId) {
       return (
@@ -124,20 +124,18 @@ export default function RoundsView({ navigate }) {
           <Button variant="primary" size="sm" onClick={() => startRound(s.key)}>
             Start round <ArrowRight size={14} aria-hidden="true" />
           </Button>
-          {compact ? null : (
-            <Button
-              variant="secondary"
-              size="sm"
-              loading={busy}
-              onClick={() => {
-                if (closeDetails) closeDetails();
-                setSkipError(null);
-                setSkipTarget(s.key);
-              }}
-            >
-              Skip
-            </Button>
-          )}
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={busy}
+            onClick={() => {
+              if (closeDetails) closeDetails();
+              setSkipError(null);
+              setSkipTarget(s.key);
+            }}
+          >
+            Skip
+          </Button>
         </>
       );
     }
