@@ -129,6 +129,12 @@
   padding: var(--sy-space-6) 0;
 }
 
+.sy-rounds__load-more {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--sy-space-3);
+}
+
 .sy-rounds__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));

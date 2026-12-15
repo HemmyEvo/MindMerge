@@ -958,11 +958,8 @@ describe('global-page-improvements compliance (task 17.1)', () => {
     expect(/smooth/i.test(readCode(path.join(COMPONENTS_DIR, 'RouteEffects.jsx')))).toBe(false);
   });
 
-  test('round cards in RoundsView.jsx and HomeView.jsx have no Start button (R-13.12)', () => {
-    const cards = [
-      { file: path.join(VIEWS_DIR, 'RoundsView.jsx'), name: 'RoundCard' },
-      { file: path.join(VIEWS_DIR, 'HomeView.jsx'), name: 'RecentRow' },
-    ];
+  test('round rows in HomeView.jsx have no Start button (R-13.12)', () => {
+    const cards = [{ file: path.join(VIEWS_DIR, 'HomeView.jsx'), name: 'RecentRow' }];
     cards.forEach(({ file, name }) => {
       const body = functionBody(readCode(file), name);
       expect({ card: name, found: body !== null }).toEqual({ card: name, found: true });

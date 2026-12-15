@@ -176,8 +176,17 @@ export const getUsers = (accountIds) => callResolver('getUsers', { accountIds })
 
 // --- Readiness & Ranked Risky Stories (M8 & M9) -----------------------------
 
-export const listRiskyStories = (projectKey) =>
-  callResolver('listRiskyStories', projectKey ? { projectKey } : {});
+export const listRiskyStories = (projectOrOptions) => {
+  if (typeof projectOrOptions === 'string') {
+    return callResolver('listRiskyStories', projectOrOptions ? { projectKey: projectOrOptions } : {});
+  }
+  const opts = projectOrOptions || {};
+  const payload = {};
+  if (opts.projectKey) payload.projectKey = opts.projectKey;
+  if (opts.pageToken) payload.pageToken = opts.pageToken;
+  if (Number.isInteger(opts.limit) && opts.limit > 0) payload.limit = opts.limit;
+  return callResolver('listRiskyStories', payload);
+};
 
 export const skipRound = (issueKey, reason) =>
   callResolver('skipRound', { issueKey, reason });

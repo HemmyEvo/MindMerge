@@ -513,7 +513,12 @@ resolver.define('getText', (req) => {
 
 resolver.define('startRound', startRound);
 export const listRiskyStories = guarded(({ accountId, input }) =>
-  readinessService.listRiskyStories({ projectKey: input && input.projectKey, accountId })
+  readinessService.listRiskyStories({
+    projectKey: input && input.projectKey,
+    pageToken: input && input.pageToken,
+    limit: input && input.limit,
+    accountId,
+  })
 );
 
 export const skipRound = guarded(({ accountId, input }) =>

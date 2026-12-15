@@ -127,6 +127,23 @@ describe('readinessService', () => {
   }
   const emptyRepo = () => ({ findActiveLiveRound: jest.fn().mockResolvedValue(null), getRoundSkip: jest.fn().mockResolvedValue(null) });
 
+  test('listRiskyStories supports single-batch pagination with limit and pageToken', async () => {
+    const client = pagedJira(60);
+    const svc = createReadinessService({ getRepo: emptyRepo, getJiraClient: () => client, audit: jest.fn() });
+
+    const page1 = await svc.listRiskyStories({ accountId: 'acct-1', limit: 25 });
+    expect(page1.stories).toHaveLength(25);
+    expect(page1.nextPageToken).toBe('25');
+
+    const page2 = await svc.listRiskyStories({ accountId: 'acct-1', limit: 25, pageToken: page1.nextPageToken });
+    expect(page2.stories).toHaveLength(25);
+    expect(page2.nextPageToken).toBe('50');
+
+    const page3 = await svc.listRiskyStories({ accountId: 'acct-1', limit: 25, pageToken: page2.nextPageToken });
+    expect(page3.stories).toHaveLength(10);
+    expect(page3.nextPageToken).toBeNull();
+  });
+
   test('listRiskyStories follows Jira page tokens and loads every page', async () => {
     const client = pagedJira(120);
     const svc = createReadinessService({ getRepo: emptyRepo, getJiraClient: () => client, audit: jest.fn() });

@@ -321,8 +321,10 @@ export function createReadinessService({
   /**
    * Single-JQL ranked list of stories for "Stories worth a round" (M8).
    * Pure rule-based scoring, no AI calls.
+   * When `limit` is provided (e.g. 25), fetches only that single batch and
+   * returns `nextPageToken` so the UI can load stories 25 at a time.
    */
-  async function listRiskyStories({ projectKey, accountId } = {}) {
+  async function listRiskyStories({ projectKey, accountId, pageToken: startToken, limit } = {}) {
     if (!accountId) {
       throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to view stories.');
     }
@@ -336,14 +338,17 @@ export function createReadinessService({
     // Done work needs no round, so finished issues are left out on purpose.
     const jql = `${projectClause}issuetype in standardIssueTypes() AND statusCategory != Done ORDER BY updated DESC`;
 
-    // Follow Jira's page token until we have MAX_RISKY_STORIES issues or Jira
-    // has no more. The first page failing is an error; a later page failing
-    // keeps what we have and reports the list as cut off.
+    const singleBatch = Number.isInteger(limit) && limit > 0;
+    const batchSize = singleBatch ? Math.min(limit, JIRA_PAGE_SIZE) : JIRA_PAGE_SIZE;
+
+    // Follow Jira's page token until we have MAX_RISKY_STORIES issues (or one
+    // batch when `limit` is given). First page failing is an error; a later
+    // page failing keeps what we have and reports the list as cut off.
     const rawIssues = [];
-    let pageToken;
+    let pageToken = typeof startToken === 'string' && startToken ? startToken : undefined;
     let truncated = false;
     do {
-      const res = await client.searchJql(jql, STORY_JQL_FIELDS, JIRA_PAGE_SIZE, pageToken);
+      const res = await client.searchJql(jql, STORY_JQL_FIELDS, batchSize, pageToken);
       if (!res || !res.ok || !res.data) {
         if (rawIssues.length === 0) {
           throw new AppError(ErrorCodes.UPSTREAM_ERROR, 'Could not load stories from Jira.');
@@ -355,8 +360,9 @@ export function createReadinessService({
       rawIssues.push(...page);
       pageToken = typeof res.data.nextPageToken === 'string' && res.data.nextPageToken ? res.data.nextPageToken : undefined;
       if (page.length === 0) pageToken = undefined; // defensive: never loop on empty pages
+      if (singleBatch) break;
     } while (pageToken && rawIssues.length < MAX_RISKY_STORIES);
-    if (pageToken) truncated = true; // stopped at the cap with more left in Jira
+    if (!singleBatch && pageToken) truncated = true; // stopped at the cap with more left in Jira
 
     const issues = rawIssues.slice(0, MAX_RISKY_STORIES).filter(isStoryLevel);
     const issueKeys = issues.map((i) => i.key);
@@ -449,7 +455,8 @@ export function createReadinessService({
       sprintsAvailable: sprints.available,
       canDismiss,
       truncated,
-      limit: MAX_RISKY_STORIES,
+      nextPageToken: singleBatch ? pageToken || null : null,
+      limit: singleBatch ? batchSize : MAX_RISKY_STORIES,
     };
   }
 
