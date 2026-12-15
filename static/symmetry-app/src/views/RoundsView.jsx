@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import Banner from '../components/Banner';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import Chip from '../components/Chip';
@@ -16,6 +15,8 @@ import '../styles/RoundsView.css';
 
 /** Number of stories fetched per batch. */
 const RISKY_BATCH_SIZE = 25;
+/** Cap for automatic background loading. */
+const MAX_AUTO_STORIES = 200;
 
 /**
  * Module-level stale-while-revalidate cache for the Rounds page.
@@ -41,7 +42,6 @@ export default function RoundsView({ navigate }) {
   const [skipTarget, setSkipTarget] = useState('');
   const [extraStories, setExtraStories] = useState(() => cachedExtraStories);
   const [extraToken, setExtraToken] = useState(() => cachedExtraToken);
-  const [loadingMore, setLoadingMore] = useState(false);
 
   const { run: runRisky } = riskyCall;
 
@@ -86,25 +86,25 @@ export default function RoundsView({ navigate }) {
     extraToken !== undefined ? extraToken : (effectiveData && effectiveData.nextPageToken) || null;
   const threshold = (effectiveData && effectiveData.threshold) || 6;
 
-  async function handleLoadMore() {
-    if (!nextPageToken || loadingMore) return;
-    setLoadingMore(true);
-    const res = await listRiskyStories({ limit: RISKY_BATCH_SIZE, pageToken: nextPageToken });
-    setLoadingMore(false);
-    if (res.ok && res.result) {
-      const batch = Array.isArray(res.result.stories) ? res.result.stories : [];
-      setExtraStories((prev) => [...prev, ...batch]);
-      setExtraToken(res.result.nextPageToken || null);
-    }
-  }
-
-  const truncatedNotice = (
-    <Banner tone="info" title="Review Coverage & Scope" className="sy-rounds__banner">
-      {`Showing ${riskyStories.length} recently updated open ${riskyStories.length === 1 ? 'issue' : 'issues'}${
-        nextPageToken ? ' (loaded in batches of 25). Click "Load 25 more" below for older stories.' : '.'
-      }`}
-    </Banner>
-  );
+  // Automatically fetch remaining 25-story batches in the background (up to MAX_AUTO_STORIES)
+  // so the user never has to click "Load more".
+  useEffect(() => {
+    if (!nextPageToken || riskyStories.length >= MAX_AUTO_STORIES) return undefined;
+    let cancelled = false;
+    listRiskyStories({ limit: RISKY_BATCH_SIZE, pageToken: nextPageToken }).then((res) => {
+      if (cancelled) return;
+      if (res.ok && res.result) {
+        const batch = Array.isArray(res.result.stories) ? res.result.stories : [];
+        setExtraStories((prev) => [...prev, ...batch]);
+        setExtraToken(res.result.nextPageToken || null);
+      } else {
+        setExtraToken(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [nextPageToken, riskyStories.length]);
 
   // Table filters. Memoized so the table's per-filter counts are not
   // recomputed on every render.
@@ -249,31 +249,21 @@ export default function RoundsView({ navigate }) {
         </EmptyState>
       ) : null}
       {riskyHasData && !riskyError && riskyStories.length > 0 ? (
-        <>
-          {truncatedNotice}
-          <Card className="sy-rounds__group">
-            <div className="sy-rounds__group-head">
-              <h2>{`${riskyStories.length} open ${riskyStories.length === 1 ? 'story' : 'stories'} ranked by risk`}</h2>
-              <Chip tone="warning" symbol="">{`Score ${threshold}+ recommends a round`}</Chip>
-            </div>
-            <StoryTable
-              stories={riskyStories}
-              filters={worthFilters}
-              renderActions={renderWorthActions}
-              canDismiss={Boolean(effectiveData && effectiveData.canDismiss)}
-              onDismissAiSuggestion={handleDismissAiSuggestion}
-              caption="Open stories ranked by risk score"
-              emptyText="No stories match this filter."
-            />
-            {nextPageToken ? (
-              <div className="sy-rounds__load-more">
-                <Button variant="secondary" loading={loadingMore} onClick={handleLoadMore}>
-                  Load 25 more
-                </Button>
-              </div>
-            ) : null}
-          </Card>
-        </>
+        <Card className="sy-rounds__group">
+          <div className="sy-rounds__group-head">
+            <h2>Open stories ranked by risk</h2>
+            <Chip tone="warning" symbol="">{`Score ${threshold}+ recommends a round`}</Chip>
+          </div>
+          <StoryTable
+            stories={riskyStories}
+            filters={worthFilters}
+            renderActions={renderWorthActions}
+            canDismiss={Boolean(effectiveData && effectiveData.canDismiss)}
+            onDismissAiSuggestion={handleDismissAiSuggestion}
+            caption="Open stories ranked by risk score"
+            emptyText="No stories match this filter."
+          />
+        </Card>
       ) : null}
 
       <SkipReasonModal
