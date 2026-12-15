@@ -15,7 +15,7 @@ import { statusTagOf } from '../lib/storyStatus';
  *  - actions: optional buttons for this story (Start round, Skip, Open...)
  *  - onClose: () => void
  */
-export default function StoryDetailsDialog({ story, group, actions, canDismiss = false, onDismissAiSuggestion, onClose }) {
+export default function StoryDetailsDialog({ story, group, canDismiss = false, onDismissAiSuggestion, onClose }) {
   const dialogRef = useRef(null);
   const openerRef = useRef(null);
   const titleId = useId();
@@ -75,7 +75,7 @@ export default function StoryDetailsDialog({ story, group, actions, canDismiss =
             <dl className="sy-story-details__facts">
               <div>
                 <dt>Risk score</dt>
-                <dd>{`${story.score} (a round is recommended from ${story.threshold})`}</dd>
+                <dd>{story.score}</dd>
               </div>
               <div>
                 <dt>Status</dt>
@@ -155,7 +155,6 @@ export default function StoryDetailsDialog({ story, group, actions, canDismiss =
             ) : null}
           </div>
           <div className="sy-dialog__footer">
-            {actions}
             <Button type="button" variant="secondary" onClick={onClose}>
               Close
             </Button>

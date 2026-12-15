@@ -212,11 +212,16 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
   const roles = state && Array.isArray(state.viewerRoles) ? state.viewerRoles : [];
   const isJudge = Boolean(round && round.mode === 'JUDGE');
 
-  // Tags for the story banner: status, the viewer's roles, and sandbox.
+  // Tags for the story banner: status, the viewer's roles (deduplicated), and sandbox.
+  const isPm = Boolean(state && state.isPm === true);
   const tags = [];
   if (roundStatus) tags.push({ text: statusLabel(roundStatus), tone: 'blue' });
-  if (state && state.isPm === true) tags.push({ text: 'Product manager', tone: 'ai' });
-  roles.forEach((role) => tags.push({ text: roleLabel(role), tone: 'grey' }));
+  if (isPm) tags.push({ text: 'Product manager', tone: 'ai' });
+  roles.forEach((role) => {
+    const label = roleLabel(role);
+    if (isPm && label === 'Product manager') return;
+    tags.push({ text: label, tone: 'grey' });
+  });
   if (isJudge) tags.push({ text: 'Sandbox', tone: 'amber' });
 
   const crumbs = [{ label: 'Rounds', onClick: () => navigate('rounds') }, { label: issueKey }];

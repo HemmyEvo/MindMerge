@@ -553,6 +553,26 @@ export function createKvsRepository({ kvs, WhereConditions }) {
       await kvs.delete(keys.roundSkip(issueKey));
     },
 
+    /** Bulk-loads all PM skip records as a Map<issueKey, record> in 1-2 KVS queries. */
+    async listRoundSkips() {
+      const prefix = keys.roundSkipPrefix();
+      const map = new Map();
+      let nextCursor;
+      for (let pageNumber = 1; pageNumber <= 2; pageNumber += 1) {
+        let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(KVS_PAGE_SIZE);
+        if (nextCursor) query = query.cursor(nextCursor);
+        const page = await query.getMany();
+        for (const item of page.results || []) {
+          if (item && typeof item.key === 'string' && item.value) {
+            map.set(item.key.slice(prefix.length), item.value);
+          }
+        }
+        nextCursor = page.nextCursor;
+        if (!nextCursor) break;
+      }
+      return map;
+    },
+
     // ---- AI Risk Suggestions (CR-1) -------------------------------------
     async getAiSuggestions(issueKey) {
       return getOr(keys.aiSuggestions(issueKey), null);
@@ -561,6 +581,26 @@ export function createKvsRepository({ kvs, WhereConditions }) {
     async saveAiSuggestions(issueKey, record) {
       await kvs.set(keys.aiSuggestions(issueKey), record);
       return record;
+    },
+
+    /** Bulk-loads all cached AI risk suggestions as a Map<issueKey, record> in 1-2 KVS queries. */
+    async listAiSuggestions() {
+      const prefix = keys.aiSuggestionsPrefix();
+      const map = new Map();
+      let nextCursor;
+      for (let pageNumber = 1; pageNumber <= 2; pageNumber += 1) {
+        let query = kvs.query().where('key', WhereConditions.beginsWith(prefix)).limit(KVS_PAGE_SIZE);
+        if (nextCursor) query = query.cursor(nextCursor);
+        const page = await query.getMany();
+        for (const item of page.results || []) {
+          if (item && typeof item.key === 'string' && item.value) {
+            map.set(item.key.slice(prefix.length), item.value);
+          }
+        }
+        nextCursor = page.nextCursor;
+        if (!nextCursor) break;
+      }
+      return map;
     },
 
     // ---- App Settings ----------------------------------------------------

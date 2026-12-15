@@ -189,25 +189,24 @@ describe('readinessService', () => {
     expect(repo.findActiveLiveRound).not.toHaveBeenCalled();
   });
 
-  test('sprint membership is attached, and missing sprint support is reported', async () => {
-    const repo = { findActiveLiveRound: jest.fn().mockResolvedValue(null), getRoundSkip: jest.fn().mockResolvedValue(null) };
-    const client = fakeJira([issue('KAN-1', STORY_TYPE), issue('KAN-2', STORY_TYPE), issue('KAN-3', STORY_TYPE)], {
-      sprint: { active: ['KAN-1'], future: ['KAN-2'] },
-    });
-    const svc = createReadinessService({ getRepo: () => repo, getJiraClient: () => client, audit: jest.fn() });
-    const res = await svc.listRiskyStories({ accountId: 'acct-1' });
-    const sprintOf = Object.fromEntries(res.stories.map((s) => [s.key, s.sprint]));
-    expect(sprintOf).toEqual({ 'KAN-1': 'ACTIVE', 'KAN-2': 'FUTURE', 'KAN-3': null });
-    expect(res.sprintsAvailable).toBe(true);
-
-    // A project without Scrum boards makes the sprint JQL fail: list still loads.
-    const noSprints = {
-      searchJql: jest.fn(async (jql) => (jql.includes('Sprints()') ? { ok: false, status: 400 } : { ok: true, data: { issues: [issue('KAN-1', STORY_TYPE)] } })),
+  test('uses bulk KVS queries when repository provides them', async () => {
+    const repo = {
+      listAllActiveRounds: jest.fn().mockResolvedValue({ entries: [{ issueKey: 'KAN-1', roundId: 'r-1' }], truncated: false }),
+      getRound: jest.fn().mockResolvedValue({ id: 'r-1', mode: 'LIVE', status: 'OPEN' }),
+      listRoundSkips: jest.fn().mockResolvedValue(new Map([['KAN-2', { reason: 'Already agreed' }]])),
+      listAiSuggestions: jest.fn().mockResolvedValue(new Map()),
     };
-    const svc2 = createReadinessService({ getRepo: () => repo, getJiraClient: () => noSprints, audit: jest.fn() });
-    const res2 = await svc2.listRiskyStories({ accountId: 'acct-1' });
-    expect(res2.sprintsAvailable).toBe(false);
-    expect(res2.stories[0].sprint).toBeNull();
+    const client = fakeJira([issue('KAN-1', STORY_TYPE), issue('KAN-2', STORY_TYPE)]);
+    const svc = createReadinessService({ getRepo: () => repo, getJiraClient: () => client, audit: jest.fn() });
+    const res = await svc.listRiskyStories({ accountId: 'acct-1', limit: 25 });
+    expect(repo.listAllActiveRounds).toHaveBeenCalledTimes(1);
+    expect(repo.listRoundSkips).toHaveBeenCalledTimes(1);
+    expect(repo.listAiSuggestions).toHaveBeenCalledTimes(1);
+    // Only KAN-1 had an active round, so getRound was called once (not for KAN-2).
+    expect(repo.getRound).toHaveBeenCalledTimes(1);
+    const byKey = Object.fromEntries(res.stories.map((s) => [s.key, s]));
+    expect(byKey['KAN-1'].readiness.status).toBe('ROUND_OPEN');
+    expect(byKey['KAN-2'].readiness.status).toBe('SKIPPED');
   });
 
   test('isReady matches the Definition of Ready', () => {

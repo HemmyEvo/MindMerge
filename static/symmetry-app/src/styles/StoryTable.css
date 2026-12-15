@@ -21,7 +21,8 @@
   color: var(--sy-text-subtle);
 }
 
-.sy-story-table__control select {
+.sy-story-table__control select,
+.sy-story-table__control input {
   min-height: 32px;
   padding: 4px 8px;
   border: 1px solid var(--sy-border-strong);

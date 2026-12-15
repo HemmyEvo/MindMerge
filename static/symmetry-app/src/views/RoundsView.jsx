@@ -18,6 +18,15 @@ import '../styles/RoundsView.css';
 const RISKY_BATCH_SIZE = 25;
 
 /**
+ * Module-level stale-while-revalidate cache for the Rounds page.
+ * Returning to Rounds renders cached stories immediately (0 ms) while
+ * refreshing silently in the background.
+ */
+let cachedRoundsData = null;
+let cachedExtraStories = [];
+let cachedExtraToken = undefined;
+
+/**
  * Rounds page ("Stories worth a round"): scores open Jira stories with
  * simple rules, surfaces AI-spotted gaps without changing scores, and lets
  * the PM start, open, or skip a round.
@@ -30,16 +39,26 @@ export default function RoundsView({ navigate }) {
   const [skipBusy, setSkipBusy] = useState('');
   const [skipError, setSkipError] = useState(null);
   const [skipTarget, setSkipTarget] = useState('');
-  const [extraStories, setExtraStories] = useState([]);
-  const [extraToken, setExtraToken] = useState(undefined);
+  const [extraStories, setExtraStories] = useState(() => cachedExtraStories);
+  const [extraToken, setExtraToken] = useState(() => cachedExtraToken);
   const [loadingMore, setLoadingMore] = useState(false);
 
   const { run: runRisky } = riskyCall;
 
+  // Keep module-level cache in sync with the latest server response.
+  useEffect(() => {
+    if (riskyCall.data) {
+      cachedRoundsData = riskyCall.data;
+    }
+  }, [riskyCall.data]);
+
+  useEffect(() => {
+    cachedExtraStories = extraStories;
+    cachedExtraToken = extraToken;
+  }, [extraStories, extraToken]);
+
   // Load first 25 stories on open, and refresh on tab visibility.
   useEffect(() => {
-    setExtraStories([]);
-    setExtraToken(undefined);
     runRisky({ limit: RISKY_BATCH_SIZE });
     const onVisible = () => {
       if (!document.hidden) {
@@ -52,18 +71,20 @@ export default function RoundsView({ navigate }) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [runRisky]);
 
+  const effectiveData = riskyCall.data || cachedRoundsData;
+
   const riskyStories = useMemo(() => {
-    const firstBatch = riskyCall.data && Array.isArray(riskyCall.data.stories) ? riskyCall.data.stories : [];
+    const firstBatch = effectiveData && Array.isArray(effectiveData.stories) ? effectiveData.stories : [];
     if (extraStories.length === 0) return firstBatch;
     const byKey = new Map();
     for (const s of firstBatch) byKey.set(s.key, s);
     for (const s of extraStories) byKey.set(s.key, s);
     return [...byKey.values()].sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
-  }, [riskyCall.data, extraStories]);
+  }, [effectiveData, extraStories]);
 
   const nextPageToken =
-    extraToken !== undefined ? extraToken : (riskyCall.data && riskyCall.data.nextPageToken) || null;
-  const threshold = (riskyCall.data && riskyCall.data.threshold) || 6;
+    extraToken !== undefined ? extraToken : (effectiveData && effectiveData.nextPageToken) || null;
+  const threshold = (effectiveData && effectiveData.threshold) || 6;
 
   async function handleLoadMore() {
     if (!nextPageToken || loadingMore) return;
@@ -93,8 +114,6 @@ export default function RoundsView({ navigate }) {
       { value: 'worth', label: 'Worth a round', test: (s) => s.score >= threshold || Boolean(s.roundId) },
       { value: 'low', label: 'Not needed', test: (s) => !(s.score >= threshold || Boolean(s.roundId)) },
       { value: 'skipped', label: 'Skipped by PM', test: (s) => s.readiness && s.readiness.status === 'SKIPPED' },
-      { value: 'agreed', label: 'Agreed', test: (s) => s.readiness && s.readiness.status === 'AGREED' },
-      { value: 'stale', label: 'Stale – story changed', test: (s) => s.readiness && s.readiness.status === 'OUT_OF_DATE' },
     ],
     [threshold],
   );
@@ -184,11 +203,11 @@ export default function RoundsView({ navigate }) {
     }
   }
 
-  const riskyHasData = riskyCall.data !== null && riskyCall.data !== undefined;
+  const riskyHasData = effectiveData !== null && effectiveData !== undefined;
   const riskyLoading = (riskyCall.status === 'idle' || riskyCall.status === 'loading') && !riskyHasData;
-  const riskyError = riskyCall.status === 'error';
+  const riskyError = riskyCall.status === 'error' && !riskyHasData;
 
-  const roundCloses = (riskyCall.data && riskyCall.data.roundCloses) || 'BEFORE_ESTIMATION';
+  const roundCloses = (effectiveData && effectiveData.roundCloses) || 'BEFORE_ESTIMATION';
   const discoverEyebrow =
     roundCloses === 'BEFORE_SPRINT_PLANNING'
       ? 'Discover · before sprint planning'
@@ -241,7 +260,7 @@ export default function RoundsView({ navigate }) {
               stories={riskyStories}
               filters={worthFilters}
               renderActions={renderWorthActions}
-              canDismiss={Boolean(riskyCall.data && riskyCall.data.canDismiss)}
+              canDismiss={Boolean(effectiveData && effectiveData.canDismiss)}
               onDismissAiSuggestion={handleDismissAiSuggestion}
               caption="Open stories ranked by risk score"
               emptyText="No stories match this filter."

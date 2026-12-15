@@ -25,9 +25,11 @@ export const keys = {
 
   // PM skip record for an issue (M9).
   roundSkip: (issueKey) => ['round-skip', issueKey].join(SEP),
+  roundSkipPrefix: () => ['round-skip', ''].join(SEP),
 
   // Cached AI risk suggestions for an issue (CR-1), keyed by issueKey.
   aiSuggestions: (issueKey) => ['ai-suggestions', issueKey].join(SEP),
+  aiSuggestionsPrefix: () => ['ai-suggestions', ''].join(SEP),
 
   // Site/project settings record (read & saved by SettingsView).
   settings: (scopeKey = 'default') => ['settings', scopeKey].join(SEP),

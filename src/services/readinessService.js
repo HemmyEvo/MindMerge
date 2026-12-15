@@ -92,46 +92,6 @@ async function findLatestLiveRound(repo, issueKey) {
   return round && round.mode === 'LIVE' ? round : null;
 }
 
-/**
- * Sprint membership for a set of story keys (flow step 8).
- *
- * Uses JQL's openSprints()/futureSprints() functions, so it needs only the
- * existing read:jira-work scope and asUser() search, with no Jira Software API
- * calls or new scopes. The query is limited to the keys we already listed, so
- * it costs at most 2 searches. Projects without Jira Software boards make the
- * sprint functions fail; we then report `available: false` and the UI shows a
- * note instead of breaking the whole list.
- *
- * @returns {Promise<{ available: boolean, active: Set<string>, future: Set<string> }>}
- */
-async function findSprintMembership(client, issueKeys) {
-  const empty = { available: true, active: new Set(), future: new Set() };
-  if (!issueKeys.length) return empty;
-  // Chunks of JIRA_PAGE_SIZE keys: each answer then fits in one result page.
-  const chunks = [];
-  for (let i = 0; i < issueKeys.length; i += JIRA_PAGE_SIZE) chunks.push(issueKeys.slice(i, i + JIRA_PAGE_SIZE));
-  const run = async (sprintFunction) => {
-    const pages = await Promise.all(
-      chunks.map((chunk) => {
-        const keyList = chunk.map((k) => quoteJqlValue(k)).join(', ');
-        return client.searchJql(`key in (${keyList}) AND sprint in ${sprintFunction}`, ['summary'], chunk.length);
-      }),
-    );
-    const found = new Set();
-    for (const res of pages) {
-      if (!res || !res.ok || !res.data) return null;
-      for (const issue of Array.isArray(res.data.issues) ? res.data.issues : []) found.add(issue.key);
-    }
-    return found;
-  };
-  try {
-    const [active, future] = await Promise.all([run('openSprints()'), run('futureSprints()')]);
-    if (!active || !future) return { available: false, active: new Set(), future: new Set() };
-    return { available: true, active, future };
-  } catch (_err) {
-    return { available: false, active: new Set(), future: new Set() };
-  }
-}
 const STORY_JQL_FIELDS = ['summary', 'description', 'components', 'labels', 'issuelinks', 'issuetype', 'status'];
 
 /**
@@ -365,9 +325,14 @@ export function createReadinessService({
     if (!singleBatch && pageToken) truncated = true; // stopped at the cap with more left in Jira
 
     const issues = rawIssues.slice(0, MAX_RISKY_STORIES).filter(isStoryLevel);
-    const issueKeys = issues.map((i) => i.key);
 
-    // Run per-story KVS reads, sprint membership JQL, and PM permission check in parallel.
+    // Bulk-load active rounds, PM skips, and cached AI suggestions in 3 KVS queries
+    // instead of 3 individual KVS gets per story (falls back for minimal test fakes).
+    const hasBulkRepo =
+      typeof repo.listAllActiveRounds === 'function' &&
+      typeof repo.listRoundSkips === 'function' &&
+      typeof repo.listAiSuggestions === 'function';
+
     const permPromise =
       issues.length > 0 && typeof client.getMyPermissions === 'function'
         ? client
@@ -385,66 +350,95 @@ export function createReadinessService({
             .catch(() => false)
         : Promise.resolve(false);
 
-    const [stories, sprints, canDismiss] = await Promise.all([
-      mapInBatches(issues, SCORING_BATCH_SIZE, async (issue) => {
-        const fields = issue.fields || {};
-        const { description: rawDesc, summary } = fields;
-        const plainDesc = typeof rawDesc === 'string' ? rawDesc : adfToText(rawDesc);
-        const split = splitAcceptanceCriteria(plainDesc);
-        const story = {
-          key: issue.key,
-          source_ref: issue.key,
-          summary: summary || '',
-          text: split.body || plainDesc,
-          acceptanceCriteria: split.acceptanceCriteria || '',
-          components: (fields.components || []).map((c) => c && c.name).filter(Boolean),
-          labels: Array.isArray(fields.labels) ? fields.labels : [],
-        };
-        const pastBugs = linkedBugsFromIssue(fields);
-        const risk = computeRisk(
-          { story, pastBugs },
-          {
-            threshold: settings.riskThreshold,
-            enabledSignals: settings.enabledSignals,
-            suggestOnRiskyStories: settings.suggestOnRiskyStories,
-          },
-        );
-        // Fetch round, skip, and cached AI suggestions in parallel.
-        const [latestRound, skip, cachedAi] = await Promise.all([
+    const bulkPromise = hasBulkRepo
+      ? Promise.all([
+          repo.listAllActiveRounds('LIVE'),
+          repo.listRoundSkips(),
+          repo.listAiSuggestions(),
+        ]).then(([activeRes, skipMap, aiMap]) => {
+          const activeByKey = new Map();
+          for (const entry of (activeRes && activeRes.entries) || []) {
+            activeByKey.set(entry.issueKey, entry.roundId);
+          }
+          return {
+            activeByKey,
+            activeTruncated: Boolean(activeRes && activeRes.truncated),
+            skipMap: skipMap instanceof Map ? skipMap : new Map(),
+            aiMap: aiMap instanceof Map ? aiMap : new Map(),
+          };
+        })
+      : Promise.resolve(null);
+
+    const [bulk, canDismiss] = await Promise.all([bulkPromise, permPromise]);
+
+    const stories = await mapInBatches(issues, SCORING_BATCH_SIZE, async (issue) => {
+      const fields = issue.fields || {};
+      const { description: rawDesc, summary } = fields;
+      const plainDesc = typeof rawDesc === 'string' ? rawDesc : adfToText(rawDesc);
+      const split = splitAcceptanceCriteria(plainDesc);
+      const story = {
+        key: issue.key,
+        source_ref: issue.key,
+        summary: summary || '',
+        text: split.body || plainDesc,
+        acceptanceCriteria: split.acceptanceCriteria || '',
+        components: (fields.components || []).map((c) => c && c.name).filter(Boolean),
+        labels: Array.isArray(fields.labels) ? fields.labels : [],
+      };
+      const pastBugs = linkedBugsFromIssue(fields);
+      const risk = computeRisk(
+        { story, pastBugs },
+        {
+          threshold: settings.riskThreshold,
+          enabledSignals: settings.enabledSignals,
+          suggestOnRiskyStories: settings.suggestOnRiskyStories,
+        },
+      );
+
+      let latestRound = null;
+      let skip = null;
+      let cachedAi = null;
+
+      if (bulk) {
+        const mappedRoundId = bulk.activeByKey.get(issue.key);
+        if (mappedRoundId && typeof repo.getRound === 'function') {
+          const r = await repo.getRound(mappedRoundId);
+          latestRound = r && r.mode === 'LIVE' ? r : null;
+        } else if (bulk.activeTruncated) {
+          latestRound = await findLatestLiveRound(repo, issue.key);
+        }
+        skip = bulk.skipMap.get(issue.key) || null;
+        cachedAi = bulk.aiMap.get(issue.key) || null;
+      } else {
+        [latestRound, skip, cachedAi] = await Promise.all([
           findLatestLiveRound(repo, issue.key),
           typeof repo.getRoundSkip === 'function' ? repo.getRoundSkip(issue.key) : Promise.resolve(null),
           typeof repo.getAiSuggestions === 'function' ? repo.getAiSuggestions(issue.key) : Promise.resolve(null),
         ]);
-        // A thrown-away (abandoned) round does not count as this story's round.
-        const round =
-          latestRound && !(latestRound.status === RoundStatus.DONE && latestRound.abandonedReason) ? latestRound : null;
-        const readiness = computeReadiness({ round, skip, risk });
-        const aiSuggestions = visibleSuggestionsFromRecord(cachedAi, hashStoryText(story));
+      }
 
-        return {
-          key: issue.key,
-          title: story.summary,
-          status: (fields.status && fields.status.name) || '',
-          score: risk.score,
-          threshold: risk.threshold,
-          needsRound: risk.needsRound,
-          reasons: risk.reasons,
-          aiSuggestions,
-          readiness,
-          // Definition of Ready (step 7), computed once here so every screen agrees.
-          ready: isReady(readiness.status),
-          roundId: round ? round.id : null,
-          roundStatus: round ? round.status : null,
-        };
-      }),
-      findSprintMembership(client, issueKeys),
-      permPromise,
-    ]);
+      // A thrown-away (abandoned) round does not count as this story's round.
+      const round =
+        latestRound && !(latestRound.status === RoundStatus.DONE && latestRound.abandonedReason) ? latestRound : null;
+      const readiness = computeReadiness({ round, skip, risk });
+      const aiSuggestions = visibleSuggestionsFromRecord(cachedAi, hashStoryText(story));
 
-    for (const story of stories) {
-      // An active sprint wins if Jira reports both (a story carried over).
-      story.sprint = sprints.active.has(story.key) ? 'ACTIVE' : sprints.future.has(story.key) ? 'FUTURE' : null;
-    }
+      return {
+        key: issue.key,
+        title: story.summary,
+        status: (fields.status && fields.status.name) || '',
+        score: risk.score,
+        threshold: risk.threshold,
+        needsRound: risk.needsRound,
+        reasons: risk.reasons,
+        aiSuggestions,
+        readiness,
+        // Definition of Ready (step 7), computed once here so every screen agrees.
+        ready: isReady(readiness.status),
+        roundId: round ? round.id : null,
+        roundStatus: round ? round.status : null,
+      };
+    });
 
     // Highest risk score first, then key.
     stories.sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
@@ -452,7 +446,6 @@ export function createReadinessService({
       stories,
       threshold: settings.riskThreshold || RISK_THRESHOLD,
       roundCloses: settings.roundCloses,
-      sprintsAvailable: sprints.available,
       canDismiss,
       truncated,
       nextPageToken: singleBatch ? pageToken || null : null,

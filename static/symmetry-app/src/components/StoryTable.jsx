@@ -56,27 +56,26 @@ export default function StoryTable({
   const [sort, setSort] = useState({ by: 'score', dir: 'desc' });
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [page, setPage] = useState(0);
+  const [search, setSearch] = useState('');
   // Key of the story whose Details dialog is open ('' = closed).
   const [detailsKey, setDetailsKey] = useState('');
 
   const activeFilter = filters.find((f) => f.value === filter) || filters[0];
 
-  // Count per filter, so each option says how many rows it would show.
-  const counts = useMemo(() => {
-    const out = {};
-    for (const f of filters) out[f.value] = stories.filter(f.test).length;
-    return out;
-  }, [stories, filters]);
-
   const rows = useMemo(() => {
     const sorter = SORTERS[sort.by] || SORTERS.score;
-    const list = stories.filter(activeFilter.test).slice().sort(sorter);
+    const q = search.trim().toLowerCase();
+    const list = stories
+      .filter(activeFilter.test)
+      .filter((s) => !q || s.key.toLowerCase().includes(q) || (s.title || '').toLowerCase().includes(q))
+      .slice()
+      .sort(sorter);
     return sort.dir === 'desc' ? list.reverse() : list;
-  }, [stories, activeFilter, sort]);
+  }, [stories, activeFilter, search, sort]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
-  // Changing the filter, sort or page size starts again at page 1.
-  useEffect(() => setPage(0), [filter, sort, pageSize]);
+  // Changing the filter, search, sort or page size starts again at page 1.
+  useEffect(() => setPage(0), [filter, search, sort, pageSize]);
   // A reload can shrink the list; never stay on a page that no longer exists.
   useEffect(() => {
     if (page > pageCount - 1) setPage(pageCount - 1);
@@ -116,11 +115,20 @@ export default function StoryTable({
     <div className="sy-story-table">
       <div className="sy-story-table__toolbar">
         <label className="sy-story-table__control">
+          <span>Search</span>
+          <input
+            type="search"
+            placeholder="Key or title..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        <label className="sy-story-table__control">
           <span>Show</span>
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
             {filters.map((f) => (
               <option key={f.value} value={f.value}>
-                {`${f.label} (${counts[f.value]})`}
+                {f.label}
               </option>
             ))}
           </select>
@@ -238,7 +246,6 @@ export default function StoryTable({
       <StoryDetailsDialog
         story={detailsStory}
         group={detailsStory && groupOf ? groupOf(detailsStory) : null}
-        actions={detailsStory && renderActions ? renderActions(detailsStory, { compact: false, closeDetails }) : null}
         canDismiss={canDismiss}
         onDismissAiSuggestion={onDismissAiSuggestion}
         onClose={closeDetails}
