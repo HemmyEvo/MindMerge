@@ -4,10 +4,11 @@ import Banner from '../components/Banner.jsx';
 import Button from '../components/Button.jsx';
 import Card from '../components/Card.jsx';
 import Chip from '../components/Chip.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ErrorPanel from '../components/ErrorPanel.jsx';
 import PageHead from '../components/PageHead.jsx';
 import Spinner from '../components/Spinner.jsx';
-import { getSettings, updateSettings } from '../api/resolvers';
+import { getSettings, resetAllLiveRounds, updateSettings } from '../api/resolvers';
 import { useResolverCall } from '../hooks/useResolverCall';
 import '../styles/SettingsView.css';
 
@@ -67,6 +68,11 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
   const [draft, setDraft] = useState(null);
   const [savedNotice, setSavedNotice] = useState(false);
   const [newCustomRole, setNewCustomRole] = useState('');
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetConfirmText, setResetConfirmText] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetError, setResetError] = useState(null);
+  const [resetDeleted, setResetDeleted] = useState(null);
 
   useEffect(() => {
     loader.run();
@@ -147,6 +153,21 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
     }
   }
 
+  async function handleResetAlignments() {
+    if (!canEdit || resetBusy) return;
+    setResetBusy(true);
+    setResetError(null);
+    const res = await resetAllLiveRounds(resetConfirmText.trim());
+    setResetBusy(false);
+    if (!res.ok) {
+      setResetError(res.error || { code: 'INTERNAL_ERROR', message: 'Could not reset alignments.' });
+      return;
+    }
+    setResetOpen(false);
+    setResetConfirmText('');
+    setResetDeleted(res.result && typeof res.result.deleted === 'number' ? res.result.deleted : 0);
+  }
+
   async function handleRemoveCustomRole(roleName) {
     if (!draft || !canEdit || busy) return;
     const nextCustomRoles = (draft.customRoles || []).filter((r) => r !== roleName);
@@ -168,6 +189,21 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
       setDraft(res.result.settings);
       setSavedNotice(true);
     }
+  }
+
+  async function handleResetAlignments() {
+    if (!canEdit || resetBusy) return;
+    setResetBusy(true);
+    setResetError(null);
+    const res = await resetAllLiveRounds(resetConfirmText.trim());
+    setResetBusy(false);
+    if (!res.ok) {
+      setResetError(res.error || { code: 'INTERNAL_ERROR', message: 'Could not reset alignments.' });
+      return;
+    }
+    setResetOpen(false);
+    setResetConfirmText('');
+    setResetDeleted(res.result && typeof res.result.deleted === 'number' ? res.result.deleted : 0);
   }
 
   function toggleSignal(code, nextVal) {
@@ -507,6 +543,65 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
               <p className="sy-settings__lead">No company roles yet. Product manager, Developer and QA engineer are always available.</p>
             ) : null}
           </Card>
+
+          <Card
+            as="section"
+            id="settings-reset"
+            aria-labelledby="settings-reset-title"
+            className="sy-settings__card sy-settings__card--full"
+          >
+            <h2 id="settings-reset-title">Reset alignments</h2>
+            <p className="sy-settings__lead">
+              Delete all live intent alignments stored in MindMerge for this Jira site. Jira issues and MindMerge
+              Challenge sandbox data are not affected.
+            </p>
+            {resetDeleted !== null ? (
+              <Banner tone="success" title="Alignments reset" className="mb-3">
+                {`Deleted ${resetDeleted} live intent ${resetDeleted === 1 ? 'alignment' : 'alignments'}.`}
+              </Banner>
+            ) : null}
+            <div>
+              <Button
+                variant="danger"
+                size="sm"
+                disabled={!canEdit || resetBusy}
+                onClick={() => {
+                  setResetConfirmText('');
+                  setResetError(null);
+                  setResetOpen(true);
+                }}
+              >
+                Reset alignments
+              </Button>
+            </div>
+          </Card>
+
+          <ConfirmDialog
+            open={resetOpen}
+            title="Reset all live alignments?"
+            confirmLabel="Reset alignments"
+            tone="danger"
+            busy={resetBusy}
+            confirmDisabled={resetConfirmText.trim() !== 'RESET PRODUCTION ROUNDS'}
+            onConfirm={handleResetAlignments}
+            onCancel={() => {
+              if (!resetBusy) setResetOpen(false);
+            }}
+          >
+            <p>
+              This permanently deletes every live intent alignment, player answer, and comparison in MindMerge storage.
+              Type <strong>RESET PRODUCTION ROUNDS</strong> below to confirm.
+            </p>
+            <input
+              type="text"
+              className="sy-setting-input mt-2"
+              placeholder="RESET PRODUCTION ROUNDS"
+              value={resetConfirmText}
+              disabled={resetBusy}
+              onChange={(e) => setResetConfirmText(e.target.value)}
+            />
+            {resetError ? <ErrorPanel error={resetError} /> : null}
+          </ConfirmDialog>
         </div>
       ) : null}
     </section>

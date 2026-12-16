@@ -245,11 +245,6 @@ export const closeRound = guarded(({ accountId, input }) =>
   roundService.closeRound({ roundId: input.roundId, accountId })
 );
 
-/** Sends a test notification email to the PM for the round's issue. */
-export const sendTestEmail = guarded(({ accountId, input }) =>
-  roundService.sendTestEmail({ roundId: input.roundId, accountId })
-);
-
 /**
  * PM question review (R-QW-3.2). The PM + DRAFT check lives in questionService,
  * identity comes from req.context only. No AI is called here.
@@ -572,7 +567,6 @@ resolver.define('getMcpStatus', getMcpStatus);
 resolver.define('setConnectedAgents', setConnectedAgents);
 resolver.define('getAgentConnections', getAgentConnections);
 resolver.define('invitePlayers', invitePlayers);
-resolver.define('sendTestEmail', sendTestEmail);
 resolver.define('getRoundState', getRoundState);
 resolver.define('listMyRounds', listMyRounds);
 resolver.define('listAllMyRounds', listAllMyRounds);

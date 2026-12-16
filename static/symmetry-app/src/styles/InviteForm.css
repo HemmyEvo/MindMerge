@@ -25,19 +25,6 @@
   gap: var(--sy-space-2);
 }
 
-.sy-invite__head-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sy-space-2);
-}
-
-.sy-invite__test-mail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sy-space-2);
-}
-
 .sy-invite__title {
   margin: 0;
   font-size: var(--sy-text-lg);

@@ -38,6 +38,7 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
   busy = false,
+  confirmDisabled = false,
 }) {
   const dialogRef = useRef(null);
   // The element that had focus before the dialog opened, so we can return to it.
@@ -119,7 +120,7 @@ export default function ConfirmDialog({
             type="button"
             variant={tone === 'danger' ? 'danger' : 'primary'}
             onClick={onConfirm}
-            disabled={busy}
+            disabled={busy || confirmDisabled}
           >
             {busy ? 'Working…' : confirmLabel}
           </Button>

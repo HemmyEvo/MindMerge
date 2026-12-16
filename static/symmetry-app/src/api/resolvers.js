@@ -38,8 +38,6 @@ export const invitePlayers = (roundId, invitees) =>
     invitees: (invitees || []).map((i) => ({ accountId: i.accountId, role: i.role })),
   });
 
-export const sendTestEmail = (roundId) => callResolver('sendTestEmail', { roundId });
-
 export const updateQuestion = (roundId, questionId, text, options) => {
   const payload = { roundId, questionId, text };
   if (options !== undefined) payload.options = options;
@@ -172,6 +170,9 @@ export const submitJudgeAnswers = (roundId, answers) =>
   callResolver('submitJudgeAnswers', { roundId, answers });
 
 export const resetJudgeRound = () => callResolver('resetJudgeRound', {});
+
+export const resetAllLiveRounds = (confirmation) =>
+  callResolver('resetAllLiveRounds', { confirmation });
 
 // --- People lookup (resolvers added in task 4.5) ------------------------------
 

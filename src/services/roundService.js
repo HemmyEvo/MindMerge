@@ -111,7 +111,6 @@ export function createRoundService({
         return res && res.ok && res.data ? res.data.baseUrl : '';
       },
     }).notifyRoundInvited(payload),
-  notifyTestEmail = (payload) => notifyIssueUsers(payload),
   getCustomRoles = async () => {
     try {
       const settings = await settingsService.getStoredSettings();
@@ -1166,36 +1165,9 @@ export function createRoundService({
     return { decision: 'CONTINUE', roundId: round.id, stale: false, staleStatus: 'CONFIRMED' };
   }
 
-  /** Sends a test Jira notification email to the PM for this round's issue. */
-  async function sendTestEmail({ roundId, accountId } = {}) {
-    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in.');
-    if (!roundId || typeof roundId !== 'string') throw new AppError(ErrorCodes.INVALID_INPUT, 'A round id is required.');
-
-    const round = await repo.getRound(roundId);
-    if (!round) throw new AppError(ErrorCodes.NOT_FOUND, 'Round not found.');
-    if (round.pmAccountId !== accountId) {
-      throw new AppError(ErrorCodes.FORBIDDEN, 'Only the PM can send a test email.');
-    }
-
-    const res = await notifyTestEmail({
-      issueKey: round.issueKey,
-      accountIds: [accountId],
-      subject: `MindMerge test email for ${round.issueKey}`,
-      textBody: `This is a test email from MindMerge for Jira. Notifications for ${round.issueKey} are working.`,
-      htmlBody: `<p>This is a test email from <strong>MindMerge for Jira</strong>. Notifications for <strong>${round.issueKey}</strong> are working.</p>`,
-      round,
-    });
-    return {
-      sent: Boolean(res && res.sent),
-      status: res && res.status ? res.status : 0,
-      ...(res && res.reason ? { reason: res.reason } : {}),
-    };
-  }
-
   return {
     startRound,
     invitePlayers,
-    sendTestEmail,
     getRoundState,
     listMyRounds,
     listAllMyRounds,
