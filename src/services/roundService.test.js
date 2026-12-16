@@ -236,6 +236,14 @@ describe('invitePlayers (R-RE-4.4)', () => {
     expect(again).toMatchObject({ added: 0, total: 2 });
     expect(repo.players.get(roundId)).toHaveLength(2);
     expect(deps.audit).toHaveBeenCalledTimes(1); // the no-op re-invite writes nothing
+
+    // Same person cannot be invited with a second human role (e.g. DEV -> QA).
+    const secondHumanRole = await service.invitePlayers({
+      roundId,
+      accountId: 'pm-1',
+      invitees: [{ accountId: 'dev-1', role: 'QA' }],
+    });
+    expect(secondHumanRole).toMatchObject({ added: 0, total: 2 });
   });
 
   test('rejects an invalid role', async () => {

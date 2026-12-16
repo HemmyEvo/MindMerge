@@ -358,12 +358,20 @@ export function createRoundService({
     }
 
     // Merge by deterministic id: duplicates (in storage or in the request) collapse.
+    // One person may only hold one human role (plus optionally one AI agent slot).
     const existing = await repo.getPlayers(round.id);
     const byId = new Map(existing.map((player) => [player.id, player]));
+    const hasHumanRole = (accId) => {
+      for (const player of byId.values()) {
+        if (player.accountId === accId && player.role !== 'AI') return true;
+      }
+      return false;
+    };
     const newPlayers = [];
     for (const { accountId: inviteeId, role } of invitees) {
       const id = playerId(round.id, inviteeId, role);
       if (byId.has(id)) continue;
+      if (role !== 'AI' && hasHumanRole(inviteeId)) continue;
       const player = { id, accountId: inviteeId, role, displayLabel: role, done: false, simulated: false };
       byId.set(id, player);
       newPlayers.push(player);

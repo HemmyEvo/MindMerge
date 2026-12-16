@@ -216,8 +216,26 @@ export function createJiraWriter({ api: forgeApi, route: forgeRoute }) {
           }),
         });
       if (!response || !response.ok) {
-        logStatus('issue notify', response ? response.status : 'unknown');
-        return { sent: false, status: response ? response.status : 0 };
+        const status = response ? response.status : 0;
+        let detail = '';
+        if (response && typeof response.text === 'function') {
+          try {
+            const raw = await response.text();
+            const parsed = JSON.parse(raw);
+            detail =
+              (Array.isArray(parsed.errorMessages) && parsed.errorMessages[0]) ||
+              parsed.message ||
+              '';
+          } catch (_parseErr) {
+            // Ignore unparseable error bodies.
+          }
+        }
+        console.error(`jiraWriter: issue notify failed (status ${status || 'unknown'})${detail ? ` - ${detail}` : ''}`);
+        return {
+          sent: false,
+          status,
+          ...(detail ? { reason: detail.slice(0, 120) } : {}),
+        };
       }
       return { sent: true, count: ids.length, status: response.status };
     } catch (_err) {
