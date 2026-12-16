@@ -35,8 +35,8 @@ describe('QUESTION_SCHEMA', () => {
   });
 
   test('rejects too few, too many, missing refs, wrong option counts and extra fields', () => {
-    expect(MIN_QUESTIONS).toBe(3);
-    expect(MAX_QUESTIONS).toBe(3);
+    expect(MIN_QUESTIONS).toBe(1);
+    expect(MAX_QUESTIONS).toBe(5);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2)] }).valid).toBe(false);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [1, 2, 3, 4, 5, 6].map((n) => q(n)) }).valid).toBe(false);
     expect(validateAgainstSchema(QUESTION_SCHEMA, { questions: [q(1), q(2), q(3, [])] }).valid).toBe(false);

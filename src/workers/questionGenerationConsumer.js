@@ -42,7 +42,7 @@ import {
   questionWriterTask,
   buildQuestionWriterInput,
   applyGroundingCheck,
-  MIN_QUESTIONS,
+  AI_MIN_QUESTIONS,
   MAX_QUESTIONS,
 } from '../ai/tasks/questionWriter.js';
 import { checklistQuestions } from '../services/checklistQuestions.js';
@@ -140,9 +140,9 @@ export function createQuestionGenerationWorker({ getRepo, runTask, audit, now, l
     const storedSettings = typeof repo.getSettings === 'function' ? await repo.getSettings('default') : null;
     const configuredCount = Number.isInteger(round.targetQuestionCount)
       ? round.targetQuestionCount
-      : (storedSettings && Number.isInteger(storedSettings.questionsPerRound) ? storedSettings.questionsPerRound : MIN_QUESTIONS);
+      : (storedSettings && Number.isInteger(storedSettings.questionsPerRound) ? storedSettings.questionsPerRound : AI_MIN_QUESTIONS);
     const targetCount = Math.max(2, Math.min(MAX_QUESTIONS, configuredCount));
-    const minNeeded = Math.min(MIN_QUESTIONS, targetCount);
+    const minNeeded = Math.min(AI_MIN_QUESTIONS, targetCount);
 
     let origin = QuestionOrigin.AI;
     let chosen = kept.slice(0, targetCount);

@@ -9,6 +9,8 @@ import {
   MIN_QUESTION_LENGTH,
   MAX_QUESTION_LENGTH,
   MAX_WHY_LENGTH,
+  MAX_OPTION_LENGTH,
+  MAX_OPTIONS,
   MIN_QUESTIONS,
   MAX_QUESTIONS,
   MAX_REGENERATIONS,
@@ -31,6 +33,20 @@ export function validateWhyAsked(text) {
   const length = typeof text === 'string' ? text.trim().length : 0;
   if (length > MAX_WHY_LENGTH) {
     return `"Why we ask" can be at most ${MAX_WHY_LENGTH} characters (now ${length}).`;
+  }
+  return null;
+}
+
+/** Validates optional answer choices (each non-empty item up to MAX_OPTION_LENGTH, max MAX_OPTIONS). */
+export function validateOptions(options) {
+  if (!Array.isArray(options)) return null;
+  const nonEmpty = options.map((o) => (typeof o === 'string' ? o.trim() : '')).filter(Boolean);
+  if (nonEmpty.length > MAX_OPTIONS) {
+    return `A question can have at most ${MAX_OPTIONS} answer choices.`;
+  }
+  const tooLong = nonEmpty.find((o) => o.length > MAX_OPTION_LENGTH);
+  if (tooLong) {
+    return `Each answer choice can be at most ${MAX_OPTION_LENGTH} characters.`;
   }
   return null;
 }

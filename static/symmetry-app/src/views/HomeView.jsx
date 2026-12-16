@@ -112,7 +112,7 @@ export default function HomeView({ navigate, notice }) {
           </p>
           <div className="sy-hero__actions">
             <Button variant="primary" onClick={() => navigate('rounds')}>
-              See stories worth a round <ArrowRight size={16} aria-hidden="true" />
+              See stories to align <ArrowRight size={16} aria-hidden="true" />
             </Button>
             <Button variant="secondary" onClick={() => navigate('judge')}>
               Try the 60-second challenge
@@ -191,16 +191,16 @@ export default function HomeView({ navigate, notice }) {
           Team activity
         </h2>
         <div className="sy-home__metrics">
-          <MetricTile icon={Activity} label="In progress" value={value(metrics.inProgress)} />
-          <MetricTile icon={PenLine} label="Needs my answer" value={value(metrics.needsMyAnswer)} />
-          <MetricTile icon={Eye} label="Ready to review" value={value(metrics.readyToReview)} />
+          <MetricTile icon={Activity} label="Answering" value={value(metrics.inProgress)} />
+          <MetricTile icon={PenLine} label="Your turn" value={value(metrics.needsMyAnswer)} />
+          <MetricTile icon={Eye} label="Ready to reveal" value={value(metrics.readyToReview)} />
           <MetricTile icon={Hourglass} label="Preparing" value={value(metrics.preparing)} />
         </div>
       </section>
 
       {showData && truncated ? (
         <Banner tone="warning" title="This data may be incomplete" className="sy-home__banner">
-          Some rounds may be missing, so the counts and list can be low. Open the Rounds page to find a round by
+          Some intent alignments may be missing, so the counts and list can be low. Open the Intent Alignments page to find an alignment by
           its issue key.
         </Banner>
       ) : null}
@@ -208,16 +208,16 @@ export default function HomeView({ navigate, notice }) {
       <section className="sy-home__section" aria-labelledby="sy-home-recent-title">
         <div className="sy-home__section-head">
           <h2 id="sy-home-recent-title" className="sy-home__section-title">
-            Recent rounds
+            Recent alignments
           </h2>
           <Button variant="subtle" onClick={() => navigate('rounds')}>
-            View all rounds
+            View all alignments
           </Button>
         </div>
 
         {isLoading ? (
           <div className="sy-home__loading">
-            <Spinner label="Loading your rounds" />
+            <Spinner label="Loading your alignments" />
           </div>
         ) : null}
 
@@ -225,21 +225,21 @@ export default function HomeView({ navigate, notice }) {
 
         {showData && rounds.length === 0 ? (
           <EmptyState
-            title="No rounds yet"
+            title="No alignments yet"
             symbol={'\u25C7'}
             action={
               <Button variant="primary" onClick={() => navigate('start')}>
-                Start a round
+                Start intent alignment
               </Button>
             }
           >
-            Rounds you start, or are invited to, appear here.
+            Intent alignments you start, or are invited to, appear here.
           </EmptyState>
         ) : null}
 
         {showData && recent.length > 0 ? (
           <Card as="div" className="sy-home-recent">
-            <ul className="sy-home-recent__list" aria-label="Recent rounds">
+            <ul className="sy-home-recent__list" aria-label="Recent alignments">
               {recent.map((round) => (
                 <RecentRow key={round.issueKey} round={round} nowMs={now} onOpen={openRound} />
               ))}

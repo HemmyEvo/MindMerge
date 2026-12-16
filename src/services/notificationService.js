@@ -79,11 +79,11 @@ export function buildRoundNotificationPayload({
   const roleText = roles.length > 0 ? ` (${roles.join(', ')})` : '';
   const baseText =
     event === 'mindmerge.round.opened'
-      ? `MindMerge round is now OPEN for ${title}. Submit your private answers${timeLimitMinutes ? ` within ${timeLimitMinutes} min` : ''}.`
+      ? `MindMerge intent alignment is now OPEN for ${title}. Submit your private answers${timeLimitMinutes ? ` within ${timeLimitMinutes} min` : ''}.`
       : event === 'mindmerge.webhook.test'
-        ? 'MindMerge webhook test successful! Team round notifications will appear here.'
-        : `You have been invited to a MindMerge alignment round on ${title}${roleText}. Open MindMerge for Jira to review and answer privately.`;
-  const text = roundUrl ? `${baseText}\nOpen MindMerge round: ${roundUrl}` : baseText;
+        ? 'MindMerge webhook test successful! Team intent alignment notifications will appear here.'
+        : `You have been invited to an intent alignment on ${title}${roleText}. Open MindMerge for Jira to review and answer privately.`;
+  const text = roundUrl ? `${baseText}\nOpen MindMerge intent alignment: ${roundUrl}` : baseText;
 
   return {
     event,
@@ -116,43 +116,43 @@ function buildEmailContent({ event, issueKey, summary, roles = [], timeLimitMinu
   const roleLabel = roles.length > 0 ? roles.join(', ') : '';
 
   if (event === 'mindmerge.round.opened') {
-    const subject = `MindMerge round is open: ${title}`;
+    const subject = `MindMerge intent alignment is open: ${title}`;
     const timeLine = timeLimitMinutes
       ? `Please submit your private answers within ${timeLimitMinutes} minutes.`
       : 'Please submit your private answers when you are ready.';
     const textBody = [
       `Hi,`,
       ``,
-      `The MindMerge alignment round for ${title} is now open.`,
+      `The MindMerge intent alignment for ${title} is now open.`,
       timeLine,
-      `Your answers remain private until everyone submits or the round closes.`,
-      ...(roundUrl ? ['', `Open the round directly:`, roundUrl] : []),
+      `Your answers remain private until everyone submits or the intent alignment closes.`,
+      ...(roundUrl ? ['', `Open the intent alignment directly:`, roundUrl] : []),
     ].join('\n');
     const htmlBody = [
       `<p>Hi,</p>`,
-      `<p>The MindMerge alignment round for <strong>${safeTitle}</strong> is now open.</p>`,
-      `<p>${escapeHtml(timeLine)} Your answers remain private until everyone submits or the round closes.</p>`,
-      ...(safeUrl ? [`<p><a href="${safeUrl}">Open MindMerge round for ${safeKey}</a></p>`] : []),
+      `<p>The MindMerge intent alignment for <strong>${safeTitle}</strong> is now open.</p>`,
+      `<p>${escapeHtml(timeLine)} Your answers remain private until everyone submits or the intent alignment closes.</p>`,
+      ...(safeUrl ? [`<p><a href="${safeUrl}">Open MindMerge intent alignment for ${safeKey}</a></p>`] : []),
     ].join('');
     return { subject, textBody, htmlBody };
   }
 
-  const subject = `You're invited to a MindMerge round on ${title}`;
+  const subject = `You're invited to an intent alignment on ${title}`;
   const roleSentence = roleLabel
-    ? `You have been invited (${roleLabel}) to a MindMerge alignment round on ${title}.`
-    : `You have been invited to a MindMerge alignment round on ${title}.`;
+    ? `You have been invited (${roleLabel}) to a MindMerge intent alignment on ${title}.`
+    : `You have been invited to a MindMerge intent alignment on ${title}.`;
   const textBody = [
     `Hi,`,
     ``,
     roleSentence,
     `Review the story's scenario questions and submit your answers privately before coding begins.`,
-    ...(roundUrl ? ['', `Open the round directly:`, roundUrl] : []),
+    ...(roundUrl ? ['', `Open the intent alignment directly:`, roundUrl] : []),
   ].join('\n');
   const htmlBody = [
     `<p>Hi,</p>`,
-    `<p>${roleLabel ? `You have been invited (<strong>${escapeHtml(roleLabel)}</strong>) to a MindMerge alignment round on <strong>${safeTitle}</strong>.` : `You have been invited to a MindMerge alignment round on <strong>${safeTitle}</strong>.`}</p>`,
+    `<p>${roleLabel ? `You have been invited (<strong>${escapeHtml(roleLabel)}</strong>) to a MindMerge intent alignment on <strong>${safeTitle}</strong>.` : `You have been invited to a MindMerge intent alignment on <strong>${safeTitle}</strong>.`}</p>`,
     `<p>Review the story's scenario questions and submit your answers privately before coding begins.</p>`,
-    ...(safeUrl ? [`<p><a href="${safeUrl}">Open MindMerge round for ${safeKey}</a></p>`] : []),
+    ...(safeUrl ? [`<p><a href="${safeUrl}">Open MindMerge intent alignment for ${safeKey}</a></p>`] : []),
   ].join('');
   return { subject, textBody, htmlBody };
 }

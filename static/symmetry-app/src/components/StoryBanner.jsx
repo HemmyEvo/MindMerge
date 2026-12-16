@@ -3,11 +3,11 @@ import Chip from './Chip';
 import { chipToneFor } from '../lib/tagTone';
 
 const READINESS_MAP = {
-  NEEDS_ROUND: { label: 'Needs a round', tone: 'amber' },
+  NEEDS_ROUND: { label: 'Needs alignment', tone: 'amber' },
   ROUND_OPEN: { label: 'Answering', tone: 'blue' },
   AGREED: { label: 'Agreed · ready to estimate', tone: 'green' },
   NOT_NEEDED: { label: 'Not needed', tone: 'green' },
-  SKIPPED: { label: 'Skipped by PM', tone: 'grey' },
+  SKIPPED: { label: 'Alignment skipped', tone: 'grey' },
   OUT_OF_DATE: { label: 'Out of date', tone: 'red' },
 };
 

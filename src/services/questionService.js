@@ -35,7 +35,7 @@ import { getRepository } from '../storage/repository';
 import { RoundStatus, assertTransition } from '../storage/stateMachine';
 import { writeAudit, ActorType, AuditAction } from './audit';
 import { defaultEnqueue, QUESTION_GENERATION_QUEUE, GenerationState, roundService } from './roundService';
-import { QUESTION_SCHEMA, MIN_QUESTIONS, MAX_QUESTIONS } from '../ai/tasks/questionWriter';
+import { QUESTION_SCHEMA, MIN_QUESTIONS, MAX_QUESTIONS, MAX_OPTION_LENGTH } from '../ai/tasks/questionWriter';
 import { AppError, ErrorCodes } from '../lib/errors';
 import { settingsService } from './settingsService';
 import { createNotificationService } from './notificationService';
@@ -67,6 +67,7 @@ const WHY_LIMITS = QUESTION_SCHEMA.properties.questions.items.properties.why_ask
 export const MIN_TEXT_LENGTH = TEXT_LIMITS.minLength;
 export const MAX_TEXT_LENGTH = TEXT_LIMITS.maxLength;
 export const MAX_WHY_LENGTH = WHY_LIMITS.maxLength;
+export const MAX_OPTIONS = 5;
 
 /** Trims and validates question text; returns the clean text. */
 function validateText(text) {
@@ -78,6 +79,44 @@ function validateText(text) {
     );
   }
   return clean;
+}
+
+/**
+ * Validates optional answer choices when provided by the PM.
+ * Returns `undefined` when omitted so callers that only edit text leave
+ * existing options untouched.
+ */
+function validateOptions(options) {
+  if (options === undefined) return undefined;
+  if (!Array.isArray(options)) {
+    throw new AppError(ErrorCodes.INVALID_INPUT, 'Answer choices must be a list.');
+  }
+  const clean = [];
+  for (const item of options) {
+    if (typeof item !== 'string') {
+      throw new AppError(ErrorCodes.INVALID_INPUT, 'Each answer choice must be text.');
+    }
+    const trimmed = item.trim();
+    if (!trimmed) continue;
+    if (trimmed.length > MAX_OPTION_LENGTH) {
+      throw new AppError(
+        ErrorCodes.INVALID_INPUT,
+        `Each answer choice can be at most ${MAX_OPTION_LENGTH} characters.`
+      );
+    }
+    clean.push(trimmed);
+  }
+  if (clean.length > MAX_OPTIONS) {
+    throw new AppError(ErrorCodes.INVALID_INPUT, `A question can have at most ${MAX_OPTIONS} answer choices.`);
+  }
+  return clean;
+}
+
+function sameOptions(a = [], b = []) {
+  const listA = Array.isArray(a) ? a : [];
+  const listB = Array.isArray(b) ? b : [];
+  if (listA.length !== listB.length) return false;
+  return listA.every((val, idx) => val === listB[idx]);
 }
 
 /** Returns a copy of the list sorted by position with positions renumbered 1..n. */
@@ -161,16 +200,19 @@ export function createQuestionService({
    *
    * @returns {Promise<{ question: object }>}
    */
-  async function updateQuestion({ roundId, questionId, text, accountId } = {}) {
+  async function updateQuestion({ roundId, questionId, text, options, accountId } = {}) {
     const round = await loadEditableRound({ roundId, accountId });
     const clean = validateText(text);
+    const cleanOptions = validateOptions(options);
 
     const questions = await loadQuestions(round.id);
     const target = questions.find((q) => q.id === questionId);
     if (!target) throw new AppError(ErrorCodes.NOT_FOUND, 'Question not found in this round.');
 
+    const textUnchanged = target.text === clean;
+    const optionsUnchanged = cleanOptions === undefined || sameOptions(target.options, cleanOptions);
     // Nothing changed: skip the write and the audit row.
-    if (target.text === clean) return { question: target };
+    if (textUnchanged && optionsUnchanged) return { question: target };
 
     await audit({
       action: AuditAction.QUESTION_EDITED,
@@ -183,7 +225,12 @@ export function createQuestionService({
       createdAt: now(),
     });
 
-    const updated = { ...target, text: clean, edited_by_pm: true };
+    const updated = {
+      ...target,
+      text: clean,
+      ...(cleanOptions !== undefined ? { options: cleanOptions } : {}),
+      edited_by_pm: true,
+    };
     await repo.saveQuestions(
       round.id,
       questions.map((q) => (q.id === target.id ? updated : q))
@@ -192,15 +239,17 @@ export function createQuestionService({
   }
 
   /**
-   * PM adds a question (R-QW-3.2). Refused when 5 already exist (R-QW-3.3).
+   * PM adds a question (R-QW-3.2). Refused when MAX_QUESTIONS already exist (R-QW-3.3).
    * Added questions get origin 'PM' and cite the issue itself as source.
    *
    * @param {string} [args.why_asked] Optional short reason for the question.
+   * @param {string[]} [args.options] Optional answer choices.
    * @returns {Promise<{ question: object, count: number }>}
    */
-  async function addQuestion({ roundId, text, why_asked: whyAsked, accountId } = {}) {
+  async function addQuestion({ roundId, text, why_asked: whyAsked, options, accountId } = {}) {
     const round = await loadEditableRound({ roundId, accountId });
     const clean = validateText(text);
+    const cleanOptions = validateOptions(options);
     const why = typeof whyAsked === 'string' ? whyAsked.trim() : '';
     if (why.length > MAX_WHY_LENGTH) {
       throw new AppError(ErrorCodes.INVALID_INPUT, `The reason can be at most ${MAX_WHY_LENGTH} characters.`);
@@ -217,6 +266,7 @@ export function createQuestionService({
       position: questions.length + 1,
       text: clean,
       why_asked: why || 'Added by the PM.',
+      ...(cleanOptions && cleanOptions.length > 0 ? { options: cleanOptions } : {}),
       source_refs: [round.issueKey],
       origin: PM_ORIGIN,
       generation,

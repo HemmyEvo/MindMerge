@@ -20,11 +20,12 @@
 import { questionWriterV2 } from '../prompts/questionWriter.v2.js';
 import { wrapUntrusted } from '../untrusted.js';
 
-// Number of questions a round may have. A round now always has EXACTLY 3
-// questions (min = max), which keeps rounds short for players. Exported so the
-// worker, services and UI share one source of truth.
-export const MIN_QUESTIONS = 3;
-export const MAX_QUESTIONS = 3;
+// Number of questions a round may have. AI aims for 3 (AI_MIN_QUESTIONS),
+// and the PM can remove down to 1 or add up to 5. Exported so the worker,
+// services and UI share one source of truth.
+export const AI_MIN_QUESTIONS = 3;
+export const MIN_QUESTIONS = 1;
+export const MAX_QUESTIONS = 5;
 
 // Every generated question comes with exactly this many suggested answers.
 // Players pick one of them, or choose "Write your own answer" in the UI.
@@ -50,7 +51,7 @@ export const QUESTION_SCHEMA = {
   properties: {
     questions: {
       type: 'array',
-      minItems: MIN_QUESTIONS,
+      minItems: AI_MIN_QUESTIONS,
       maxItems: MODEL_MAX_QUESTIONS,
       items: {
         type: 'object',

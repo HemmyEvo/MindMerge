@@ -42,11 +42,11 @@ modules:
   rovo:agent:
     - key: symmetry-agent
       name: MindMerge
-      description: Starts alignment rounds on Jira stories and reports their results.
+      description: Starts intent alignments on Jira stories and reports their results.
       prompt: resource:agent-resource;prompts/symmetry-agent-prompt.txt
       conversationStarters:
-        - Start a MindMerge round for a story
-        - What is the result of the MindMerge round on a story?
+        - Start a MindMerge intent alignment for a story
+        - What is the result of the MindMerge intent alignment on a story?
       actions:
         - start-round
         - get-round-result
@@ -57,7 +57,7 @@ modules:
       name: get_open_questions
       function: mcp-get-open-questions
       actionVerb: GET
-      description: Use before coding a Jira story to fetch the blind-round questions you were invited to answer as an AI player. Returns round status, timer, and each question with its ID, text, reason and source references.
+      description: Use before coding a Jira story to fetch the private intent alignment questions you were invited to answer as an AI player. Returns status, timer, and each question with its ID, text, reason and source references.
       inputs:
         issueKey:
           title: Issue key
@@ -68,7 +68,7 @@ modules:
       name: submit_answer
       function: mcp-submit-answer
       actionVerb: CREATE
-      description: Use to submit your own reading of one scenario question from an open MindMerge round. Answer what you would build, not what others want. Call once per question. Other answers stay hidden until the reveal.
+      description: Use to submit your own reading of one scenario question from an open MindMerge intent alignment. Answer what you would build, not what others want. Call once per question. Other answers stay hidden until the reveal.
       inputs:
         issueKey:
           title: Issue key
@@ -138,7 +138,7 @@ modules:
       name: start_round
       function: rovo-start-round
       actionVerb: CREATE
-      description: Use when the user wants to start a MindMerge alignment round for a Jira story. Needs the issue key. Returns the round status; people then answer in the issue panel.
+      description: Use when the user wants to start a MindMerge intent alignment for a Jira story. Needs the issue key. Returns the status; people then answer in the issue panel.
       inputs:
         issueKey:
           title: Issue key
@@ -149,7 +149,7 @@ modules:
       name: get_round_result
       function: rovo-get-round-result
       actionVerb: GET
-      description: Use when the user asks how a MindMerge round is going or what it found. Needs the issue key. Returns status and, only after the reveal, the outcome per question.
+      description: Use when the user asks how a MindMerge intent alignment is going or what it found. Needs the issue key. Returns status and, only after the reveal, the outcome per question.
       inputs:
         issueKey:
           title: Issue key

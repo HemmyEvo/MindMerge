@@ -82,9 +82,9 @@ describe('phases and beats', () => {
 });
 
 describe('what each phase explains', () => {
-  test('Start a round', () => {
+  test('Start intent alignment', () => {
     const t = phaseText('start');
-    ['Story dropdown', 'Start round', 'risk check', '3 to 5', '5 minutes', '30 days', 'PM, DEV, QA or AI', 'MCP'].forEach(
+    ['Story dropdown', 'Start intent alignment', 'risk check', '3 to 5', '5 minutes', '30 days', 'PM, DEV, QA or AI', 'MCP'].forEach(
       (needle) => expect(t).toContain(needle),
     );
   });

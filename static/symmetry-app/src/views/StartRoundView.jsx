@@ -67,7 +67,7 @@ function RiskBlock({ risk, readiness, aiSuggestions = [], canDismiss = false, on
         ) : null}
         {readiness && readiness.status === 'SKIPPED' ? (
           <Chip tone="neutral" symbol="">
-            {`Skipped: ${readiness.reason || 'By PM'}`}
+            {`Alignment skipped: ${readiness.reason || 'By PM'}`}
           </Chip>
         ) : null}
       </div>
@@ -444,14 +444,14 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
       {controls.showStart ? (
         <div className="sy-start__actions">
           <Button variant="primary" onClick={handleStart}>
-            Start alignment
+            Start intent alignment
           </Button>
           <Button
             variant="secondary"
             loading={skipState.status === 'sending'}
             onClick={() => setSkipOpen(true)}
           >
-            Skip
+            Skip intent alignment
           </Button>
           {embedded ? null : (
             <Button variant="subtle" onClick={() => navigate('home')}>

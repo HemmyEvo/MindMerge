@@ -11,6 +11,8 @@ import InviteForm from '../components/InviteForm';
 import ApprovePanel from '../components/ApprovePanel';
 import { addQuestion, regenerateQuestions, removeQuestion, updateQuestion } from '../api/resolvers';
 import {
+  MAX_OPTIONS,
+  MAX_OPTION_LENGTH,
   MAX_QUESTION_LENGTH,
   MAX_WHY_LENGTH,
   CUSTOM_ANSWER_LABEL,
@@ -23,6 +25,7 @@ import {
   shouldShowFallbackNotice,
   sortByPosition,
   toSourceTags,
+  validateOptions,
   validateQuestionText,
   validateWhyAsked,
 } from '../shared/helpers';
@@ -51,13 +54,83 @@ function openSource(href) {
   }
 }
 
+function normalizeOptions(list) {
+  return (Array.isArray(list) ? list : []).map((o) => (typeof o === 'string' ? o.trim() : '')).filter(Boolean);
+}
+
+function sameOptions(a, b) {
+  if (a.length !== b.length) return false;
+  return a.every((val, idx) => val === b[idx]);
+}
+
+/** Shared editor for a question's answer choices (used by Edit and Add). */
+function AnswerOptionsEditor({ options, onChange, disabled, error }) {
+  function updateAt(index, value) {
+    onChange(options.map((item, i) => (i === index ? value : item)));
+  }
+
+  function removeAt(index) {
+    onChange(options.filter((_, i) => i !== index));
+  }
+
+  function addChoice() {
+    if (options.length < MAX_OPTIONS) {
+      onChange([...options, '']);
+    }
+  }
+
+  return (
+    <Field
+      label="Answer choices (optional)"
+      hint={`Up to ${MAX_OPTIONS} choices, max ${MAX_OPTION_LENGTH} characters each. "${CUSTOM_ANSWER_LABEL}" is always included.`}
+      error={error}
+    >
+      <div className="sy-qr__edit-options">
+        {options.map((opt, idx) => (
+          <div key={idx} className="sy-qr__edit-option-row">
+            <span className="sy-qa-letter" aria-hidden="true">
+              {String.fromCharCode(65 + idx)}
+            </span>
+            <input
+              type="text"
+              className="sy-qr__input"
+              maxLength={MAX_OPTION_LENGTH}
+              value={opt}
+              placeholder={`Choice ${String.fromCharCode(65 + idx)}`}
+              disabled={disabled}
+              onChange={(e) => updateAt(idx, e.target.value)}
+            />
+            <Button
+              size="sm"
+              variant="subtle"
+              disabled={disabled}
+              onClick={() => removeAt(idx)}
+            >
+              Remove
+            </Button>
+          </div>
+        ))}
+        {options.length < MAX_OPTIONS ? (
+          <div>
+            <Button size="sm" variant="secondary" disabled={disabled} onClick={addChoice}>
+              Add answer choice
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </Field>
+  );
+}
+
 /**
  * One question card with inline edit and remove (R-GP-6.7).
- * Only ids and text are sent. Who is calling is decided by the server.
+ * Only ids, text and optional answer choices are sent. Who is calling is decided by the server.
  */
 function QuestionCard({ question, index, state, reload }) {
+  const initialOptions = questionOptions(question);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(question.text || '');
+  const [draftOptions, setDraftOptions] = useState(initialOptions);
   // Which call is running: 'save' | 'remove' | null.
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -71,11 +144,16 @@ function QuestionCard({ question, index, state, reload }) {
 
   // Quick feedback only; the server validates again.
   const validation = validateQuestionText(draft);
-  const unchanged = draft.trim() === (question.text || '').trim();
+  const optionsValidation = validateOptions(draftOptions);
+  const cleanDraftOptions = normalizeOptions(draftOptions);
+  const unchanged =
+    draft.trim() === (question.text || '').trim() &&
+    sameOptions(cleanDraftOptions, initialOptions);
   const isBusy = busy !== null;
 
   function startEdit() {
     setDraft(question.text || '');
+    setDraftOptions(questionOptions(question));
     setError(null);
     setEditing(true);
   }
@@ -88,7 +166,7 @@ function QuestionCard({ question, index, state, reload }) {
   async function save() {
     setBusy('save');
     setError(null);
-    const res = await updateQuestion(roundId, question.id, draft.trim());
+    const res = await updateQuestion(roundId, question.id, draft.trim(), cleanDraftOptions);
     setBusy(null);
     if (!res.ok) {
       setError(res.error);
@@ -147,12 +225,18 @@ function QuestionCard({ question, index, state, reload }) {
               onChange={(e) => setDraft(e.target.value)}
             />
           </Field>
+          <AnswerOptionsEditor
+            options={draftOptions}
+            onChange={setDraftOptions}
+            disabled={isBusy}
+            error={optionsValidation}
+          />
           {error ? <ErrorPanel error={error} onRetry={save} /> : null}
           <div className="sy-qr__actions">
             <Button
               variant="primary"
               loading={busy === 'save'}
-              disabled={Boolean(validation) || unchanged || isBusy}
+              disabled={Boolean(validation) || Boolean(optionsValidation) || unchanged || isBusy}
               onClick={save}
             >
               Save
@@ -262,6 +346,7 @@ function AddQuestion({ state, reload }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [why, setWhy] = useState('');
+  const [options, setOptions] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -269,19 +354,22 @@ function AddQuestion({ state, reload }) {
   const rule = addRule(questionCount(state));
   const textError = text ? validateQuestionText(text) : null;
   const whyError = validateWhyAsked(why);
-  const canSubmit = !validateQuestionText(text) && !whyError && !busy;
+  const optionsError = validateOptions(options);
+  const cleanOptions = normalizeOptions(options);
+  const canSubmit = !validateQuestionText(text) && !whyError && !optionsError && !busy;
 
   function close() {
     setOpen(false);
     setText('');
     setWhy('');
+    setOptions([]);
     setError(null);
   }
 
   async function submit() {
     setBusy(true);
     setError(null);
-    const res = await addQuestion(roundId, text.trim(), why.trim());
+    const res = await addQuestion(roundId, text.trim(), why.trim(), cleanOptions);
     setBusy(false);
     if (!res.ok) {
       setError(res.error);
@@ -332,6 +420,12 @@ function AddQuestion({ state, reload }) {
           onChange={(e) => setWhy(e.target.value)}
         />
       </Field>
+      <AnswerOptionsEditor
+        options={options}
+        onChange={setOptions}
+        disabled={busy}
+        error={optionsError}
+      />
       {error ? <ErrorPanel error={error} onRetry={submit} /> : null}
       <div className="sy-qr__actions">
         <Button variant="primary" loading={busy} disabled={!canSubmit} onClick={submit}>

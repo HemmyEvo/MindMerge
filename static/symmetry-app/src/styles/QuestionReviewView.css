@@ -168,6 +168,23 @@
   font-style: italic;
 }
 
+.sy-qr__edit-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-2);
+}
+
+.sy-qr__edit-option-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sy-space-2);
+}
+
+.sy-qr__edit-option-row .sy-qr__input {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ---- Source chips ---- */
 .sy-qr__sources {
   display: flex;

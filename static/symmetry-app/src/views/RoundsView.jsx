@@ -113,9 +113,9 @@ export default function RoundsView({ navigate }) {
   const worthFilters = useMemo(
     () => [
       { value: 'all', label: 'All stories', test: () => true },
-      { value: 'worth', label: 'Worth a round', test: (s) => s.score >= threshold || Boolean(s.roundId) },
+      { value: 'worth', label: 'Needs alignment', test: (s) => s.score >= threshold || Boolean(s.roundId) },
       { value: 'low', label: 'Not needed', test: (s) => !(s.score >= threshold || Boolean(s.roundId)) },
-      { value: 'skipped', label: 'Skipped by PM', test: (s) => s.readiness && s.readiness.status === 'SKIPPED' },
+      { value: 'skipped', label: 'Alignment skipped', test: (s) => s.readiness && s.readiness.status === 'SKIPPED' },
     ],
     [threshold],
   );
@@ -156,7 +156,7 @@ export default function RoundsView({ navigate }) {
               setSkipTarget(s.key);
             }}
           >
-            Skip alignment
+            Skip
           </Button>
         </>
       );
@@ -220,8 +220,8 @@ export default function RoundsView({ navigate }) {
     <section>
       <PageHead
         eyebrow={discoverEyebrow}
-        title="Alignment"
-        subtitle="Identify stories that need alignment, run rounds with your team, and confirm they meet the Definition of Ready before sprint planning. AI may point out gaps the rules miss, but it never changes a score."
+        title="Stories to align"
+        subtitle="Identify stories that need alignment, run intent alignments with your team, and confirm they meet the Definition of Ready before sprint planning. AI may point out gaps the rules miss, but it never changes a score."
       >
         <Button variant="secondary" onClick={() => navigate('settings')}>
           View risk rules

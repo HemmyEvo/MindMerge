@@ -10,9 +10,9 @@ import { statusLabel, formatRemaining } from '../shared/helpers';
 /** Options for the status group filter. `value` is what filters carry. */
 export const STATUS_GROUPS = [
   { value: 'ALL', label: 'All' },
-  { value: 'NEEDS_MY_ANSWER', label: 'Needs my answer' },
-  { value: 'IN_PROGRESS', label: 'In progress' },
-  { value: 'READY_TO_REVIEW', label: 'Ready to review' },
+  { value: 'NEEDS_MY_ANSWER', label: 'Your turn' },
+  { value: 'IN_PROGRESS', label: 'Answering' },
+  { value: 'READY_TO_REVIEW', label: 'Ready to reveal' },
   { value: 'PREPARING', label: 'Preparing' },
 ];
 

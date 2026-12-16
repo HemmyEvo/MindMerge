@@ -194,11 +194,11 @@ export default function ConnectionsView({ section }) {
           <ul className="sy-connections__tools">
             <li className="sy-connections__tool">
               <div className="sy-connections__tool-head">
-                <code className="sy-connections__tool-name">start_round</code>
+                <code className="sy-connections__tool-name">Start intent alignment (start_round)</code>
                 <Chip tone="neutral" symbol="">Action</Chip>
               </div>
               <p className="sy-connections__tool-purpose">
-                Starts an alignment round on a Jira story directly from Rovo Chat.
+                Starts an intent alignment on a Jira story directly from Rovo Chat.
               </p>
             </li>
             <li className="sy-connections__tool">
@@ -207,7 +207,7 @@ export default function ConnectionsView({ section }) {
                 <Chip tone="neutral" symbol="">Action</Chip>
               </div>
               <p className="sy-connections__tool-purpose">
-                Shows the current status, reveal summary, or agreed intent of a story round.
+                Shows the current status, reveal summary, or agreed intent of a story alignment.
               </p>
             </li>
           </ul>

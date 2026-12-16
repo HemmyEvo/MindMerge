@@ -5,11 +5,11 @@
 
 /** Readiness status -> chip text and tone. */
 export const STATUS_TAG = {
-  NEEDS_ROUND: { label: 'Needs a round', tone: 'warning' },
+  NEEDS_ROUND: { label: 'Needs alignment', tone: 'warning' },
   ROUND_OPEN: { label: 'Answering', tone: 'info' },
   AGREED: { label: 'Agreed', tone: 'success' },
   NOT_NEEDED: { label: 'Not needed', tone: 'success' },
-  SKIPPED: { label: 'Skipped by PM', tone: 'neutral' },
+  SKIPPED: { label: 'Alignment skipped', tone: 'neutral' },
   // The story changed after the team agreed, so the old agreement is not reused.
   OUT_OF_DATE: { label: 'Stale – story changed', tone: 'danger' },
 };

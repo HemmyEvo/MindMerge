@@ -31,7 +31,7 @@ const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '
 // `icon` is a lucide-react component, rendered decoratively (the label carries the meaning).
 const MAIN_ITEMS = [
   { id: 'home', label: 'Home', icon: House, route: ROUTES.home, active: (r) => r.name === ROUTES.home },
-  { id: 'rounds', label: 'Alignments', icon: ListChecks, route: ROUTES.rounds, active: (r) => r.name === ROUTES.rounds },
+  { id: 'rounds', label: 'Intent Alignments', icon: ListChecks, route: ROUTES.rounds, active: (r) => r.name === ROUTES.rounds },
   {
     id: 'story',
     label: 'Story Check',

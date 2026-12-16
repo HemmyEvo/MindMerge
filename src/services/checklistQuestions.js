@@ -22,8 +22,7 @@
 //   - No Forge or storage imports, so it is trivial to unit test.
 
 import {
-  MIN_QUESTIONS,
-  MAX_QUESTIONS,
+  AI_MIN_QUESTIONS,
   MAX_OPTION_LENGTH,
   QUESTION_SCHEMA,
   collectSourceRefs,
@@ -217,6 +216,6 @@ export function checklistQuestions(context, risk) {
   // Safety net: the construction above already meets the schema, but this
   // guard makes sure a future edit cannot emit questions the rest of the
   // system would reject (too short, or more than the maximum).
-  const valid = questions.filter((q) => q.text.length >= TEXT_MIN).slice(0, MAX_QUESTIONS);
-  return valid.length >= MIN_QUESTIONS ? valid : [];
+  const valid = questions.filter((q) => q.text.length >= TEXT_MIN).slice(0, AI_MIN_QUESTIONS);
+  return valid.length >= AI_MIN_QUESTIONS ? valid : [];
 }

@@ -85,20 +85,45 @@ describe('updateQuestion', () => {
     await expect(call('A valid question text?', 'nope')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(repo.saveQuestions).not.toHaveBeenCalled();
   });
+
+  test('updates answer choices when options are provided', async () => {
+    const { service, state } = setup();
+    const { question } = await service.updateQuestion({
+      roundId: 'r1',
+      questionId: 'r1:g1:q1',
+      text: 'Original question number 1?',
+      options: ['  Choice A  ', '', 'Choice B'],
+      accountId: PM,
+    });
+    expect(question.options).toEqual(['Choice A', 'Choice B']);
+    expect(question.edited_by_pm).toBe(true);
+    expect(state.questions[0].options).toEqual(['Choice A', 'Choice B']);
+  });
 });
 
 describe('addQuestion', () => {
-  test('adds a PM-origin question at the end and audits it when below 3', async () => {
-    const { service, audit, state } = setup({ count: 2 });
-    const { question, count } = await service.addQuestion({ roundId: 'r1', text: 'What if the user is offline?', accountId: PM });
-    expect(count).toBe(3);
-    expect(question).toMatchObject({ origin: 'PM', position: 3, source_refs: ['KAN-1'], generation: 1 });
-    expect(state.questions).toHaveLength(3);
+  test('adds a PM-origin question at the end and audits it when below 5', async () => {
+    const { service, audit, state } = setup({ count: 3 });
+    const { question, count } = await service.addQuestion({
+      roundId: 'r1',
+      text: 'What if the user is offline?',
+      options: ['Queue locally', 'Show offline error'],
+      accountId: PM,
+    });
+    expect(count).toBe(4);
+    expect(question).toMatchObject({
+      origin: 'PM',
+      position: 4,
+      source_refs: ['KAN-1'],
+      generation: 1,
+      options: ['Queue locally', 'Show offline error'],
+    });
+    expect(state.questions).toHaveLength(4);
     expect(audit.mock.calls[0][0]).toMatchObject({ action: 'QUESTION_ADDED', actorAccountId: PM });
   });
 
-  test('refuses a 4th question', async () => {
-    const { service, repo } = setup({ count: 3 });
+  test('refuses a 6th question', async () => {
+    const { service, repo } = setup({ count: 5 });
     await expect(
       service.addQuestion({ roundId: 'r1', text: 'One question too many?', accountId: PM })
     ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
@@ -125,8 +150,8 @@ describe('removeQuestion', () => {
     });
   });
 
-  test('refuses to go below 3 questions', async () => {
-    const { service, repo } = setup({ count: 3 });
+  test('refuses to go below 1 question', async () => {
+    const { service, repo } = setup({ count: 1 });
     await expect(service.removeQuestion({ roundId: 'r1', questionId: 'r1:g1:q1', accountId: PM })).rejects.toMatchObject({
       code: 'INVALID_INPUT',
     });
@@ -312,7 +337,7 @@ describe('approveQuestions (R-QW-3.3, 3.6, 3.7, 3.8)', () => {
 
   test('collects every validation problem into one INVALID_INPUT with details; nothing saved', async () => {
     const { service, repo, audit } = setupApprove({
-      count: 2, players: [PM_PLAYER], roundExtra: { generation: { state: 'QUEUED' } },
+      count: 0, players: [PM_PLAYER], roundExtra: { generation: { state: 'QUEUED' } },
     });
     let error;
     try {

@@ -43,10 +43,10 @@ describe('Start page (13.1, 13.8)', () => {
   });
 
   test('the one Start button label sits inside the controls.showStart guard', () => {
-    const labels = source.match(/>\s*Start alignment\s*</g) || [];
+    const labels = source.match(/>\s*Start intent alignment\s*</g) || [];
     expect(labels).toHaveLength(1);
     const guard = source.indexOf('{controls.showStart ?');
-    const label = source.search(/>\s*Start alignment\s*</);
+    const label = source.search(/>\s*Start intent alignment\s*</);
     expect(guard).toBeGreaterThan(-1);
     expect(guard).toBeLessThan(label);
   });

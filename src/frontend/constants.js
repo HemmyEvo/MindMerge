@@ -19,9 +19,11 @@ export const MAX_ANSWER_LENGTH = 2000;
 export const MIN_QUESTION_LENGTH = 10;
 export const MAX_QUESTION_LENGTH = 300;
 export const MAX_WHY_LENGTH = 300;
-export const MIN_QUESTIONS = 3;
-// A round always has exactly 3 questions (mirrors src/ai/tasks/questionWriter.js).
-export const MAX_QUESTIONS = 3;
+export const MIN_QUESTIONS = 1;
+// A round can have 1 to 5 questions (mirrors src/ai/tasks/questionWriter.js).
+export const MAX_QUESTIONS = 5;
+export const MAX_OPTION_LENGTH = 200;
+export const MAX_OPTIONS = 5;
 export const MAX_REGENERATIONS = 3;
 
 /**

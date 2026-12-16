@@ -38,13 +38,17 @@ export const invitePlayers = (roundId, invitees) =>
     invitees: (invitees || []).map((i) => ({ accountId: i.accountId, role: i.role })),
   });
 
-export const updateQuestion = (roundId, questionId, text) =>
-  callResolver('updateQuestion', { roundId, questionId, text });
+export const updateQuestion = (roundId, questionId, text, options) => {
+  const payload = { roundId, questionId, text };
+  if (options !== undefined) payload.options = options;
+  return callResolver('updateQuestion', payload);
+};
 
-/** `why_asked` is optional and left out when empty (same as the UI Kit form). */
-export const addQuestion = (roundId, text, whyAsked) => {
+/** `why_asked` and `options` are optional and left out when empty. */
+export const addQuestion = (roundId, text, whyAsked, options) => {
   const payload = { roundId, text };
   if (whyAsked) payload.why_asked = whyAsked;
+  if (Array.isArray(options) && options.length > 0) payload.options = options;
   return callResolver('addQuestion', payload);
 };
 

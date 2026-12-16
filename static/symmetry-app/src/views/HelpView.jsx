@@ -10,7 +10,7 @@ import '../styles/HelpView.css';
 
 // The steps of a round, from the first question to the check of the tests.
 const ROUND_STEPS = [
-  { title: 'Prepare', text: 'The PM starts a round on a Jira story and invites the team.' },
+  { title: 'Prepare', text: 'The PM starts an intent alignment on a Jira story and invites the team.' },
   { title: 'Answer', text: 'Each player answers a few short "what happens if..." questions. Nobody sees the others.' },
   { title: 'Reveal', text: 'When everyone is done or time runs out, all answers are shown side by side.' },
   { title: 'Agree', text: 'The team resolves each difference. Humans can override any AI verdict. The PM approves the agreed examples, and only then are they saved to the story.' },
@@ -87,7 +87,7 @@ export default function HelpView({ navigate }) {
 
   return (
     <section className="sy-help">
-      <PageHead title="Help" subtitle="How a round works and where to find things." />
+      <PageHead title="Help" subtitle="How an intent alignment works and where to find things." />
 
       <Card as="section" aria-labelledby="help-tour-title" className="sy-help__card">
         <h2 id="help-tour-title">Guided walkthrough</h2>
@@ -119,7 +119,7 @@ export default function HelpView({ navigate }) {
       ) : null}
 
       <Card as="section" aria-labelledby="help-steps-title" className="sy-help__card" data-tour="round-phases">
-        <h2 id="help-steps-title">How a round works</h2>
+        <h2 id="help-steps-title">How an intent alignment works</h2>
         <ol className="sy-help__steps">
           {ROUND_STEPS.map((step) => (
             <li key={step.title} className="sy-help__step">

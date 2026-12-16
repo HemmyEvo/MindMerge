@@ -37,6 +37,8 @@ export {
   MIN_QUESTION_LENGTH,
   MAX_QUESTION_LENGTH,
   MAX_WHY_LENGTH,
+  MAX_OPTION_LENGTH,
+  MAX_OPTIONS,
   MIN_QUESTIONS,
   MAX_QUESTIONS,
   MAX_REGENERATIONS,
@@ -122,6 +124,7 @@ export {
 export {
   validateQuestionText,
   validateWhyAsked,
+  validateOptions,
   questionCount,
   removeRule,
   addRule,

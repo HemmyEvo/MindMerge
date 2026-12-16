@@ -54,7 +54,7 @@ const phase = (id, title, summary, beats) =>
   Object.freeze({ id, title, summary, beats: Object.freeze(beats) });
 
 export const PHASES = Object.freeze([
-  phase('welcome', 'Welcome', 'What MindMerge is and why rounds are blind.', [
+  phase('welcome', 'Welcome', 'What MindMerge is and why intent alignments are blind.', [
     beat(
       'welcome-hi',
       'Hi, I am your guide',
@@ -73,27 +73,27 @@ export const PHASES = Object.freeze([
     ),
     beat(
       'welcome-blind',
-      'Why rounds are blind',
-      'So I run a blind round. Everyone answers a few short questions in private, so nobody copies the loudest voice. Then I reveal all the answers side by side and we fix the differences before coding.',
+      'Why intent alignments are blind',
+      'So I run a private intent alignment. Everyone answers a few short questions in private, so nobody copies the loudest voice. Then I reveal all the answers side by side and we fix the differences before coding.',
       'welcome',
       'blind',
       'idle',
     ),
   ]),
 
-  phase('start', 'Start a round', 'Pick a story, review the questions, invite players.', [
+  phase('start', 'Start intent alignment', 'Pick a story, review the questions, invite players.', [
     beat(
       'start-pick',
       'Pick a story',
-      'Click Start round on any risky story in Rounds to auto-select it, or pick one in the Story dropdown and I will search Jira. You can also click Skip to choose a skip reason in the modal.',
+      'Click Start alignment on any risky story in Intent Alignments to auto-select it, or pick one in the Story dropdown and I will search Jira. You can also click Skip to choose a skip reason in the modal.',
       'story-dropdown',
       'dropdown',
       'pointing',
     ),
     beat(
       'start-press',
-      'Press Start round',
-      'When you press Start round, I run a risk check across 8 explainable rules, looking for vague wording, missing acceptance criteria, linked Confluence pages, and past bugs like BUG-512.',
+      'Press Start intent alignment',
+      'When you press Start intent alignment, I run a risk check across 8 explainable rules, looking for vague wording, missing acceptance criteria, linked Confluence pages, and past bugs like BUG-512.',
       'story-dropdown',
       'start-button',
       'thinking',
@@ -109,7 +109,7 @@ export const PHASES = Object.freeze([
     beat(
       'start-approve',
       'You approve with a time limit',
-      'You review the questions, edit them if needed, and approve. Set a time limit from 5 minutes to 30 days, and configure default round close rules and team roles in Settings.',
+      'You review the questions, edit them if needed, and approve. Set a time limit from 5 minutes to 30 days, and configure default alignment close rules and team roles in Settings.',
       'approve',
       'time-limit',
       'pointing',
@@ -117,7 +117,7 @@ export const PHASES = Object.freeze([
     beat(
       'start-invite',
       'Invite your players',
-      'Invite players as PM, DEV, QA or AI. Human roles (PM, DEV, QA) auto-fill from Settings, while AI agents join via MCP. Invited players get a Jira email link straight to the round.',
+      'Invite players as PM, DEV, QA or AI. Human roles (PM, DEV, QA) auto-fill from Settings, while AI agents join via MCP. Invited players get a Jira email link straight to the intent alignment.',
       'approve',
       'invite',
       'idle',
@@ -136,7 +136,7 @@ export const PHASES = Object.freeze([
     beat(
       'answer-reveal',
       'The reveal',
-      'When the round closes, I group the answers by what they mean and mark each question AGREED, DIFFERENT or UNCLEAR, with a one-line reason. I never see names. Answers are just labelled A to E.',
+      'When the intent alignment closes, I group the answers by what they mean and mark each question AGREED, DIFFERENT or UNCLEAR, with a one-line reason. I never see names. Answers are just labelled A to E.',
       'reveal',
       'verdict',
       'thinking',
@@ -225,7 +225,7 @@ export const PHASES = Object.freeze([
     beat(
       'connect-judge',
       'Try it with MindMerge Challenge',
-      'Want to try a full round right now? MindMerge Challenge is a sandbox with a sample story and simulated teammates. It never touches your real Jira issues. That\'s everything. Have fun!',
+      'Want to try a full intent alignment right now? MindMerge Challenge is a sandbox with a sample story and simulated teammates. It never touches your real Jira issues. That\'s everything. Have fun!',
       'judge',
       'sandbox',
       'celebrating',

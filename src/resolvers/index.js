@@ -254,6 +254,7 @@ export const updateQuestion = guarded(({ accountId, input }) =>
     roundId: input.roundId,
     questionId: input.questionId,
     text: input.text,
+    ...(input.options !== undefined ? { options: input.options } : {}),
     accountId,
   })
 );
@@ -263,6 +264,7 @@ export const addQuestion = guarded(({ accountId, input }) =>
     roundId: input.roundId,
     text: input.text,
     why_asked: input.why_asked,
+    ...(input.options !== undefined ? { options: input.options } : {}),
     accountId,
   })
 );

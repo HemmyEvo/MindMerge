@@ -1,6 +1,7 @@
 import {
   validateQuestionText,
   validateWhyAsked,
+  validateOptions,
   questionCount,
   removeRule,
   addRule,
@@ -53,15 +54,21 @@ describe('count rules', () => {
   });
 
   test('remove is blocked at the minimum', () => {
-    expect(removeRule(3).allowed).toBe(false);
-    expect(removeRule(3).reason).toMatch(/at least 3/);
-    expect(removeRule(4)).toEqual({ allowed: true, reason: null });
+    expect(removeRule(1).allowed).toBe(false);
+    expect(removeRule(1).reason).toMatch(/at least 1/);
+    expect(removeRule(2)).toEqual({ allowed: true, reason: null });
   });
 
   test('add is blocked at the maximum', () => {
-    expect(addRule(3).allowed).toBe(false);
-    expect(addRule(3).reason).toMatch(/at most 3/);
-    expect(addRule(2)).toEqual({ allowed: true, reason: null });
+    expect(addRule(5).allowed).toBe(false);
+    expect(addRule(5).reason).toMatch(/at most 5/);
+    expect(addRule(4)).toEqual({ allowed: true, reason: null });
+  });
+
+  test('validateOptions checks count and length', () => {
+    expect(validateOptions(['Option A', 'Option B'])).toBeNull();
+    expect(validateOptions(['1', '2', '3', '4', '5', '6'])).toMatch(/at most 5/);
+    expect(validateOptions(['x'.repeat(201)])).toMatch(/at most 200/);
   });
 });
 

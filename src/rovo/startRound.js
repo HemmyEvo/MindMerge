@@ -34,9 +34,9 @@ export const startRoundSchema = issueKeySchema;
 
 /** Short next-step text for the agent to relay. Answering happens in the panel. */
 export const START_ROUND_HINT =
-  'Round created. Players answer privately in the MindMerge panel on the Jira issue.';
+  'Intent alignment created. Players answer privately in the MindMerge panel on the Jira issue.';
 export const START_ROUND_REUSED_HINT =
-  'A round is already running for this issue. Players answer privately in the MindMerge panel on the Jira issue.';
+  'An intent alignment is already running for this issue. Players answer privately in the MindMerge panel on the Jira issue.';
 
 /**
  * Builds the tool function. Collaborators are injected so tests need no Forge runtime.
