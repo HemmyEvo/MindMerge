@@ -28,6 +28,8 @@ const MAX_AUTO_STORIES = 200;
 let cachedRoundsData = null;
 let cachedExtraStories = [];
 let cachedExtraToken = undefined;
+let cachedFetchedAt = 0;
+const STALE_MS = 60_000;
 
 /**
  * Rounds page ("Stories worth a round"): scores open Jira stories with
@@ -51,6 +53,7 @@ export default function RoundsView({ navigate }) {
   useEffect(() => {
     if (riskyCall.data) {
       cachedRoundsData = riskyCall.data;
+      cachedFetchedAt = Date.now();
     }
   }, [riskyCall.data]);
 
@@ -59,13 +62,14 @@ export default function RoundsView({ navigate }) {
     cachedExtraToken = extraToken;
   }, [extraStories, extraToken]);
 
-  // Load first 25 stories on open, and refresh on tab visibility.
+  // Load first 25 stories on open if cache is empty/stale.
+  // Never wipe already-loaded batches on tab focus so highest-risk stories stay at the top.
   useEffect(() => {
-    runRisky({ limit: RISKY_BATCH_SIZE });
+    if (!cachedRoundsData || Date.now() - cachedFetchedAt > STALE_MS) {
+      runRisky({ limit: RISKY_BATCH_SIZE });
+    }
     const onVisible = () => {
-      if (!document.hidden) {
-        setExtraStories([]);
-        setExtraToken(undefined);
+      if (!document.hidden && Date.now() - cachedFetchedAt > STALE_MS) {
         runRisky({ limit: RISKY_BATCH_SIZE });
       }
     };
@@ -77,10 +81,9 @@ export default function RoundsView({ navigate }) {
 
   const riskyStories = useMemo(() => {
     const firstBatch = effectiveData && Array.isArray(effectiveData.stories) ? effectiveData.stories : [];
-    if (extraStories.length === 0) return firstBatch;
     const byKey = new Map();
-    for (const s of firstBatch) byKey.set(s.key, s);
     for (const s of extraStories) byKey.set(s.key, s);
+    for (const s of firstBatch) byKey.set(s.key, s);
     return [...byKey.values()].sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
   }, [effectiveData, extraStories]);
 
@@ -255,7 +258,12 @@ export default function RoundsView({ navigate }) {
         <Card className="sy-rounds__group">
           <div className="sy-rounds__group-head">
             <h2>Open stories ranked by risk</h2>
-            <Chip tone="warning" symbol="">{`Score ${threshold}+ recommends a round`}</Chip>
+            <div className="sy-rounds__group-meta">
+              {nextPageToken && riskyStories.length < MAX_AUTO_STORIES ? (
+                <Chip tone="neutral" symbol="">Loading more stories…</Chip>
+              ) : null}
+              <Chip tone="warning" symbol="">{`Score ${threshold}+ recommends a round`}</Chip>
+            </div>
           </div>
           <StoryTable
             stories={riskyStories}

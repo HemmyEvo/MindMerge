@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { view } from '@forge/bridge';
 import '../styles/InviteForm.css';
-import { getAgentConnections, getSettings, invitePlayers, updateSettings } from '../api/resolvers';
+import { getAgentConnections, getSettings, invitePlayers, sendTestEmail, updateSettings } from '../api/resolvers';
 import { useMcpStatus } from '../hooks/useMcpStatus';
 import { mcpGate } from '../lib/mcpGate';
 import { useAnnounce } from '../hooks/useAnnounce';
@@ -98,6 +98,8 @@ export default function InviteForm({ state, reload, navigate }) {
   const [invitedHere, setInvitedHere] = useState([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  const [testEmailBusy, setTestEmailBusy] = useState(false);
+  const [testEmailResult, setTestEmailResult] = useState(null);
   // Changing this key remounts the person search, which clears it after adding a person.
   const [formKey, setFormKey] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
@@ -505,6 +507,23 @@ export default function InviteForm({ state, reload, navigate }) {
   // The shortcut always invites as AI, so it follows the MCP gate too.
   const canInviteMe = gate.aiAllowed && inviteRule(state, 'me', 'AI', []).allowed && !meInvited;
 
+  const handleSendTestEmail = async () => {
+    if (!roundId || testEmailBusy) return;
+    setTestEmailBusy(true);
+    setTestEmailResult(null);
+    const res = await sendTestEmail(roundId);
+    setTestEmailBusy(false);
+    if (res && res.ok && res.result) {
+      setTestEmailResult(res.result);
+    } else {
+      setTestEmailResult({
+        sent: false,
+        status: 0,
+        reason: (res && res.error && res.error.message) || 'Request failed',
+      });
+    }
+  };
+
   return (
     <section className="sy-invite" aria-labelledby="sy-invite-title">
       <header className="sy-invite__header">
@@ -514,18 +533,45 @@ export default function InviteForm({ state, reload, navigate }) {
           </h3>
           <span className="sy-invite__count">{`${players.length} of ${MAX_PLAYERS}`}</span>
         </div>
-        <Button
-          variant="primary"
-          size="sm"
-          disabled={isFull}
-          onClick={() => {
-            setModalTab('people');
-            setModalOpen(true);
-          }}
-        >
-          Invite players
-        </Button>
+        <div className="sy-invite__head-actions">
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={testEmailBusy}
+            disabled={!roundId}
+            onClick={handleSendTestEmail}
+          >
+            Send test email
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={isFull}
+            onClick={() => {
+              setModalTab('people');
+              setModalOpen(true);
+            }}
+          >
+            Invite players
+          </Button>
+        </div>
       </header>
+
+      {testEmailResult ? (
+        <div className="sy-invite__test-mail">
+          {testEmailResult.sent ? (
+            <Chip tone="success" symbol="">
+              Test email sent to you
+            </Chip>
+          ) : (
+            <Chip tone="amber" symbol="" title={testEmailResult.reason || undefined}>
+              {testEmailResult.reason
+                ? `Test email failed (${testEmailResult.status ? `HTTP ${testEmailResult.status}: ` : ''}${testEmailResult.reason})`
+                : `Test email failed (${testEmailResult.status ? `HTTP ${testEmailResult.status}` : 'error'})`}
+            </Chip>
+          )}
+        </div>
+      ) : null}
 
       {/* Current players: role, ownership, and whether they have answered/accepted. */}
       {players.length > 0 ? (
