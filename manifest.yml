@@ -252,6 +252,9 @@ permissions:
     # (saving PM-approved agreed examples, task 6.3). Used only by jiraWriter.
     # The GET reads (mypermissions, issue property) are covered by read:jira-work.
     - write:jira-work
+    # send:notification:jira: needed for POST /rest/api/3/issue/{key}/notify
+    # (sending Jira email notifications when players are invited or round opens).
+    - send:notification:jira
     - read:page:confluence
     - storage:app
     - read:graph:issue:jira

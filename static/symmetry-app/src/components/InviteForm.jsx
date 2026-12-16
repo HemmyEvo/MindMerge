@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { view } from '@forge/bridge';
 import '../styles/InviteForm.css';
 import { getAgentConnections, getSettings, invitePlayers, updateSettings } from '../api/resolvers';
@@ -100,6 +100,34 @@ export default function InviteForm({ state, reload, navigate }) {
   const [error, setError] = useState(null);
   // Changing this key remounts the person search, which clears it after adding a person.
   const [formKey, setFormKey] = useState(0);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalTab, setModalTab] = useState('people');
+  const dialogRef = useRef(null);
+  const openerRef = useRef(null);
+  const dialogTitleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (modalOpen && !dialog.open) {
+      openerRef.current = document.activeElement;
+      dialog.showModal();
+      dialog.focus();
+    } else if (!modalOpen && dialog.open) {
+      dialog.close();
+      const opener = openerRef.current;
+      openerRef.current = null;
+      if (opener && typeof opener.focus === 'function' && document.contains(opener)) opener.focus();
+    }
+  }, [modalOpen]);
+
+  useEffect(
+    () => () => {
+      const dialog = dialogRef.current;
+      if (dialog && dialog.open) dialog.close();
+    },
+    [],
+  );
 
   useEffect(() => {
     let active = true;
@@ -357,6 +385,7 @@ export default function InviteForm({ state, reload, navigate }) {
     if (result.agentFailures.length === 0) {
       setRole('');
       setParticipation(PARTICIPATION.PERSON);
+      setModalOpen(false);
     }
     setFormKey((k) => k + 1);
   };
@@ -433,7 +462,12 @@ export default function InviteForm({ state, reload, navigate }) {
         participation,
       });
     }
-    if (entries.length > 0) await invitePeople(entries);
+    if (entries.length > 0) {
+      const result = await invitePeople(entries);
+      if (result && result.ok && result.agentFailures.length === 0) {
+        setModalOpen(false);
+      }
+    }
   };
 
   const onDeletePreset = async () => {
@@ -474,10 +508,23 @@ export default function InviteForm({ state, reload, navigate }) {
   return (
     <section className="sy-invite" aria-labelledby="sy-invite-title">
       <header className="sy-invite__header">
-        <h3 id="sy-invite-title" className="sy-invite__title">
-          Players
-        </h3>
-        <span className="sy-invite__count">{`${players.length} of ${MAX_PLAYERS}`}</span>
+        <div className="sy-invite__head-left">
+          <h3 id="sy-invite-title" className="sy-invite__title">
+            Players
+          </h3>
+          <span className="sy-invite__count">{`${players.length} of ${MAX_PLAYERS}`}</span>
+        </div>
+        <Button
+          variant="primary"
+          size="sm"
+          disabled={isFull}
+          onClick={() => {
+            setModalTab('people');
+            setModalOpen(true);
+          }}
+        >
+          Invite players
+        </Button>
       </header>
 
       {/* Current players: role, ownership, and whether they have answered/accepted. */}
@@ -531,246 +578,296 @@ export default function InviteForm({ state, reload, navigate }) {
 
       {isFull ? <Banner tone="warning">{batchRule.reason}</Banner> : null}
 
-      {/* Team presets: invite a saved group in one click instead of re-adding
-          the same people every round. Each member keeps their own role. */}
-      {presets.length > 0 ? (
-        <div className="sy-invite__form">
-          <p className="sy-invite__subtitle">Invite a saved team</p>
-          <Field label="Team preset">
-            <select value={presetId} disabled={sending || presetBusy} onChange={(e) => setPresetId(e.target.value)}>
-              <option value="">Choose a team</option>
-              {presets.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {`${p.name} (${p.members.length} ${p.members.length === 1 ? 'person' : 'people'})`}
-                </option>
-              ))}
-            </select>
-          </Field>
-          {selectedPreset ? (
-            <ul className="sy-invite__players" aria-label={`Members of ${selectedPreset.name}`}>
-              {selectedPreset.members.map((m) => (
-                <li key={m.accountId} className="sy-invite__player">
-                  <span className="sy-invite__player-name">{m.displayName || m.accountId}</span>
-                  {m.participation !== PARTICIPATION.AGENT ? (
-                    <Chip tone="neutral" symbol="">
-                      {roleLabel(m.role)}
-                    </Chip>
-                  ) : null}
-                  {m.participation !== PARTICIPATION.PERSON ? (
-                    <AgentStatusChip connected={agentConnections[m.accountId]} />
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {presetAgentMissing.length > 0 ? (
-            <Banner
-              tone="error"
-              title="AI agent not connected"
-              action={
-                <Button size="sm" variant="secondary" onClick={recheckAgents}>
-                  Check again
-                </Button>
-              }
-            >
-              {`${namesOf(presetAgentMissing)} ${presetAgentMissing.length === 1 ? 'has' : 'have'} not connected an AI agent to MindMerge MCP. Their AI agent will be skipped; everyone else in the team is still invited.`}
-            </Banner>
-          ) : null}
-          {selectedPreset && !presetFits ? (
-            <p className="sy-invite__hint">
-              {`This team needs ${presetSlots} player slots, but only ${remainingSlots} ${remainingSlots === 1 ? 'is' : 'are'} left.`}
-            </p>
-          ) : null}
-          <div className="sy-invite__actions">
+      <dialog
+        ref={dialogRef}
+        className="sy-dialog sy-invite-dialog"
+        aria-labelledby={dialogTitleId}
+        tabIndex={-1}
+        onCancel={(event) => {
+          event.preventDefault();
+          if (!sending && !presetBusy) setModalOpen(false);
+        }}
+        onClick={(event) => {
+          if (event.target === dialogRef.current && !sending && !presetBusy) setModalOpen(false);
+        }}
+      >
+        <div className="sy-dialog__panel">
+          <div className="sy-invite-dialog__header">
+            <h3 id={dialogTitleId} className="sy-dialog__title">
+              Invite players
+            </h3>
             <Button
-              variant="primary"
-              loading={sending}
-              disabled={
-                !selectedPreset ||
-                !presetFits ||
-                presetBusy ||
-                // Nothing left to send: every member is agent-only and none is connected.
-                selectedPreset.members.every(
-                  (m) => m.participation === PARTICIPATION.AGENT && agentConnections[m.accountId] === false,
-                )
-              }
-              onClick={onInvitePreset}
+              size="sm"
+              variant="subtle"
+              disabled={sending || presetBusy}
+              onClick={() => setModalOpen(false)}
             >
-              {selectedPreset ? `Invite ${selectedPreset.name}` : 'Invite team'}
-            </Button>
-            <Button variant="subtle" loading={presetBusy} disabled={!selectedPreset || sending} onClick={onDeletePreset}>
-              Delete preset
+              Close
             </Button>
           </div>
-        </div>
-      ) : null}
 
-      <form className="sy-invite__form" onSubmit={onInvite} noValidate>
-        <p className="sy-invite__subtitle">Invite players</p>
-        <UserSearch key={formKey} label="Add people" value={null} onChange={handlePersonPicked} disabled={sending} />
+          <div className="sy-dialog__body sy-invite-dialog__body">
+            {presets.length > 0 ? (
+            <div className="sy-invite-dialog__tabs" role="tablist" aria-label="Invite method">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={modalTab === 'people'}
+                className={`sy-invite-dialog__tab${modalTab === 'people' ? ' is-active' : ''}`}
+                onClick={() => setModalTab('people')}
+              >
+                Add people
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={modalTab === 'preset'}
+                className={`sy-invite-dialog__tab${modalTab === 'preset' ? ' is-active' : ''}`}
+                onClick={() => setModalTab('preset')}
+              >
+                {`Saved team (${presets.length})`}
+              </button>
+            </div>
+          ) : null}
 
-        {selectedPeople.length > 0 ? (
-          <ul className="sy-invite__players" aria-label="Selected people to invite">
-            {selectedPeople.map((p) => (
-              <li key={p.accountId} className="sy-invite__player">
-                <span className="sy-invite__player-name">{p.displayName || p.accountId}</span>
-                {/* Agent status only matters when their AI agent should take part. */}
-                {includesAgent ? <AgentStatusChip connected={agentConnections[p.accountId]} /> : null}
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="subtle"
-                  disabled={sending}
-                  aria-label={`Remove ${p.displayName || p.accountId}`}
-                  onClick={() => removeSelectedPerson(p.accountId)}
-                >
-                  Remove
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <Field label="Who takes part">
-          <select
-            value={participation}
-            disabled={sending}
-            onChange={(event) => setParticipation(event.target.value)}
-          >
-            {PARTICIPATION_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-
-        {/* The human role only matters when the person answers themselves. */}
-        {includesPerson ? (
-          <Field label="Role for selected people">
-            <select
-              value={role === 'AI' ? '' : role}
-              disabled={sending}
-              onChange={(event) => setRole(event.target.value)}
-            >
-              <option value="">Choose a role</option>
-              {humanRoleOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </Field>
-        ) : null}
-
-        {includesAgent ? (
-          <p className="sy-invite__hint">
-            Each person&apos;s AI agent joins as a separate player with the AI role. It can only be invited after
-            that person has connected their agent to MindMerge MCP on the Connections page.
-            {participation === PARTICIPATION.BOTH ? ' Each person uses two player slots.' : ''}
-          </p>
-        ) : null}
-
-        {agentFailures.length > 0 ? (
-          <Banner tone="warning" title="Some AI agents were not invited">
-            {`${agentFailures
-              .map((f) => f.person.displayName || f.person.accountId)
-              .join(', ')} ${agentFailures.length === 1 ? 'has' : 'have'} not connected an AI agent to MindMerge MCP yet. They are still selected, so you can try again once they finish setup.`}
-          </Banner>
-        ) : null}
-
-        {/* Only the "Invite me as my AI agent" shortcut depends on YOUR MCP status
-            (R-GP-8.5, 8.11, 8.12). A load error offers Retry; otherwise it is an info note. */}
-        {!gate.aiAllowed ? (
-          <Banner
-            tone={mcp.state === 'error' ? 'error' : 'info'}
-            action={
-              mcp.state === 'loading' ? null : (
-                <>
-                  {mcp.state === 'error' ? (
-                    <Button size="sm" variant="secondary" onClick={mcp.refresh}>
-                      Retry
+          {presets.length > 0 && modalTab === 'preset' ? (
+            <div className="sy-invite__form">
+              <Field label="Team preset">
+                <select value={presetId} disabled={sending || presetBusy} onChange={(e) => setPresetId(e.target.value)}>
+                  <option value="">Choose a team</option>
+                  {presets.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {`${p.name} (${p.members.length} ${p.members.length === 1 ? 'person' : 'people'})`}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              {selectedPreset ? (
+                <ul className="sy-invite__players" aria-label={`Members of ${selectedPreset.name}`}>
+                  {selectedPreset.members.map((m) => (
+                    <li key={m.accountId} className="sy-invite__player">
+                      <span className="sy-invite__player-name">{m.displayName || m.accountId}</span>
+                      {m.participation !== PARTICIPATION.AGENT ? (
+                        <Chip tone="neutral" symbol="">
+                          {roleLabel(m.role)}
+                        </Chip>
+                      ) : null}
+                      {m.participation !== PARTICIPATION.PERSON ? (
+                        <AgentStatusChip connected={agentConnections[m.accountId]} />
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {presetAgentMissing.length > 0 ? (
+                <Banner
+                  tone="error"
+                  title="AI agent not connected"
+                  action={
+                    <Button size="sm" variant="secondary" onClick={recheckAgents}>
+                      Check again
                     </Button>
-                  ) : null}
-                  {gate.showConnectionsButton && typeof navigate === 'function' ? (
-                    <Button size="sm" variant="secondary" onClick={() => navigate('connections', { section: 'mcp' })}>
-                      Open Connections
-                    </Button>
-                  ) : null}
-                </>
-              )
-            }
-          >
-            {gate.message}
-          </Banner>
-        ) : null}
-
-        {batchRule.agentMissing ? (
-          <Banner
-            tone="error"
-            title="AI agent not connected"
-            action={
-              <Button size="sm" variant="secondary" onClick={recheckAgents}>
-                Check again
-              </Button>
-            }
-          >
-            {batchRule.reason}
-          </Banner>
-        ) : !batchRule.allowed && !isFull && (selectedPeople.length > 0 || role) ? (
-          <p className="sy-invite__hint">{batchRule.reason}</p>
-        ) : null}
-
-        {includesAgent && agentCheckFailed ? (
-          <p className="sy-invite__hint">
-            Could not check AI agent connections right now. You can still invite; MindMerge checks again when you do.
-          </p>
-        ) : null}
-
-        <div className="sy-invite__actions">
-          <Button type="submit" variant="primary" loading={sending} disabled={!canSubmit}>
-            {slotsNeeded > 1 ? `Invite ${slotsNeeded} players` : 'Invite player'}
-          </Button>
-          <Button variant="secondary" disabled={sending || !canInviteMe} onClick={onInviteMe}>
-            Invite me as my AI agent
-          </Button>
-        </div>
-
-        {/* Save the current selection (people + role + participation) for next time. */}
-        {selectedPeople.length > 0 && (!includesPerson || role) ? (
-          <div className="sy-invite__actions">
-            <Field label="Save these people as a team preset">
-              <input
-                type="text"
-                maxLength={40}
-                placeholder="e.g. Checkout squad"
-                value={presetName}
-                disabled={presetBusy || sending}
-                onChange={(e) => setPresetName(e.target.value)}
-                onKeyDown={(e) => {
-                  // Enter here saves the preset; it must not submit (and send) the invites.
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    onSavePreset();
                   }
-                }}
-              />
-            </Field>
-            <Button
-              variant="secondary"
-              loading={presetBusy}
-              disabled={!presetName.trim() || sending}
-              onClick={onSavePreset}
-            >
-              Save preset
-            </Button>
+                >
+                  {`${namesOf(presetAgentMissing)} ${presetAgentMissing.length === 1 ? 'has' : 'have'} not connected an AI agent to MindMerge MCP. Their AI agent will be skipped; everyone else in the team is still invited.`}
+                </Banner>
+              ) : null}
+              {selectedPreset && !presetFits ? (
+                <p className="sy-invite__hint">
+                  {`This team needs ${presetSlots} player slots, but only ${remainingSlots} ${remainingSlots === 1 ? 'is' : 'are'} left.`}
+                </p>
+              ) : null}
+              <div className="sy-invite__actions">
+                <Button
+                  variant="primary"
+                  loading={sending}
+                  disabled={
+                    !selectedPreset ||
+                    !presetFits ||
+                    presetBusy ||
+                    // Nothing left to send: every member is agent-only and none is connected.
+                    selectedPreset.members.every(
+                      (m) => m.participation === PARTICIPATION.AGENT && agentConnections[m.accountId] === false,
+                    )
+                  }
+                  onClick={onInvitePreset}
+                >
+                  {selectedPreset ? `Invite ${selectedPreset.name}` : 'Invite team'}
+                </Button>
+                <Button variant="subtle" loading={presetBusy} disabled={!selectedPreset || sending} onClick={onDeletePreset}>
+                  Delete preset
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <form className="sy-invite__form" onSubmit={onInvite} noValidate>
+              <UserSearch key={formKey} label="Add people" value={null} onChange={handlePersonPicked} disabled={sending} />
+
+              {selectedPeople.length > 0 ? (
+                <ul className="sy-invite__players" aria-label="Selected people to invite">
+                  {selectedPeople.map((p) => (
+                    <li key={p.accountId} className="sy-invite__player">
+                      <span className="sy-invite__player-name">{p.displayName || p.accountId}</span>
+                      {/* Agent status only matters when their AI agent should take part. */}
+                      {includesAgent ? <AgentStatusChip connected={agentConnections[p.accountId]} /> : null}
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="subtle"
+                        disabled={sending}
+                        aria-label={`Remove ${p.displayName || p.accountId}`}
+                        onClick={() => removeSelectedPerson(p.accountId)}
+                      >
+                        Remove
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
+              <Field label="Who takes part">
+                <select
+                  value={participation}
+                  disabled={sending}
+                  onChange={(event) => setParticipation(event.target.value)}
+                >
+                  {PARTICIPATION_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              {/* The human role only matters when the person answers themselves. */}
+              {includesPerson ? (
+                <Field label="Role for selected people">
+                  <select
+                    value={role === 'AI' ? '' : role}
+                    disabled={sending}
+                    onChange={(event) => setRole(event.target.value)}
+                  >
+                    <option value="">Choose a role</option>
+                    {humanRoleOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              ) : null}
+
+              {includesAgent ? (
+                <p className="sy-invite__hint">
+                  Each person&apos;s AI agent joins as a separate player with the AI role. It can only be invited after
+                  that person has connected their agent to MindMerge MCP on the Connections page.
+                  {participation === PARTICIPATION.BOTH ? ' Each person uses two player slots.' : ''}
+                </p>
+              ) : null}
+
+              {agentFailures.length > 0 ? (
+                <Banner tone="warning" title="Some AI agents were not invited">
+                  {`${agentFailures
+                    .map((f) => f.person.displayName || f.person.accountId)
+                    .join(', ')} ${agentFailures.length === 1 ? 'has' : 'have'} not connected an AI agent to MindMerge MCP yet. They are still selected, so you can try again once they finish setup.`}
+                </Banner>
+              ) : null}
+
+              {/* Only the "Invite me as my AI agent" shortcut depends on YOUR MCP status
+                  (R-GP-8.5, 8.11, 8.12). A load error offers Retry; otherwise it is an info note. */}
+              {!gate.aiAllowed ? (
+                <Banner
+                  tone={mcp.state === 'error' ? 'error' : 'info'}
+                  action={
+                    mcp.state === 'loading' ? null : (
+                      <>
+                        {mcp.state === 'error' ? (
+                          <Button size="sm" variant="secondary" onClick={mcp.refresh}>
+                            Retry
+                          </Button>
+                        ) : null}
+                        {gate.showConnectionsButton && typeof navigate === 'function' ? (
+                          <Button size="sm" variant="secondary" onClick={() => navigate('connections', { section: 'mcp' })}>
+                            Open Connections
+                          </Button>
+                        ) : null}
+                      </>
+                    )
+                  }
+                >
+                  {gate.message}
+                </Banner>
+              ) : null}
+
+              {batchRule.agentMissing ? (
+                <Banner
+                  tone="error"
+                  title="AI agent not connected"
+                  action={
+                    <Button size="sm" variant="secondary" onClick={recheckAgents}>
+                      Check again
+                    </Button>
+                  }
+                >
+                  {batchRule.reason}
+                </Banner>
+              ) : !batchRule.allowed && !isFull && (selectedPeople.length > 0 || role) ? (
+                <p className="sy-invite__hint">{batchRule.reason}</p>
+              ) : null}
+
+              {includesAgent && agentCheckFailed ? (
+                <p className="sy-invite__hint">
+                  Could not check AI agent connections right now. You can still invite; MindMerge checks again when you do.
+                </p>
+              ) : null}
+
+              <div className="sy-invite__actions">
+                <Button type="submit" variant="primary" loading={sending} disabled={!canSubmit}>
+                  {slotsNeeded > 1 ? `Invite ${slotsNeeded} players` : 'Invite player'}
+                </Button>
+                <Button variant="secondary" disabled={sending || !canInviteMe} onClick={onInviteMe}>
+                  Invite me as my AI agent
+                </Button>
+              </div>
+
+              {/* Save the current selection (people + role + participation) for next time. */}
+              {selectedPeople.length > 0 && (!includesPerson || role) ? (
+                <div className="sy-invite__actions">
+                  <Field label="Save these people as a team preset">
+                    <input
+                      type="text"
+                      maxLength={40}
+                      placeholder="e.g. Checkout squad"
+                      value={presetName}
+                      disabled={presetBusy || sending}
+                      onChange={(e) => setPresetName(e.target.value)}
+                      onKeyDown={(e) => {
+                        // Enter here saves the preset; it must not submit (and send) the invites.
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          onSavePreset();
+                        }
+                      }}
+                    />
+                  </Field>
+                  <Button
+                    variant="secondary"
+                    loading={presetBusy}
+                    disabled={!presetName.trim() || sending}
+                    onClick={onSavePreset}
+                  >
+                    Save preset
+                  </Button>
+                </div>
+              ) : null}
+            </form>
+          )}
+
+          {presetError ? <ErrorPanel error={presetError} /> : null}
+          {error ? <ErrorPanel error={error} /> : null}
           </div>
-        ) : null}
-      </form>
-
-      {presetError ? <ErrorPanel error={presetError} /> : null}
-
-      {error ? <ErrorPanel error={error} /> : null}
+        </div>
+      </dialog>
     </section>
   );
 }

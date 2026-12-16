@@ -19,6 +19,12 @@
   gap: var(--sy-space-3);
 }
 
+.sy-invite__head-left {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sy-space-2);
+}
+
 .sy-invite__title {
   margin: 0;
   font-size: var(--sy-text-lg);
@@ -99,6 +105,58 @@
   margin: 0;
   font-size: var(--sy-text-sm);
   color: var(--sy-text-subtle);
+}
+
+/* ---- Invite modal ---- */
+.sy-invite-dialog {
+  width: min(36rem, calc(100vw - 2rem));
+}
+
+.sy-invite-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-3);
+  padding-right: var(--sy-space-5);
+}
+
+.sy-invite-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sy-space-3);
+  padding-bottom: var(--sy-space-5);
+  color: var(--sy-text);
+}
+
+.sy-invite-dialog__tabs {
+  display: flex;
+  gap: var(--sy-space-2);
+  border-bottom: 1px solid var(--sy-border);
+  padding-bottom: var(--sy-space-2);
+}
+
+.sy-invite-dialog__tab {
+  padding: var(--sy-space-1) var(--sy-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--sy-radius-btn);
+  background: transparent;
+  color: var(--sy-text-subtle);
+  font-family: var(--sy-font-sans);
+  font-size: var(--sy-text-sm);
+  font-weight: var(--sy-weight-medium);
+  cursor: pointer;
+}
+
+.sy-invite-dialog__tab.is-active {
+  background: var(--sy-surface-sunken);
+  border-color: var(--sy-border-strong);
+  color: var(--sy-text);
+  font-weight: var(--sy-weight-bold);
+}
+
+.sy-invite-dialog .sy-invite__form {
+  padding-top: var(--sy-space-1);
+  border-top: 0;
 }
 
 .sy-invite__actions {
