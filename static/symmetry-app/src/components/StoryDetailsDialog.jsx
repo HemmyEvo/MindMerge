@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { router } from '@forge/bridge';
 import Button from './Button';
 import Chip from './Chip';
 import { statusTagOf } from '../lib/storyStatus';
@@ -155,6 +156,21 @@ export default function StoryDetailsDialog({ story, group, canDismiss = false, o
             ) : null}
           </div>
           <div className="sy-dialog__footer">
+            {story.key ? (
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  try {
+                    Promise.resolve(router.open({ target: 'issue', issueKey: story.key })).catch(() => {});
+                  } catch (_err) {
+                    // Ignore navigation errors in preview/non-Jira contexts.
+                  }
+                }}
+              >
+                Open issue in Jira
+              </Button>
+            ) : null}
             <Button type="button" variant="secondary" onClick={onClose}>
               Close
             </Button>
