@@ -41,6 +41,18 @@ const PARTICIPATION_OPTIONS = [
   { value: PARTICIPATION.BOTH, label: 'Person and their AI agent' },
 ];
 
+/** Deduplicates invited entries by (accountId, role), keeping the latest status. */
+function mergeInvited(existing, additions) {
+  const byKey = new Map();
+  for (const item of existing) {
+    byKey.set(`${item.accountId}:${item.role}`, item);
+  }
+  for (const item of additions) {
+    byKey.set(`${item.accountId}:${item.role}`, item);
+  }
+  return [...byKey.values()];
+}
+
 /**
  * Player invitations for the PM's review screen (R-GP-6.8, R-GP-6.9).
  *
@@ -242,15 +254,22 @@ export default function InviteForm({ state, reload, navigate }) {
       setError(response || { ok: false });
       return false;
     }
-    setInvitedHere((list) => [
-      ...list,
-      ...invitees.map((inv) => ({
-        accountId: inv.accountId,
-        role: inviteRole,
-        displayName: inv.displayName || '',
-        isMe: Boolean(inv.isMe),
-      })),
-    ]);
+    const notif = response.result && response.result.notification;
+    const emailSent = notif ? Boolean(notif.sent) : null;
+    const emailDetail = notif && !notif.sent ? notif.email || notif : null;
+    setInvitedHere((list) =>
+      mergeInvited(
+        list,
+        invitees.map((inv) => ({
+          accountId: inv.accountId,
+          role: inviteRole,
+          displayName: inv.displayName || '',
+          isMe: Boolean(inv.isMe),
+          emailSent,
+          emailReason: emailDetail ? emailDetail.reason || (emailDetail.status ? `HTTP ${emailDetail.status}` : '') : '',
+        })),
+      ),
+    );
     announce(
       invitees.length > 1
         ? `${invitees.length} players invited as ${roleLabel(inviteRole)}`
@@ -304,15 +323,19 @@ export default function InviteForm({ state, reload, navigate }) {
       }
       setSending(false);
       if (added.length > 0) {
-        setInvitedHere((list) => [
-          ...list,
-          ...added.map((p) => ({
-            accountId: p.accountId,
-            role: 'AI',
-            displayName: p.displayName ? `${p.displayName} (AI agent)` : '',
-            isMe: false,
-          })),
-        ]);
+        setInvitedHere((list) =>
+          mergeInvited(
+            list,
+            added.map((p) => ({
+              accountId: p.accountId,
+              role: 'AI',
+              displayName: p.displayName ? `${p.displayName} (AI agent)` : '',
+              isMe: false,
+              emailSent: null,
+              emailReason: '',
+            })),
+          ),
+        );
         announce(added.length > 1 ? `${added.length} AI agents invited` : 'AI agent invited');
         if (typeof reload === 'function') await reload();
       }
@@ -457,7 +480,7 @@ export default function InviteForm({ state, reload, navigate }) {
         <span className="sy-invite__count">{`${players.length} of ${MAX_PLAYERS}`}</span>
       </header>
 
-      {/* Current players: role only, because player IDs are anonymized. */}
+      {/* Current players: role, ownership, and whether they have answered/accepted. */}
       {players.length > 0 ? (
         <ul className="sy-invite__players" aria-label="Players in this round">
           {players.map((row) => (
@@ -473,6 +496,9 @@ export default function InviteForm({ state, reload, navigate }) {
                   Simulated
                 </Chip>
               ) : null}
+              <Chip tone={row.done ? 'success' : 'neutral'} symbol="">
+                {row.done ? 'Accepted' : 'Pending'}
+              </Chip>
             </li>
           ))}
         </ul>
@@ -488,6 +514,15 @@ export default function InviteForm({ state, reload, navigate }) {
                 <Chip tone="success" symbol="">
                   {roleLabel(p.role)}
                 </Chip>
+                {p.emailSent === true ? (
+                  <Chip tone="success" symbol="">
+                    Email sent
+                  </Chip>
+                ) : p.emailSent === false ? (
+                  <Chip tone="amber" symbol="" title={p.emailReason || undefined}>
+                    {p.emailReason ? `Email not sent (${p.emailReason})` : 'Email not sent'}
+                  </Chip>
+                ) : null}
               </li>
             ))}
           </ul>

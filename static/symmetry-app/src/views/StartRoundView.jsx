@@ -444,7 +444,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
       {controls.showStart ? (
         <div className="sy-start__actions">
           <Button variant="primary" onClick={handleStart}>
-            Start round
+            Start alignment
           </Button>
           <Button
             variant="secondary"

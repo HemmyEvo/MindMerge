@@ -148,8 +148,8 @@ describe('summarizePlayers', () => {
       ],
     });
     expect(rows).toEqual([
-      { key: 'a', label: 'Product manager', isYou: true, simulated: false },
-      { key: 'b', label: 'AI agent', isYou: false, simulated: true },
+      { key: 'a', label: 'Product manager', isYou: true, simulated: false, done: false },
+      { key: 'b', label: 'AI agent', isYou: false, simulated: true, done: false },
     ]);
     expect(summarizePlayers(undefined)).toEqual([]);
   });

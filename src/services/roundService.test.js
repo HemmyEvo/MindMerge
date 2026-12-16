@@ -217,7 +217,8 @@ describe('invitePlayers (R-RE-4.4)', () => {
       ],
     });
 
-    expect(result).toEqual({ roundId, added: 2, total: 3, roles: ['PM', 'DEV', 'QA'] });
+    expect(result).toMatchObject({ roundId, added: 2, total: 3, roles: ['PM', 'DEV', 'QA'] });
+    expect(result.notification).toBeDefined();
     const ids = repo.players.get(roundId).map((p) => p.id);
     expect(ids).toEqual([`${roundId}:pm-1:PM`, `${roundId}:dev-1:DEV`, `${roundId}:qa-1:QA`]);
     expect(deps.audit).toHaveBeenCalledWith(expect.objectContaining({ action: 'PLAYER_INVITED', actorAccountId: 'pm-1', roundId }));

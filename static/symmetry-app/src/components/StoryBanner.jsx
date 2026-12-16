@@ -4,7 +4,7 @@ import { chipToneFor } from '../lib/tagTone';
 
 const READINESS_MAP = {
   NEEDS_ROUND: { label: 'Needs a round', tone: 'amber' },
-  ROUND_OPEN: { label: 'Round in progress', tone: 'blue' },
+  ROUND_OPEN: { label: 'Answering', tone: 'blue' },
   AGREED: { label: 'Agreed · ready to estimate', tone: 'green' },
   NOT_NEEDED: { label: 'Not needed', tone: 'green' },
   SKIPPED: { label: 'Skipped by PM', tone: 'grey' },

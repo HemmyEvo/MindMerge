@@ -384,6 +384,7 @@ export function createRoundService({
       throw new AppError(ErrorCodes.INVALID_INPUT, `A round can have at most ${MAX_PLAYERS} players.`);
     }
 
+    let notification = null;
     if (newPlayers.length > 0) {
       await repo.savePlayers(round.id, [...byId.values()]);
       await audit({
@@ -397,7 +398,7 @@ export function createRoundService({
       });
       if (round.mode === 'LIVE' && typeof notifyInvite === 'function') {
         try {
-          await notifyInvite({
+          notification = await notifyInvite({
             issueKey: round.issueKey,
             summary: round.context && round.context.story ? round.context.story.summary : '',
             roundId: round.id,
@@ -405,7 +406,7 @@ export function createRoundService({
             round,
           });
         } catch (_err) {
-          // Best-effort webhook: never fail player invitation if webhook is unreachable.
+          notification = { sent: false, reason: 'ERROR' };
         }
       }
     }
@@ -415,6 +416,7 @@ export function createRoundService({
       added: newPlayers.length,
       total: byId.size,
       roles: [...byId.values()].map((p) => p.role),
+      ...(notification ? { notification } : {}),
     };
   }
 

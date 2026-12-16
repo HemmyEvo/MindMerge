@@ -11,6 +11,8 @@ import Spinner from '../components/Spinner';
 import StoryTable from '../components/StoryTable';
 import { dismissAiSuggestion, listRiskyStories, skipRound, unskipRound } from '../api/resolvers';
 import { useResolverCall } from '../hooks/useResolverCall';
+import { statusLabel } from '../shared/helpers';
+import { statusTagOf } from '../lib/storyStatus';
 import '../styles/RoundsView.css';
 
 /** Number of stories fetched per batch. */
@@ -124,15 +126,16 @@ export default function RoundsView({ navigate }) {
   const renderWorthActions = (s, { closeDetails } = {}) => {
     const busy = skipBusy === s.key;
     if (s.roundId) {
+      const label = s.roundStatus ? statusLabel(s.roundStatus) : statusTagOf(s).label;
       return (
-        <Button variant="secondary" size="sm" onClick={() => openRound(s.key)}>
-          Open <ArrowRight size={14} aria-hidden="true" />
+        <Button variant="primary" size="sm" onClick={() => openRound(s.key)}>
+          {label} <ArrowRight size={14} aria-hidden="true" />
         </Button>
       );
     }
     if (s.readiness && s.readiness.status === 'SKIPPED') {
       return (
-        <Button variant="secondary" size="sm" loading={busy} onClick={() => handleUnskip(s.key)}>
+        <Button variant="primary" size="sm" loading={busy} onClick={() => handleUnskip(s.key)}>
           Undo skip
         </Button>
       );
@@ -141,7 +144,7 @@ export default function RoundsView({ navigate }) {
       return (
         <>
           <Button variant="primary" size="sm" onClick={() => startRound(s.key)}>
-            Start round <ArrowRight size={14} aria-hidden="true" />
+            Start alignment <ArrowRight size={14} aria-hidden="true" />
           </Button>
           <Button
             variant="secondary"
@@ -153,13 +156,13 @@ export default function RoundsView({ navigate }) {
               setSkipTarget(s.key);
             }}
           >
-            Skip
+            Skip alignment
           </Button>
         </>
       );
     }
     return (
-      <Button variant="secondary" size="sm" onClick={() => startRound(s.key)}>
+      <Button variant="primary" size="sm" onClick={() => startRound(s.key)}>
         Start anyway
       </Button>
     );
@@ -217,14 +220,14 @@ export default function RoundsView({ navigate }) {
     <section>
       <PageHead
         eyebrow={discoverEyebrow}
-        title="Stories worth a round"
+        title="Alignment"
         subtitle="Identify stories that need alignment, run rounds with your team, and confirm they meet the Definition of Ready before sprint planning. AI may point out gaps the rules miss, but it never changes a score."
       >
         <Button variant="secondary" onClick={() => navigate('settings')}>
           View risk rules
         </Button>
         <Button variant="primary" onClick={() => startRound()}>
-          Start a round
+          Start alignment
         </Button>
       </PageHead>
 
@@ -241,7 +244,7 @@ export default function RoundsView({ navigate }) {
           symbol={'\u25C7'}
           action={
             <Button variant="primary" onClick={() => startRound()}>
-              Start a round
+              Start alignment
             </Button>
           }
         >

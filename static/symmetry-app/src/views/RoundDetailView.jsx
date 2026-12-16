@@ -224,7 +224,7 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
   });
   if (isJudge) tags.push({ text: 'Sandbox', tone: 'amber' });
 
-  const crumbs = [{ label: 'Rounds', onClick: () => navigate('rounds') }, { label: issueKey }];
+  const crumbs = [{ label: 'Alignments', onClick: () => navigate('rounds') }, { label: issueKey }];
 
   // The side column only exists once a round exists (the START screen has none).
   const hasRound = Boolean(round) && status === 'data';

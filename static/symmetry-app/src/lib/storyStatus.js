@@ -6,7 +6,7 @@
 /** Readiness status -> chip text and tone. */
 export const STATUS_TAG = {
   NEEDS_ROUND: { label: 'Needs a round', tone: 'warning' },
-  ROUND_OPEN: { label: 'Round in progress', tone: 'info' },
+  ROUND_OPEN: { label: 'Answering', tone: 'info' },
   AGREED: { label: 'Agreed', tone: 'success' },
   NOT_NEEDED: { label: 'Not needed', tone: 'success' },
   SKIPPED: { label: 'Skipped by PM', tone: 'neutral' },

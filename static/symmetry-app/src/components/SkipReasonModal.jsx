@@ -33,8 +33,8 @@ export default function SkipReasonModal({ open, issueKey, busy = false, onConfir
   return (
     <ConfirmDialog
       open={open}
-      title={issueKey ? `Skip round for ${issueKey}` : 'Skip round'}
-      confirmLabel="Skip round"
+      title={issueKey ? `Skip alignment for ${issueKey}` : 'Skip alignment'}
+      confirmLabel="Skip alignment"
       cancelLabel="Cancel"
       busy={busy}
       onCancel={onCancel}

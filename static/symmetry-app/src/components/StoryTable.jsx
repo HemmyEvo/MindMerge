@@ -109,7 +109,7 @@ export default function StoryTable({
     );
   };
 
-  const columnCount = 3 + (groupOf ? 1 : 0);
+  const columnCount = 4 + (groupOf ? 1 : 0);
 
   return (
     <div className="sy-story-table">
@@ -152,6 +152,9 @@ export default function StoryTable({
             <tr>
               {sortHeader('key', 'Story')}
               {sortHeader('score', 'Score')}
+              <th scope="col" className="sy-story-table__th">
+                <span className="sr-only">Details</span>
+              </th>
               {groupOf ? <th scope="col" className="sy-story-table__th">DoR</th> : null}
               <th scope="col" className="sy-story-table__th sy-story-table__th--actions">
                 <span className="sr-only">Actions</span>
@@ -200,6 +203,16 @@ export default function StoryTable({
                     <td>
                       <span className={s.score >= s.threshold ? 'sy-rscore sy-rscore--hi' : 'sy-rscore'}>{s.score}</span>
                     </td>
+                    <td>
+                      <Button
+                        size="sm"
+                        variant="subtle"
+                        aria-label={`View details of ${s.key}`}
+                        onClick={() => setDetailsKey(s.key)}
+                      >
+                        Details
+                      </Button>
+                    </td>
                     {group ? (
                       <td>
                         <Chip tone={group.tone} symbol="">
@@ -209,14 +222,6 @@ export default function StoryTable({
                     ) : null}
                     <td className="sy-story-table__actions">
                       {renderActions ? renderActions(s, { compact: true, closeDetails }) : null}
-                      <Button
-                        size="sm"
-                        variant="subtle"
-                        aria-label={`View details of ${s.key}`}
-                        onClick={() => setDetailsKey(s.key)}
-                      >
-                        Details
-                      </Button>
                     </td>
                   </tr>
                 );

@@ -163,5 +163,6 @@ export function summarizePlayers(state) {
     label: roleLabel(p.role),
     isYou: Boolean(p.isYou),
     simulated: Boolean(p.simulated),
+    done: Boolean(p.done),
   }));
 }

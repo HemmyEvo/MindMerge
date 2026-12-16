@@ -23,11 +23,6 @@ function slice(source, startMarker, endMarker) {
 const START_PATTERN = /Start\s+(a\s+)?round|startRound|navigate\(\s*['"]start['"]/i;
 
 describe('round cards have no Start button (13.12)', () => {
-  test('RoundCard on the Rounds page', () => {
-    const card = slice(read('views', 'RoundsView.jsx'), 'function RoundCard(', 'export default function RoundsView');
-    expect(card).not.toMatch(START_PATTERN);
-  });
-
   test('RecentRow on the Home page', () => {
     const row = slice(read('views', 'HomeView.jsx'), 'function RecentRow(', 'export default function HomeView');
     expect(row).not.toMatch(START_PATTERN);
@@ -48,10 +43,10 @@ describe('Start page (13.1, 13.8)', () => {
   });
 
   test('the one Start button label sits inside the controls.showStart guard', () => {
-    const labels = source.match(/>\s*Start round\s*</g) || [];
+    const labels = source.match(/>\s*Start alignment\s*</g) || [];
     expect(labels).toHaveLength(1);
     const guard = source.indexOf('{controls.showStart ?');
-    const label = source.search(/>\s*Start round\s*</);
+    const label = source.search(/>\s*Start alignment\s*</);
     expect(guard).toBeGreaterThan(-1);
     expect(guard).toBeLessThan(label);
   });
