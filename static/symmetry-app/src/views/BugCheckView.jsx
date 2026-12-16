@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { router } from '@forge/bridge';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -186,6 +187,24 @@ export default function BugCheckView({ initialKey = '' }) {
           Pick a bug
         </h2>
         <StoryCombobox label="Bug" issueType="BUG" selectedKey={issueKey} onSelect={(key) => setIssueKey(key)} />
+        {issueKey ? (
+          <div className="sy-tc__actions">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                try {
+                  Promise.resolve(router.open({ target: 'issue', issueKey })).catch(() => {});
+                } catch (_err) {
+                  // Ignore navigation errors outside Jira.
+                }
+              }}
+            >
+              Open in Jira
+            </Button>
+          </div>
+        ) : null}
       </Card>
 
       {step === BUG_STEPS.LOADING ? <Spinner label={`Loading the bug check for ${issueKey}`} /> : null}
