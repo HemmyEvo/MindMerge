@@ -111,6 +111,35 @@ export default function StoryTable({
 
   const columnCount = 4 + (groupOf ? 1 : 0);
 
+  const renderPager = (ariaLabel) => (
+    <nav className="sy-story-table__pager" aria-label={ariaLabel}>
+      <span className="sy-story-table__range" aria-live="polite">
+        {rows.length === 0
+          ? 'No stories'
+          : `Showing ${start + 1}–${Math.min(start + pageSize, rows.length)} of ${rows.length}`}
+      </span>
+      <label className="sy-story-table__control">
+        <span>Rows per page</span>
+        <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
+          {PAGE_SIZE_OPTIONS.map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="sy-story-table__pager-buttons">
+        <Button size="sm" variant="secondary" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+          Previous
+        </Button>
+        <span className="sy-story-table__page">{`Page ${page + 1} of ${pageCount}`}</span>
+        <Button size="sm" variant="secondary" disabled={page >= pageCount - 1} onClick={() => setPage((p) => p + 1)}>
+          Next
+        </Button>
+      </div>
+    </nav>
+  );
+
   return (
     <div className="sy-story-table">
       <div className="sy-story-table__toolbar">
@@ -133,17 +162,9 @@ export default function StoryTable({
             ))}
           </select>
         </label>
-        <label className="sy-story-table__control">
-          <span>Rows per page</span>
-          <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
-            {PAGE_SIZE_OPTIONS.map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
+
+      {renderPager('Table pages (top)')}
 
       <div className="sy-story-table__frame">
         <table className="sy-story-table__table">
@@ -231,22 +252,7 @@ export default function StoryTable({
         </table>
       </div>
 
-      <nav className="sy-story-table__pager" aria-label="Table pages">
-        <span className="sy-story-table__range" aria-live="polite">
-          {rows.length === 0
-            ? 'No stories'
-            : `Showing ${start + 1}–${Math.min(start + pageSize, rows.length)} of ${rows.length}`}
-        </span>
-        <div className="sy-story-table__pager-buttons">
-          <Button size="sm" variant="secondary" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-            Previous
-          </Button>
-          <span className="sy-story-table__page">{`Page ${page + 1} of ${pageCount}`}</span>
-          <Button size="sm" variant="secondary" disabled={page >= pageCount - 1} onClick={() => setPage((p) => p + 1)}>
-            Next
-          </Button>
-        </div>
-      </nav>
+      {renderPager('Table pages (bottom)')}
 
       <StoryDetailsDialog
         story={detailsStory}
