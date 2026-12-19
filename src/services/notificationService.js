@@ -26,7 +26,7 @@ export function buildRoundUrl({ siteUrl, appId, environmentId, issueKey }) {
   const cleanKey = typeof issueKey === 'string' ? issueKey.trim() : '';
   if (!cleanSite || !cleanKey) return '';
   const appUuid = extractAppUuid(appId);
-  const envId = typeof environmentId === 'string' ? environmentId.trim() : '';
+  const envId = extractAppUuid(environmentId) || (typeof environmentId === 'string' ? environmentId.trim() : '');
   if (appUuid && envId) {
     return `${cleanSite}/jira/apps/${appUuid}/${envId}/round/${cleanKey}`;
   }
@@ -107,52 +107,54 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
-/** Builds clean plain-text and HTML email content with a direct round link. */
+/** Builds clean plain-text and HTML email content with a direct round button. */
 function buildEmailContent({ event, issueKey, summary, roles = [], timeLimitMinutes, roundUrl = '' }) {
   const title = summary ? `${issueKey}: ${summary}` : issueKey;
   const safeTitle = escapeHtml(title);
-  const safeKey = escapeHtml(issueKey);
   const safeUrl = roundUrl ? escapeHtml(roundUrl) : '';
   const roleLabel = roles.length > 0 ? roles.join(', ') : '';
+  const ctaButtonHtml = safeUrl
+    ? `<p style="margin:16px 0 8px 0;"><a href="${safeUrl}" style="display:inline-block;background-color:#0052CC;color:#FFFFFF;font-weight:600;font-size:14px;line-height:20px;text-decoration:none;padding:10px 20px;border-radius:6px;">Open alignment</a></p>`
+    : '';
 
   if (event === 'mindmerge.round.opened') {
-    const subject = `MindMerge intent alignment is open: ${title}`;
+    const subject = `Intent alignment is open: ${title}`;
     const timeLine = timeLimitMinutes
-      ? `Please submit your private answers within ${timeLimitMinutes} minutes.`
-      : 'Please submit your private answers when you are ready.';
+      ? `Submit your private answers within ${timeLimitMinutes} minutes.`
+      : 'Submit your private answers when you are ready.';
     const textBody = [
       `Hi,`,
       ``,
-      `The MindMerge intent alignment for ${title} is now open.`,
+      `The intent alignment for ${title} is now open.`,
       timeLine,
-      `Your answers remain private until everyone submits or the intent alignment closes.`,
-      ...(roundUrl ? ['', `Open the intent alignment directly:`, roundUrl] : []),
+      `Your answers stay private until everyone submits or the alignment closes.`,
+      ...(roundUrl ? ['', `Open alignment:`, roundUrl] : []),
     ].join('\n');
     const htmlBody = [
       `<p>Hi,</p>`,
-      `<p>The MindMerge intent alignment for <strong>${safeTitle}</strong> is now open.</p>`,
-      `<p>${escapeHtml(timeLine)} Your answers remain private until everyone submits or the intent alignment closes.</p>`,
-      ...(safeUrl ? [`<p><a href="${safeUrl}">Open MindMerge intent alignment for ${safeKey}</a></p>`] : []),
+      `<p>The intent alignment for <strong>${safeTitle}</strong> is now open.</p>`,
+      `<p>${escapeHtml(timeLine)} Your answers stay private until everyone submits or the alignment closes.</p>`,
+      ctaButtonHtml,
     ].join('');
     return { subject, textBody, htmlBody };
   }
 
-  const subject = `You're invited to an intent alignment on ${title}`;
+  const subject = `You're invited to an intent alignment: ${title}`;
   const roleSentence = roleLabel
-    ? `You have been invited (${roleLabel}) to a MindMerge intent alignment on ${title}.`
-    : `You have been invited to a MindMerge intent alignment on ${title}.`;
+    ? `You have been invited as ${roleLabel} to an intent alignment for ${title}.`
+    : `You have been invited to an intent alignment for ${title}.`;
   const textBody = [
     `Hi,`,
     ``,
     roleSentence,
-    `Review the story's scenario questions and submit your answers privately before coding begins.`,
-    ...(roundUrl ? ['', `Open the intent alignment directly:`, roundUrl] : []),
+    `Review the scenario questions and submit your answers privately before coding begins.`,
+    ...(roundUrl ? ['', `Open alignment:`, roundUrl] : []),
   ].join('\n');
   const htmlBody = [
     `<p>Hi,</p>`,
-    `<p>${roleLabel ? `You have been invited (<strong>${escapeHtml(roleLabel)}</strong>) to a MindMerge intent alignment on <strong>${safeTitle}</strong>.` : `You have been invited to a MindMerge intent alignment on <strong>${safeTitle}</strong>.`}</p>`,
-    `<p>Review the story's scenario questions and submit your answers privately before coding begins.</p>`,
-    ...(safeUrl ? [`<p><a href="${safeUrl}">Open MindMerge intent alignment for ${safeKey}</a></p>`] : []),
+    `<p>${roleLabel ? `You have been invited as <strong>${escapeHtml(roleLabel)}</strong> to an intent alignment for <strong>${safeTitle}</strong>.` : `You have been invited to an intent alignment for <strong>${safeTitle}</strong>.`}</p>`,
+    `<p>Review the scenario questions and submit your answers privately before coding begins.</p>`,
+    ctaButtonHtml,
   ].join('');
   return { subject, textBody, htmlBody };
 }
@@ -168,8 +170,9 @@ export function createNotificationService({
     let environmentId = '';
     try {
       const ctx = typeof getAppCtx === 'function' ? getAppCtx() : null;
-      appId = (ctx && (ctx.appAri && ctx.appAri.appId ? ctx.appAri.appId : ctx.appId)) || '';
-      environmentId = (ctx && ctx.environmentId) || '';
+      const rawApp = (ctx && ((ctx.appAri && ctx.appAri.appId) || ctx.appAri || ctx.appId)) || '';
+      appId = typeof rawApp === 'string' ? rawApp : '';
+      environmentId = (ctx && (ctx.environmentId || ctx.environmentAri)) || '';
     } catch (_err) {
       appId = '';
       environmentId = '';

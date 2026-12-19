@@ -46,11 +46,16 @@ function DecisionCard({ question, options, entry, disabled, invalidReason, onCha
   const ownLength = entry.customText.trim().length;
 
   return (
-    <fieldset className={`sy-decision${invalidReason ? ' sy-decision--invalid' : ''}`} disabled={disabled}>
-      <legend className="sy-decision__legend">
+    <div
+      className={`sy-decision${invalidReason ? ' sy-decision--invalid' : ''}`}
+      role="group"
+      aria-labelledby={`${name}-title`}
+      aria-disabled={disabled || undefined}
+    >
+      <div id={`${name}-title`} className="sy-decision__legend">
         <span className="sy-decision__number">{question.position}</span>
         <span>{question.text}</span>
-      </legend>
+      </div>
 
       <ul className="sy-decision__options">
         {options.map((option) => (
@@ -87,7 +92,7 @@ function DecisionCard({ question, options, entry, disabled, invalidReason, onCha
           </p>
         </>
       ) : null}
-    </fieldset>
+    </div>
   );
 }
 

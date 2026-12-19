@@ -51,6 +51,8 @@ describe('notificationService', () => {
         htmlBody: expect.stringContaining(`href="${expectedUrl}"`),
       }),
     );
+    expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain('>Open alignment</a>');
+    expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain('background-color:#0052CC');
   });
 
   test('buildRoundUrl builds direct app round URL and falls back cleanly', () => {
@@ -58,10 +60,10 @@ describe('notificationService', () => {
       buildRoundUrl({
         siteUrl: 'https://acme.atlassian.net/',
         appId: 'ari:cloud:ecosystem::app/1821caa6-467f-4397-a4e2-eb9147c1c451',
-        environmentId: 'env-1',
+        environmentId: 'ari:cloud:ecosystem::environment/c1f34870-5ce0-4062-8582-0f0d880fe65b',
         issueKey: 'KAN-19',
       }),
-    ).toBe('https://acme.atlassian.net/jira/apps/1821caa6-467f-4397-a4e2-eb9147c1c451/env-1/round/KAN-19');
+    ).toBe('https://acme.atlassian.net/jira/apps/1821caa6-467f-4397-a4e2-eb9147c1c451/c1f34870-5ce0-4062-8582-0f0d880fe65b/round/KAN-19');
   });
 
   test('notifyRoundOpened never throws when notifyJiraUsers rejects', async () => {
