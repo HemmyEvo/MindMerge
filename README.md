@@ -19,13 +19,21 @@ We call one pass an **intent alignment**. It has five steps, all inside Jira.
 
 | Step | What happens |
 |---|---|
-| **1. Discover** | Nine explainable rules score each story from 0 to 20. A score of 6 or more suggests an intent alignment. AI can add up to two extra risks but never changes the score. |
-| **2. Answer** | MindMerge writes a few "what happens if…" questions, each with a source. The PM, developer, QA, any custom roles and the AI agent answer **privately**. The server hides every answer until the reveal. |
+| **1. Discover** | Nine explainable rules score each story from 0 to 20. A score of 6 or more suggests an intent alignment. AI can add up to two extra risks but never changes the score. Admins can switch individual rules off in Settings. |
+| **2. Answer** | MindMerge writes 1 to 5 "what happens if…" questions (aiming for 3), each with a source. The PM, developer, QA, any custom roles and the AI agent answer **privately**. The server hides every answer until the reveal. |
 | **3. Reveal** | An AI judge groups answers by expected outcome (AGREED, DIFFERENT, UNCLEAR) on anonymised answers, with the evidence side by side. Humans can override any verdict. |
 | **4. Merge** | The PM approves Given / When / Then examples. They are saved on the Jira issue as a versioned issue property. If the story changes later, the agreement is marked **Out of date**. |
 | **5. Verify** | **Test Check** compares reported tests with the agreed examples (COVERED, MISSING, CONTRADICTS, UNMATCHED). **Bug Check** compares a developer's private reading of a bug with QA's report and the agreement (SAME, DIFFERENT, UNCLEAR). |
 
 MindMerge checks reported tests against the agreement. It does not run tests or review code.
+
+### Working in the app
+
+- **Rounds page (global page).** Shows **Stories worth a round**: the stories that score at or above the threshold, loaded in batches of 25 with pagination and rows-per-page controls. Stories are listed from a cache, so the page stays fast when you come back to it.
+- **Story details.** Open the details of any story from the list, with an **Open issue in Jira** button. Bug Check has the same button.
+- **Invite players.** The invite dialog is a scrollable modal. The PM can invite people, custom roles and the AI agent, and saved teams ("invite presets") make repeat invites quick. The same person cannot be invited twice in the same human role. Invitations and round-open messages are sent as Jira email notifications.
+- **Email links.** The alignment email includes a button and a direct link to the round, so invitees land on the right question.
+- **Settings (admins).** Light or dark theme, which Discover rules are on, whether AI risk suggestions run on risky stories, custom roles and saved teams, and **Reset alignments** to clear the alignments on the site. Only users allowed to edit settings can change them.
 
 ---
 
@@ -123,7 +131,7 @@ flowchart LR
 - **Jira and Confluence are read with `asUser()`**, so nobody sees a story they could not open in Jira. `asApp()` is used only for internal storage and for the PM-approved write of the agreed examples. `src/services/jiraWriter.js` is the only module allowed to write to Jira, and a static test enforces it.
 - **People decide.** Only the PM can approve a write-back, and the approver's account ID is stored and audited. Every AI verdict shows its evidence and can be overridden.
 - **AI safety.** Jira text, Confluence text and answers are wrapped as untrusted data, the model is given no tools, and player names and roles are removed before comparison. Responses are checked against a JSON schema, retried once, then replaced by a safe default.
-- **Data stays inside Atlassian.** All AI runs on Forge LLM, and `manifest.yml` declares no `permissions.external` block.
+- **Data stays inside Atlassian.** All AI runs on Forge LLM, and `manifest.yml` declares no `permissions.external` block. Notifications use Jira's own notification API (`send:notification:jira`), so no outside email or webhook service is called.
 - **Sandbox isolation.** Challenge data is stored as sandbox records and never touches real issues.
 
 ---
@@ -132,7 +140,7 @@ flowchart LR
 
 ### For judges
 
-Use the **installation link** from the Devpost page, choose your Jira Cloud site, then follow the **Testing instructions** there. The steps cover the Challenge, a real intent alignment, MCP, Bug Check and the Rovo agent. They are also in [`docs/devpost-submission-answers.md`](docs/devpost-submission-answers.md).
+Use the **installation link** from the Devpost page, choose your Jira Cloud site, then follow the **Testing instructions** there. The steps cover the Challenge, a real intent alignment, MCP, Bug Check and the Rovo agent. They are also in [`docs/devpost-submission-answers-final.md`](docs/devpost-submission-answers-final.md).
 
 ### For developers
 
@@ -173,6 +181,7 @@ node --env-file=.env scripts/seed-jira.js --reset       # create it again from s
 npm test          # Jest: 3,300+ unit and static-compliance tests
 npm run lint      # ESLint
 forge lint        # manifest check
+npm run guide:images:check   # checks the generated guide images are up to date
 ```
 
 ---
@@ -180,20 +189,27 @@ forge lint        # manifest check
 ## Project layout
 
 ```
-manifest.yml               Forge app definition (19 modules)
+manifest.yml               Forge app definition (modules, scopes, queues, LLM)
 src/
+  index.js                 Backend entry point (resolver for the UI)
   mcp/                     The 5 MCP tools and their shared guard
-  rovo/ rovo-agent.js      Rovo agent actions
+  symmetry-mcp-tools.js    Entry points for the 5 MCP tools
+  rovo-agent.js            Rovo agent entry points (start_round, get_round_result)
+  rovo/                    Rovo agent action logic and tests
   resolvers/               Backend functions called by the UI
-  services/                Alignment, risk, resolution, test check, bug check, settings
+  services/                Alignment, risk, resolution, test check, bug check, Jira access, settings
   ai/                      AI gateway, prompts, tasks, schema validation
   workers/ triggers/       Queue consumers and the bug-created trigger
   storage/                 Forge KVS repository and the status state machine
   judge/                   Sandbox data for the MindMerge Challenge
-  frontend/                UI Kit issue panel and reveal page
+  dev/                     Simulated teammates, enabled only by SYMMETRY_DEV_TOOLS on development
+  lib/                     Shared helpers (ADF text, errors, input limits, story hashing)
+  frontend/                UI Kit issue panel, reveal page and views
 static/symmetry-app/       Custom UI (React + Vite) for the global page
 resource/agent/            Rovo agent prompt
-docs/                      Devpost text, deck and supporting documents
+scripts/                   Demo seed script and the guide image generator
+docs/                      Devpost text, deck, architecture and supporting documents
+jitter/                    Demo video assets: scene scripts, voiceovers, sound effects, screenshots
 ```
 
 **A note on names.** The product was first called "Symmetry", and in the code an alignment is still called a "round". Those identifiers (`symmetry-*` module keys, `src/symmetry-mcp-tools.js`, the `symmetry.agreedExamples` issue property, `start_round`, `round#` storage keys) are referenced by the manifest, saved data and connected agents, so they are kept unchanged. All text that people see says **MindMerge** and **intent alignment**.
