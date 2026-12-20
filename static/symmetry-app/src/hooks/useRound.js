@@ -78,6 +78,17 @@ export function useRound(issueKey) {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [load]);
 
+  // Quiet background poll so participants see PM actions without manual refresh.
+  const activeRoundStatus =
+    state.status === 'data' && state.data && state.data.round ? state.data.round.status : null;
+  useEffect(() => {
+    if (!issueKey || !activeRoundStatus || activeRoundStatus === 'DONE') return undefined;
+    const timer = setInterval(() => {
+      if (!document.hidden) load(false).catch(() => {});
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [issueKey, activeRoundStatus, load]);
+
   const reload = useCallback(() => load(false), [load]);
   const retry = useCallback(() => load(true), [load]);
 

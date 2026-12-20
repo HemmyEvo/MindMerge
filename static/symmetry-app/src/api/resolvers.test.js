@@ -22,6 +22,7 @@ const CASES = [
     'invitePlayers',
     { roundId: 'r1', invitees: [{ accountId: 'a1', role: 'DEV' }] },
   ],
+  ['respondToInvite', ['r1', 'ACCEPT'], 'respondToInvite', { roundId: 'r1', decision: 'ACCEPT' }],
   ['updateQuestion', ['r1', 'q1', 'New text'], 'updateQuestion', { roundId: 'r1', questionId: 'q1', text: 'New text' }],
   ['addQuestion', ['r1', 'What if?', 'Because'], 'addQuestion', { roundId: 'r1', text: 'What if?', why_asked: 'Because' }],
   ['removeQuestion', ['r1', 'q1'], 'removeQuestion', { roundId: 'r1', questionId: 'q1' }],

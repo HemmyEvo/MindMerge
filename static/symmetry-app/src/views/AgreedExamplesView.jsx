@@ -3,7 +3,6 @@ import '../styles/AgreedExamplesView.css';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
 import Chip from '../components/Chip';
-import CodeBlock from '../components/CodeBlock';
 import { ROUTES } from '../lib/router';
 import EmptyState from '../components/EmptyState';
 import ErrorPanel from '../components/ErrorPanel';
@@ -16,11 +15,6 @@ import { READ_ONLY_NOTE, SANDBOX_DETAIL, SANDBOX_NOTICE, buildViewModel, needsFe
 
 const COPIED = 'Examples copied as Markdown.';
 const COPY_FAILED = 'Could not copy automatically. Select the text in the box below and copy it yourself.';
-
-/** One example as three lines of code-block text. */
-function rowToText(row) {
-  return `Given ${row.given}\nWhen  ${row.when}\nThen  ${row.then}`;
-}
 
 /** Groups rows by question, keeping first-appearance order. */
 function groupByQuestion(rows) {
@@ -188,11 +182,24 @@ export default function AgreedExamplesView({ issueKey, state = null, navigate })
         {groups.map((group) => (
           <div key={group.question} className="sy-agreed__group">
             <h3 className="sy-agreed__question">{group.question}</h3>
-            {/* Dark block; the text is plain React text, never HTML. */}
-            <CodeBlock
-              label={`Saved examples for: ${group.question}`}
-              text={group.items.map(rowToText).join('\n\n')}
-            />
+            <ul className="sy-agreed__list">
+              {group.items.map((row, idx) => (
+                <li key={`${group.question}-${idx}`} className="sy-agreed__card">
+                  <div className="sy-agreed__row">
+                    <span className="sy-agreed__kw sy-agreed__kw--given">Given</span>
+                    <span className="sy-agreed__val">{row.given}</span>
+                  </div>
+                  <div className="sy-agreed__row">
+                    <span className="sy-agreed__kw sy-agreed__kw--when">When</span>
+                    <span className="sy-agreed__val">{row.when}</span>
+                  </div>
+                  <div className="sy-agreed__row">
+                    <span className="sy-agreed__kw sy-agreed__kw--then">Then</span>
+                    <span className="sy-agreed__val">{row.then}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>

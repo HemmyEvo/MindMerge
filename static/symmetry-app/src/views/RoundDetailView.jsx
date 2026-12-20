@@ -12,7 +12,7 @@ import { stepFor, stepLabelFor } from '../lib/phaseSteps';
 import { buildParticipants } from '../lib/participants';
 import { alignmentScore } from '../lib/readings';
 import { mergeUsers } from '../lib/userNames';
-import { confirmStaleRound, getUsers } from '../api/resolvers';
+import { confirmStaleRound, getUsers, respondToInvite } from '../api/resolvers';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
 import Crumbs from '../components/Crumbs';
@@ -93,6 +93,8 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
   const [staleError, setStaleError] = useState(null);
   const [openError, setOpenError] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [inviteStatus, setInviteStatus] = useState(null); // null | 'accepted' | 'declined'
+  const handledInviteRef = useRef('');
   // Account ID -> display name. Stays empty if getUsers fails; labels then
   // fall back to the role (R-GP-10.4).
   const [names, setNames] = useState({});
@@ -191,6 +193,41 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
       announce('Round invite link copied to clipboard.');
       setTimeout(() => setLinkCopied(false), 3000);
     }
+  }
+
+  // Handle ?invite=accept or ?invite=decline from email links.
+  useEffect(() => {
+    if (!round || !round.id || handledInviteRef.current === round.id) return;
+    let action = '';
+    try {
+      action = new URLSearchParams(window.location.search).get('invite') || '';
+    } catch (_err) {
+      action = '';
+    }
+    if (action !== 'accept' && action !== 'decline') return;
+    if (action === 'decline' && state && state.isPm) return;
+    handledInviteRef.current = round.id;
+    const decision = action === 'decline' ? 'DECLINE' : 'ACCEPT';
+    respondToInvite(round.id, decision).then((res) => {
+      if (res && res.ok) {
+        setInviteStatus(decision === 'DECLINE' ? 'declined' : 'accepted');
+      }
+    });
+  }, [round, state]);
+
+  if (inviteStatus === 'declined') {
+    return (
+      <section className="sy-round">
+        <div className="sy-round__not-part">
+          <h1>{issueKey}</h1>
+          <h2>Invitation declined</h2>
+          <p>You declined the invite for {issueKey} and have been removed from this round.</p>
+          <Button variant="primary" onClick={() => navigate('home')}>
+            Back to my rounds
+          </Button>
+        </div>
+      </section>
+    );
   }
 
   // The caller is not part of the round: show no round data at all.
@@ -331,6 +368,9 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
         </Banner>
       ) : null}
       {staleError ? <ErrorPanel error={staleError} /> : null}
+      {inviteStatus === 'accepted' ? (
+        <Banner tone="success">You accepted the invitation and joined this round.</Banner>
+      ) : null}
       {openError ? (
         <Banner tone="warning">Could not open the issue in Jira. Open {issueKey} from Jira directly.</Banner>
       ) : null}
@@ -434,12 +474,7 @@ function renderRevealSide({ screen, state }) {
 function renderScreen(screen, { state, reload, issueKey, navigate }) {
   switch (screen) {
     case 'START':
-      return (
-        <>
-          <StartRoundView initialKey={issueKey} navigate={navigate} embedded />
-          <AgreedExamplesView issueKey={issueKey} />
-        </>
-      );
+      return <StartRoundView initialKey={issueKey} navigate={navigate} embedded />;
     case 'REVIEW':
       return <QuestionReviewView state={state} reload={reload} navigate={navigate} />;
     case 'GENERATING':

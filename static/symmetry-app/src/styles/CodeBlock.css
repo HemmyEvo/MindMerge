@@ -32,3 +32,12 @@
   outline: 2px solid var(--sy-sidebar-active-bar);
   outline-offset: -2px;
 }
+
+/* Override global inline <code> chip background from base.css inside dark code blocks. */
+.sy-code__pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}

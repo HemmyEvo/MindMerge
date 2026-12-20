@@ -160,6 +160,15 @@
   gap: var(--sy-space-4);
 }
 
+/* Remove Field's default bottom margin so the select sits flush with the button. */
+.sy-reveal__override {
+  margin-bottom: 0;
+}
+
+.sy-reveal__controls .sy-btn {
+  min-height: 2.5rem;
+}
+
 .sy-reveal__override select {
   min-width: 10rem;
 }

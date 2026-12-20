@@ -336,9 +336,9 @@ function ResolutionTab({ state, reload }) {
 }
 
 /**
- * Resolve screen for a RESOLVING round (R-GP-11.x). Two tabs: "Resolution"
- * (decisions, examples, approval) and "Results" (the reveal, so the PM can
- * still compare answers or override a verdict while resolving).
+ * Merge screen for a RESOLVING round (R-GP-11.x). Two tabs: "Merge"
+ * (decisions, examples, approval) and "Reveal" (the step 3 reveal, so the PM
+ * can still compare answers or override a verdict while merging).
  *
  * @param {object} props
  * @param {object} props.state round state from useRound
@@ -348,8 +348,8 @@ export default function ResolveView({ state, reload }) {
   if (!state || !state.round) {
     return (
       <section className="sy-resolve">
-        <h2 className="sy-resolve__title">Resolve differences</h2>
-        <p className="sy-resolve__waiting">Resolution is not available yet.</p>
+        <h2 className="sy-resolve__title">Merge differences</h2>
+        <p className="sy-resolve__waiting">Merge is not available yet.</p>
       </section>
     );
   }
@@ -357,15 +357,15 @@ export default function ResolveView({ state, reload }) {
   return (
     <section className="sy-resolve" aria-labelledby="sy-resolve-title">
       <h2 id="sy-resolve-title" className="sy-resolve__title">
-        Resolve differences
+        Merge differences
       </h2>
       <Tabs
-        label="Resolve sections"
+        label="Merge sections"
         tabs={[
-          { id: 'resolution', label: 'Resolution', content: <ResolutionTab state={state} reload={reload} /> },
+          { id: 'resolution', label: 'Merge', content: <ResolutionTab state={state} reload={reload} /> },
           {
             id: 'results',
-            label: 'Results',
+            label: 'Reveal',
             content: <RevealView state={state} reload={reload} hideResolutionAction />,
           },
         ]}

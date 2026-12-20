@@ -193,10 +193,22 @@
 .sy-start__actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: var(--sy-space-3);
   margin-top: var(--sy-space-4);
+}
+
+.sy-start__done-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sy-space-3);
+  padding: var(--sy-space-3) var(--sy-space-4);
+  border: 1px solid var(--sy-success-border);
+  border-radius: var(--sy-radius);
+  background: var(--sy-success-bg);
 }
 
 /* Story picker block, shown above the round status. */

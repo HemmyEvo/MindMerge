@@ -47,12 +47,39 @@ describe('notificationService', () => {
       expect.objectContaining({
         issueKey: 'KAN-19',
         accountIds: ['u1', 'u2'],
-        textBody: expect.stringContaining(expectedUrl),
-        htmlBody: expect.stringContaining(`href="${expectedUrl}"`),
+        textBody: expect.stringContaining(`${expectedUrl}?invite=accept`),
+        htmlBody: expect.stringContaining(`href="${expectedUrl}?invite=accept"`),
       }),
     );
-    expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain('>Open alignment</a>');
+    expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain(`href="${expectedUrl}?invite=decline"`);
+    expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain('>Accept round</span></a>');
+    expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain('>Decline</span></a>');
     expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain('background-color:#0052CC');
+    expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain('color:#FFFFFF');
+  });
+
+  test('resolveRoundUrl handles appAri object without appId by reading ctx.appId', async () => {
+    const notifyJiraUsers = jest.fn(async () => ({ sent: true, count: 1, status: 204 }));
+    const service = createNotificationService({
+      notifyJiraUsers,
+      getSiteUrl: async () => 'https://one-atlas-gxef.atlassian.net',
+      getAppCtx: () => ({
+        appAri: {},
+        appId: 'ari:cloud:ecosystem::app/1821caa6-467f-4397-a4e2-eb9147c1c451',
+        environmentId: '9de0b228-4985-4e2d-bfd9-cff6d1b52696',
+      }),
+    });
+
+    await service.notifyRoundInvited({
+      issueKey: 'PLAT-33512',
+      summary: 'Pay by card at checkout',
+      roundId: 'r1',
+      invitees: [{ accountId: 'u1', role: 'QA' }],
+    });
+
+    expect(notifyJiraUsers.mock.calls[0][0].htmlBody).toContain(
+      'href="https://one-atlas-gxef.atlassian.net/jira/apps/1821caa6-467f-4397-a4e2-eb9147c1c451/9de0b228-4985-4e2d-bfd9-cff6d1b52696/round/PLAT-33512?invite=accept"',
+    );
   });
 
   test('buildRoundUrl builds direct app round URL and falls back cleanly', () => {
@@ -60,7 +87,7 @@ describe('notificationService', () => {
       buildRoundUrl({
         siteUrl: 'https://acme.atlassian.net/',
         appId: 'ari:cloud:ecosystem::app/1821caa6-467f-4397-a4e2-eb9147c1c451',
-        environmentId: 'ari:cloud:ecosystem::environment/c1f34870-5ce0-4062-8582-0f0d880fe65b',
+        environmentId: 'ari:cloud:ecosystem::environment/1821caa6-467f-4397-a4e2-eb9147c1c451/c1f34870-5ce0-4062-8582-0f0d880fe65b',
         issueKey: 'KAN-19',
       }),
     ).toBe('https://acme.atlassian.net/jira/apps/1821caa6-467f-4397-a4e2-eb9147c1c451/c1f34870-5ce0-4062-8582-0f0d880fe65b/round/KAN-19');

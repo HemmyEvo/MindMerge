@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import AgreedExamplesModal from '../components/AgreedExamplesModal';
 import Banner from '../components/Banner';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -285,6 +286,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
   }
 
   const [skipOpen, setSkipOpen] = useState(false);
+  const [examplesOpen, setExamplesOpen] = useState(false);
   const [skipState, setSkipState] = useState({ status: 'idle', error: null, skipped: null });
   const [dismissBusyIndex, setDismissBusyIndex] = useState(null);
 
@@ -379,16 +381,14 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
             </>
           ) : null}
           {controls.notice === 'DONE' ? (
-            <>
+            <div className="sy-start__done-bar">
               <p className="sy-start__status-text">
                 <Chip tone="success">Round done</Chip> {key} already has agreed examples.
               </p>
-              <div className="sy-start__actions">
-                <Button variant="primary" onClick={openRound}>
-                  View agreed examples
-                </Button>
-              </div>
-            </>
+              <Button variant="primary" onClick={() => setExamplesOpen(true)}>
+                View agreed examples
+              </Button>
+            </div>
           ) : null}
         </section>
       ) : null}
@@ -420,7 +420,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
             onDismissAi={handleDismissAi}
             dismissBusyIndex={dismissBusyIndex}
           />
-          <ExamplesBlock model={preview.examples} />
+          {controls.notice !== 'DONE' ? <ExamplesBlock model={preview.examples} /> : null}
         </Card>
       ) : null}
 
@@ -467,6 +467,12 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
         busy={skipState.status === 'sending'}
         onConfirm={handleSkip}
         onCancel={() => setSkipOpen(false)}
+      />
+      <AgreedExamplesModal
+        open={examplesOpen}
+        issueKey={key}
+        navigate={navigate}
+        onClose={() => setExamplesOpen(false)}
       />
     </section>
   );

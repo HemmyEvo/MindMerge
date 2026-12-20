@@ -554,6 +554,14 @@ export const resetAllLiveRounds = guarded(({ accountId, input }) =>
   })
 );
 
+export const respondToInvite = guarded(({ accountId, input }) =>
+  roundService.respondToInvite({
+    roundId: input && input.roundId,
+    accountId,
+    decision: input && input.decision,
+  })
+);
+
 resolver.define('getRiskPreview', getRiskPreview);
 resolver.define('listRiskyStories', listRiskyStories);
 resolver.define('skipRound', skipRound);
@@ -567,6 +575,7 @@ resolver.define('getMcpStatus', getMcpStatus);
 resolver.define('setConnectedAgents', setConnectedAgents);
 resolver.define('getAgentConnections', getAgentConnections);
 resolver.define('invitePlayers', invitePlayers);
+resolver.define('respondToInvite', respondToInvite);
 resolver.define('getRoundState', getRoundState);
 resolver.define('listMyRounds', listMyRounds);
 resolver.define('listAllMyRounds', listAllMyRounds);
