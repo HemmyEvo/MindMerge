@@ -1,82 +1,203 @@
-# Mindmerge for Jira
+# MindMerge for Jira
 
-Mindmerge helps product, engineering, QA, and AI coding agents align on a Jira story **before implementation starts** — and verify reported tests against agreed behaviour afterward.
+> **Different minds. One intent.**
+> MindMerge checks that the people and AI coding agents building a Jira story picture the same outcome, **before anyone writes code**. Then it checks that tests and bugs match what the team agreed.
 
-When multiple roles read the same vague ticket independently, each assumes a different edge-case rule. Mindmerge spots risky stories, gathers **blind, independent answers** to targeted clarification questions, clusters disagreements with **evidence-grounded impact ratings**, records versioned **Given / When / Then** agreed examples on the Jira issue property, and exposes them to AI coding agents (Rovo / Kiro) over Forge MCP.
+Built on **Atlassian Forge** for Codegeist 2026 · Category: Apps for Software Teams · Bonus prizes: Best app with Atlassian MCP, Best Agents (Rovo), Best apps with Teamwork Graph integration.
 
 ---
 
-## Key Capabilities
+## The problem
 
-1. **Risk Scoring (`contextService` + `riskService`)**: Flags missing acceptance criteria, vague terms (`"appropriate"`, `"fast"`), and related past bugs (via Teamwork Graph / Jira issue links & JQL fallback) before coding begins.
-2. **Blind Clarification Rounds (`roundService`)**: PM, Dev, QA, and invited AI teammates answer clarification questions independently. No teammate's answers are visible until everyone answers or the PM closes the round (`CLOSED -> REVEALED`).
-3. **Stale-Story Guard**: Hashes story summary, description, and acceptance criteria at round start; flags the round **STALE** if the story changes mid-round and blocks approval until the PM confirms **Continue anyway** or **Restart**.
-4. **AI Comparison & Evidence-Backed Impact (`answerComparison.v2`)**: Clusters answers anonymously (`A..E`) into `AGREED`, `DIFFERENT`, or `UNCLEAR`, with impact levels (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `NEEDS_REVIEW`). Claims of `HIGH` or `CRITICAL` impact require a cited context source (bug key, Confluence page, or story ref) or are downgraded to `NEEDS_REVIEW`.
-5. **Versioned Agreed Examples (`symmetry.agreedExamples` issue property)**: Stores approved Given/When/Then examples as versioned read-only truth (`v1`, `v2`, ...) directly on the Jira issue property (never rewriting the story description).
-6. **Test Check & Stale Report Detection**: QA engineers and MCP agents report tests (`report_tests` with `example_version`). Checks against outdated example versions are recorded as `STALE_REPORT` with three-part verification status (`Agreement`, `Reported tests`, `Code: Not inspected`).
-7. **Bug Check**: Links incoming bugs back to stories whose agreed examples may cover them.
-8. **Judge Mode Sandbox (`JUDGE-SAMPLE`)**: Try the entire workflow in ~60 seconds with simulated teammates and zero writes to live Jira issues.
+The PM, the developer, the QA engineer and the AI coding agent all read the same story, agree with every word, and each picture a different outcome. A bank timeout becomes "failed" for one and "pending" for another, and the customer is charged twice. AI coding agents make it worse: they fill the gaps with a guess and write tests that pass against that guess.
+
+MindMerge finds the disagreement while it is still a five-minute conversation.
+
+## How it works
+
+We call one pass an **intent alignment**. It has five steps, all inside Jira.
+
+| Step | What happens |
+|---|---|
+| **1. Discover** | Nine explainable rules score each story from 0 to 20. A score of 6 or more suggests an intent alignment. AI can add up to two extra risks but never changes the score. |
+| **2. Answer** | MindMerge writes a few "what happens if…" questions, each with a source. The PM, developer, QA, any custom roles and the AI agent answer **privately**. The server hides every answer until the reveal. |
+| **3. Reveal** | An AI judge groups answers by expected outcome (AGREED, DIFFERENT, UNCLEAR) on anonymised answers, with the evidence side by side. Humans can override any verdict. |
+| **4. Merge** | The PM approves Given / When / Then examples. They are saved on the Jira issue as a versioned issue property. If the story changes later, the agreement is marked **Out of date**. |
+| **5. Verify** | **Test Check** compares reported tests with the agreed examples (COVERED, MISSING, CONTRADICTS, UNMATCHED). **Bug Check** compares a developer's private reading of a bug with QA's report and the agreement (SAME, DIFFERENT, UNCLEAR). |
+
+MindMerge checks reported tests against the agreement. It does not run tests or review code.
+
+---
+
+## Try it in 90 seconds: the MindMerge Challenge
+
+1. Open **Apps → MindMerge for Jira** in Jira.
+2. Click **MindMerge Challenge** in the sidebar and start the sample intent alignment.
+3. Answer 5 questions about the story *"Customers can cancel their subscription anytime"* (SUB-77) next to simulated teammates: Sarah (PM), James (developer), Olivia (QA) and an AI coding agent.
+4. Open the reveal to see where they disagreed, then the draft agreement and a preview of the MCP and Test Check flow.
+
+The Challenge uses bundled sample data. It needs no setup and never writes to a real Jira issue.
+
+---
+
+## Connect your AI coding agent (MCP)
+
+MindMerge runs its own MCP server through the Forge `rovo:mcp` module. Any MCP client that supports remote servers can connect.
+
+### The five tools
+
+| Tool | What the agent does |
+|---|---|
+| `get_open_questions` | Reads the questions it was invited to answer for a story. |
+| `submit_answer` | Answers privately, like every teammate. |
+| `get_agreed_examples` | Reads the approved examples and their version. If nothing is approved, it is told: *"No approved examples exist. This story has not been aligned yet."* |
+| `report_tests` | Reports its tests against a version of the agreement (up to 50 per call). |
+| `get_test_check` | Gets back which examples are covered, missing or contradicted, so it knows what to fix. |
+
+The agent goes through the same checks as a person. It must be invited as an AI player, it only sees Jira issues its user can see, it never sees other answers before the reveal, and every call is written to the audit log.
+
+### Set up (about 5 minutes)
+
+1. **A site admin turns the tools on, once.** Go to **Atlassian Administration → Apps → Sites → your site → Connected apps → MindMerge → View app details → Tools** and turn on all 5 tools. MCP tools are off by default, and the labels can differ slightly because Rovo MCP is in Preview.
+2. **Copy the server URL.** In MindMerge, open **MCP tools** in the sidebar and pick your agent. The URL has the form `https://mcp.atlassian.com/forge/<appId>`. Use the Copy button so you get the right one for your installation.
+3. **Add it to your agent and sign in with your Atlassian account.**
+
+   Claude Code:
+   ```bash
+   claude mcp add --transport http mindmerge "https://mcp.atlassian.com/forge/<appId>"
+   ```
+
+   Kiro (`mcp.json`, from the command palette: **Kiro: Open user MCP config (JSON)**):
+   ```json
+   {
+     "mcpServers": {
+       "mindmerge": {
+         "url": "https://mcp.atlassian.com/forge/<appId>"
+       }
+     }
+   }
+   ```
+   If Kiro reports a scope error, add `"oauthScopes": []` to the entry. The in-app guides also cover Claude Desktop, Codex and VS Code.
+4. **Make the first call**, for example: *"Call get_agreed_examples for PROJ-123."* MindMerge only lets a PM invite an AI player whose agent has already connected, and this call marks the account as connected.
+
+A person can hold a human role and the AI role in the same alignment, so one admin on a one-user site can test the whole loop alone.
+
+### Rovo agent
+
+In Rovo Chat, choose the **MindMerge** agent to start an intent alignment on a story (`start_round`) or to read how it is going (`get_round_result`). Answering, the reveal and approval happen in the Jira panel. Results never include answers before the reveal.
 
 ---
 
 ## Architecture
 
+MindMerge runs entirely on Atlassian Forge. There is no external server and no outside network access.
+
 ```mermaid
 flowchart LR
-  Jira["Jira Story / Bug (UI Kit Issue Panel)"] -->|"asUser() reads"| Context["Context & Risk Service"]
-  Global["Global Page (Custom UI React App)"] -->|"Resolvers"| RoundSvc["Round & Resolution Services"]
-  MCP["Coding Agent (Kiro / Rovo MCP)"] -->|"get_agreed_examples / report_tests"| McpTools["5 Guarded MCP Tools"]
-  RoundSvc -->|"Forge Async Events"| Workers["AI Workers (Questions, Compare v2, Drafts, Test Match)"]
-  Workers -->|"Gateway + Schema Validation"| AI["Forge LLM / Fallback Providers"]
-  RoundSvc -->|"asApp() after asUser() EDIT check"| Prop["Jira Issue Property (symmetry.agreedExamples v1, v2...)"]
-  RoundSvc <-->|"KVS / Custom Entities"| Store["Storage + Audit Log (zero answer text)"]
+  Jira["Jira issue panel (UI Kit)"] -->|"asUser() reads"| Context["Context and risk service"]
+  Global["Global page (Custom UI)"] -->|"Resolvers"| Services["Alignment, resolution and settings services"]
+  Agent["AI coding agent (Kiro, Claude Code, Codex...)"] -->|"MCP"| Tools["5 guarded MCP tools"]
+  Rovo["Rovo Chat agent"] -->|"2 actions"| Services
+  Tools --> Services
+  Services -->|"Forge Events queues"| Workers["Workers: questions, comparison, drafts, test match, bug compare"]
+  Workers -->|"AI gateway + schema validation"| LLM["Forge LLM"]
+  Services -->|"asApp() after PM approval"| Prop["Jira issue property: agreed examples v1, v2..."]
+  Context -->|"Teamwork Graph, then JQL fallback"| TWG["Related bugs and stories"]
+  Services <--> Store["Forge KVS: alignments, answers, audit log"]
 ```
 
-- **Auth & Privacy**: Every live read uses `api.asUser()`. Writes go exclusively through `src/services/jiraWriter.js` after permission verification. Player identities are stripped before any AI call (`A..E` labels only) and before `REVEALED`.
-- **Two Views**:
-  - **Issue Panel (`src/frontend/`)**: Atlassian `@forge/react` UI Kit components right inside Jira stories and bugs.
-  - **Global App (`static/symmetry-app/`)**: Vite + React Custom UI hub (`Home`, `Start Round`, `Round Detail`, `Agreed Examples`, `Test Check`, `Bug Check`, `Judge Mode`).
+| Forge feature | Used for |
+|---|---|
+| `jira:issuePanel` (UI Kit) | Run an alignment, Test Check or Bug Check on a story or bug |
+| `jira:globalPage` (Custom UI, React + Vite) | The full app |
+| `jira:projectPage` (UI Kit) | Full-width reveal view |
+| `rovo:mcp` + 5 `action` modules | The MCP tools |
+| `rovo:agent` + 2 `action` modules | The Rovo Chat agent |
+| `llm` (Forge LLM, Claude) | Six AI tasks, all inside Atlassian |
+| `consumer` queues (`@forge/events`) | Question writing, comparison, drafting, test matching, bug comparison |
+| `trigger` on `avi:jira:created:issue` | Start a Bug Check when a bug is created |
+
+### Security and privacy
+
+- **Blind answers are enforced on the server.** One function (`src/services/privacy.js`) builds every answer view and returns only the caller's own answers until the reveal. The same function serves the UI resolvers and the MCP tools.
+- **Jira and Confluence are read with `asUser()`**, so nobody sees a story they could not open in Jira. `asApp()` is used only for internal storage and for the PM-approved write of the agreed examples. `src/services/jiraWriter.js` is the only module allowed to write to Jira, and a static test enforces it.
+- **People decide.** Only the PM can approve a write-back, and the approver's account ID is stored and audited. Every AI verdict shows its evidence and can be overridden.
+- **AI safety.** Jira text, Confluence text and answers are wrapped as untrusted data, the model is given no tools, and player names and roles are removed before comparison. Responses are checked against a JSON schema, retried once, then replaced by a safe default.
+- **Data stays inside Atlassian.** All AI runs on Forge LLM, and `manifest.yml` declares no `permissions.external` block.
+- **Sandbox isolation.** Challenge data is stored as sandbox records and never touches real issues.
 
 ---
 
-## Quick Demo: 60-Second Judge Mode
+## Install and run
 
-1. Open **Apps -> Mindmerge** in Jira and click **Judge Mode** (or click **Try Judge Mode** inside any Jira Story panel).
-2. Click **Start Judge Mode round** to launch an isolated `JUDGE-SAMPLE` sandbox round (nothing touches real Jira issues).
-3. Answer the 4 checkout/discount clarification questions alongside **Sim PM**, **Sim Dev**, and **Sim QA**.
-4. View the **Reveal** verdicts (`AGREED`, `DIFFERENT`, `UNCLEAR`), evidence-backed impact levels, draft Given/When/Then resolution, and the **Recorded MCP & Test Check preview**.
+### For judges
 
----
+Use the **installation link** from the Devpost page, choose your Jira Cloud site, then follow the **Testing instructions** there. The steps cover the Challenge, a real intent alignment, MCP, Bug Check and the Rovo agent. They are also in [`docs/devpost-submission-answers.md`](docs/devpost-submission-answers.md).
 
-## Installation & Distribution
+### For developers
 
-1. Install from the Atlassian Developer Console **Installation link** (Production) onto your Jira Cloud site, **or** deploy your own Forge copy:
+**Prerequisites:** Node.js 22 or 24 (the app runs on `nodejs24.x`), the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/) (`npm install -g @forge/cli`), and a Jira Cloud site. Run `forge login` once.
 
 ```bash
 npm install
-npm run build:ui
+npm run install:ui            # dependencies for the Custom UI
+npm run build:ui              # builds static/symmetry-app/build, which the manifest uses
+forge lint                    # validate manifest.yml
 forge deploy --non-interactive -e development
 forge install --non-interactive --site <your-site>.atlassian.net --product jira --environment development
 ```
 
-2. **(Optional) Seed the `PAY-318` checkout demo issues**:
+After you change scopes in `manifest.yml`, redeploy and upgrade the installation with `forge install --upgrade`. To develop with hot reload, run `forge tunnel`, and `npm run dev:ui` for the Custom UI.
+
+**Optional Forge variables** (`forge variables set -e <environment> NAME value`):
+
+| Variable | Purpose |
+|---|---|
+| `TWG_RELATED_BUGS_QUERY_KEY` | Teamwork Graph query for past bugs. Without it, MindMerge uses Jira links and JQL. |
+| `TWG_RELATED_STORIES_QUERY_KEY` | Teamwork Graph query that suggests the story a new bug belongs to. |
+| `FORGE_LLM_MODEL` | Override the Forge LLM model. Leave unset to use the default. |
+| `SYMMETRY_DEV_TOOLS` | `true` on development only. Adds "simulated teammates" for solo testing. It is ignored on production. |
+
+**Seed demo data (optional).** The seed script creates the checkout story *"Pay by card at checkout"* and two past bugs, which is the story used in the demo video. Create a `.env` file in the repository root with `JIRA_BASE_URL`, `JIRA_EMAIL`, `JIRA_API_TOKEN` (a Jira Cloud API token) and `JIRA_PROJECT_KEY`, then run:
 
 ```bash
-cp .env.example .env
-# Fill in JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN (Jira Cloud API token), JIRA_PROJECT_KEY
-node --env-file=.env scripts/seed-jira.js --dry-run
-node --env-file=.env scripts/seed-jira.js --reset
+node --env-file=.env scripts/seed-jira.js --dry-run     # show what would be created
+node --env-file=.env scripts/seed-jira.js --reset       # create it again from scratch
 ```
 
-Use `--wallet` to seed the legacy wallet scenario instead of `PAY-318`.
+> **Never commit `.env`.** It is in `.gitignore`. If a token is ever committed, revoke it at id.atlassian.com straight away.
+
+### Tests
+
+```bash
+npm test          # Jest: 3,300+ unit and static-compliance tests
+npm run lint      # ESLint
+forge lint        # manifest check
+```
 
 ---
 
-## Development & Tests
+## Project layout
 
-```bash
-npm run build:ui   # Build the Tailwind-enabled static/symmetry-app bundle
-npm run lint       # ESLint across src/ and Custom UI
-npm test           # Jest unit & static compliance test suite
-forge lint         # Validate Forge manifest & resources
 ```
+manifest.yml               Forge app definition (19 modules)
+src/
+  mcp/                     The 5 MCP tools and their shared guard
+  rovo/ rovo-agent.js      Rovo agent actions
+  resolvers/               Backend functions called by the UI
+  services/                Alignment, risk, resolution, test check, bug check, settings
+  ai/                      AI gateway, prompts, tasks, schema validation
+  workers/ triggers/       Queue consumers and the bug-created trigger
+  storage/                 Forge KVS repository and the status state machine
+  judge/                   Sandbox data for the MindMerge Challenge
+  frontend/                UI Kit issue panel and reveal page
+static/symmetry-app/       Custom UI (React + Vite) for the global page
+resource/agent/            Rovo agent prompt
+docs/                      Devpost text, deck and supporting documents
+```
+
+**A note on names.** The product was first called "Symmetry", and in the code an alignment is still called a "round". Those identifiers (`symmetry-*` module keys, `src/symmetry-mcp-tools.js`, the `symmetry.agreedExamples` issue property, `start_round`, `round#` storage keys) are referenced by the manifest, saved data and connected agents, so they are kept unchanged. All text that people see says **MindMerge** and **intent alignment**.
+
+---
+
+*Shilpa · Emmanuel · Charvi*
