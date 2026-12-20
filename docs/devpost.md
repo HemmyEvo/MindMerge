@@ -9,6 +9,16 @@
 
 ---
 
+## Our vision
+
+AI is writing more of our software every day. But speed only helps when we build the right thing.
+
+**Every team, and every AI agent, building from one shared intent, before a single line of code is written.**
+
+MindMerge is the first step: a short, private check inside Jira that turns different readings of a story into one approved version that people and AI agents build and test against.
+
+---
+
 ## Try it in 90 seconds
 
 1. Install MindMerge from the installation link below.
@@ -218,17 +228,7 @@ All AI tasks go through one gateway with versioned prompts, temperature 0, stric
 
 **Our North Star: Intent Alignment Rate**, the share of risky stories that have a current approved agreement and tests that match it. We will set the baseline in the pilot.
 
-## Our vision
-
-AI is writing more of our software every day, and speed only helps when we build the right thing.
-
-**MindMerge's vision: every team, and every AI agent, building from one shared intent, before a single line of code is written.**
-
 ---
-
-## Built with
-
-Atlassian Forge · Forge UI Kit · Custom UI (React, Vite) · Forge LLM · Forge Events · Forge storage · Rovo agent · Rovo MCP · Teamwork Graph · Jira REST API · Jira issue properties · JavaScript · Jest
 
 ## Links
 
