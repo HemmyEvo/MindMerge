@@ -100,6 +100,13 @@ The agent goes through the same checks as a person. It must be invited as an AI 
 
 A person can hold a human role and the AI role in the same alignment, so one admin on a one-user site can test the whole loop alone.
 
+### Agent skill (optional)
+
+[`skills/mindmerge/SKILL.md`](skills/mindmerge/SKILL.md) is an open-source skill file that teaches a coding agent how to use the five tools: read the approved version first, stop and ask when the story is not aligned yet, answer questions privately, report tests with the version number, and fix contradictions. It is plain Markdown, so you can add it to any agent.
+
+- **Claude Code:** copy the folder to `~/.claude/skills/mindmerge/`.
+- **Kiro and other agents:** copy the text into your steering or instructions file.
+
 ### Rovo agent
 
 In Rovo Chat, choose the **MindMerge** agent to start an intent alignment on a story (`start_round`) or to read how it is going (`get_round_result`). Answering, the reveal and approval happen in the Jira panel. Results never include answers before the reveal.
@@ -229,6 +236,7 @@ src/
   frontend/                UI Kit issue panel, reveal page and views
 static/symmetry-app/       Custom UI (React + Vite) for the global page
 resource/agent/            Rovo agent prompt
+skills/mindmerge/          SKILL.md for coding agents that use the MindMerge MCP tools
 scripts/                   Demo seed script and the guide image generator
 docs/                      Devpost text, deck, system design, architecture, gallery images and supporting documents
 jitter/                    Demo video assets: scene scripts, voiceovers, sound effects, screenshots
