@@ -6,12 +6,12 @@
 
 **Our vision:** every team, and every AI agent, building from one shared intent, before a single line of code is written.
 
-Built on **Atlassian Forge** for Codegeist 2026 · Category: Apps for Software Teams · Bonus prize entry: **Best app with Atlassian MCP** (also uses the Rovo agent and Teamwork Graph).
+Built on **Atlassian Forge** for Codegeist 2026 · Category: Apps for Software Teams · Bonus prize entry: **Best app with Atlassian MCP** (also uses the Rovo agent).
 
 | | |
 |---|---|
 | **Devpost** | https://devpost.com/software/symmetry-for-jira |
-| **Install** | Use the installation link on the Devpost page |
+| **Install** | [Install MindMerge on your Jira Cloud site](https://developer.atlassian.com/console/install/e6cf59f9-ca46-4804-878f-b7df50d22356?signature=AYABeDClHvPVh%2B1CPa6kMlVQCjkAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB2Be6q5%2F9%2Bs29wBy%2BkQCR7AAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDFRdk%2F3LpVQLSXdt%2FwIBEIA78%2B31jIQCd8inlgtSBa8YnmlJYHxUbHV93oLiYPHQPfLjBunQ7i0yqoa3OjxXjeP6Ih6tWImzNwfp%2BrgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH6JmsCaGUTgG24SEN%2BoYEeAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMQsQ1%2FSWa1o%2FRWQnTAgEQgDt4GMqWkH2%2BB50r9crN4Ib21Iwx3fYyFBgycmAYBt8folCoxRP0u7ElqJvr%2B4xcryz7iiIk1h3nl7Q6PgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVGP0q0bvSYt7RWOBjmdnNwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyCg17RGnPD%2Bq2IXhwCARCAO3OzaSdAioLLi1WCfFBtPBlqi03Ad%2Be2lw87St1iRZ9Mit%2BGXwXjIvBQRKkyotG8AQRnEa4oJc0fX8bXAgAAAAAMAAAQAAAAAAAAAAAAAAAAACrfi9w289GaCtLeb54wa9X%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIluQp091Z9weBRld47Docp9DHzBtjADOuPDlN8gEAo7kk%2FKN8FuaRI0vrxxpAEOp7LIbZLnC4Qu1h4%2B4zzNUsQBVo%3D&product=jira) |
 | **Presentation** | [Deck (PDF)](docs/MindMerge_Deck_v1.pdf) · [Deck (PowerPoint)](docs/MindMerge_Deck_v1.pptx) |
 | **System design** | [System design v1](docs/MindMerge_System_Design_v1.docx) · [Architecture diagram](docs/MindMerge_Architecture.png) |
 
@@ -120,7 +120,7 @@ flowchart LR
   Services -->|"Forge Events queues"| Workers["Workers: questions, comparison, drafts, test match, bug compare"]
   Workers -->|"AI gateway + schema validation"| LLM["Forge LLM"]
   Services -->|"asApp() after PM approval"| Prop["Jira issue property: agreed examples v1, v2..."]
-  Context -->|"Teamwork Graph, then JQL fallback"| TWG["Related bugs and stories"]
+  Context -->|"Jira links and JQL (Teamwork Graph optional)"| TWG["Related bugs and stories"]
   Services <--> Store["Forge KVS: alignments, answers, audit log"]
 ```
 
@@ -150,7 +150,7 @@ flowchart LR
 
 ### For judges
 
-Use the **installation link** from the Devpost page, choose your Jira Cloud site, then follow the **Testing instructions** there. The steps cover the Challenge, a real intent alignment, MCP, Bug Check and the Rovo agent. They are also in [`docs/devpost-submission-answers-final.md`](docs/devpost-submission-answers-final.md).
+Use the [**installation link**](https://developer.atlassian.com/console/install/e6cf59f9-ca46-4804-878f-b7df50d22356?signature=AYABeDClHvPVh%2B1CPa6kMlVQCjkAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB2Be6q5%2F9%2Bs29wBy%2BkQCR7AAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDFRdk%2F3LpVQLSXdt%2FwIBEIA78%2B31jIQCd8inlgtSBa8YnmlJYHxUbHV93oLiYPHQPfLjBunQ7i0yqoa3OjxXjeP6Ih6tWImzNwfp%2BrgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH6JmsCaGUTgG24SEN%2BoYEeAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMQsQ1%2FSWa1o%2FRWQnTAgEQgDt4GMqWkH2%2BB50r9crN4Ib21Iwx3fYyFBgycmAYBt8folCoxRP0u7ElqJvr%2B4xcryz7iiIk1h3nl7Q6PgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVGP0q0bvSYt7RWOBjmdnNwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyCg17RGnPD%2Bq2IXhwCARCAO3OzaSdAioLLi1WCfFBtPBlqi03Ad%2Be2lw87St1iRZ9Mit%2BGXwXjIvBQRKkyotG8AQRnEa4oJc0fX8bXAgAAAAAMAAAQAAAAAAAAAAAAAAAAACrfi9w289GaCtLeb54wa9X%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIluQp091Z9weBRld47Docp9DHzBtjADOuPDlN8gEAo7kk%2FKN8FuaRI0vrxxpAEOp7LIbZLnC4Qu1h4%2B4zzNUsQBVo%3D&product=jira), choose your Jira Cloud site, then follow the **Testing instructions** on the Devpost page. The steps cover the Challenge, a real intent alignment, MCP, Bug Check and the Rovo agent. They are also in [`docs/devpost-submission-answers-final.md`](docs/devpost-submission-answers-final.md).
 
 ### For developers
 

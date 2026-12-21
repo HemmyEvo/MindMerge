@@ -16,6 +16,6 @@ Upload in this order. Each image is 1800 x 1200 PNG (3:2). Files ending in `_fro
 | 10 | 10_Verify_test_check.png | Verify: the agent's tests are checked against version 1. Two contradictions found, fixed and re-checked. |
 | 11 | 11_Best_app_with_Atlassian_MCP.png | Best app with Atlassian MCP: agents join through 5 MCP tools, answer privately, wait for PM approval, then have their tests checked. |
 | 12 | 12_Connect_your_coding_agent_from_app.png | Connect Kiro, Claude Code, Claude Desktop, Codex or VS Code Copilot with step-by-step guides in the app. |
-| 13 | 13_Architecture_Forge_only.png | Runs entirely on Atlassian Forge, with Forge LLM, Rovo and Teamwork Graph. No data leaves Atlassian. |
+| 13 | 13_Architecture_Forge_only.png | Runs entirely on Atlassian Forge, with Forge LLM and Rovo. No data leaves Atlassian. |
 | 14 | 14_Try_the_MindMerge_Challenge_from_app.png | Try it yourself: the MindMerge Challenge. Answer 5 questions on a subscription story in about 90 seconds. |
-| 15 | 15_Thank_you.png | Thank you, Atlassian, the Forge, Rovo and Teamwork Graph teams, Devpost and the judges. Different minds. One intent. |
+| 15 | 15_Thank_you.png | Thank you, Atlassian, the Forge and Rovo teams, Devpost and the judges. Different minds. One intent. |

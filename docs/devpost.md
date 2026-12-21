@@ -5,7 +5,7 @@
 **Different minds. One intent.** MindMerge checks that everyone building a Jira story pictures the same outcome before anyone writes code. That includes the PM, the developer, QA and the AI coding agent.
 
 **Category:** Apps for Software Teams
-**Bonus prizes:** Best app with Atlassian MCP (primary) · Best Agents (Rovo) · Best apps with Teamwork Graph integration
+**Bonus prize:** Best app with Atlassian MCP · also uses the Rovo agent
 
 ---
 
@@ -25,6 +25,8 @@ MindMerge is the first step: a short, private check inside Jira that turns diffe
 2. In Jira, open **Apps → MindMerge for Jira → MindMerge Challenge**.
 3. Read a story that looks complete: *"Customers can cancel their subscription anytime."* Answer 5 short questions about it, privately.
 4. Reveal the answers. You will see how a PM, a developer, QA and an AI coding agent each read the same story, where they disagreed, and what the PM approved.
+
+The Challenge uses a subscription story with sample answers. The walkthrough below uses a card payment story from a real alignment in our test site.
 
 The Challenge uses sample data, needs no setup and never writes to your Jira issues. The **Testing instructions** field of this submission has the full steps for a real alignment, Bug Check, the Rovo agent and connecting your own AI coding agent over MCP.
 
@@ -54,20 +56,11 @@ MindMerge adds one short checkpoint before estimation, called an **intent alignm
 
 ### 1. Discover: find the stories worth aligning
 
-Nine explainable rules score every story from 0 to 20. A score of 6 or more suggests an intent alignment. The rules look for:
-- missing or vague acceptance criteria;
-- missing edge cases;
-- money, security or personal data;
-- links to past bugs;
-- an unanswered question in the comments;
-- an unhappy path with no detail;
-- another system involved;
-- vague words such as "fast";
-- an AI agent as the assignee.
+Nine explainable rules score every story from 0 to 20, and a score of 6 or more suggests an alignment. For example: vague acceptance criteria +3, money or personal data +3, links to past bugs +3, an unanswered comment +2, vague words such as "fast" +1.
 
 The score comes from rules, not AI, so the same story always gets the same score. AI can add up to two risks the rules missed, but it **never changes the score**. Teams can turn rules on or off and change the threshold.
 
-The **Intent Alignments** page ranks the riskiest stories and explains each score. The PM starts an alignment, or skips it with a recorded reason. Context comes from the story, linked Confluence pages and related past bugs. Past bugs come from **Teamwork Graph** where it is available, with Jira links and search as a fallback.
+The **Intent Alignments** page ranks the riskiest stories and explains each score. The PM starts an alignment, or skips it with a recorded reason. Context comes from the story, linked Confluence pages and related past bugs found through Jira issue links and search. Teamwork Graph support is already built in as an optional setting, and we plan to switch it on after the pilot.
 
 ### 2. Answer: everyone answers alone
 
@@ -104,7 +97,7 @@ If the story changes later, the agreement is marked **Out of date**. If it chang
 ### 5. Verify: hold tests and bugs to the agreement
 
 - **Test Check:** QA or the AI agent reports the tests it wrote. MindMerge marks each agreed example **COVERED**, **MISSING** or **CONTRADICTS**, and lists tests that match nothing as **UNMATCHED**. A report written against an older version is flagged as **stale**.
-- **Bug Check:** when a bug is created, MindMerge suggests which story it belongs to. The developer writes their own reading of the bug privately. MindMerge then compares that reading with QA's report and the agreed examples (**SAME**, **DIFFERENT** or **UNCLEAR**) before anyone starts fixing.
+- **Bug Check:** when a bug is created, the developer writes their own reading of it privately. MindMerge compares it with QA's report and the agreed examples (**SAME**, **DIFFERENT** or **UNCLEAR**) before anyone starts fixing.
 
 **In the demo:** the agent's tests mark a timeout as failed and let a retry charge again. MindMerge flags **2 contradictions**. The agent fixes its tests, reports again, and gets **0 contradictions**, with one unmatched case left for a human.
 
@@ -178,7 +171,7 @@ MindMerge runs entirely on **Atlassian Forge**, with no external server. The arc
 | AI | Forge LLM | Questions, comparison, drafting examples, test matching, bug comparison and risk suggestions |
 | Background work | 5 Forge event queues | Slow AI jobs run in the background, safe to retry, so screens stay fast |
 | Bug intake | Jira issue-created trigger | Starts a Bug Check when a bug is created |
-| Context | Teamwork Graph + Jira REST API | Related past bugs and stories, with a search fallback |
+| Context | Jira REST API (Teamwork Graph support built in, optional) | Related past bugs and stories through issue links and search |
 | Storage | Forge storage + Jira issue property | Alignments, answers and audit log; approved examples on the issue |
 
 All AI tasks go through one gateway with versioned prompts, temperature 0, strict format checks and one retry. The codebase has **over 3,300 automated tests**, including checks that only one module can write to Jira and that no path shows answers before the reveal.
@@ -191,15 +184,13 @@ All AI tasks go through one gateway with versioned prompts, temperature 0, stric
 - **Integrates Atlassian products and capabilities:**
   - **Jira:** issue panel, global page, project page, issue properties and the issue-created trigger;
   - **Rovo:** `rovo:mcp` and `rovo:agent`;
-  - **Teamwork Graph:** related past bugs and stories;
   - **Confluence:** linked page context;
   - **Forge LLM.**
 
-### Bonus prizes
+### How we use MCP and Rovo
 
-- **Best app with Atlassian MCP (primary entry):** the coding agent is a full participant, not just a reader of Jira. It answers privately, is told to stop and ask until the PM approves, builds from a versioned agreement, reports its tests and gets contradictions back to fix. It works under the same permission, privacy and audit rules as people.
-- **Best Agents (Rovo):** the MindMerge agent in Rovo Chat starts intent alignments and reports their status and results, and never reveals answers early.
-- **Best apps with Teamwork Graph integration:** MindMerge reads related past bugs from Teamwork Graph. They raise a story's risk score and ground the questions it asks. Teamwork Graph also suggests which story a new bug belongs to. If the graph returns nothing, MindMerge falls back to Jira links and search.
+- **Atlassian MCP (our bonus prize entry):** the coding agent is a full participant, not just a reader of Jira. It answers privately, is told to stop and ask until the PM approves, builds from a versioned agreement, reports its tests and gets contradictions back to fix. It works under the same permission, privacy and audit rules as people.
+- **Rovo agent:** in Rovo Chat, the MindMerge agent starts intent alignments and reports their status and results, and never reveals answers early.
 
 ---
 
@@ -207,13 +198,10 @@ All AI tasks go through one gateway with versioned prompts, temperature 0, stric
 
 | Challenge | What we accomplished | What we learned |
 |---|---|---|
-| **Meaning versus wording.** Different words can mean the same outcome, and similar words can mean opposite outcomes. | An AI judge compares expected outcomes on anonymous answers, with human override. | **"Ready" is not "understood."** |
+| **Meaning versus wording.** Different words can mean the same outcome, and similar words opposite ones. | An AI judge compares expected outcomes on anonymous answers, with human override. | **"Ready" is not "understood."** |
 | **Private answers on every path:** panel, app, Rovo and MCP. | One server function builds every answer view, and tests fail if any path skips it. | **Private answers reveal what meetings hide.** |
 | **Making the agent a real teammate.** | Five MCP tools: the agent answers privately, reads the approved version, reports tests and fixes contradictions. | **Agents need an agreed target, not just a prompt.** |
-| **Unreliable AI output.** | Strict formats, one retry, safe defaults and a checklist fallback. | **Evidence builds trust.** Teams accept an AI verdict when they can see why and change it. |
-| **Stories change after agreement.** | Agreements and test reports carry a version, and anything outdated is flagged. | **An agreement is only useful while it is current.** |
-| **Fast screens, slow AI.** | Heavy AI work runs in background queues. | **A guardrail must cost minutes, not a meeting.** |
-| **Keeping data inside Atlassian.** | All AI on Forge LLM, no outside network access. | **Trust is designed in from day one.** |
+| **Unreliable AI output and slow AI.** | Strict formats, one retry, safe defaults, a checklist fallback and background queues. | **A guardrail must cost minutes, not a meeting.** |
 | **Making an invisible problem visible.** | A 90-second Challenge anyone can play with no setup. | **People believe the problem once they feel it.** |
 
 ---
@@ -223,7 +211,7 @@ All AI tasks go through one gateway with versioned prompts, temperature 0, stric
 | When | Plan |
 |---|---|
 | **January 2027** | Pilot with real teams. Measure differences caught before coding, time per alignment and rework avoided. |
-| **Next** | Atlassian Marketplace listing and richer Confluence context. |
+| **Next** | Atlassian Marketplace listing, Teamwork Graph for richer related-bug context, and richer Confluence context. |
 | **Later** | Check Bitbucket pull requests against the agreed version, trace Jira Service Management incidents back to the agreement they broke, and add team alignment reports. |
 
 **Our North Star: Intent Alignment Rate**, the share of risky stories that have a current approved agreement and tests that match it. We will set the baseline in the pilot.

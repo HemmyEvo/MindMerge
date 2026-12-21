@@ -30,7 +30,7 @@ Details are in `MindMerge_UI_Review_v20.docx`.
 
 ## 3. Devpost form (`devpost-submission-answers.md`)
 
-- [ ] Paste the production installation link (Developer Console → Distribution).
+- [x] Paste the production installation link (Developer Console → Distribution).
 - [ ] Check that the App ID matches the Developer Console.
 - [ ] AI tools: keep only the ones the team actually used.
 - [ ] Marketplace field: leave it blank, or use the "not published yet" line.

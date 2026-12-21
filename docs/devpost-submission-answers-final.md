@@ -115,7 +115,7 @@ MindMerge is **one Forge app with 19 modules**. It runs entirely on Atlassian Fo
   - It writes questions, compares answers (AGREED / DIFFERENT / UNCLEAR) and drafts examples.
   - It also matches tests, compares bug readings and suggests extra risks.
   - It runs inside Atlassian, so no data goes to outside AI providers.
-- **Teamwork Graph:** finds past bugs related to a story and suggests which story a new bug belongs to. This makes the risk score and the questions specific to each story. Where the graph has no result, MindMerge uses Jira links and search.
+- **Related past bugs:** found through Jira issue links and search. They make the risk score and the questions specific to each story.
 - **Confluence (read only):** linked pages give the questions extra context.
 
 ---
