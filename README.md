@@ -12,7 +12,6 @@ Built on **Atlassian Forge** for Codegeist 2026 · Category: Apps for Software T
 |---|---|
 | **Devpost** | https://devpost.com/software/symmetry-for-jira |
 | **Install** | Use the installation link on the Devpost page |
-| **Demo video** | https://www.youtube.com/watch?v=FkmiAYAXUfs |
 | **Presentation** | [Deck (PDF)](docs/MindMerge_Deck_v1.pdf) · [Deck (PowerPoint)](docs/MindMerge_Deck_v1.pptx) |
 | **System design** | [System design v1](docs/MindMerge_System_Design_v1.docx) · [Architecture diagram](docs/MindMerge_Architecture.png) |
 
