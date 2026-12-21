@@ -2,7 +2,7 @@
 
 > **AI makes software development faster. MindMerge makes sure we're building the right thing.**
 
-**Different minds. One intent.** MindMerge checks that everyone building a Jira story pictures the same outcome before anyone writes code. That includes the PM, the developer, QA and the AI coding agent.
+**Different minds. One intent.** MindMerge checks that the PM, developer, QA and AI coding agent all picture the same outcome for a Jira story, before anyone writes code.
 
 **Category:** Apps for Software Teams
 
@@ -27,9 +27,7 @@ MindMerge is the first step: a short, private check inside Jira that turns diffe
 3. Read a story that looks complete: *"Customers can cancel their subscription anytime."* Answer 5 short questions about it, privately.
 4. Reveal the answers. You will see how a PM, a developer, QA and an AI coding agent each read the same story, where they disagreed, and what the PM approved.
 
-The Challenge uses a subscription story with sample answers. The walkthrough below uses a card payment story from a real alignment in our test site.
-
-The Challenge uses sample data, needs no setup and never writes to your Jira issues. The **Testing instructions** field of this submission has the full steps for a real alignment, Bug Check, the Rovo agent and connecting your own AI coding agent over MCP.
+The Challenge uses a subscription story with sample answers, needs no setup and never writes to your Jira issues. The walkthrough below follows a card payment story from a real alignment on our test site. The **Testing instructions** field has full steps for a real alignment, Bug Check, the Rovo agent and connecting your own coding agent over MCP.
 
 ---
 
@@ -39,13 +37,13 @@ The Challenge uses sample data, needs no setup and never writes to your Jira iss
 
 Nobody was careless. The PM, the developer, QA and the AI coding agent all read the same Jira story, and all of them nodded. But each pictured something different for a slow bank reply, and each built and tested what they pictured.
 
-**Agreeing with the words is not the same as understanding the same thing.**
+**Agreeing with the words isn't the same as understanding them.**
 
 Teams already check their code, their tests and their security. Almost nobody checks whether everyone understood the story the same way. Now AI coding agents read those same stories and build them in minutes. When a story is unclear, the agent fills the gaps with its own guess and writes tests that pass against that guess.
 
 **AI doesn't remove the misunderstanding. It ships it faster.**
 
-Catching the gap while the story is being refined costs a few-minute conversation. Catching it in production costs a fix, a refund and a customer's trust. We built MindMerge to catch it early, when it is cheap.
+Catching the gap while the story is being refined costs a few minutes of conversation. Catching it in production costs a fix, a refund and a customer's trust. We built MindMerge to catch it early, when it is cheap.
 
 ---
 
@@ -69,7 +67,7 @@ MindMerge writes a few concrete *"what happens if…"* questions. Each one says 
 
 Then the PM, developer, QA, the AI agent and any custom roles answer **privately**. The server hides every answer until the reveal, so nobody copies or anchors on anyone else.
 
-**In our demo story (risk score 16):** *"The bank doesn't reply within 10 seconds and the customer presses Pay. What should happen?"*
+**In our demo story, PLAT-33512 "Pay by card at checkout" (risk score 16):** *"The bank doesn't reply within 10 seconds and the customer presses Pay. What should happen?"*
 
 | Player | Answer |
 |---|---|
@@ -91,7 +89,7 @@ An AI judge groups answers by the outcome they expect. It marks each question **
 
 The team settles each difference. MindMerge drafts **Given / When / Then** examples, and the PM edits and approves them. They are saved on the Jira issue as a versioned record: version 1, then 2, and so on. People see a readable summary, and agents read clean data that a manual edit can't break.
 
-**Agreed in the demo:** given a card payment times out after 10 seconds, then show "Payment pending" and never charge twice.
+**Agreed in the demo:** **Given** the bank doesn't reply within 10 seconds, **when** the customer presses Pay, **then** show "Payment pending" and never charge twice.
 
 If the story changes later, the agreement is marked **Out of date**. If it changes while an alignment is open, the PM must choose to continue or restart.
 
@@ -128,7 +126,7 @@ The agent follows the same rules as people:
 - it never sees other answers before the reveal;
 - every call is written to the audit log.
 
-**Rovo agent.** In Rovo Chat, anyone can ask MindMerge to start an intent alignment or report its result. Before the reveal it reports only progress, never answers.
+**Open-source skill file:** [`skills/mindmerge/SKILL.md`](https://github.com/HemmyEvo/MindMerge/blob/main/skills/mindmerge/SKILL.md) teaches any coding agent this loop: read the approved version first, stop and ask when a story isn't aligned, answer privately, report tests with the version, fix contradictions.
 
 ---
 
@@ -160,7 +158,9 @@ Most tools check the story text, the code or the tests. **MindMerge checks wheth
 
 ## How we built it
 
-MindMerge runs entirely on **Atlassian Forge**, with no external server. The architecture diagram is in the image gallery.
+MindMerge runs entirely on **Atlassian Forge**, with no external server.
+
+![MindMerge system architecture](https://raw.githubusercontent.com/HemmyEvo/MindMerge/main/docs/MindMerge_Architecture.png)
 
 | Part | Forge feature | What it does |
 |---|---|---|
@@ -187,18 +187,13 @@ All AI tasks go through one gateway with versioned prompts, temperature 0, stric
   - **Rovo:** `rovo:mcp` and `rovo:agent`;
   - **Confluence:** linked page context;
   - **Forge LLM.**
-
-### How we use MCP and Rovo
-
-- **Atlassian MCP (our bonus prize entry):** the coding agent is a full participant, not just a reader of Jira. It answers privately, is told to stop and ask until the PM approves, builds from a versioned agreement, reports its tests and gets contradictions back to fix. It works under the same permission, privacy and audit rules as people.
-- **Open-source skill file:** [`skills/mindmerge/SKILL.md`](https://github.com/HemmyEvo/MindMerge/blob/main/skills/mindmerge/SKILL.md) teaches any coding agent the same loop: read the approved version first, stop and ask when the story is not aligned, answer privately, report tests with the version, and fix contradictions.
 - **Rovo agent (`rovo:agent`):** lets anyone start an intent alignment or check its result directly from Rovo Chat, using two actions: `start_round` and `get_round_result`. It follows the same privacy rules as the app: before the reveal it reports only progress, never anyone's answers, and only the PM can approve the agreed version.
 
 ---
 
-## Challenges, accomplishments and learnings
+## Challenges, accomplishments and what we learned
 
-| Challenge | What we accomplished | What we learned |
+| Challenge | What we're proud of | What we learned |
 |---|---|---|
 | **Meaning versus wording.** Different words can mean the same outcome, and similar words opposite ones. | An AI judge compares expected outcomes on anonymous answers, with human override. | **"Ready" is not "understood."** |
 | **Private answers on every path:** panel, app, Rovo and MCP. | One server function builds every answer view, and tests fail if any path skips it. | **Private answers reveal what meetings hide.** |
@@ -224,6 +219,7 @@ All AI tasks go through one gateway with versioned prompts, temperature 0, stric
 
 - **Installation link:** [Install MindMerge on your Jira Cloud site](https://developer.atlassian.com/console/install/e6cf59f9-ca46-4804-878f-b7df50d22356?signature=AYABeDClHvPVh%2B1CPa6kMlVQCjkAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB2Be6q5%2F9%2Bs29wBy%2BkQCR7AAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDFRdk%2F3LpVQLSXdt%2FwIBEIA78%2B31jIQCd8inlgtSBa8YnmlJYHxUbHV93oLiYPHQPfLjBunQ7i0yqoa3OjxXjeP6Ih6tWImzNwfp%2BrgAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH6JmsCaGUTgG24SEN%2BoYEeAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMQsQ1%2FSWa1o%2FRWQnTAgEQgDt4GMqWkH2%2BB50r9crN4Ib21Iwx3fYyFBgycmAYBt8folCoxRP0u7ElqJvr%2B4xcryz7iiIk1h3nl7Q6PgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVGP0q0bvSYt7RWOBjmdnNwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyCg17RGnPD%2Bq2IXhwCARCAO3OzaSdAioLLi1WCfFBtPBlqi03Ad%2Be2lw87St1iRZ9Mit%2BGXwXjIvBQRKkyotG8AQRnEa4oJc0fX8bXAgAAAAAMAAAQAAAAAAAAAAAAAAAAACrfi9w289GaCtLeb54wa9X%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIluQp091Z9weBRld47Docp9DHzBtjADOuPDlN8gEAo7kk%2FKN8FuaRI0vrxxpAEOp7LIbZLnC4Qu1h4%2B4zzNUsQBVo%3D&product=jira)
 - **Source code and setup guide:** https://github.com/HemmyEvo/MindMerge
+- **Agent skill file:** https://github.com/HemmyEvo/MindMerge/blob/main/skills/mindmerge/SKILL.md
 - **Presentation deck (PDF):** https://github.com/HemmyEvo/MindMerge/blob/main/docs/MindMerge_Deck_v1.pdf
 - **Presentation deck (PowerPoint):** https://github.com/HemmyEvo/MindMerge/blob/main/docs/MindMerge_Deck_v1.pptx
 
