@@ -81,7 +81,7 @@ export function JudgeScene({ highlight }) {
       <Part name="sandbox" active={highlight}>
         <p><Chip tone="ai">Sandbox</Chip> A sample story with simulated teammates.</p>
         <p className="sy-demo__muted">It never changes a real Jira issue.</p>
-        <FakeButton primary>Start a practice round</FakeButton>
+        <FakeButton primary>Start a practice alignment</FakeButton>
       </Part>
     </div>
   );

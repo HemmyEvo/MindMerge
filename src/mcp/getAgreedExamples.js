@@ -30,7 +30,7 @@ import { issueKeySchema } from './schemas';
 export const NO_ROUND_STATUS = 'NONE';
 
 /** Warning text required by R-MCP-5.2. */
-export const NOT_DONE_WARNING = 'Round is not DONE. Examples may be missing or out of date.';
+export const NOT_DONE_WARNING = 'The alignment is not finished. Examples may be missing or out of date.';
 
 /** Warning text for R-MCP-5.3 (nothing approved yet). */
 export const NOT_ALIGNED_WARNING = 'No approved examples exist. This story has not been aligned yet.';

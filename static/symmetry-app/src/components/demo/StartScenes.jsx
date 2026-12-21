@@ -1,6 +1,6 @@
 import { Chip, FakeButton, Part, StoryLine } from './DemoParts';
 
-/** Scenes for phases 1 and 2: the welcome picture and the Start round screens. All text is made up. */
+/** Scenes for phases 1 and 2: the welcome picture and the Start alignment screens. All text is made up. */
 
 export function WelcomeScene({ highlight }) {
   return (
@@ -21,7 +21,7 @@ export function WelcomeScene({ highlight }) {
       </Part>
       <Part name="blind" active={highlight}>
         <p className="sy-demo__lock">
-          <Chip tone="ai">Blind round</Chip> Answers stay hidden until everyone is done.
+          <Chip tone="ai">Blind alignment</Chip> Answers stay hidden until everyone is done.
         </p>
       </Part>
     </div>
@@ -96,7 +96,7 @@ export function ApproveScene({ highlight }) {
           <Chip tone="blue">QA</Chip>
           <Chip tone="ai">AI</Chip>
         </div>
-        <p className="sy-demo__muted">Human dropdown: PM, DEV, QA (auto-filled from Settings). AI joins via MCP &amp; gets a direct round email link.</p>
+        <p className="sy-demo__muted">Human dropdown: PM, DEV, QA (auto-filled from Settings). AI joins via MCP &amp; gets a direct alignment email link.</p>
       </Part>
       <FakeButton primary>Approve and invite</FakeButton>
     </div>

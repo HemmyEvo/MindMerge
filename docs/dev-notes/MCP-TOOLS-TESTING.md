@@ -245,7 +245,7 @@ Before approval, expected (no examples yet):
   "examples": []
 }
 ```
-Read this carefully. When no approved examples exist, the tool returns the "No approved examples exist..." warning, not the "not DONE" one. The text **"Round is not DONE. Examples may be missing or out of date."** appears when examples exist on the issue but the latest round is not DONE, for example after you start a second round on an already approved story. You will probably only see this warning if you test it that way (inferred from `getAgreedExamples.js`).
+Read this carefully. When no approved examples exist, the tool returns the "No approved examples exist..." warning, not the "not DONE" one. The text **"The alignment is not finished. Examples may be missing or out of date."** appears when examples exist on the issue but the latest alignment is not finished, for example after you start a second round on an already approved story. You will probably only see this warning if you test it that way (inferred from `getAgreedExamples.js`).
 
 ### 5.6 PM approves examples in the panel
 

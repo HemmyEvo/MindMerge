@@ -65,7 +65,7 @@ describe('get_agreed_examples', () => {
     async (status) => {
       const result = await setup({ round: { id: 'r2', mode: 'LIVE', status } }).run();
       expect(result.warning).toBe(NOT_DONE_WARNING);
-      expect(result.warning).toBe('Round is not DONE. Examples may be missing or out of date.');
+      expect(result.warning).toBe('The alignment is not finished. Examples may be missing or out of date.');
       expect(result.roundStatus).toBe(status);
       // The examples still come from the property; roundId is the approved round.
       expect(result.roundId).toBe('r1');

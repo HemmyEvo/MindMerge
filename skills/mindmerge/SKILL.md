@@ -15,7 +15,7 @@ Five tools are available through the MindMerge MCP server: `get_open_questions`,
 
 ## Workflow
 
-Use the story's issue key, for example `PAY-318`.
+Use the story's issue key, for example `PLAT-33512`.
 
 ### 1. Read the agreement first
 
@@ -23,7 +23,7 @@ Call `get_agreed_examples` with `issueKey`.
 
 - If the response has a `warning`, or `examples` is empty, the story is not aligned yet. Tell the user. Do not build from the story text alone. Typical warnings:
   - `No approved examples exist. This story has not been aligned yet.`
-  - `Round is not DONE. Examples may be missing or out of date.`
+  - `The alignment is not finished. Examples may be missing or out of date.`
 - If it returns `examples` with a `version`, treat them as the source of truth. Each example has `given`, `when` and `then`. Note the `version` number. You need it in step 4.
 
 ### 2. Join the alignment, if one is open
