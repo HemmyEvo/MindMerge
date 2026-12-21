@@ -34,17 +34,17 @@
 - [ ] Project name, elevator pitch (190 of 200 characters) and the 24 "Built with" tags.
 - [ ] About the project: paste `docs/devpost.md`. Check the tables in the Devpost preview.
 - [ ] Testing instructions, App ID, technology requirement and Forge feedback: paste from `devpost-submission-answers.md`.
-- [ ] Bonus prizes: Best app with Atlassian MCP is written up. Decide whether to also tick Best Agents (Rovo) and add a short write-up.
+- [ ] Bonus prizes: tick **Best app with Atlassian MCP** and **Best Agents (Rovo)** on the form. Both write-ups are in `devpost-submission-answers.md` section 4.
 - [ ] Marketplace field: leave blank, or use the "not published yet" line.
 - [ ] Add Shilpa, Emmanuel and Charvi as team members.
 - [ ] Open the saved project page in a private browser window and click every link.
 
 ## 4. Decide as a team
 
-- [ ] Confirm MIT and the copyright line "The MindMerge authors" in `LICENSE`.
+- [x] MIT licence. The copyright line names Shilpa Agarwal, Atilola Emmanuel and Charvi Maurya. All three should agree.
 - [ ] Confirm the rights to the pictures in `jitter/characters/`.
-- [ ] Decide whether `PRIVACY.md` and `TERMS.md` keep a personal Gmail as the support contact.
-- [ ] Deck slide 16: confirm or change the planned pricing line.
+- [ ] Create a team mailbox and replace the personal Gmail in `PRIVACY.md` and `TERMS.md` (2 places in each).
+- [ ] Deck slide 18: the pricing line is softened in the PowerPoint file. Re-export the PDF from PowerPoint (File, Export, PDF) and replace `docs/MindMerge_Deck_v1.pdf`.
 
 ## 5. Final check
 

@@ -157,6 +157,10 @@ AI coding agents now write code and tests in minutes, from the same unclear stor
 
 It does all this under the same permission, privacy and audit rules as people. MCP isn't an add-on for us. It's how MindMerge keeps AI agents building what the team agreed.
 
+**Best Agents (Rovo)**
+
+MindMerge ships a Rovo agent (`rovo:agent`) with two actions, `start_round` and `get_round_result`, so anyone can start an intent alignment on a Jira story and check its progress from Rovo Chat. The agent never shows answers before the reveal and sends people to the Jira panel to answer and approve, so people stay in charge of the decision.
+
 ---
 
 ## 5. Best Marketplace published app: bonus prize URL
