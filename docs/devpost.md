@@ -191,7 +191,7 @@ All AI tasks go through one gateway with versioned prompts, temperature 0, stric
 ### How we use MCP and Rovo
 
 - **Atlassian MCP (our bonus prize entry):** the coding agent is a full participant, not just a reader of Jira. It answers privately, is told to stop and ask until the PM approves, builds from a versioned agreement, reports its tests and gets contradictions back to fix. It works under the same permission, privacy and audit rules as people.
-- **Rovo agent:** in Rovo Chat, the MindMerge agent starts intent alignments and reports their status and results, and never reveals answers early.
+- **Rovo agent (`rovo:agent`):** lets anyone start an intent alignment or check its result directly from Rovo Chat, using two actions: `start_round` and `get_round_result`. It follows the same privacy rules as the app: before the reveal it reports only progress, never anyone's answers, and only the PM can approve the agreed version.
 
 ---
 
