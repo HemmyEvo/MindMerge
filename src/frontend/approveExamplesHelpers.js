@@ -59,7 +59,7 @@ export function summaryText(examples) {
 export function confirmationLines(state) {
   if (isJudgeRound(state)) {
     return [
-      `${SANDBOX_NOTICE}. Approving saves the examples to the sandbox round only.`,
+      `${SANDBOX_NOTICE}. Approving saves the examples to the sandbox alignment only.`,
       `${SANDBOX_DETAIL}.`,
     ];
   }

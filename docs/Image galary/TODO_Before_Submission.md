@@ -1,58 +1,52 @@
 # MindMerge: to-do before submission
 
-Code freeze: Tue 15 Dec · Video public: 19 Dec · Submit: Mon 21 Dec · Deadline: 22 Dec, 12:00 PT
+**Deadline: Tue 22 Dec 2026, 12:00 PT.** Submit once, as the team Representative.
 
-## 1. Gallery images (this folder)
+## Done
 
-- [ ] **Image 12, the MCP image: capture a real terminal session** (Charvi or Emmanuel)
-  1. Deploy to production and install on the test site.
-  2. Turn on the 5 MCP tools: Atlassian Administration → Apps → Sites → your site → Connected apps → MindMerge → Tools.
-  3. Run `claude mcp add --transport http mindmerge "https://mcp.atlassian.com/forge/1821caa6-467f-4397-a4e2-eb9147c1c451"` and sign in.
-  4. Before the PM approves, ask Claude Code to call `get_agreed_examples` for KAN-19. Screenshot the warning.
-  5. Approve version 1. Ask it to call `get_agreed_examples`, then `report_tests` (example_version 1), then `get_test_check`. Screenshot the results.
-  6. Send both screenshots to Claude to finish image 12: put in the real session and cut the text by about a third.
-- [ ] **Image 8 (Answer):** retake after Emmanuel's fixes (round answer choices, no A–D letters).
-- [ ] **Image 13 (Connections):** retake on the live app. Remove the "Could not check MCP activity" warning and change the "Mindmerge" spelling.
-- [ ] **Image 15 (Challenge):** replace with a real screenshot once the subscription Challenge (SUB-77) is built, or leave it out.
-- [ ] Upload all 15 images to Devpost in order, using the captions in `Captions.md`.
+- [x] Production installation link created and added to the README, the Devpost files and the deck.
+- [x] Old Jira API token revoked (Emmanuel). `.env` is ignored and no token is in the current files.
+- [x] Repository is public: https://github.com/HemmyEvo/MindMerge
+- [x] OpenAI and Gemini providers removed. The manifest declares no outside network access.
+- [x] Subscription Challenge (SUB-77, 5 questions) built.
+- [x] "Reset alignments" needs the Jira administrator permission.
+- [x] `LICENSE` (MIT), `PRIVACY.md`, `TERMS.md` and `.gitattributes` added.
+- [x] Visible wording changed from "round" to "intent alignment", and "Mindmerge" to "MindMerge".
+- [x] 188 test suites pass (3,391 tests), lint and UI build are clean.
 
-## 2. App fixes before the freeze (Emmanuel)
+## 1. Must do before submitting
 
-Details are in `MindMerge_UI_Review_v20.docx`.
+- [ ] **Redeploy production** (Emmanuel): `git pull`, `npm run build:ui`, `forge deploy --non-interactive -e production`.
+- [ ] **Install from the link on a fresh Jira site**, with an admin account. Run the Challenge and one full alignment. Check that a non-admin cannot reset alignments.
+- [ ] **Record the demo video.** Under 5 minutes, public on YouTube, shows the app working in Jira, no copyrighted music, no third-party logos. Put the link in the Devpost video field.
+- [ ] **Run `forge eligibility -e production`** and tell the team the result. `PRIVACY.md` says "designed to meet" Runs on Atlassian until this is confirmed.
+- [ ] Check that the App ID in the Developer Console matches `manifest.yml`.
 
-- [ ] Answer choices: round markers, no letters. Remove the empty grey bar.
-- [ ] Participants: show each role once, with full status labels.
-- [ ] Story banner: remove the duplicate role label.
-- [ ] Merge screen: fix the heading that overlaps the card.
-- [ ] Change "Mindmerge" to "MindMerge" in the manifest, footer and sidebar. Remove "Target" from the Home heading.
-- [ ] Build the subscription Challenge (SUB-77, 5 questions) from `MindMerge_for_Jira_v21_UI.html`.
-- [ ] Delete the unused `src/ai/providers/openai.js` and `gemini.js`.
+## 2. Gallery images (this folder)
 
-## 3. Devpost form (`devpost-submission-answers.md`)
+- [ ] **Retake image 12** after the redeploy. The setup illustration said "Mindmerge" before the fix.
+- [ ] Retake images 4 to 9 and 14 if any screen still shows old "round" wording after the redeploy.
+- [ ] Upload all 15 images in order, using the captions in `Captions.md`.
+- [ ] Upload `MindMerge_Thumbnail_Devpost_1200x800.png` as the project thumbnail.
 
-- [x] Paste the production installation link (Developer Console → Distribution).
-- [ ] Check that the App ID matches the Developer Console.
-- [ ] AI tools: keep only the ones the team actually used.
-- [ ] Marketplace field: leave it blank, or use the "not published yet" line.
-- [ ] Bonus prize: Best app with Atlassian MCP.
-- [ ] Add the video link and the GitHub link.
+## 3. Devpost form (`docs/devpost-submission-answers.md` and `docs/devpost.md`)
 
-## 4. Repo and security
+- [ ] Project name, elevator pitch (190 of 200 characters) and the 24 "Built with" tags.
+- [ ] About the project: paste `docs/devpost.md`. Check the tables in the Devpost preview.
+- [ ] Testing instructions, App ID, technology requirement and Forge feedback: paste from `devpost-submission-answers.md`.
+- [ ] Bonus prizes: Best app with Atlassian MCP is written up. Decide whether to also tick Best Agents (Rovo) and add a short write-up.
+- [ ] Marketplace field: leave blank, or use the "not published yet" line.
+- [ ] Add Shilpa, Emmanuel and Charvi as team members.
+- [ ] Open the saved project page in a private browser window and click every link.
 
-- [ ] Revoke the old Jira API token.
-- [ ] Remove `.env` from the git history.
-- [ ] Then make `HemmyEvo/symmetry-for-jira` public.
-- [ ] Run `npm test` and use the real test count if you mention one.
+## 4. Decide as a team
 
-## 5. Deck and video
-
+- [ ] Confirm MIT and the copyright line "The MindMerge authors" in `LICENSE`.
+- [ ] Confirm the rights to the pictures in `jitter/characters/`.
+- [ ] Decide whether `PRIVACY.md` and `TERMS.md` keep a personal Gmail as the support contact.
 - [ ] Deck slide 16: confirm or change the planned pricing line.
-- [ ] Record the video (16–17 Dec), using the agent session from section 1.
-- [ ] List the video timestamps on Devpost so they match the final video.
-- [ ] Optional: run one real round with real people and add one real result to the deck and Devpost.
 
-## 6. Final check (20–21 Dec)
+## 5. Final check
 
-- [ ] Install from the link on a fresh Jira site, then run the Challenge and one full round.
-- [ ] Open every Devpost link from a private browser window.
-- [ ] Submit by Mon 21 Dec.
+- [ ] Every team member is eligible (age, and not an Atlassian employee or household member).
+- [ ] Submit before the deadline. Draft saves do not count.

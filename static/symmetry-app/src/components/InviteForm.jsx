@@ -220,7 +220,7 @@ export default function InviteForm({ state, reload, navigate }) {
   const slotsNeeded = selectedPeople.length * (participation === PARTICIPATION.BOTH ? 2 : 1);
   const batchRule = (() => {
     if (players.length >= MAX_PLAYERS) {
-      return { allowed: false, reason: `A round can have at most ${MAX_PLAYERS} players.` };
+      return { allowed: false, reason: `An alignment can have at most ${MAX_PLAYERS} players.` };
     }
     if (selectedPeople.length === 0) {
       return { allowed: false, reason: 'Add one or more people to invite.' };
@@ -228,7 +228,7 @@ export default function InviteForm({ state, reload, navigate }) {
     if (slotsNeeded > remainingSlots) {
       return {
         allowed: false,
-        reason: `This needs ${slotsNeeded} player slots, but only ${remainingSlots} ${remainingSlots === 1 ? 'is' : 'are'} left in this round (max ${MAX_PLAYERS}).`,
+        reason: `This needs ${slotsNeeded} player slots, but only ${remainingSlots} ${remainingSlots === 1 ? 'is' : 'are'} left in this alignment (max ${MAX_PLAYERS}).`,
       };
     }
     // A human role is only needed when the person takes part themselves.
@@ -266,7 +266,7 @@ export default function InviteForm({ state, reload, navigate }) {
   const canSubmit = batchRule.allowed;
   // The "round is full" case matters straight away; other reasons are shown
   // only once the PM has started filling in the form.
-  const isFull = batchRule.reason !== null && batchRule.reason.startsWith('A round');
+  const isFull = batchRule.reason !== null && batchRule.reason.startsWith('An alignment');
 
   // Send one or more invitations. Used by the form and by the "invite me" shortcut.
   const sendInviteBatch = async (invitees, inviteRole) => {
@@ -529,7 +529,7 @@ export default function InviteForm({ state, reload, navigate }) {
 
       {/* Current players: role, ownership, and whether they have answered/accepted. */}
       {players.length > 0 ? (
-        <ul className="sy-invite__players" aria-label="Players in this round">
+        <ul className="sy-invite__players" aria-label="Players in this alignment">
           {players.map((row) => (
             <li key={row.key} className="sy-invite__player">
               <span className="sy-invite__player-role">{row.label}</span>

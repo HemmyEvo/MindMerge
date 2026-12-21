@@ -16,7 +16,7 @@
 <text x="264" y="276" font-family="system-ui, sans-serif" font-size="18" fill="#44546F">Choose a site</text>
 <rect x="264" y="290" width="432" height="44" rx="6" fill="#CFE1FD" stroke="#0C66E4" stroke-width="2"/>
 <text x="284" y="318" font-family="system-ui, sans-serif" font-size="18" fill="#172B4D">Your Jira site</text>
-<text x="264" y="372" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Mindmerge asks to use your Atlassian access.</text>
+<text x="264" y="372" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">MindMerge asks to use your Atlassian access.</text>
 <rect x="264" y="400" width="160" height="46" rx="6" fill="#0C66E4"/>
 <text x="344" y="429" font-family="system-ui, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#FFFFFF">Approve</text>
 <rect x="440" y="400" width="120" height="46" rx="6" fill="#FFFFFF" stroke="#8993A4" stroke-width="2"/>

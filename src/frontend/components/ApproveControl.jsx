@@ -7,7 +7,7 @@ import { approvalReasons } from '../approveHelpers';
 import { timeLimitLabel } from '../playerInviteHelpers';
 
 /**
- * "Approve and start round" control for the PM review screen (R-QW-3.3, R-QW-3.8).
+ * "Approve and start the alignment" control for the PM review screen (R-QW-3.3, R-QW-3.8).
  * Plugged into QuestionReview through its `approveSlot`.
  *
  * Two layers of validation:
@@ -70,7 +70,7 @@ const ApproveControl = ({ state, timeLimitMinutes, onRefresh }) => {
       )}
 
       <LoadingButton appearance="primary" isLoading={isSending} isDisabled={!canApprove} onClick={approve}>
-        Approve and start round
+        Approve and start the alignment
       </LoadingButton>
 
       {error ? <ErrorPanel error={error} title="Could not approve the questions" /> : null}

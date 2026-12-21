@@ -23,7 +23,7 @@ export default function PhaseStepper({ steps = PHASE_STEPS, current = 0, doneThr
   const hasDoneThrough = Number.isInteger(doneThrough);
 
   return (
-    <ol className="sy-phases" aria-label="Round progress">
+    <ol className="sy-phases" aria-label="Alignment progress">
       {list.map((step, index) => {
         let state = base[index] || 'todo';
         if (hasDoneThrough && index <= doneThrough) state = 'done';

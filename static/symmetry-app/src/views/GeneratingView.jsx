@@ -83,8 +83,8 @@ export default function GeneratingView({ state, reload, readOnly = false }) {
       ? 'The background job did not start. Try again to queue it.'
       : 'The background job did not start. Ask the PM to try again.';
   } else if (readOnly) {
-    title = 'The PM is preparing this round';
-    text = 'You will see the round here as soon as the PM has reviewed the questions. This page updates by itself.';
+    title = 'The PM is preparing this alignment';
+    text = 'You will see the alignment here as soon as the PM has reviewed the questions. This page updates by itself.';
   }
 
   return (
@@ -127,7 +127,7 @@ export default function GeneratingView({ state, reload, readOnly = false }) {
           </div>
         ) : null}
 
-        {enqueueFailed ? null : <Banner tone="info">Answers stay private until the round is revealed.</Banner>}
+        {enqueueFailed ? null : <Banner tone="info">Answers stay private until the alignment is revealed.</Banner>}
       </Card>
     </section>
   );

@@ -18,8 +18,8 @@ function countText(n) {
 // `roundState` comes from the server; `hasActiveRound` is the older field.
 function roundChip(story) {
   const state = story.roundState || (story.hasActiveRound ? 'ACTIVE' : null);
-  if (state === 'ACTIVE') return <Chip tone="brand">Round running</Chip>;
-  if (state === 'DONE') return <Chip tone="success">Round done</Chip>;
+  if (state === 'ACTIVE') return <Chip tone="brand">Alignment running</Chip>;
+  if (state === 'DONE') return <Chip tone="success">Alignment done</Chip>;
   return null;
 }
 

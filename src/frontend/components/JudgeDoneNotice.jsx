@@ -13,7 +13,7 @@ const JudgeDoneNotice = ({ round }) => {
   const message = judgeDoneMessage(round);
   if (!message) return null;
   return (
-    <SectionMessage appearance="success" title="Sandbox round complete">
+    <SectionMessage appearance="success" title="Sandbox alignment complete">
       <Text>{message}</Text>
     </SectionMessage>
   );

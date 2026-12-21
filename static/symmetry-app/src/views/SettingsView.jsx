@@ -235,7 +235,7 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
       <PageHead
         eyebrow="Project settings"
         title="MindMerge settings"
-        subtitle="Configure round defaults, risk signals, and review live backend connection status."
+        subtitle="Configure alignment defaults, risk signals, and review live backend connection status."
       >
         <Button
           variant="primary"
@@ -267,10 +267,10 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
             aria-labelledby="settings-rounds-title"
             className="sy-settings__card"
           >
-            <h2 id="settings-rounds-title">Rounds</h2>
+            <h2 id="settings-rounds-title">Alignments</h2>
             <div className="sy-settings__rows">
               <label className="sy-setting-row">
-                <span>Round closes</span>
+                <span>Alignment closes</span>
                 <select
                   className="sy-setting-select"
                   value={draft.roundCloses}
@@ -289,7 +289,7 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
               </label>
 
               <label className="sy-setting-row">
-                <span>Questions per round</span>
+                <span>Questions per alignment</span>
                 <select
                   className="sy-setting-select"
                   value={draft.questionsPerRound}
@@ -329,9 +329,9 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
               </label>
 
               <div className="sy-setting-row">
-                <span>Suggest rounds on risky stories (score {draft.riskThreshold}+)</span>
+                <span>Suggest alignments on risky stories (score {draft.riskThreshold}+)</span>
                 <SettingToggle
-                  label="Suggest rounds on risky stories"
+                  label="Suggest alignments on risky stories"
                   checked={draft.suggestOnRiskyStories}
                   disabled={!canEdit || busy}
                   onChange={(val) => {
@@ -443,7 +443,7 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
                 </Chip>
               </div>
               <div className="sy-settings__note">
-                Round invitations and openings notify participants via Jira email so all data stays within Atlassian.
+                Alignment invitations and openings notify participants via Jira email so all data stays within Atlassian.
               </div>
             </div>
           </Card>
@@ -535,14 +535,14 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
 
           <Card as="section" id="settings-hosts" aria-labelledby="settings-hosts-title" className="sy-settings__card">
             <h2 id="settings-hosts-title" className="sy-settings__card-title">
-              Allowed round hosts
+              Allowed alignment hosts
             </h2>
             <p className="sy-settings__lead">
-              Jira site administrators (organization owners) can always start and host rounds. Add any additional team
-              members below who should also be allowed to start and host rounds.
+              Jira site administrators (organization owners) can always start and host alignments. Add any additional team
+              members below who should also be allowed to start and host alignments.
             </p>
             <UserSearch
-              label="Add round host"
+              label="Add alignment host"
               disabled={!canEdit || busy}
               onPick={(user) => {
                 if (!user || !user.accountId) return;
@@ -575,7 +575,7 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
                 ))}
               </ul>
             ) : (
-              <p className="sy-settings__lead">Only Jira site administrators (organization owners) can host rounds right now.</p>
+              <p className="sy-settings__lead">Only Jira site administrators (organization owners) can host alignments right now.</p>
             )}
           </Card>
 

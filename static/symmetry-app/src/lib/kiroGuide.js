@@ -110,7 +110,7 @@ export const KIRO_GUIDE_STEPS = Object.freeze([
     text: 'Ask Kiro to call a MindMerge tool.',
     instructions: Object.freeze([
       'Ask Kiro: "Call get_open_questions for PROJ-123."',
-      'Any reply, even "no round yet", shows the connection works.',
+      'Any reply, even "no active alignment", shows the connection works.',
     ]),
     image: Object.freeze({
       file: 'step-7-try-tool.svg',

@@ -64,7 +64,7 @@ const renderRoundView = (data, reload, issueKey) => {
       return (
         <SectionMessage appearance="information" title="Answers are not revealed yet">
           <Text>
-            This round is still in progress. Answers stay private until the reveal. Use the MindMerge panel on the
+            This alignment is still in progress. Answers stay private until the reveal. Use the MindMerge panel on the
             issue to take part.
           </Text>
         </SectionMessage>
@@ -77,8 +77,8 @@ const renderRoundView = (data, reload, issueKey) => {
         <AgreedExamplesView
           issueKey={issueKey}
           whenNotFound={
-            <SectionMessage appearance="information" title="No active round">
-              <Text>There is no active MindMerge round for this issue. A PM can start one from the issue panel.</Text>
+            <SectionMessage appearance="information" title="No active alignment">
+              <Text>There is no active MindMerge alignment for this issue. A PM can start one from the issue panel.</Text>
             </SectionMessage>
           }
         />
@@ -97,7 +97,7 @@ const RoundDetail = ({ issueKey, onBack }) => {
     body = <Spinner label="Loading MindMerge" />;
   } else if (status === 'error') {
     // ErrorPanel maps FORBIDDEN to the friendly "You are not part of this round."
-    body = <ErrorPanel error={error} title="MindMerge could not open this round" onRetry={retry} />;
+    body = <ErrorPanel error={error} title="MindMerge could not open this alignment" onRetry={retry} />;
   } else {
     body = renderRoundView(data, reload, issueKey);
   }
@@ -106,7 +106,7 @@ const RoundDetail = ({ issueKey, onBack }) => {
     <Stack space="space.200">
       <Inline space="space.200" alignBlock="center">
         <Heading size="large">{`MindMerge: ${issueKey}`}</Heading>
-        <Button onClick={onBack}>All my rounds</Button>
+        <Button onClick={onBack}>All my alignments</Button>
       </Inline>
       {body}
     </Stack>
@@ -138,17 +138,17 @@ const RoundList = ({ projectKey, onSelect }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectKey]);
 
-  if (list.status === 'loading') return <Spinner label="Loading your rounds" />;
+  if (list.status === 'loading') return <Spinner label="Loading your alignments" />;
   if (list.status === 'error') {
-    return <ErrorPanel error={list.error} title="Could not load your rounds" onRetry={load} />;
+    return <ErrorPanel error={list.error} title="Could not load your alignments" onRetry={load} />;
   }
 
   return (
     <Stack space="space.200">
-      <Heading size="large">MindMerge rounds</Heading>
+      <Heading size="large">MindMerge alignments</Heading>
       {list.rounds.length === 0 ? (
-        <SectionMessage appearance="information" title="No rounds to show">
-          <Text>You are not part of any active round in this project yet.</Text>
+        <SectionMessage appearance="information" title="No alignments to show">
+          <Text>You are not part of any active alignment in this project yet.</Text>
         </SectionMessage>
       ) : (
         <Stack space="space.100">
@@ -171,7 +171,7 @@ const RevealPage = () => {
   // until it answers (or fails), so we never flash the list before checking it.
   const [historySearch, setHistorySearch] = useState('pending');
   // The user's own choice. null = no choice yet (follow the URL hint),
-  // '' = "show the list" (after "All my rounds"), otherwise a picked issue key.
+  // '' = "show the list" (after "All my alignments"), otherwise a picked issue key.
   const [pickedKey, setPickedKey] = useState(null);
 
   useEffect(() => {

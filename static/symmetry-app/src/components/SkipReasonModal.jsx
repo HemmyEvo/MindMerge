@@ -46,7 +46,7 @@ export default function SkipReasonModal({ open, issueKey, busy = false, onConfir
     >
       <div className="sy-skip-modal">
         <p className="sy-skip-modal__lead">
-          Select why this story does not need an alignment round right now:
+          Select why this story does not need an intent alignment right now:
         </p>
         <fieldset className="sy-skip-modal__list" disabled={busy}>
           <legend className="sy-sr-only">Skip reason</legend>
@@ -109,7 +109,7 @@ export default function SkipReasonModal({ open, issueKey, busy = false, onConfir
             rows={2}
             maxLength={200}
             disabled={busy}
-            placeholder="Enter the reason for skipping this round..."
+            placeholder="Enter the reason for skipping this alignment..."
             value={customText}
             onChange={(e) => setCustomText(e.target.value)}
           />

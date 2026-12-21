@@ -122,7 +122,7 @@ const GeneratingView = ({ state, onRefresh }) => {
 
       <Text>
         MindMerge is writing a few scenario questions from this story. This usually takes under a
-        minute. Answers stay private until the round is revealed.
+        minute. Answers stay private until the alignment is revealed.
       </Text>
 
       {pollingStopped ? (

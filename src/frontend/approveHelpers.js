@@ -21,7 +21,7 @@ export function approvalReasons(state) {
   const reasons = [];
 
   if (questions.length < MIN_QUESTIONS || questions.length > MAX_QUESTIONS) {
-    reasons.push(`A round needs ${MIN_QUESTIONS} to ${MAX_QUESTIONS} questions (it has ${questions.length}).`);
+    reasons.push(`An alignment needs ${MIN_QUESTIONS} to ${MAX_QUESTIONS} questions (it has ${questions.length}).`);
   }
 
   questions.forEach((q, index) => {

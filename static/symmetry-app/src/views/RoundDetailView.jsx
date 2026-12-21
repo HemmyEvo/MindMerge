@@ -40,7 +40,7 @@ import AgreedExamplesView from './AgreedExamplesView';
  *    `round.summary`, it is picked up below with no other change.
  *  - `round.risk` is `{ level, flags: [{ code, detail }] }` (the same shape
  *    `getRiskPreview` returns). It is stored on the round when it starts, so
- *    the "Why this needs a round" card reads it from the round state and makes
+ *    the "Why this needs an alignment" card reads it from the round state and makes
  *    no extra resolver call. With no flags the card is hidden.
  */
 
@@ -114,7 +114,7 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
     const previous = lastStatus.current;
     lastStatus.current = roundStatus;
     if (previous !== undefined && previous !== roundStatus && roundStatus) {
-      announce(`Round status changed to ${statusLabel(roundStatus)}.`);
+      announce(`Alignment status changed to ${statusLabel(roundStatus)}.`);
     }
   }, [status, roundStatus, announce]);
 
@@ -190,7 +190,7 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
     const copied = await copyToClipboard(url);
     if (copied) {
       setLinkCopied(true);
-      announce('Round invite link copied to clipboard.');
+      announce('Alignment invite link copied to clipboard.');
       setTimeout(() => setLinkCopied(false), 3000);
     }
   }
@@ -223,7 +223,7 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
           <h2>Invitation declined</h2>
           <p>You declined the invite for {issueKey} and have been removed from this round.</p>
           <Button variant="primary" onClick={() => navigate('home')}>
-            Back to my rounds
+            Back to my alignments
           </Button>
         </div>
       </section>
@@ -236,10 +236,10 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
       <section className="sy-round">
         <div className="sy-round__not-part">
           <h1>{issueKey}</h1>
-          <h2>You are not part of this round</h2>
+          <h2>You are not part of this alignment</h2>
           <p>Ask the product manager to invite you if you should take part.</p>
           <Button variant="primary" onClick={() => navigate('home')}>
-            Back to my rounds
+            Back to my alignments
           </Button>
         </div>
       </section>
@@ -329,14 +329,14 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
       </header>
 
       {isJudge ? (
-        <Banner tone="info" title="MindMerge Challenge: sandbox round">
-          This is a practice round. Nothing here changes a real Jira issue.
+        <Banner tone="info" title="MindMerge Challenge: sandbox alignment">
+          This is a practice alignment. Nothing here changes a real Jira issue.
         </Banner>
       ) : null}
       {isStale ? (
         <Banner
           tone="warning"
-          title="The story changed after this round started"
+          title="The story changed after this alignment started"
           action={
             state && state.isPm ? (
               <div className="sy-round__actions">
@@ -363,13 +363,13 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
           }
         >
           {state && state.isPm
-            ? 'Review the updated Jira story, then either restart this round with fresh questions or continue anyway.'
-            : 'Ask the PM who started this round to continue anyway or restart it.'}
+            ? 'Review the updated Jira story, then either restart this alignment with fresh questions or continue anyway.'
+            : 'Ask the PM who started this alignment to continue anyway or restart it.'}
         </Banner>
       ) : null}
       {staleError ? <ErrorPanel error={staleError} /> : null}
       {inviteStatus === 'accepted' ? (
-        <Banner tone="success">You accepted the invitation and joined this round.</Banner>
+        <Banner tone="success">You accepted the invitation and joined this alignment.</Banner>
       ) : null}
       {openError ? (
         <Banner tone="warning">Could not open the issue in Jira. Open {issueKey} from Jira directly.</Banner>
@@ -378,7 +378,7 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
 
       {status === 'loading' ? (
         <div className="sy-round__center">
-          <Spinner label="Loading round" />
+          <Spinner label="Loading alignment" />
         </div>
       ) : null}
 
@@ -388,7 +388,7 @@ export default function RoundDetailView({ issueKey, navigate, onRoundMode }) {
         <div className={hasRound ? 'sy-layout' : 'sy-round__body'}>
           <div className="sy-round__body">{renderScreen(screen, { state, reload, issueKey, navigate })}</div>
           {hasRound ? (
-            <aside className="sy-round__side" aria-label="Round details">
+            <aside className="sy-round__side" aria-label="Alignment details">
               {renderSide({ round, participants, screen, state })}
             </aside>
           ) : null}
@@ -415,7 +415,7 @@ function renderSide({ round, participants, screen, state }) {
     <>
       {renderRevealSide({ screen, state })}
       {lines.length > 0 ? (
-        <SideCard title="Why this needs a round" tone="info">
+        <SideCard title="Why this needs an alignment" tone="info">
           <ul className="sy-round__why">
             {lines.map((line) => (
               <li key={line}>{line}</li>
@@ -429,7 +429,7 @@ function renderSide({ round, participants, screen, state }) {
       {beforeReveal ? (
         <SideCard title="Private until everyone answers">
           <p className="sy-round__private">
-            Answers stay hidden until every player has answered or the round closes. Nobody sees another
+            Answers stay hidden until every player has answered or the alignment closes. Nobody sees another
             person&apos;s answer before then.
           </p>
         </SideCard>
@@ -493,8 +493,8 @@ function renderScreen(screen, { state, reload, issueKey, navigate }) {
       return <AgreedExamplesView issueKey={issueKey} state={state} navigate={navigate} />;
     default:
       return (
-        <Banner tone="warning" title="Unknown round state">
-          This round is in a state this page does not know. Try Refresh.
+        <Banner tone="warning" title="Unknown alignment state">
+          This alignment is in a state this page does not know. Try Refresh.
         </Banner>
       );
   }

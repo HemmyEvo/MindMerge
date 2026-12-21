@@ -51,8 +51,8 @@ describe('Start page (13.1, 13.8)', () => {
     expect(guard).toBeLessThan(label);
   });
 
-  test('has Open round and View agreed examples controls', () => {
-    expect(source).toContain('Open round');
+  test('has Open alignment and View agreed examples controls', () => {
+    expect(source).toContain('Open alignment');
     expect(source).toContain('View agreed examples');
   });
 

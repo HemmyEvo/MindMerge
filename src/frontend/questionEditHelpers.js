@@ -62,7 +62,7 @@ export function questionCount(state) {
  */
 export function removeRule(count) {
   if (count <= MIN_QUESTIONS) {
-    return { allowed: false, reason: `A round needs at least ${MIN_QUESTIONS} questions, so this one cannot be removed.` };
+    return { allowed: false, reason: `An alignment needs at least ${MIN_QUESTIONS} questions, so this one cannot be removed.` };
   }
   return { allowed: true, reason: null };
 }
@@ -70,7 +70,7 @@ export function removeRule(count) {
 /** Add is allowed only while fewer than the maximum exist. */
 export function addRule(count) {
   if (count >= MAX_QUESTIONS) {
-    return { allowed: false, reason: `A round can have at most ${MAX_QUESTIONS} questions.` };
+    return { allowed: false, reason: `An alignment can have at most ${MAX_QUESTIONS} questions.` };
   }
   return { allowed: true, reason: null };
 }

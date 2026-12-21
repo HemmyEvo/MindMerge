@@ -151,7 +151,7 @@ export default function StoryDetailsDialog({ story, group, canDismiss = false, o
             {story.readiness && story.readiness.status === 'OUT_OF_DATE' ? (
               <p className="sy-story-details__note">
                 The story changed after the team agreed, so MindMerge marked the earlier agreement as stale. Run a
-                new round before relying on it.
+                new alignment before relying on it.
               </p>
             ) : null}
           </div>

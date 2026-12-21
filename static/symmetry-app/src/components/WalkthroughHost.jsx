@@ -17,7 +17,7 @@ const FINAL_NARRATION =
  * Props:
  *  - onClose(): called once when the dialog closes (Close button or Escape)
  *  - onGoStart(), onGoConnect(): optional. When given, the final screen shows
- *    "Go to Start a round" and "Connect AI"
+ *    "Go to Start an intent alignment" and "Connect AI"
  *
  * Why a native <dialog> opened with showModal(): the browser then keeps Tab
  * inside the dialog (a focus trap), makes the rest of the page inert, and
@@ -126,7 +126,7 @@ export default function WalkthroughHost({ onClose, onGoStart, onGoConnect }) {
             <div className="sy-walk__final-actions">
               {onGoStart ? (
                 <Button variant="primary" onClick={onGoStart} data-autofocus="true">
-                  Go to Start a round
+                  Go to Start an intent alignment
                 </Button>
               ) : null}
               {onGoConnect ? (

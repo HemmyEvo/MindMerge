@@ -63,7 +63,7 @@ function roleStatusText(r) {
  * screens when the status changes. It shows who has finished by role only,
  * never answers and never names.
  *
- * The PM gets two extra actions. "Close round now" works while OPEN.
+ * The PM gets two extra actions. "Close alignment now" works while OPEN.
  * "Retry comparison" works while CLOSED once the comparison looks stuck.
  * The server checks both rules again.
  *
@@ -102,7 +102,7 @@ export default function WaitingView({ state, reload }) {
   // is skipped so opening the screen is not announced twice.
   const lastNote = useRef(null);
   useEffect(() => {
-    const note = isClosed ? 'Round closed. Comparing answers.' : `${done} of ${total} players done.`;
+    const note = isClosed ? 'Alignment closed. Comparing answers.' : `${done} of ${total} players done.`;
     if (lastNote.current !== null && lastNote.current !== note) announce(note);
     lastNote.current = note;
   }, [done, total, isClosed, announce]);
@@ -120,7 +120,7 @@ export default function WaitingView({ state, reload }) {
       reload();
       return;
     }
-    announce('Round closed.');
+    announce('Alignment closed.');
     reload();
   }
 
@@ -150,7 +150,7 @@ export default function WaitingView({ state, reload }) {
 
   const title = isClosed ? 'Comparing answers' : 'Waiting for others';
   const text = isClosed
-    ? 'The round is closed. MindMerge is comparing the answers, and this page updates by itself.'
+    ? 'The alignment is closed. MindMerge is comparing the answers, and this page updates by itself.'
     : 'You have finished. This page updates by itself as the other players answer.';
 
   let onErrorRetry = reload;
@@ -202,7 +202,7 @@ export default function WaitingView({ state, reload }) {
           </ul>
         ) : null}
 
-        <Banner tone="info">Answers stay private until the round is revealed.</Banner>
+        <Banner tone="info">Answers stay private until the alignment is revealed.</Banner>
 
         {failure.error ? <ErrorPanel error={failure.error} onRetry={onErrorRetry} /> : null}
 
@@ -217,7 +217,7 @@ export default function WaitingView({ state, reload }) {
           <div className="sy-wait__actions">
             {showClose ? (
               <Button variant="danger" onClick={() => setConfirming(true)} disabled={closing}>
-                Close round now
+                Close alignment now
               </Button>
             ) : null}
             {showRetry ? (
@@ -231,8 +231,8 @@ export default function WaitingView({ state, reload }) {
 
       <ConfirmDialog
         open={confirming}
-        title="Close the round now?"
-        confirmLabel="Close round"
+        title="Close the alignment now?"
+        confirmLabel="Close alignment"
         tone="danger"
         busy={closing}
         onConfirm={handleClose}

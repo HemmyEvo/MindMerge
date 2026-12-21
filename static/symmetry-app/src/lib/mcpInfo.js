@@ -26,7 +26,7 @@ export function buildMcpUrl(appId) {
 export const MCP_TOOLS = Object.freeze([
   Object.freeze({
     name: 'get_open_questions',
-    purpose: 'Fetch the blind-round questions you were invited to answer as an AI player.',
+    purpose: 'Fetch the private alignment questions you were invited to answer as an AI player.',
     active: true,
   }),
   Object.freeze({

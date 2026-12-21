@@ -72,7 +72,7 @@ const DevToolsPanel = ({ state, onRefresh }) => {
   return (
     <SectionMessage appearance="warning" title="Dev tools (not visible in production)">
       <Stack space="space.150">
-        <Text>Simulated teammates (simulated) let you test a round alone.</Text>
+        <Text>Simulated teammates (simulated) let you test an alignment alone.</Text>
 
         <Inline space="space.100">
           <Button isDisabled={busy} onClick={() => run('devAddSimulatedPlayers', {})}>

@@ -62,7 +62,7 @@ const MONO = 'ui-monospace, monospace';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-// The five tools exposed by the Mindmerge MCP server.
+// The five tools exposed by the MindMerge MCP server.
 const TOOL_NAMES = Object.freeze([
   'get_open_questions',
   'submit_answer',
@@ -253,12 +253,12 @@ function scene1() {
     ].join('\n');
   });
   return {
-    title: 'Turn on the Mindmerge tools',
-    desc: 'An admin page lists the five Mindmerge tools, each with its switch turned on.',
+    title: 'Turn on the MindMerge tools',
+    desc: 'An admin page lists the five MindMerge tools, each with its switch turned on.',
     body: [
-      stepLabel(1, 'Turn on the Mindmerge tools'),
+      stepLabel(1, 'Turn on the MindMerge tools'),
       windowFrame(60, 70, 840, 440, 'Atlassian Administration'),
-      t(100, 135, 'Apps, Sites, Connected apps, Mindmerge, View app details', { size: 18, fill: C.muted }),
+      t(100, 135, 'Apps, Sites, Connected apps, MindMerge, View app details', { size: 18, fill: C.muted }),
       rect(100, 155, 760, 2, C.titlebar),
       t(100, 190, 'Tools', { size: 22, bold: true }),
       ...rows,
@@ -272,7 +272,7 @@ function scene2(mcpUrl) {
     desc: 'A card shows the MCP server URL in a box with a Copy URL button below it.',
     body: [
       stepLabel(2, 'Copy the MCP server URL'),
-      windowFrame(60, 70, 840, 440, 'Mindmerge, Connections'),
+      windowFrame(60, 70, 840, 440, 'MindMerge, Connections'),
       t(100, 150, 'MCP server URL', { size: 22, bold: true }),
       rect(100, 180, 760, 60, C.code, { rx: 6, stroke: C.border }),
       t(120, 217, mcpUrl, { mono: true, size: 16, preserve: true }),
@@ -345,7 +345,7 @@ function scene5() {
       t(264, 276, 'Choose a site', { size: 18, fill: C.muted }),
       rect(264, 290, 432, 44, C.highlight, { rx: 6, stroke: C.accent }),
       t(284, 318, 'Your Jira site', { size: 18 }),
-      t(264, 372, 'Mindmerge asks to use your Atlassian access.', { size: 16, fill: C.muted }),
+      t(264, 372, 'MindMerge asks to use your Atlassian access.', { size: 16, fill: C.muted }),
       button(264, 400, 160, 46, 'Approve'),
       rect(440, 400, 120, 46, C.window, { rx: 6, stroke: C.border }),
       t(500, 430, 'Cancel', { size: 18, anchor: 'middle' }),

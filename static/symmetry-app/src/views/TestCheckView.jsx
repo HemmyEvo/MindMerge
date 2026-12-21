@@ -244,17 +244,17 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
 
       <Card className="sy-tc__card" as="section" aria-labelledby="sy-tc-pick">
         <h2 id="sy-tc-pick" className="sy-tc__h2">
-          Pick a completed round
+          Pick a completed alignment
         </h2>
-        {roundsStatus === 'loading' ? <Spinner label="Loading completed rounds" /> : null}
+        {roundsStatus === 'loading' ? <Spinner label="Loading completed alignments" /> : null}
         {roundsStatus === 'error' ? <ErrorPanel error={roundsError} onRetry={loadCompletedRounds} /> : null}
         {roundsStatus === 'ready' && completedRounds.length === 0 && !issueKey ? (
-          <p className="sy-tc__muted">No completed rounds yet. Finish an intent alignment round first to run Test Check.</p>
+          <p className="sy-tc__muted">No completed alignments yet. Finish an intent alignment first to run Test Check.</p>
         ) : null}
         {roundsStatus === 'ready' && (completedRounds.length > 0 || issueKey) ? (
-          <Field label="Completed round">
+          <Field label="Completed alignment">
             <select value={issueKey} onChange={(e) => setIssueKey(e.target.value)}>
-              <option value="">Select a completed round…</option>
+              <option value="">Select a completed alignment…</option>
               {issueKey && !completedRounds.some((s) => s.key === issueKey) ? (
                 <option value={issueKey}>{issueKey}</option>
               ) : null}
@@ -317,12 +317,12 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
                 action={
                   navigate ? (
                     <Button size="sm" onClick={() => navigate('round', { issueKey })}>
-                      Open the round
+                      Open the alignment
                     </Button>
                   ) : null
                 }
               >
-                The round of this story must reach DONE first. Your tests are saved and will be checked when the
+                The alignment of this story must reach DONE first. Your tests are saved and will be checked when the
                 examples are approved.
               </Banner>
             ) : null}

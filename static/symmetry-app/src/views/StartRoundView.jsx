@@ -73,7 +73,7 @@ function RiskBlock({ risk, readiness, aiSuggestions = [], canDismiss = false, on
         ) : null}
       </div>
       {risk.level === 'LOW' && flags.length === 0 && reasons.length === 0 ? (
-        <p className="sy-start__calm">This story looks clear. A round can still catch hidden assumptions.</p>
+        <p className="sy-start__calm">This story looks clear. An alignment can still catch hidden assumptions.</p>
       ) : reasons.length > 0 ? (
         <ul className="sy-start__flags">
           {reasons.map((r, index) => (
@@ -147,13 +147,13 @@ function ExamplesBlock({ model }) {
 }
 
 /**
- * Start a round (R-GP-6.1 to 6.5, R-GP-7.3, R-GP-13.x).
+ * Start an intent alignment (R-GP-6.1 to 6.5, R-GP-7.3, R-GP-13.x).
  *
  * Flow: the user picks a story, we FIRST read the story's round summary
  * (`getStoryRoundSummary`), and only then decide which control to show. This
  * is what keeps a second round from being started on the same story:
  *  - no round        -> "Start round"
- *  - running round   -> "Open round" (or a notice if the viewer is not in it)
+ *  - running round   -> "Open alignment" (or a notice if the viewer is not in it)
  *  - finished round  -> "Round done" + "View agreed examples"
  * The pure `startControls` function makes that decision, so it is tested
  * without rendering. The server still returns the existing round if
@@ -325,11 +325,11 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
       {embedded ? (
         // Inside the round screen the page already has an h1, so use a plain h2 here.
         <header className="sy-start__head">
-          <h2 className="sy-start__title">Start a round</h2>
+          <h2 className="sy-start__title">Start an intent alignment</h2>
           <p className="sy-start__intro">{introText}</p>
         </header>
       ) : (
-        <PageHead eyebrow="Story check" title="Start a round" subtitle={introText} />
+        <PageHead eyebrow="Story check" title="Start an intent alignment" subtitle={introText} />
       )}
 
       {embedded || initialKey ? null : (
@@ -359,10 +359,10 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
       ) : null}
 
       {ready ? (
-        <section className="sy-start__status" aria-label={`Round status for ${key}`}>
+        <section className="sy-start__status" aria-label={`Alignment status for ${key}`}>
           {controls.notice === 'EXISTS' ? (
-            <Banner tone="info" title="A round already exists">
-              {key} already has a round
+            <Banner tone="info" title="An alignment already exists">
+              {key} already has an alignment
               {summary.roundStatus ? ` (${statusLabel(summary.roundStatus)})` : ''}. Ask the product manager to invite you
               if you should take part.
             </Banner>
@@ -370,12 +370,12 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
           {controls.secondary === 'OPEN_ROUND' ? (
             <>
               <p className="sy-start__status-text">
-                {key} has a round in progress
+                {key} has an alignment in progress
                 {summary.roundStatus ? ` (${statusLabel(summary.roundStatus)})` : ''}.
               </p>
               <div className="sy-start__actions">
                 <Button variant="primary" onClick={openRound}>
-                  Open round
+                  Open alignment
                 </Button>
               </div>
             </>
@@ -383,7 +383,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
           {controls.notice === 'DONE' ? (
             <div className="sy-start__done-bar">
               <p className="sy-start__status-text">
-                <Chip tone="success">Round done</Chip> {key} already has agreed examples.
+                <Chip tone="success">Alignment done</Chip> {key} already has agreed examples.
               </p>
               <Button variant="primary" onClick={() => setExamplesOpen(true)}>
                 View agreed examples
@@ -428,13 +428,13 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
 
       {controls.notice === 'STARTING' ? (
         <div className="sy-start__loading">
-          <Spinner label={`Starting a round for ${key}`} />
+          <Spinner label={`Starting an intent alignment for ${key}`} />
         </div>
       ) : null}
 
       {start.reused ? (
-        <Banner tone="info" title="A round already existed">
-          Opening the existing round for {key}.
+        <Banner tone="info" title="An alignment already existed">
+          Opening the existing alignment for {key}.
         </Banner>
       ) : null}
 

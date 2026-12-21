@@ -543,7 +543,7 @@ export default function QuestionReviewView({ state, reload, navigate }) {
 
       <section className="sy-qr__step" aria-labelledby="sy-qr-approve">
         <h2 id="sy-qr-approve" className="sy-qr__step-title">
-          Approve and open the round
+          Approve and open the alignment
         </h2>
         <ApprovePanel state={state} reload={reload} />
       </section>

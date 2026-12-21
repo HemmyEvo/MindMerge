@@ -136,7 +136,7 @@ export default function AgreedExamplesView({ issueKey, state = null, navigate })
 
       {state && state.round && state.round.stale ? (
         <Banner tone="error" title="Agreement out of date">
-          The story changed after the team agreed. Reconfirm or start a new round before proceeding.
+          The story changed after the team agreed. Reconfirm or start a new alignment before proceeding.
         </Banner>
       ) : (
         <Banner
@@ -161,7 +161,7 @@ export default function AgreedExamplesView({ issueKey, state = null, navigate })
         </p>
       ) : null}
       {vm.supersedes ? (
-        <p className="sy-agreed__meta">These examples replace the ones from an earlier round.</p>
+        <p className="sy-agreed__meta">These examples replace the ones from an earlier alignment.</p>
       ) : null}
 
       {copyFailed ? (

@@ -223,7 +223,7 @@ export default function ConnectionsView({ section }) {
         <h2 id="connections-mcp-title" tabIndex={-1} ref={headingRef('mcp')}>Connect an AI coding agent (MCP)</h2>
         <p>
           Connect Kiro, Claude, Codex, VS Code Copilot, or another MCP client to let an AI agent read agreed examples
-          and contribute to a round. Choose your client below for setup and removal instructions.
+          and contribute to an alignment. Choose your client below for setup and removal instructions.
         </p>
 
         <div className="sy-connections__connection" role="status" aria-live="polite">

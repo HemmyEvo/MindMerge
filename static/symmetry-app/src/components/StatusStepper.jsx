@@ -33,7 +33,7 @@ export default function StatusStepper({ status }) {
   const current = stepIndexFor(status);
 
   return (
-    <ol className="sy-stepper" aria-label="Round progress">
+    <ol className="sy-stepper" aria-label="Alignment progress">
       {STEPS.map((step, index) => {
         let stateName = 'upcoming';
         if (current >= 0 && index < current) stateName = 'done';

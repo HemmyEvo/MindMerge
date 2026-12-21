@@ -8,7 +8,7 @@
 <circle cx="82" cy="89" r="6" fill="#8993A4"/>
 <circle cx="102" cy="89" r="6" fill="#8993A4"/>
 <circle cx="122" cy="89" r="6" fill="#8993A4"/>
-<text x="144" y="95" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">Mindmerge, Connections</text>
+<text x="144" y="95" font-family="system-ui, sans-serif" font-size="16" fill="#44546F">MindMerge, Connections</text>
 <text x="100" y="150" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#172B4D">MCP server URL</text>
 <rect x="100" y="180" width="760" height="60" rx="6" fill="#F1F2F4" stroke="#8993A4" stroke-width="2"/>
 <text x="120" y="217" font-family="ui-monospace, monospace" font-size="16" xml:space="preserve" fill="#172B4D">https://mcp.atlassian.com/forge/1821caa6-467f-4397-a4e2-eb9147c1c451</text>

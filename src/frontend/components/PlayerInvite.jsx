@@ -91,7 +91,7 @@ const PlayerInvite = ({ state, onRefresh, timeLimitMinutes, onTimeLimitChange })
 
       {/* Current players: role only, because player ids are anonymized. */}
       <Stack space="space.050">
-        <Text>{`Players in this round (${rows.length})`}</Text>
+        <Text>{`Players in this alignment (${rows.length})`}</Text>
         <List type="unordered">
           {rows.map((row) => (
             <ListItem key={row.key}>
@@ -150,7 +150,7 @@ const PlayerInvite = ({ state, onRefresh, timeLimitMinutes, onTimeLimitChange })
           defaultValue={timeLimitOption(timeLimitMinutes)}
           onChange={(option) => onTimeLimitChange(minutesFromOption(option))}
         />
-        <HelperMessage>The round closes when everyone has answered or this time runs out.</HelperMessage>
+        <HelperMessage>The alignment closes when everyone has answered or this time runs out.</HelperMessage>
       </Stack>
     </Stack>
   );

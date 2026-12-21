@@ -31,7 +31,7 @@ const QUICK_CHOICES = [
 const DEFAULT_ENTRY = { value: '24', unit: 'hours' };
 
 /**
- * "Approve and open round" panel for the PM review screen (R-GP-6.10, R-GP-6.11).
+ * "Approve and open alignment" panel for the PM review screen (R-GP-6.10, R-GP-6.11).
  *
  * The PM types a number and picks a unit (or uses a quick button). The helper
  * `timeLimitFromEntry` checks the range and converts to minutes, and the
@@ -79,7 +79,7 @@ export default function ApprovePanel({ state, reload }) {
   return (
     <section className="sy-approve" aria-labelledby="sy-approve-title">
       <h3 className="sy-approve__title" id="sy-approve-title">
-        Approve and open the round
+        Approve and open the alignment
       </h3>
 
       <Field
@@ -146,7 +146,7 @@ export default function ApprovePanel({ state, reload }) {
 
       <div className="sy-approve__actions">
         <Button variant="primary" loading={sending} disabled={!canApprove} onClick={approve}>
-          Approve and open round
+          Approve and open alignment
         </Button>
       </div>
 

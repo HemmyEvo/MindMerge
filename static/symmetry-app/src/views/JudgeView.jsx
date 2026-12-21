@@ -159,7 +159,7 @@ export default function JudgeView({ onRoundMode }) {
     if (!round) {
       return (
         <Card as="section" className="sy-judge__card" aria-labelledby="sy-judge-start">
-          <h2 id="sy-judge-start">Start a sandbox round</h2>
+          <h2 id="sy-judge-start">Start a sandbox alignment</h2>
           <p>
             A sample story, different from the main demo. Answer privately, then see how the team’s readings
             compare. Nothing is saved to Jira.
@@ -317,13 +317,13 @@ export default function JudgeView({ onRoundMode }) {
       >
         {round ? (
           <Button variant="secondary" disabled={busy !== null} onClick={() => setConfirmReset(true)}>
-            Reset round
+            Reset alignment
           </Button>
         ) : null}
       </PageHead>
 
       {round ? (
-        <Banner tone="info">This is a sandbox round. Nothing here is read from or written to Jira.</Banner>
+        <Banner tone="info">This is a sandbox alignment. Nothing here is read from or written to Jira.</Banner>
       ) : null}
 
       {/* Any Judge resolver error, with a retry that repeats the failed call. */}
@@ -353,13 +353,13 @@ export default function JudgeView({ onRoundMode }) {
 
       <ConfirmDialog
         open={confirmReset}
-        title="Reset the sandbox round?"
-        confirmLabel="Reset round"
+        title="Reset the sandbox alignment?"
+        confirmLabel="Reset alignment"
         tone="danger"
         onConfirm={reset}
         onCancel={() => setConfirmReset(false)}
       >
-        <p>Your answers and the results are thrown away and a fresh round starts. Nothing in Jira changes.</p>
+        <p>Your answers and the results are thrown away and a fresh alignment starts. Nothing in Jira changes.</p>
       </ConfirmDialog>
     </div>
   );

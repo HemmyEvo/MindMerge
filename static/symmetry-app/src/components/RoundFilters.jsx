@@ -41,7 +41,7 @@ export default function RoundFilters({ filters, projects, onChange }) {
     <form
       className="sy-round-filters"
       role="search"
-      aria-label="Filter rounds"
+      aria-label="Filter alignments"
       onSubmit={(event) => event.preventDefault()}
     >
       <Field label="Status" className="sy-round-filters__field">

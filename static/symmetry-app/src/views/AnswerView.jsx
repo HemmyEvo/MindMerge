@@ -199,7 +199,7 @@ export default function AnswerView({ state, reload }) {
       setCloseError(res.error);
       return;
     }
-    announce('The round was closed.');
+    announce('The alignment was closed.');
     reload();
   }
 
@@ -243,13 +243,13 @@ export default function AnswerView({ state, reload }) {
 
       {timeIsUp ? (
         <Banner tone="warning" title="Time is up">
-          The round is closing. Your saved answers still count.
+          The alignment is closing. Your saved answers still count.
         </Banner>
       ) : null}
 
       {needsRole ? (
         <Card className="sy-answer__role">
-          <Field label="Answering as" hint="You hold more than one role in this round." required>
+          <Field label="Answering as" hint="You hold more than one role in this alignment." required>
             <select value={role || ''} onChange={chooseRole} disabled={submitting}>
               <option value="">Choose a role</option>
               {roles.map((r) => (
@@ -374,15 +374,15 @@ export default function AnswerView({ state, reload }) {
         </div>
         {showCloseOnAnswer(state) ? (
           <Button variant="subtle" disabled={submitting} onClick={() => setConfirmClose(true)}>
-            Close round now
+            Close alignment now
           </Button>
         ) : null}
       </footer>
 
       <ConfirmDialog
         open={confirmClose}
-        title="Close this round now?"
-        confirmLabel="Close round"
+        title="Close this alignment now?"
+        confirmLabel="Close alignment"
         tone="danger"
         busy={closing}
         onConfirm={doClose}
@@ -390,7 +390,7 @@ export default function AnswerView({ state, reload }) {
       >
         <p>
           Players who have not answered yet will be left out. Their answers cannot be added after the
-          round closes.
+          alignment closes.
         </p>
       </ConfirmDialog>
     </section>

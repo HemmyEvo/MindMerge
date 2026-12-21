@@ -109,7 +109,7 @@ const AgreedExamplesView = ({ state = null, agreed = null, issueKey, whenNotFoun
       ) : null}
       <DynamicTable caption="Agreed Given, When, Then examples" head={HEAD} rows={rows} />
       {!vm.sandbox ? <Text>{READ_ONLY_NOTE}</Text> : null}
-      {vm.supersedes ? <Text>These examples replace the ones from an earlier round.</Text> : null}
+      {vm.supersedes ? <Text>These examples replace the ones from an earlier alignment.</Text> : null}
     </Stack>
   );
 };

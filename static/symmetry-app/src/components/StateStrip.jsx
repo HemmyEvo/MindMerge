@@ -9,7 +9,7 @@ import { chipToneFor } from '../lib/tagTone';
  *  - chips: [{ text, tone }] (tone: blue, green, red, amber, ai, grey)
  *  - label: accessible name of the list (default "Round state")
  */
-export default function StateStrip({ chips = [], label = 'Round state' }) {
+export default function StateStrip({ chips = [], label = 'Alignment state' }) {
   const list = Array.isArray(chips) ? chips.filter((c) => c && c.text) : [];
   if (list.length === 0) return null;
   return (

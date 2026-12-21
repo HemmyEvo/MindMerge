@@ -304,7 +304,7 @@ function ResolutionTab({ state, reload }) {
               Try again. Your examples are unchanged.
             </Banner>
           ) : null}
-          {judge ? <Chip tone="discovery">Sandbox round</Chip> : null}
+          {judge ? <Chip tone="discovery">Sandbox alignment</Chip> : null}
           <div className="sy-resolve__actions">
             <Button variant="primary" disabled={Boolean(disabledReason)} onClick={() => setConfirmOpen(true)}>
               {judge ? 'Approve examples (sandbox)' : 'Approve and save to Jira'}

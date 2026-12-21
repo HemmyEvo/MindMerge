@@ -261,7 +261,7 @@ export default function ExamplesEditor({ state, examples, readOnly = false, relo
       {error ? <ErrorPanel error={error} /> : null}
       {!readOnly && atLimit ? (
         <p className="sy-examples__limit" role="status">
-          This round has the maximum number of examples. Remove one to add another.
+          This alignment has the maximum number of examples. Remove one to add another.
         </p>
       ) : null}
 
@@ -304,7 +304,7 @@ export default function ExamplesEditor({ state, examples, readOnly = false, relo
           onConfirm={confirmRemove}
           onCancel={() => setPendingRemove(null)}
         >
-          <p>This example is deleted from the round. You can add a new one afterwards.</p>
+          <p>This example is deleted from the alignment. You can add a new one afterwards.</p>
         </ConfirmDialog>
       ) : null}
     </div>

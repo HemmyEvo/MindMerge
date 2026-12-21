@@ -262,7 +262,7 @@ export default function RoundsView({ navigate }) {
               {nextPageToken && riskyStories.length < MAX_AUTO_STORIES ? (
                 <Chip tone="neutral" symbol="">Loading more stories…</Chip>
               ) : null}
-              <Chip tone="warning" symbol="">{`Score ${threshold}+ recommends a round`}</Chip>
+              <Chip tone="warning" symbol="">{`Score ${threshold}+ recommends an alignment`}</Chip>
             </div>
           </div>
           <StoryTable

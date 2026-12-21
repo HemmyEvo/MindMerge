@@ -27,12 +27,12 @@ const StaleStoryBanner = ({ state, onRefresh }) => {
   };
 
   return (
-    <SectionMessage appearance="warning" title="The story changed after this round started">
+    <SectionMessage appearance="warning" title="The story changed after this alignment started">
       <Stack space="space.100">
         <Text>
           {state.isPm
-            ? 'Review the updated Jira story, then either restart this round with fresh questions or continue anyway.'
-            : 'Ask the PM who started this round to continue anyway or restart it.'}
+            ? 'Review the updated Jira story, then either restart this alignment with fresh questions or continue anyway.'
+            : 'Ask the PM who started this alignment to continue anyway or restart it.'}
         </Text>
         {state.isPm ? (
           <Inline space="space.100" shouldWrap>
@@ -53,7 +53,7 @@ const StaleStoryBanner = ({ state, onRefresh }) => {
             </LoadingButton>
           </Inline>
         ) : null}
-        {error ? <ErrorPanel error={error} title="Could not update stale round" /> : null}
+        {error ? <ErrorPanel error={error} title="Could not update stale alignment" /> : null}
       </Stack>
     </SectionMessage>
   );

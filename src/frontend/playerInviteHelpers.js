@@ -141,7 +141,7 @@ export function playerCount(state) {
  */
 export function inviteRule(state, accountId, role, invitedHere = []) {
   if (playerCount(state) >= MAX_PLAYERS) {
-    return { allowed: false, reason: `A round can have at most ${MAX_PLAYERS} players.` };
+    return { allowed: false, reason: `An alignment can have at most ${MAX_PLAYERS} players.` };
   }
   if (!accountId) return { allowed: false, reason: 'Pick a person to invite.' };
   if (!role) return { allowed: false, reason: 'Pick a role for this person.' };

@@ -59,7 +59,7 @@ const RiskSummary = ({ risk, aiSuggestions, canDismiss = false, onDismissAiSugge
       </Inline>
       {risk.level === 'LOW' && flags.length === 0 && reasons.length === 0 ? (
         <SectionMessage appearance="success">
-          <Text>This story looks clear. A round can still catch hidden assumptions.</Text>
+          <Text>This story looks clear. An alignment can still catch hidden assumptions.</Text>
         </SectionMessage>
       ) : reasons.length > 0 ? (
         <List>

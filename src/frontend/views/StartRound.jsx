@@ -48,15 +48,15 @@ const StartRound = ({ state, onStarted }) => {
 
   return (
     <Stack space="space.100">
-      <Text>No round has been started for this story yet.</Text>
-      {error ? <ErrorPanel error={error} title="Could not start the round" onRetry={start} isRetrying={isStarting} /> : null}
+      <Text>No intent alignment has been started for this story yet.</Text>
+      {error ? <ErrorPanel error={error} title="Could not start the alignment" onRetry={start} isRetrying={isStarting} /> : null}
       {isStarting ? (
         <LoadingButton appearance="primary" isLoading>
           Starting...
         </LoadingButton>
       ) : (
         <Button appearance="primary" onClick={start}>
-          Start round - you will be the PM
+          Start intent alignment - you will be the PM
         </Button>
       )}
     </Stack>

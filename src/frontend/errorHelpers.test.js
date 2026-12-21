@@ -4,13 +4,13 @@ describe('toDisplayError', () => {
   test('FORBIDDEN uses the fixed friendly message and is not retryable', () => {
     const result = toDisplayError({ error: { code: 'FORBIDDEN', message: 'raw server text' } });
     expect(result.code).toBe('FORBIDDEN');
-    expect(result.message).toBe('You are not part of this round.');
+    expect(result.message).toBe('You are not part of this alignment.');
     expect(result.retryable).toBe(false);
   });
 
   test('INVALID_STATE uses the fixed friendly message', () => {
     const result = toDisplayError({ code: 'INVALID_STATE', message: 'Round is CLOSED' });
-    expect(result.message).toBe('This action is not available in the current round state.');
+    expect(result.message).toBe('This action is not available in the current alignment state.');
     expect(result.retryable).toBe(false);
   });
 

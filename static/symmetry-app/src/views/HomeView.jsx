@@ -260,7 +260,7 @@ export default function HomeView({ navigate, notice }) {
           ))}
         </div>
         <p className="sy-home__integrations-note">
-          Explore a Jira story round, or take the 60-second MindMerge Challenge yourself.
+          Explore a Jira story alignment, or take the 90-second MindMerge Challenge yourself.
         </p>
       </Card>
     </section>

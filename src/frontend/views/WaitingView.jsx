@@ -137,7 +137,7 @@ const WaitingView = ({ state, onRefresh }) => {
       {isClosed ? (
         <Inline space="space.100" alignBlock="center">
           <Spinner label="Comparing answers" />
-          <Heading size="medium">Round closed - comparing answers</Heading>
+          <Heading size="medium">Alignment closed - comparing answers</Heading>
         </Inline>
       ) : (
         <Heading size="medium">Waiting for the others</Heading>
@@ -164,7 +164,7 @@ const WaitingView = ({ state, onRefresh }) => {
         ))}
       </Stack>
 
-      <Text>Answers stay private until the round is revealed.</Text>
+      <Text>Answers stay private until the alignment is revealed.</Text>
 
       {pollingStopped ? (
         <SectionMessage appearance="information">
@@ -199,14 +199,14 @@ const WaitingView = ({ state, onRefresh }) => {
           confirming ? (
             <>
               <Button appearance="danger" isDisabled={isClosing} onClick={closeNow}>
-                {isClosing ? 'Closing...' : 'Yes, close round'}
+                {isClosing ? 'Closing...' : 'Yes, close alignment'}
               </Button>
               <Button isDisabled={isClosing} onClick={() => setConfirming(false)}>
                 Cancel
               </Button>
             </>
           ) : (
-            <Button onClick={() => setConfirming(true)}>Close round now</Button>
+            <Button onClick={() => setConfirming(true)}>Close alignment now</Button>
           )
         ) : null}
         {showRetry ? (

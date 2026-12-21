@@ -23,8 +23,8 @@ const RETRYABLE_CODES = ['INTERNAL', 'NETWORK', 'TIMEOUT'];
 
 // Messages we always use, even if the server sent its own text.
 const FIXED_MESSAGES = {
-  FORBIDDEN: 'You are not part of this round.',
-  INVALID_STATE: 'This action is not available in the current round state.',
+  FORBIDDEN: 'You are not part of this alignment.',
+  INVALID_STATE: 'This action is not available in the current alignment state.',
   TIMEOUT: 'This is taking longer than expected. Try again.',
   NETWORK: 'Could not reach MindMerge. Check your connection and try again.',
 };
