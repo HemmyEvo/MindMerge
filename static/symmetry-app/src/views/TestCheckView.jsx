@@ -7,8 +7,7 @@ import ErrorPanel from '../components/ErrorPanel';
 import Field from '../components/Field';
 import PageHead from '../components/PageHead';
 import Spinner from '../components/Spinner';
-import StoryCombobox from '../components/StoryCombobox';
-import { getAgreedExamples, getTestCheck, listTestChecks, overrideTestLabel, reportTests } from '../api/resolvers';
+import { getAgreedExamples, getTestCheck, listRiskyStories, listTestChecks, overrideTestLabel, reportTests } from '../api/resolvers';
 import { buildTestCheckStatusSummary, buildViewModel } from '../shared/helpers';
 import {
   CHECK_POLL_MS,
@@ -76,6 +75,9 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
   const [pollStopped, setPollStopped] = useState(false);
   const [noExamples, setNoExamples] = useState(false); // story has no saved agreed examples
   const [agreed, setAgreed] = useState(null);
+  const [completedRounds, setCompletedRounds] = useState([]);
+  const [roundsStatus, setRoundsStatus] = useState('loading'); // loading | ready | error
+  const [roundsError, setRoundsError] = useState(null);
 
   // Only the newest load may write state, and nothing writes after unmount.
   const loadCall = useRef(0);
@@ -87,6 +89,30 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
       mounted.current = false;
     };
   }, []);
+
+  const loadCompletedRounds = useCallback(async () => {
+    setRoundsStatus('loading');
+    setRoundsError(null);
+    const res = await listRiskyStories();
+    if (!mounted.current) return;
+    if (!res.ok) {
+      setRoundsStatus('error');
+      setRoundsError(res.error);
+      return;
+    }
+    const stories = Array.isArray(res.result && res.result.stories) ? res.result.stories : [];
+    const done = stories.filter((s) => {
+      if (!s || !s.key) return false;
+      const readinessStatus = s.readiness && s.readiness.status;
+      return s.roundStatus === 'DONE' || readinessStatus === 'AGREED' || readinessStatus === 'STALE';
+    });
+    setCompletedRounds(done);
+    setRoundsStatus('ready');
+  }, []);
+
+  useEffect(() => {
+    loadCompletedRounds();
+  }, [loadCompletedRounds]);
 
   /** Loads the latest check and the history. `quiet` skips the loading spinner (used by polling). */
   const loadAll = useCallback(async (key, { quiet = false } = {}) => {
@@ -218,9 +244,28 @@ export default function TestCheckView({ navigate, initialKey = '' }) {
 
       <Card className="sy-tc__card" as="section" aria-labelledby="sy-tc-pick">
         <h2 id="sy-tc-pick" className="sy-tc__h2">
-          Pick a story
+          Pick a completed round
         </h2>
-        <StoryCombobox label="Story" issueType="STORY" selectedKey={issueKey} onSelect={(key) => setIssueKey(key)} />
+        {roundsStatus === 'loading' ? <Spinner label="Loading completed rounds" /> : null}
+        {roundsStatus === 'error' ? <ErrorPanel error={roundsError} onRetry={loadCompletedRounds} /> : null}
+        {roundsStatus === 'ready' && completedRounds.length === 0 && !issueKey ? (
+          <p className="sy-tc__muted">No completed rounds yet. Finish an intent alignment round first to run Test Check.</p>
+        ) : null}
+        {roundsStatus === 'ready' && (completedRounds.length > 0 || issueKey) ? (
+          <Field label="Completed round">
+            <select value={issueKey} onChange={(e) => setIssueKey(e.target.value)}>
+              <option value="">Select a completed round…</option>
+              {issueKey && !completedRounds.some((s) => s.key === issueKey) ? (
+                <option value={issueKey}>{issueKey}</option>
+              ) : null}
+              {completedRounds.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.title ? `${s.key} — ${s.title}` : s.key}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : null}
       </Card>
 
       {load.status === 'loading' ? <Spinner label={`Loading the test check for ${issueKey}`} /> : null}

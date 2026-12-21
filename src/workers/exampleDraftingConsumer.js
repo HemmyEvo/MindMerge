@@ -128,11 +128,34 @@ export function createExampleDraftingWorker({ getRepo, runTask, audit, now, log 
     if (input.questions.length === 0) return { status: 'skipped', reason: 'no-decisions' };
 
     // 4) AI first; the template when the gateway fell back (R-CE-4.5).
-    const { data, meta } = await runTask('exampleDrafter', input);
+    // Use short aliases (Q1, Q2, ...) in the AI prompt so the LLM never
+    // mismatches long UUID question_ids, then map them back to real ids.
+    const aliasToId = new Map();
+    const aiInput = {
+      ...input,
+      questions: input.questions.map((q, idx) => {
+        const alias = `Q${idx + 1}`;
+        aliasToId.set(alias, q.id);
+        aliasToId.set(alias.toLowerCase(), q.id);
+        aliasToId.set(q.id, q.id);
+        return { ...q, id: alias };
+      }),
+    };
+    const { data, meta } = await runTask('exampleDrafter', aiInput);
+    const mappedData =
+      data && Array.isArray(data.examples)
+        ? {
+            ...data,
+            examples: data.examples.map((ex) => ({
+              ...ex,
+              question_id: aliasToId.get(ex && ex.question_id) || (ex && ex.question_id),
+            })),
+          }
+        : data;
     const ids = input.questions.map((q) => q.id);
-    const aiUsable = !(meta && meta.fallback) && validateQuestionIds(data, ids).valid;
+    const aiUsable = !(meta && meta.fallback) && validateQuestionIds(mappedData, ids).valid;
     const origin = aiUsable ? ExampleOrigin.AI : ExampleOrigin.TEMPLATE;
-    const drafted = aiUsable ? data.examples : templateExamples(input).examples;
+    const drafted = aiUsable ? mappedData.examples : templateExamples(input).examples;
 
     // Positions 1..n per question, in question order.
     const records = [];

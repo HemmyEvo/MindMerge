@@ -11,7 +11,7 @@ export const CAPABILITIES = Object.freeze({
 // one of these names is not defined on the server (R-GP-5.2, 5.3).
 export const REQUIRED_RESOLVERS = Object.freeze({
   testCheck: Object.freeze([
-    'searchStories',
+    'listRiskyStories',
     'getAgreedExamples',
     'reportTests',
     'getTestCheck',

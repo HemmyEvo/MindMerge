@@ -8,6 +8,7 @@ import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import ErrorPanel from '../components/ErrorPanel.jsx';
 import PageHead from '../components/PageHead.jsx';
 import Spinner from '../components/Spinner.jsx';
+import UserSearch from '../components/UserSearch.jsx';
 import { getSettings, resetAllLiveRounds, updateSettings } from '../api/resolvers';
 import { useResolverCall } from '../hooks/useResolverCall';
 import '../styles/SettingsView.css';
@@ -542,6 +543,52 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
             {(draft.customRoles || []).length === 0 ? (
               <p className="sy-settings__lead">No company roles yet. Product manager, Developer and QA engineer are always available.</p>
             ) : null}
+          </Card>
+
+          <Card as="section" id="settings-hosts" aria-labelledby="settings-hosts-title" className="sy-settings__card">
+            <h2 id="settings-hosts-title" className="sy-settings__card-title">
+              Allowed round hosts
+            </h2>
+            <p className="sy-settings__lead">
+              Jira site administrators (organization owners) can always start and host rounds. Add any additional team
+              members below who should also be allowed to start and host rounds.
+            </p>
+            <UserSearch
+              label="Add round host"
+              disabled={!canEdit || busy}
+              onPick={(user) => {
+                if (!user || !user.accountId) return;
+                const current = Array.isArray(draft.allowedHosts) ? draft.allowedHosts : [];
+                if (current.some((h) => h.accountId === user.accountId)) return;
+                const next = [...current, { accountId: user.accountId, displayName: user.displayName || user.accountId }];
+                setDraft({ ...draft, allowedHosts: next });
+                savePatch({ allowedHosts: next });
+              }}
+            />
+            {(draft.allowedHosts || []).length > 0 ? (
+              <ul className="sy-role-list mt-2">
+                {draft.allowedHosts.map((host) => (
+                  <li key={host.accountId} className="sy-setting-row">
+                    <span>{host.displayName || host.accountId}</span>
+                    <Button
+                      variant="subtle"
+                      size="sm"
+                      disabled={!canEdit || busy}
+                      aria-label={`Remove host ${host.displayName || host.accountId}`}
+                      onClick={() => {
+                        const next = (draft.allowedHosts || []).filter((h) => h.accountId !== host.accountId);
+                        setDraft({ ...draft, allowedHosts: next });
+                        savePatch({ allowedHosts: next });
+                      }}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="sy-settings__lead">Only Jira site administrators (organization owners) can host rounds right now.</p>
+            )}
           </Card>
 
           <Card

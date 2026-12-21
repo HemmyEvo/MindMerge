@@ -119,6 +119,7 @@ export function createRoundService({
       return [];
     }
   },
+  canHostRound = null,
 }) {
   /**
    * Hands the question job to the queue and records the outcome on the round.
@@ -200,6 +201,15 @@ export function createRoundService({
 
     // 2) Gather context. LIVE uses asUser() Jira reads; JUDGE returns bundled
     //    sample data and never calls Jira (R-RE-2.7). Only an unreadable story throws.
+    if (mode === 'LIVE' && typeof canHostRound === 'function') {
+      const allowedHost = await canHostRound(accountId);
+      if (!allowedHost) {
+        throw new AppError(
+          ErrorCodes.FORBIDDEN,
+          'Only Jira site administrators or designated round hosts in Settings can start a round.',
+        );
+      }
+    }
     const context = await loadContext(issueKey, { mode, cloudId });
 
     // Load saved site/project settings for LIVE rounds (falls back to defaults in tests).
@@ -1165,9 +1175,46 @@ export function createRoundService({
     return { decision: 'CONTINUE', roundId: round.id, stale: false, staleStatus: 'CONFIRMED' };
   }
 
+  /**
+   * Lets an invited player accept or decline a round invitation.
+   * Declining removes the caller's non-simulated player entries from the round.
+   */
+  async function respondToInvite({ roundId, accountId, decision } = {}) {
+    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to respond to an invite.');
+    if (!roundId || typeof roundId !== 'string') throw new AppError(ErrorCodes.INVALID_INPUT, 'A round id is required.');
+    const normalized = typeof decision === 'string' ? decision.trim().toUpperCase() : '';
+    if (normalized !== 'ACCEPT' && normalized !== 'DECLINE') {
+      throw new AppError(ErrorCodes.INVALID_INPUT, 'Decision must be ACCEPT or DECLINE.');
+    }
+
+    const round = await repo.getRound(roundId);
+    if (!round) throw new AppError(ErrorCodes.NOT_FOUND, 'Round not found.');
+    const players = (await repo.getPlayers(round.id)) || [];
+    const mine = players.filter((p) => p && !p.simulated && p.accountId === accountId);
+    if (mine.length === 0) {
+      throw new AppError(ErrorCodes.FORBIDDEN, 'You are not invited to this round.');
+    }
+
+    if (normalized === 'DECLINE') {
+      if (round.pmAccountId === accountId) {
+        throw new AppError(ErrorCodes.FORBIDDEN, 'The round host cannot decline their own round.');
+      }
+      const remaining = players.filter((p) => !(p && !p.simulated && p.accountId === accountId));
+      await repo.savePlayers(round.id, remaining);
+      return { roundId: round.id, issueKey: round.issueKey, decision: 'DECLINE', removed: true };
+    }
+
+    const updated = players.map((p) =>
+      p && !p.simulated && p.accountId === accountId ? { ...p, inviteAccepted: true } : p
+    );
+    await repo.savePlayers(round.id, updated);
+    return { roundId: round.id, issueKey: round.issueKey, decision: 'ACCEPT', accepted: true };
+  }
+
   return {
     startRound,
     invitePlayers,
+    respondToInvite,
     getRoundState,
     listMyRounds,
     listAllMyRounds,
@@ -1211,4 +1258,5 @@ export const roundService = createRoundService({
   audit: (entry) => writeAudit(entry),
   now: () => new Date().toISOString(),
   newId: () => randomUUID(),
+  canHostRound: (accountId) => settingsService.canUserHostRound(accountId),
 });

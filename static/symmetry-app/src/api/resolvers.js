@@ -38,6 +38,9 @@ export const invitePlayers = (roundId, invitees) =>
     invitees: (invitees || []).map((i) => ({ accountId: i.accountId, role: i.role })),
   });
 
+export const respondToInvite = (roundId, decision) =>
+  callResolver('respondToInvite', { roundId, decision });
+
 export const updateQuestion = (roundId, questionId, text, options) => {
   const payload = { roundId, questionId, text };
   if (options !== undefined) payload.options = options;

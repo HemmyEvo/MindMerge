@@ -9,12 +9,24 @@
 import { getAppContext } from '@forge/api';
 
 const APP_UUID_RE = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+const ALL_UUIDS_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 
 /** Extracts the UUID from a Forge appId or ARI string. */
 export function extractAppUuid(appId) {
   if (typeof appId !== 'string') return '';
   const match = appId.match(APP_UUID_RE);
   return match ? match[1] : '';
+}
+
+/**
+ * Extracts the environment UUID from an environmentId or environmentAri.
+ * An environmentAri looks like `ari:cloud:ecosystem::environment/<appId>/<envId>`,
+ * so we take the last UUID rather than the first (which is the appId).
+ */
+export function extractEnvUuid(environmentId) {
+  if (typeof environmentId !== 'string') return '';
+  const matches = environmentId.match(ALL_UUIDS_RE);
+  return matches && matches.length > 0 ? matches[matches.length - 1] : '';
 }
 
 /**
@@ -26,7 +38,7 @@ export function buildRoundUrl({ siteUrl, appId, environmentId, issueKey }) {
   const cleanKey = typeof issueKey === 'string' ? issueKey.trim() : '';
   if (!cleanSite || !cleanKey) return '';
   const appUuid = extractAppUuid(appId);
-  const envId = extractAppUuid(environmentId) || (typeof environmentId === 'string' ? environmentId.trim() : '');
+  const envId = extractEnvUuid(environmentId) || (typeof environmentId === 'string' ? environmentId.trim() : '');
   if (appUuid && envId) {
     return `${cleanSite}/jira/apps/${appUuid}/${envId}/round/${cleanKey}`;
   }
@@ -114,7 +126,7 @@ function buildEmailContent({ event, issueKey, summary, roles = [], timeLimitMinu
   const safeUrl = roundUrl ? escapeHtml(roundUrl) : '';
   const roleLabel = roles.length > 0 ? roles.join(', ') : '';
   const ctaButtonHtml = safeUrl
-    ? `<p style="margin:16px 0 8px 0;"><a href="${safeUrl}" style="display:inline-block;background-color:#0052CC;color:#FFFFFF;font-weight:600;font-size:14px;line-height:20px;text-decoration:none;padding:10px 20px;border-radius:6px;">Open alignment</a></p>`
+    ? `<p style="margin:16px 0 8px 0;"><a href="${safeUrl}" style="display:inline-block;background-color:#0052CC;color:#FFFFFF;font-weight:600;font-size:14px;line-height:20px;text-decoration:none;padding:10px 20px;border-radius:6px;"><span style="color:#FFFFFF;text-decoration:none;">Open alignment</span></a></p>`
     : '';
 
   if (event === 'mindmerge.round.opened') {
@@ -143,18 +155,24 @@ function buildEmailContent({ event, issueKey, summary, roles = [], timeLimitMinu
   const roleSentence = roleLabel
     ? `You have been invited as ${roleLabel} to an intent alignment for ${title}.`
     : `You have been invited to an intent alignment for ${title}.`;
+  const sep = roundUrl.includes('?') ? '&' : '?';
+  const acceptUrl = roundUrl ? `${roundUrl}${sep}invite=accept` : '';
+  const declineUrl = roundUrl ? `${roundUrl}${sep}invite=decline` : '';
+  const inviteButtonsHtml = roundUrl
+    ? `<p style="margin:16px 0 8px 0;"><a href="${escapeHtml(acceptUrl)}" style="display:inline-block;background-color:#0052CC;color:#FFFFFF;font-weight:600;font-size:14px;line-height:20px;text-decoration:none;padding:10px 20px;border-radius:6px;margin-right:8px;"><span style="color:#FFFFFF;text-decoration:none;">Accept round</span></a><a href="${escapeHtml(declineUrl)}" style="display:inline-block;background-color:#FFFFFF;color:#172B4D;border:1px solid #DFE1E6;font-weight:600;font-size:14px;line-height:20px;text-decoration:none;padding:10px 20px;border-radius:6px;"><span style="color:#172B4D;text-decoration:none;">Decline</span></a></p>`
+    : '';
   const textBody = [
     `Hi,`,
     ``,
     roleSentence,
     `Review the scenario questions and submit your answers privately before coding begins.`,
-    ...(roundUrl ? ['', `Open alignment:`, roundUrl] : []),
+    ...(roundUrl ? ['', `Accept round: ${acceptUrl}`, `Decline: ${declineUrl}`] : []),
   ].join('\n');
   const htmlBody = [
     `<p>Hi,</p>`,
     `<p>${roleLabel ? `You have been invited as <strong>${escapeHtml(roleLabel)}</strong> to an intent alignment for <strong>${safeTitle}</strong>.` : `You have been invited to an intent alignment for <strong>${safeTitle}</strong>.`}</p>`,
     `<p>Review the scenario questions and submit your answers privately before coding begins.</p>`,
-    ctaButtonHtml,
+    inviteButtonsHtml,
   ].join('');
   return { subject, textBody, htmlBody };
 }
@@ -170,9 +188,18 @@ export function createNotificationService({
     let environmentId = '';
     try {
       const ctx = typeof getAppCtx === 'function' ? getAppCtx() : null;
-      const rawApp = (ctx && ((ctx.appAri && ctx.appAri.appId) || ctx.appAri || ctx.appId)) || '';
-      appId = typeof rawApp === 'string' ? rawApp : '';
-      environmentId = (ctx && (ctx.environmentId || ctx.environmentAri)) || '';
+      const appCandidates = [
+        ctx && ctx.appId,
+        ctx && ctx.appAri && ctx.appAri.appId,
+        ctx && ctx.appAri ? String(ctx.appAri) : '',
+        typeof process !== 'undefined' && process.env ? process.env.FORGE_APP_ID : '',
+      ];
+      appId = appCandidates.find((v) => extractAppUuid(typeof v === 'string' ? v : '')) || '';
+      const envCandidates = [
+        ctx && ctx.environmentId,
+        ctx && ctx.environmentAri ? String(ctx.environmentAri) : '',
+      ];
+      environmentId = envCandidates.find((v) => typeof v === 'string' && v.trim()) || '';
     } catch (_err) {
       appId = '';
       environmentId = '';

@@ -14,6 +14,10 @@
   overflow: hidden;
 }
 
+.sy-dialog--wide {
+  width: min(52rem, calc(100vw - var(--sy-space-5)));
+}
+
 .sy-dialog::backdrop {
   background: rgba(9, 30, 66, 0.54);
   backdrop-filter: blur(2px);

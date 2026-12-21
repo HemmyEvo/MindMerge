@@ -112,8 +112,8 @@ describe('exampleDraftingConsumer', () => {
     ]);
     expect(t.store.examples.map((e) => e.id)).toEqual(['r1:q1:1', 'r1:q1:2', 'r1:q2:1', 'r1:q2:2']);
     expect(t.store.round.drafting).toEqual({ state: 'READY', origin: 'AI', generation: 1 });
-    // The model got the agreed text from the stored decisions.
-    expect(t.runTask.mock.calls[0][1].questions[0]).toMatchObject({ id: 'q1', agreedText: DECISIONS[0].customText });
+    // The model got the agreed text from the stored decisions (with short Q1 alias).
+    expect(t.runTask.mock.calls[0][1].questions[0]).toMatchObject({ id: 'Q1', agreedText: DECISIONS[0].customText });
   });
 
   test('gateway fallback uses template examples with origin TEMPLATE', async () => {

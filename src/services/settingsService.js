@@ -144,6 +144,25 @@ function normalizeInvitePresets(raw, customRoles) {
   return list;
 }
 
+function normalizeAllowedHosts(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  const list = [];
+  for (const item of raw) {
+    if (!item || typeof item.accountId !== 'string' || !item.accountId.trim()) continue;
+    const accountId = item.accountId.trim().slice(0, MAX_ACCOUNT_ID_LENGTH);
+    if (seen.has(accountId)) continue;
+    seen.add(accountId);
+    const displayName =
+      typeof item.displayName === 'string' && item.displayName.trim()
+        ? item.displayName.trim().slice(0, MAX_DISPLAY_NAME_LENGTH)
+        : accountId;
+    list.push({ accountId, displayName });
+    if (list.length >= 50) break;
+  }
+  return list;
+}
+
 export const DEFAULT_SETTINGS = Object.freeze({
   roundCloses: 'BEFORE_ESTIMATION',
   questionsPerRound: 3,
@@ -156,6 +175,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   customRoles: Object.freeze([]),
   teamRoles: Object.freeze([]),
   invitePresets: Object.freeze([]),
+  allowedHosts: Object.freeze([]),
   enabledSignals: Object.freeze({
     PAST_BUGS: true,
     THIN_OR_MISSING_AC: true,
@@ -202,6 +222,7 @@ export function normalizeSettings(stored) {
     // Presets are cleaned against the company roles, so a removed company
     // role also drops preset members that used it as their human role.
     invitePresets: normalizeInvitePresets(src.invitePresets, customRoles),
+    allowedHosts: normalizeAllowedHosts(src.allowedHosts),
     enabledSignals,
   };
 }
@@ -263,6 +284,7 @@ export function createSettingsService({
         customRoles: stored.customRoles,
         teamRoles: stored.teamRoles,
         invitePresets: stored.invitePresets,
+        allowedHosts: stored.allowedHosts,
         enabledSignals: stored.enabledSignals,
       },
       options: {
@@ -408,6 +430,13 @@ export function createSettingsService({
       next.invitePresets = cleaned;
     }
 
+    if (patch.allowedHosts !== undefined) {
+      if (!Array.isArray(patch.allowedHosts)) {
+        throw new AppError(ErrorCodes.INVALID_INPUT, 'allowedHosts must be an array.');
+      }
+      next.allowedHosts = normalizeAllowedHosts(patch.allowedHosts);
+    }
+
     if (patch.enabledSignals !== undefined) {
       if (!patch.enabledSignals || typeof patch.enabledSignals !== 'object') {
         throw new AppError(ErrorCodes.INVALID_INPUT, 'enabledSignals must be an object.');
@@ -489,7 +518,25 @@ export function createSettingsService({
     return { deleted: result.deleted };
   }
 
-  return { getStoredSettings, getSettings, updateSettings, resetAllLiveRounds };
+  /**
+   * Checks whether the signed-in user may start and host a LIVE round.
+   * Jira site administrators (organization owners) are always allowed initially,
+   * plus any users explicitly listed in `settings.allowedHosts`.
+   */
+  async function canUserHostRound(accountId) {
+    if (!accountId) return false;
+    try {
+      const res = await getJiraClient().getGlobalPermissions(['ADMINISTER']);
+      const perms = res && res.ok && res.data && res.data.permissions ? res.data.permissions : {};
+      if (perms.ADMINISTER && perms.ADMINISTER.havePermission) return true;
+    } catch (_err) {
+      // Fall through to explicit allowedHosts list.
+    }
+    const current = await getStoredSettings();
+    return Array.isArray(current.allowedHosts) && current.allowedHosts.some((h) => h.accountId === accountId);
+  }
+
+  return { getStoredSettings, getSettings, updateSettings, resetAllLiveRounds, canUserHostRound };
 }
 
 export const settingsService = createSettingsService();
