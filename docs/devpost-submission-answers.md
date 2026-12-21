@@ -1,6 +1,20 @@
-# MindMerge for Jira: Devpost submission answers (final)
+# MindMerge for Jira: Devpost submission answers
 
-Paste each section into the matching Devpost field. The installation link in section 1 is already filled in.
+Paste each section into the matching Devpost field. The installation link in section 1 is already filled in. The project story goes in "About the project" from [`devpost.md`](devpost.md).
+
+---
+
+## Project name
+
+MindMerge for Jira: The Human-AI Intent Guardrail
+
+## Elevator pitch
+
+The PM, dev, QA and AI coding agent all read the same Jira story differently. MindMerge asks each privately, reveals where they disagree and locks one approved intent before code is written.
+
+## Built with
+
+atlassian-forge, forge-ui-kit, forge-custom-ui, forge-llm, forge-events, forge-storage, forge-triggers, atlassian-mcp, rovo-mcp, rovo-agent, jira-cloud, jira-rest-api, jira-issue-properties, confluence, claude, model-context-protocol, javascript, node.js, react, vite, tailwind-css, jest, fast-check, eslint
 
 ---
 
@@ -40,9 +54,7 @@ Leave the acceptance criteria empty. With no criteria, money involved and a fail
 **Step 4. Connect your AI coding agent (about 5 minutes)**
 Do this before inviting the agent: MindMerge only lets you invite an AI player whose agent has already connected.
 1. **One-time admin step.** MCP tools are off by default. Go to **Atlassian Administration → Apps → Sites → your site → Connected apps → MindMerge → View app details → Tools**, and turn on all 5 tools. The labels may differ slightly, because Rovo MCP is in Preview.
-2. **Add the server to your agent.** In MindMerge, open **MCP tools** in the sidebar, pick your agent and use the **Copy** button. For Claude Code it looks like this:
-   `claude mcp add --transport http mindmerge "https://mcp.atlassian.com/forge/<appId>"`
-   Then sign in with your Atlassian account.
+2. **Add the server to your agent.** In MindMerge, open **MCP tools** in the sidebar, pick your agent and use the **Copy** button to get the exact command for your agent, with the server address already filled in. Run it, then sign in with your Atlassian account.
 3. **First call.** Ask the agent: *"Call get_agreed_examples for [YOUR-STORY-KEY]."* It replies: *"No approved examples exist. This story has not been aligned yet."* That is the "ask, don't guess" guardrail, and the call also marks your account as connected.
 
 **Step 5. Start an intent alignment**
@@ -68,7 +80,7 @@ Do this before inviting the agent: MindMerge only lets you invite an AI player w
 
 **Step 9. Bug Check**
 1. Create a Bug in the same project, for example *"Customer charged again after cancelling."*
-2. In the MindMerge panel on the bug, under **Which story is this bug about?**, pick the suggested story or enter its key.
+2. In the MindMerge panel on the bug, under **Which story is this bug about?**, pick the suggested story if one is shown, or enter the story key from step 3.
 3. Under **What do you think is broken?**, write your own reading. Nobody else sees it until the check is done.
 4. MindMerge compares your reading with the bug report and the agreed examples, and returns SAME, DIFFERENT or UNCLEAR.
 
@@ -89,7 +101,9 @@ Rovo can start alignments and read results. Only the PM can approve.
 
 ## 2. App ID
 
-`ari:cloud:ecosystem::app/1821caa6-467f-4397-a4e2-eb9147c1c451`
+Paste without backticks:
+
+ari:cloud:ecosystem::app/1821caa6-467f-4397-a4e2-eb9147c1c451
 
 ---
 
@@ -132,7 +146,7 @@ MindMerge works where software teams already plan: inside Jira, before estimatio
 - The PM approves one version.
 - Tests and bugs are then checked against that version.
 
-It's planning poker for meaning. Planning poker aligns effort; MindMerge aligns understanding.
+Other tools check the words. MindMerge checks the understanding.
 
 **Best app with Atlassian MCP**
 
@@ -167,12 +181,14 @@ Not published yet. A Marketplace listing is planned after our pilot with real te
 - **Testing a team workflow alone.** An alignment needs a PM, a developer, QA and an agent. We built simulated teammates and a sample-data Challenge so one person can try it.
 - **Function time limits.** We split the AI work across 5 queue consumers so long AI calls don't time out.
 - **Two UI models.** Custom UI for the main app and UI Kit for the issue panel meant two styles of components to keep consistent.
+- **Teamwork Graph setup.** We built support for finding related past bugs through Teamwork Graph, but could not get the graph queries working in production before the deadline. We shipped with Jira issue links and search instead, and kept Teamwork Graph as an optional setting to switch on later.
 - **Rules we found late:** only one `llm` module per app, and scope changes need a reinstall.
 
 **What we would improve**
 - Turn on MCP tools from the CLI for development sites.
 - A local emulator for MCP and Rovo actions, to test without deploying.
 - Built-in test personas for multi-user apps.
+- Step-by-step examples for setting up Teamwork Graph queries from a Forge app.
 - More guidance on Forge LLM models, limits and costs.
 
 ---

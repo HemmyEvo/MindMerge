@@ -5,6 +5,7 @@
 **Different minds. One intent.** MindMerge checks that everyone building a Jira story pictures the same outcome before anyone writes code. That includes the PM, the developer, QA and the AI coding agent.
 
 **Category:** Apps for Software Teams
+
 **Bonus prize:** Best app with Atlassian MCP · also uses the Rovo agent
 
 ---
