@@ -1,9 +1,20 @@
 # MindMerge for Jira
 
-> **Different minds. One intent.**
-> MindMerge checks that the people and AI coding agents building a Jira story picture the same outcome, **before anyone writes code**. Then it checks that tests and bugs match what the team agreed.
+> **AI makes software development faster. MindMerge makes sure we're building the right thing.**
+>
+> **Different minds. One intent.** MindMerge checks that the people and AI coding agents building a Jira story picture the same outcome, **before anyone writes code**. Then it checks that tests and bugs match what the team agreed.
 
-Built on **Atlassian Forge** for Codegeist 2026 · Category: Apps for Software Teams · Bonus prizes: Best app with Atlassian MCP, Best Agents (Rovo), Best apps with Teamwork Graph integration.
+**Our vision:** every team, and every AI agent, building from one shared intent, before a single line of code is written.
+
+Built on **Atlassian Forge** for Codegeist 2026 · Category: Apps for Software Teams · Bonus prize entry: **Best app with Atlassian MCP** (also uses the Rovo agent and Teamwork Graph).
+
+| | |
+|---|---|
+| **Devpost** | https://devpost.com/software/symmetry-for-jira |
+| **Install** | Use the installation link on the Devpost page |
+| **Demo video** | https://www.youtube.com/watch?v=FkmiAYAXUfs |
+| **Presentation** | [Deck (PDF)](docs/MindMerge_Deck_v1.pdf) · [Deck (PowerPoint)](docs/MindMerge_Deck_v1.pptx) |
+| **System design** | [System design v1](docs/MindMerge_System_Design_v1.docx) · [Architecture diagram](docs/MindMerge_Architecture.png) |
 
 ---
 
@@ -29,7 +40,7 @@ MindMerge checks reported tests against the agreement. It does not run tests or 
 
 ### Working in the app
 
-- **Rounds page (global page).** Shows **Stories worth a round**: the stories that score at or above the threshold, loaded in batches of 25 with pagination and rows-per-page controls. Stories are listed from a cache, so the page stays fast when you come back to it.
+- **Intent Alignments page (global page).** Shows **Stories to align**: the stories that score at or above the threshold, loaded in batches of 25 with pagination and rows-per-page controls. Stories are listed from a cache, so the page stays fast when you come back to it.
 - **Story details.** Open the details of any story from the list, with an **Open issue in Jira** button. Bug Check has the same button.
 - **Invite players.** The invite dialog is a scrollable modal. The PM can invite people, custom roles and the AI agent, and saved teams ("invite presets") make repeat invites quick. The same person cannot be invited twice in the same human role. Invitations and round-open messages are sent as Jira email notifications.
 - **Email links.** The alignment email includes a button and a direct link to the round, so invitees land on the right question.
@@ -186,6 +197,18 @@ npm run guide:images:check   # checks the generated guide images are up to date
 
 ---
 
+## Documents
+
+| File | What it is |
+|---|---|
+| [`docs/devpost.md`](docs/devpost.md) | Devpost project text |
+| [`docs/devpost-submission-answers-final.md`](docs/devpost-submission-answers-final.md) | Testing instructions and other submission answers |
+| [`docs/MindMerge_Deck_v1.pdf`](docs/MindMerge_Deck_v1.pdf) | Presentation deck |
+| [`docs/MindMerge_System_Design_v1.docx`](docs/MindMerge_System_Design_v1.docx) | System design, architecture and trade-offs |
+| [`docs/Image galary/`](docs/Image%20galary/) | The 15 Devpost gallery images and captions |
+
+---
+
 ## Project layout
 
 ```
@@ -208,7 +231,7 @@ src/
 static/symmetry-app/       Custom UI (React + Vite) for the global page
 resource/agent/            Rovo agent prompt
 scripts/                   Demo seed script and the guide image generator
-docs/                      Devpost text, deck, architecture and supporting documents
+docs/                      Devpost text, deck, system design, architecture, gallery images and supporting documents
 jitter/                    Demo video assets: scene scripts, voiceovers, sound effects, screenshots
 ```
 
