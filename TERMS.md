@@ -1,7 +1,7 @@
 # Terms of Service — MindMerge for Jira
 
 **Effective Date:** December 20, 2026  
-**Publisher:** Mindmerge (Atilola Emmanuel)  
+**Publisher:** MindMerge (Atilola Emmanuel)  
 **Support Contact:** atilolaemmanuel22@gmail.com  
 **Repository:** https://github.com/HemmyEvo/MindMerge
 
@@ -42,7 +42,7 @@ MindMerge is distributed for Atlassian Jira Cloud via Atlassian Forge / Atlassia
 
 ## 6. Privacy
 
-Our handling of personal data and Jira content is described in our [Privacy Policy](https://github.com/HemmyEvo/MindMerge/blob/main/PRIVACY.md). Because MindMerge runs natively on Atlassian Forge (**Runs on Atlassian**), your data stays within Atlassian's cloud infrastructure.
+Our handling of personal data and Jira content is described in our [Privacy Policy](https://github.com/HemmyEvo/MindMerge/blob/main/PRIVACY.md). Because MindMerge runs natively on Atlassian Forge and declares no external egress, your data stays within Atlassian's cloud infrastructure.
 
 ---
 

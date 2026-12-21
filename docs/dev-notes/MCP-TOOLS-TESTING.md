@@ -49,7 +49,6 @@ From the code (`src/`), the app reads these environment variables. None is requi
 |---|---|---|
 | `SYMMETRY_DEV_TOOLS` | Yes, if you test alone | Shows "Add simulated teammates". `forge variables set --environment development SYMMETRY_DEV_TOOLS true`, then redeploy. Never set it on production. |
 | `FORGE_LLM_MODEL` | No | Overrides the Forge LLM model. **Make sure it is unset.** `QUESTION-WRITER-TESTING.md` tells you to set it to a bad model to test the fallback. If it is still set, questions will use the checklist fallback. |
-| `OPENAI_API_KEY`, `GEMINI_API_KEY` | No | Optional external LLM fallback. Set with `forge variables set --encrypt <NAME> <key>`. |
 | `TWG_RELATED_BUGS_QUERY_KEY` | No | Teamwork Graph query. Without it the JQL fallback is used. |
 
 `.env` in the repo root only holds `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_API_TOKEN` for `scripts/seed-jira.js`. It is not a Forge variable file. List current Forge variables with `forge variables list -e development`.

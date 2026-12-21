@@ -1,7 +1,7 @@
 # Privacy Policy — MindMerge for Jira
 
 **Effective Date:** December 20, 2026  
-**Publisher:** Mindmerge (Atilola Emmanuel)  
+**Publisher:** MindMerge (Atilola Emmanuel)  
 **Support & Privacy Contact:** atilolaemmanuel22@gmail.com  
 **Repository:** https://github.com/HemmyEvo/MindMerge
 
@@ -11,7 +11,7 @@
 
 MindMerge for Jira ("MindMerge", "we", "our") is an Atlassian Forge application designed to help software teams and AI coding agents align on Jira story intent before implementation begins.
 
-MindMerge is built natively on **Atlassian Forge** and is eligible for **Runs on Atlassian**: **all application data stays inside Atlassian's cloud infrastructure**. We do not operate external backend servers, external databases, or third-party tracking/analytics services.
+MindMerge is built natively on **Atlassian Forge** and is designed to meet the **Runs on Atlassian** requirements: **all application data stays inside Atlassian's cloud infrastructure**. We do not operate external backend servers, external databases, or third-party tracking/analytics services.
 
 ---
 
@@ -54,7 +54,7 @@ We **never** sell, rent, or share customer data with third parties for advertisi
 
 ## 5. Data Retention & Deletion
 
-- **In-App Reset:** Jira administrators can delete all live alignment round data at any time from **Settings → Reset production rounds**.
+- **In-App Reset:** Jira administrators can delete all live alignment round data at any time from **Settings → Reset alignments**.
 - **App Uninstallation:** When a Jira site administrator uninstalls MindMerge, Atlassian Forge automatically schedules deletion of the app's Forge storage for that site according to Atlassian's Forge data retention lifecycle.
 - **Support Requests:** To request assistance with data deletion or privacy questions, contact **atilolaemmanuel22@gmail.com**.
 

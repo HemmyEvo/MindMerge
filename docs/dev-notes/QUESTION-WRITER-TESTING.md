@@ -21,7 +21,6 @@ How to test it. Run these in Command Prompt, from the app root:
 forge variables list -e development
 ```
 
-If `OPENAI_API_KEY` or `GEMINI_API_KEY` is listed, the app will try those providers next, and you won't reach the checklist. Unset them for this test, or tell me so we can plan around it.
 
 1. Make the Forge LLM call fail by pointing it at a model that does not exist:
    ```

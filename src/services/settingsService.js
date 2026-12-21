@@ -249,6 +249,25 @@ export function createSettingsService({
     }
   }
 
+  /**
+   * Checks whether the signed-in user is a Jira administrator.
+   *
+   * Why a separate check: canUserEditSettings above is deliberately broad (anyone who can
+   * edit issues may change team settings). Deleting every live alignment on the site is a
+   * destructive, site-wide action, so it needs the global ADMINISTER permission instead.
+   * The permission is read with the caller's own identity, so it cannot be spoofed.
+   */
+  async function canUserAdministerJira() {
+    try {
+      const res = await getJiraClient().getGlobalPermissions(['ADMINISTER']);
+      const perms = res && res.ok && res.data && res.data.permissions ? res.data.permissions : {};
+      return Boolean(perms.ADMINISTER && perms.ADMINISTER.havePermission);
+    } catch (_err) {
+      // If Jira cannot confirm the permission, fail closed.
+      return false;
+    }
+  }
+
   /** Reads stored settings (safe for backend services like readinessService). */
   async function getStoredSettings() {
     const repo = getRepo();
@@ -266,10 +285,11 @@ export function createSettingsService({
       throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to view settings.');
     }
 
-    const [stored, mcpStatus, canEdit] = await Promise.all([
+    const [stored, mcpStatus, canEdit, canReset] = await Promise.all([
       getStoredSettings(),
       getMcpStatus({ accountId }),
       canUserEditSettings(),
+      canUserAdministerJira(),
     ]);
 
     return {
@@ -306,7 +326,8 @@ export function createSettingsService({
             : 'OPTIONAL',
         },
       },
-      permissions: { canEdit },
+      // canEdit: may change team settings. canReset: may delete all alignments (Jira administrators only).
+      permissions: { canEdit, canReset },
       updatedAt: stored.updatedAt,
       updatedBy: stored.updatedBy,
     };
@@ -494,7 +515,8 @@ export function createSettingsService({
     if (confirmation !== 'RESET PRODUCTION ROUNDS') {
       throw new AppError(ErrorCodes.INVALID_INPUT, 'Exact reset confirmation is required.');
     }
-    const allowed = await canUserEditSettings();
+    // Site-wide deletion: require the real Jira administrator permission, not just edit rights.
+    const allowed = await canUserAdministerJira();
     if (!allowed) {
       throw new AppError(ErrorCodes.FORBIDDEN, 'Only a Jira administrator can reset production rounds.');
     }

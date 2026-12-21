@@ -192,7 +192,7 @@ Checkbox states below are read from each `tasks.md`. Markers: `[x]` done, `[ ]` 
 | Scheduled trigger gap | Part 1, S1. Decide whether to build it. |
 | Variables | Unset `FORGE_LLM_MODEL` if it is still set from the fallback test. Set `SYMMETRY_DEV_TOOLS` on development only, never on production. |
 | Demo path today | A LIVE round needs real or simulated players. Simulated teammates exist only behind `SYMMETRY_DEV_TOOLS`, which must stay off in production. Without Judge Mode, a judge cannot run the flow alone. |
-| Eligibility | Optionally run `forge eligibility` to see whether the OpenAI and Gemini egress already rules out the Runs on Atlassian badge. |
+| Eligibility | Run `forge eligibility -e production` to confirm the app qualifies for Runs on Atlassian. The manifest declares no external egress. |
 
 ### Priorities and suggested order for the demo
 

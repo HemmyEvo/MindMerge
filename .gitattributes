@@ -1,0 +1,5 @@
+# Use LF line endings for these files on every OS, including Windows.
+# Some compliance tests read them from disk and compare them with LF-only output
+# (the generated guide images) or match patterns such as a newline after a closing brace (CSS).
+*.svg text eol=lf
+*.css text eol=lf

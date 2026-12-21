@@ -14,13 +14,14 @@ function createFakeRepo(initial = null) {
   };
 }
 
-function createFakeJira({ canEdit = true } = {}) {
+function createFakeJira({ canEdit = true, isAdmin = false } = {}) {
   return {
     async getGlobalPermissions() {
       return {
         ok: true,
         data: {
           permissions: {
+            ADMINISTER: { havePermission: isAdmin },
             ADMINISTER_PROJECTS: { havePermission: false },
             EDIT_ISSUES: { havePermission: canEdit },
           },
@@ -96,6 +97,53 @@ describe('settingsService', () => {
     await expect(
       service.updateSettings({ accountId: 'acc-2', patch: { questionsPerRound: 4 } }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  describe('resetAllLiveRounds (site-wide delete)', () => {
+    const CONFIRMATION = 'RESET PRODUCTION ROUNDS';
+
+    function build({ canEdit, isAdmin }) {
+      const repo = { ...createFakeRepo(), deleteAllLiveRounds: jest.fn(async () => ({ deleted: 3 })) };
+      const audit = jest.fn(async () => {});
+      const service = createSettingsService({
+        getRepo: () => repo,
+        getJiraClient: () => createFakeJira({ canEdit, isAdmin }),
+        getMcpStatus: async () => ({ connected: false }),
+        audit,
+      });
+      return { repo, audit, service };
+    }
+
+    test('rejects a user who can edit issues but is not a Jira administrator', async () => {
+      const { repo, service } = build({ canEdit: true, isAdmin: false });
+      await expect(
+        service.resetAllLiveRounds({ accountId: 'acc-edit', confirmation: CONFIRMATION }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      expect(repo.deleteAllLiveRounds).not.toHaveBeenCalled();
+    });
+
+    test('rejects a Jira administrator who types the wrong confirmation text', async () => {
+      const { repo, service } = build({ canEdit: true, isAdmin: true });
+      await expect(
+        service.resetAllLiveRounds({ accountId: 'acc-admin', confirmation: 'reset' }),
+      ).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+      expect(repo.deleteAllLiveRounds).not.toHaveBeenCalled();
+    });
+
+    test('lets a Jira administrator reset and writes an audit entry', async () => {
+      const { repo, audit, service } = build({ canEdit: true, isAdmin: true });
+      const result = await service.resetAllLiveRounds({ accountId: 'acc-admin', confirmation: CONFIRMATION });
+      expect(result).toEqual({ deleted: 3 });
+      expect(repo.deleteAllLiveRounds).toHaveBeenCalledTimes(1);
+      expect(audit).toHaveBeenCalledWith(expect.objectContaining({ actorAccountId: 'acc-admin' }));
+    });
+
+    test('getSettings reports canReset only for Jira administrators', async () => {
+      const editor = await build({ canEdit: true, isAdmin: false }).service.getSettings({ accountId: 'a' });
+      const admin = await build({ canEdit: true, isAdmin: true }).service.getSettings({ accountId: 'b' });
+      expect(editor.permissions).toEqual({ canEdit: true, canReset: false });
+      expect(admin.permissions).toEqual({ canEdit: true, canReset: true });
+    });
   });
 
   test('computeRisk respects enabledSignals and suggestOnRiskyStories options', () => {

@@ -506,12 +506,6 @@ export const resetJudgeRound = guarded(({ accountId }) =>
 
 const resolver = new Resolver();
 
-// Placeholder from the template. The current UI still calls it; it is
-// removed when the panel is rewritten (task 6).
-resolver.define('getText', (req) => {
-  console.log(req);
-  return 'Hello, world!';
-});
 
 resolver.define('startRound', startRound);
 export const listRiskyStories = guarded(({ accountId, input }) =>

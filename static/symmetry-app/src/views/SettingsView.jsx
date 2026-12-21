@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Moon, Sun, Trash2 } from 'lucide-react';
 import Banner from '../components/Banner.jsx';
 import Button from '../components/Button.jsx';
@@ -88,6 +88,8 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
 
   const data = loader.data;
   const canEdit = Boolean(data && data.permissions && data.permissions.canEdit);
+  // Only Jira administrators may delete all alignments (the server checks this again).
+  const canReset = Boolean(data && data.permissions && data.permissions.canReset);
   const busy = saver.status === 'loading';
 
   const isDirty = Boolean(
@@ -154,20 +156,6 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
     }
   }
 
-  async function handleResetAlignments() {
-    if (!canEdit || resetBusy) return;
-    setResetBusy(true);
-    setResetError(null);
-    const res = await resetAllLiveRounds(resetConfirmText.trim());
-    setResetBusy(false);
-    if (!res.ok) {
-      setResetError(res.error || { code: 'INTERNAL_ERROR', message: 'Could not reset alignments.' });
-      return;
-    }
-    setResetOpen(false);
-    setResetConfirmText('');
-    setResetDeleted(res.result && typeof res.result.deleted === 'number' ? res.result.deleted : 0);
-  }
 
   async function handleRemoveCustomRole(roleName) {
     if (!draft || !canEdit || busy) return;
@@ -193,7 +181,7 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
   }
 
   async function handleResetAlignments() {
-    if (!canEdit || resetBusy) return;
+    if (!canReset || resetBusy) return;
     setResetBusy(true);
     setResetError(null);
     const res = await resetAllLiveRounds(resetConfirmText.trim());
@@ -601,6 +589,7 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
             <p className="sy-settings__lead">
               Delete all live intent alignments stored in MindMerge for this Jira site. Jira issues and MindMerge
               Challenge sandbox data are not affected.
+              {canReset ? '' : ' Only Jira administrators can reset alignments.'}
             </p>
             {resetDeleted !== null ? (
               <Banner tone="success" title="Alignments reset" className="mb-3">
@@ -611,7 +600,7 @@ export default function SettingsView({ theme = 'light', onThemeChange }) {
               <Button
                 variant="danger"
                 size="sm"
-                disabled={!canEdit || resetBusy}
+                disabled={!canReset || resetBusy}
                 onClick={() => {
                   setResetConfirmText('');
                   setResetError(null);
