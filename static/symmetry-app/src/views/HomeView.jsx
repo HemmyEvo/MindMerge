@@ -229,7 +229,7 @@ export default function HomeView({ navigate, notice }) {
             symbol={'\u25C7'}
             action={
               <Button variant="primary" onClick={() => navigate('start')}>
-                Start intent alignment
+                Start alignment
               </Button>
             }
           >

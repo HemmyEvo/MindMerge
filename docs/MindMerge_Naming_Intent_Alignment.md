@@ -8,13 +8,13 @@ Decided 16 Dec 2026. Change only the words people see.
 |---|---|---|
 | Name in headings, deck, video, Devpost | Round | Intent alignment |
 | Sidebar | Rounds | Intent Alignments |
-| Main button | Start round | Start intent alignment |
+| Main button | Start round | Start alignment |
 | Skip button | Skip round | Skip intent alignment |
 | Status while open | Round in progress | Answering |
 | Status after skipping | Skipped | Alignment skipped |
 | Status sequence | | Answering → Ready to reveal → Revealed → Agreed |
 
-Short versions for tight spaces, such as the Discover list: **Start alignment** and **Skip**.
+Use the same short labels everywhere, including the Discover list: **Start alignment** and **Skip**.
 
 ## Rules for Emmanuel
 

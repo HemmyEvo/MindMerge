@@ -81,7 +81,7 @@ export const PHASES = Object.freeze([
     ),
   ]),
 
-  phase('start', 'Start intent alignment', 'Pick a story, review the questions, invite players.', [
+  phase('start', 'Start alignment', 'Pick a story, review the questions, invite players.', [
     beat(
       'start-pick',
       'Pick a story',
@@ -92,8 +92,8 @@ export const PHASES = Object.freeze([
     ),
     beat(
       'start-press',
-      'Press Start intent alignment',
-      'When you press Start intent alignment, I run a risk check across 8 explainable rules, looking for vague wording, missing acceptance criteria, linked Confluence pages, and past bugs like BUG-512.',
+      'Press Start alignment',
+      'When you press Start alignment, I run a risk check across 9 explainable rules, looking for vague wording, missing acceptance criteria, linked Confluence pages, and past bugs like BUG-512.',
       'story-dropdown',
       'start-button',
       'thinking',

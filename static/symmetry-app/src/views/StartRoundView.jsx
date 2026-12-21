@@ -147,7 +147,7 @@ function ExamplesBlock({ model }) {
 }
 
 /**
- * Start an intent alignment (R-GP-6.1 to 6.5, R-GP-7.3, R-GP-13.x).
+ * Start an alignment (R-GP-6.1 to 6.5, R-GP-7.3, R-GP-13.x).
  *
  * Flow: the user picks a story, we FIRST read the story's round summary
  * (`getStoryRoundSummary`), and only then decide which control to show. This
@@ -325,11 +325,11 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
       {embedded ? (
         // Inside the round screen the page already has an h1, so use a plain h2 here.
         <header className="sy-start__head">
-          <h2 className="sy-start__title">Start an intent alignment</h2>
+          <h2 className="sy-start__title">Start an alignment</h2>
           <p className="sy-start__intro">{introText}</p>
         </header>
       ) : (
-        <PageHead eyebrow="Story check" title="Start an intent alignment" subtitle={introText} />
+        <PageHead eyebrow="Story check" title="Start an alignment" subtitle={introText} />
       )}
 
       {embedded || initialKey ? null : (
@@ -428,7 +428,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
 
       {controls.notice === 'STARTING' ? (
         <div className="sy-start__loading">
-          <Spinner label={`Starting an intent alignment for ${key}`} />
+          <Spinner label={`Starting an alignment for ${key}`} />
         </div>
       ) : null}
 
@@ -444,7 +444,7 @@ export default function StartRoundView({ initialKey, navigate, embedded = false 
       {controls.showStart ? (
         <div className="sy-start__actions">
           <Button variant="primary" onClick={handleStart}>
-            Start intent alignment
+            Start alignment
           </Button>
           <Button
             variant="secondary"

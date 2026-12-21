@@ -20,7 +20,7 @@ function slice(source, startMarker, endMarker) {
 }
 
 // A card must not start a round: no "Start" label, no startRound, no start route.
-const START_PATTERN = /Start\s+(a\s+)?round|startRound|navigate\(\s*['"]start['"]/i;
+const START_PATTERN = /Start\s+(a\s+|an\s+)?(intent\s+)?(round|alignment)|startRound|navigate\(\s*['"]start['"]/i;
 
 describe('round cards have no Start button (13.12)', () => {
   test('RecentRow on the Home page', () => {
@@ -30,6 +30,7 @@ describe('round cards have no Start button (13.12)', () => {
 
   test('the scan can fail: a card with a Start button is caught', () => {
     expect('<Button>Start round</Button>').toMatch(START_PATTERN);
+    expect('<Button>Start alignment</Button>').toMatch(START_PATTERN);
     expect("onClick={() => navigate('start')}").toMatch(START_PATTERN);
   });
 });
@@ -43,10 +44,10 @@ describe('Start page (13.1, 13.8)', () => {
   });
 
   test('the one Start button label sits inside the controls.showStart guard', () => {
-    const labels = source.match(/>\s*Start intent alignment\s*</g) || [];
+    const labels = source.match(/>\s*Start alignment\s*</g) || [];
     expect(labels).toHaveLength(1);
     const guard = source.indexOf('{controls.showStart ?');
-    const label = source.search(/>\s*Start intent alignment\s*</);
+    const label = source.search(/>\s*Start alignment\s*</);
     expect(guard).toBeGreaterThan(-1);
     expect(guard).toBeLessThan(label);
   });

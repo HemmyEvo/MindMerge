@@ -161,7 +161,7 @@ describe('buildPath', () => {
 describe('titleFor', () => {
   test('titles for routes', () => {
     expect(titleFor(parsePath('/'))).toBe('Home');
-    expect(titleFor(parsePath('/start'))).toBe('Start a round');
+    expect(titleFor(parsePath('/start'))).toBe('Start an alignment');
     expect(titleFor(parsePath('/round/SYM-3'))).toBe('Round SYM-3');
     expect(titleFor(parsePath('/test-check'))).toBe('Test Check');
     expect(titleFor(parsePath('/bug-check'))).toBe('Bug Check');

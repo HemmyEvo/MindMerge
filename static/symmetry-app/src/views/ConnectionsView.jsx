@@ -194,7 +194,7 @@ export default function ConnectionsView({ section }) {
           <ul className="sy-connections__tools">
             <li className="sy-connections__tool">
               <div className="sy-connections__tool-head">
-                <code className="sy-connections__tool-name">Start intent alignment (start_round)</code>
+                <code className="sy-connections__tool-name">Start alignment (start_round)</code>
                 <Chip tone="neutral" symbol="">Action</Chip>
               </div>
               <p className="sy-connections__tool-purpose">

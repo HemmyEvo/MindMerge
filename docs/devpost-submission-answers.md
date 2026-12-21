@@ -57,9 +57,9 @@ Do this before inviting the agent: MindMerge only lets you invite an AI player w
 2. **Add the server to your agent.** In MindMerge, open **MCP tools** in the sidebar, pick your agent and use the **Copy** button to get the exact command for your agent, with the server address already filled in. Run it, then sign in with your Atlassian account.
 3. **First call.** Ask the agent: *"Call get_agreed_examples for [YOUR-STORY-KEY]."* It replies: *"No approved examples exist. This story has not been aligned yet."* That is the "ask, don't guess" guardrail, and the call also marks your account as connected.
 
-**Step 5. Start an intent alignment**
+**Step 5. Start an alignment**
 1. Open **Intent Alignments**. Your story is listed with its risk score and the reasons for it.
-2. Click **Start intent alignment**. MindMerge writes the questions in a few seconds.
+2. Click **Start alignment**. MindMerge writes the questions in a few seconds.
 3. You are the PM. Review, edit or remove questions, then approve them.
 4. Invite players. On a one-user site, invite **your own account as the AI player**, since one account can hold a human role and the AI role. You can also invite other users.
 5. Open the alignment for answers.

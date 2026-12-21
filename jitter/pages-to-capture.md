@@ -18,7 +18,7 @@ Recommended capture order for the Jitter demo video (`1920x1080` or `1440x900`, 
 ## 3. Starting & Preparing an Intent Alignment
 | # | File name | Page / View | What to show to draw attention |
 |---|---|---|---|
-| 4 | `04-story-check-start.png` | **Story Check** | Selected story (`PLAT-33512`), risk rules breakdown, `Start intent alignment` and `Skip intent alignment` buttons. |
+| 4 | `04-story-check-start.png` | **Story Check** | Selected story (`PLAT-33512`), risk rules breakdown, `Start alignment` and `Skip intent alignment` buttons. |
 | 5 | `05-question-review.png` | **Question Review (Prepare)** | The 3 AI-generated "What happens if..." questions with `Answer choices` (A/B/C + free text), `Why we ask`, `Sources` chips, and `Edit` / `Add a question`. |
 | 6 | `06-invite-players-modal.png` | **Invite Players Modal** | Compact `Players` card + open **Invite players** modal (`Add people` / `Saved team` tabs, roles, AI agent MCP status) and `Approve & open` controls. |
 
@@ -39,7 +39,7 @@ Recommended capture order for the Jitter demo video (`1920x1080` or `1440x900`, 
 |---|---|---|---|
 | 11 | `11-test-check.png` | **Test Check** | Post-coding verification comparing reported tests against agreed examples (`COVERED`, `MISSING`, `CONTRADICTS`). |
 | 12 | `12-bug-check.png` | **Bug Check** | Comparing developer reading vs QA report vs agreed examples, with `Open in Jira`. |
-| 13 | `13-connections-mcp-rovo.png` | **Connections (Rovo & MCP)** | Rovo agent actions (`Start intent alignment (start_round)`) and MCP setup for AI coding agents (Kiro, Claude, Codex, Copilot). |
+| 13 | `13-connections-mcp-rovo.png` | **Connections (Rovo & MCP)** | Rovo agent actions (`Start alignment (start_round)`) and MCP setup for AI coding agents (Kiro, Claude, Codex, Copilot). |
 
 ## 7. Interactive Challenge & Settings (Optional / Outro)
 | # | File name | Page / View | What to show to draw attention |

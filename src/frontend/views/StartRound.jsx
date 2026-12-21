@@ -56,7 +56,7 @@ const StartRound = ({ state, onStarted }) => {
         </LoadingButton>
       ) : (
         <Button appearance="primary" onClick={start}>
-          Start intent alignment - you will be the PM
+          Start alignment - you will be the PM
         </Button>
       )}
     </Stack>

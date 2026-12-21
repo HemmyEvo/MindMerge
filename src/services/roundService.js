@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Round service: the business rules behind the round resolvers.
  *
  * This file currently holds `startRound` (task 4.3) and `invitePlayers`
@@ -169,7 +169,7 @@ export function createRoundService({
    */
   async function startRound({ issueKey, mode = 'LIVE', accountId, cloudId } = {}) {
     // The caller identity is mandatory: it becomes the PM (R-RE-4.1).
-    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to start a round.');
+    if (!accountId) throw new AppError(ErrorCodes.FORBIDDEN, 'You must be signed in to start an alignment.');
     if (!issueKey || typeof issueKey !== 'string') throw new AppError(ErrorCodes.INVALID_INPUT, 'An issue key is required.');
     if (!VALID_MODES.includes(mode)) throw new AppError(ErrorCodes.INVALID_INPUT, 'Mode must be LIVE or JUDGE.');
 
@@ -206,7 +206,7 @@ export function createRoundService({
       if (!allowedHost) {
         throw new AppError(
           ErrorCodes.FORBIDDEN,
-          'Only Jira site administrators or designated round hosts in Settings can start a round.',
+          'Only Jira site administrators or designated alignment hosts in Settings can start an alignment.',
         );
       }
     }

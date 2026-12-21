@@ -46,7 +46,7 @@ const ROUND_PREFIX = '/round/';
 
 const TITLES = Object.freeze({
   [ROUTES.home]: 'Home',
-  [ROUTES.start]: 'Start a round',
+  [ROUTES.start]: 'Start an alignment',
   [ROUTES.testCheck]: 'Test Check',
   [ROUTES.bugCheck]: 'Bug Check',
   [ROUTES.judge]: 'MindMerge Challenge',

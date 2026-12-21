@@ -31,7 +31,7 @@ export function WelcomeScene({ highlight }) {
 export function StoryDropdownScene({ highlight }) {
   return (
     <div className="sy-demo__stack">
-      <p className="sy-demo__label">Start a round</p>
+      <p className="sy-demo__label">Start alignment</p>
       <Part name="dropdown" active={highlight}>
         <p className="sy-demo__field-label">Story</p>
         <div className="sy-demo__input">PAY-318 Retry failed payment at checkout</div>
@@ -43,7 +43,7 @@ export function StoryDropdownScene({ highlight }) {
       </Part>
       <Part name="start-button" active={highlight}>
         <div className="sy-demo__row">
-          <FakeButton primary>Start round</FakeButton>
+          <FakeButton primary>Start alignment</FakeButton>
           <FakeButton>Skip (reason modal)</FakeButton>
         </div>
       </Part>
