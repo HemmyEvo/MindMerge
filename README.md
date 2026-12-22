@@ -41,8 +41,8 @@ MindMerge checks reported tests against the agreement. It does not run tests or 
 
 - **Intent Alignments page (global page).** Shows **Stories to align**: the stories that score at or above the threshold, loaded in batches of 25 with pagination and rows-per-page controls. Stories are listed from a cache, so the page stays fast when you come back to it.
 - **Story details.** Open the details of any story from the list, with an **Open issue in Jira** button. Bug Check has the same button.
-- **Invite players.** The invite dialog is a scrollable modal. The PM can invite people, custom roles and the AI agent, and saved teams ("invite presets") make repeat invites quick. The same person cannot be invited twice in the same human role. Invitations and round-open messages are sent as Jira email notifications.
-- **Email links.** The alignment email includes a button and a direct link to the round, so invitees land on the right question.
+- **Invite players.** The invite dialog is a scrollable modal. The PM can invite people, custom roles and the AI agent, and saved teams ("invite presets") make repeat invites quick. The same person cannot be invited twice in the same human role. Invitations and alignment-open messages are sent as Jira email notifications.
+- **Email links.** The alignment email includes a button and a direct link to the alignment, so invitees land on the right question.
 - **Settings (admins).** Light or dark theme, which Discover rules are on, whether AI risk suggestions run on risky stories, custom roles and saved teams, and **Reset alignments** to clear the alignments on the site. Only users allowed to edit settings can change them.
 
 ---
