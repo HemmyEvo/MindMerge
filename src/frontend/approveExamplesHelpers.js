@@ -9,7 +9,7 @@
 
 /** Judge-mode wording (judge-mode spec R-JM-1.7 and R-JM-4.3). */
 export const SANDBOX_NOTICE = 'Sandbox, nothing is written to Jira';
-export const SANDBOX_DETAIL = 'In a real round, this would be saved to the Jira Issue Property';
+export const SANDBOX_DETAIL = 'In a real alignment, this would be saved on the Jira issue';
 
 /** True for sandbox rounds (R-CE-5.7). */
 export function isJudgeRound(state) {

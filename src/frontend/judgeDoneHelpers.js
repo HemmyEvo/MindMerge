@@ -4,7 +4,7 @@
  */
 
 /** Shown on a finished sandbox round, where a real round would write to Jira. */
-export const JUDGE_DONE_MESSAGE = 'In a real round, this would be saved to the Jira Issue Property';
+export const JUDGE_DONE_MESSAGE = 'In a real alignment, this would be saved on the Jira issue.';
 
 /**
  * @param {{ mode?: string }|null|undefined} round  `state.round` from getRoundState.

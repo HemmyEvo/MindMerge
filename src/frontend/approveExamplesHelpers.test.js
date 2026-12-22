@@ -56,7 +56,7 @@ describe('confirmation wording', () => {
     expect(isJudgeRound(judge)).toBe(true);
     const text = confirmationLines(judge).join(' ');
     expect(text).toMatch(/nothing is written to Jira/);
-    expect(text).toMatch(/would be saved to the Jira Issue Property/);
+    expect(text).toMatch(/would be saved on the Jira issue/);
     expect(text).not.toMatch(/recorded as the approver/i);
   });
 });

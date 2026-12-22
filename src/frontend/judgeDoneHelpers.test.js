@@ -4,7 +4,7 @@ import { pickView } from './pickView';
 describe('judgeDoneMessage', () => {
   test('returns the sandbox message for a JUDGE round', () => {
     expect(judgeDoneMessage({ mode: 'JUDGE' })).toBe(
-      'In a real round, this would be saved to the Jira Issue Property'
+      'In a real alignment, this would be saved on the Jira issue.'
     );
     expect(JUDGE_DONE_MESSAGE).toBe(judgeDoneMessage({ mode: 'JUDGE' }));
   });
