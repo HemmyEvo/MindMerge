@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body {
+    margin: 0; width: 1920px; height: 1080px; overflow: hidden;
+    background: #070B19; color: #F8FAFC;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .bg-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 45%, #000 35%, transparent 85%);
+    animation: gridDrift 18s linear infinite;
+  }
+  .orb {
+    position: absolute; border-radius: 999px; filter: blur(90px); opacity: 0.42; pointer-events: none;
+    animation: orbFloat 10s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 680px; height: 680px; background: #2563EB; top: -180px; left: -120px; }
+  .orb-2 { width: 620px; height: 620px; background: #7C3AED; bottom: -200px; right: -100px; animation-delay: -4s; }
+  .orb-3 { width: 420px; height: 420px; background: #0EA5E9; top: 38%; left: 55%; opacity: 0.22; animation-delay: -2s; }
+  @keyframes gridDrift { from { transform: translateY(0); } to { transform: translateY(64px); } }
+  @keyframes orbFloat { from { transform: translate(0, 0) scale(1); } to { transform: translate(45px, 30px) scale(1.08); } }
+  @keyframes pulseRing { 0%,100% { transform: scale(1); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
+  @keyframes shakeAlert {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .brand-pill {
+    position: fixed; top: 34px; left: 48px; z-index: 20;
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148,163,184,0.22);
+    backdrop-filter: blur(14px); padding: 10px 18px; border-radius: 999px;
+    font-size: 16px; font-weight: 700; color: #E2E8F0;
+  }
+  .brand-pill img { width: 24px; height: 24px; border-radius: 6px; }
+  .chapter-tag {
+    position: fixed; top: 34px; right: 48px; z-index: 20;
+    background: rgba(37, 99, 235, 0.18); border: 1px solid rgba(96, 165, 250, 0.35);
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #93C5FD; text-transform: uppercase;
+  }
+  .eyebrow {
+    font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #60A5FA;
+    text-transform: uppercase; margin-bottom: 14px; z-index: 2;
+  }
+  .title {
+    font-size: 62px; font-weight: 800; margin: 0 0 42px; text-align: center;
+    line-height: 1.08; letter-spacing: -0.025em; max-width: 1460px; z-index: 2;
+    transition: all 0.55s cubic-bezier(.2,.8,.2,1);
+  }
+</style>
+
+<style>
+  .slide {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 80px;
+    opacity: 0; transform: scale(0.98); transition: all 0.7s cubic-bezier(.2,.8,.2,1);
+    text-align: center; z-index: 2; pointer-events: none;
+  }
+  .slide.show { opacity: 1; transform: scale(1); pointer-events: auto; }
+  h1 { font-size: 64px; font-weight: 800; margin: 0 0 28px; max-width: 1480px; line-height: 1.1; letter-spacing: -0.025em; }
+  .card {
+    background: rgba(255,255,255,0.97); color: #0F172A; border-radius: 26px;
+    padding: 40px 52px; box-shadow: 0 30px 80px rgba(0,0,0,0.45); max-width: 880px; width: 100%;
+  }
+  .ok {
+    background: #DCFCE7; border: 1.5px solid #86EFAC; color: #166534;
+    padding: 20px 26px; border-radius: 16px; font-size: 26px; font-weight: 800;
+    margin: 22px 0; display: flex; align-items: center; justify-content: center; gap: 12px;
+  }
+  .roadmap { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 1400px; width: 100%; text-align: left; }
+  .rm-item {
+    background: rgba(15,23,42,0.74); border: 1px solid rgba(148,163,184,0.22);
+    backdrop-filter: blur(14px); border-radius: 20px; padding: 28px 32px;
+    display: flex; align-items: flex-start; gap: 18px;
+  }
+  .rm-item img { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; margin-top: 2px; }
+  .rm-title { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+  .rm-sub { font-size: 18px; color: #94A3B8; line-height: 1.4; }
+  .tech-strip { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 28px; max-width: 1300px; }
+  .tech-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+    padding: 12px 20px; border-radius: 999px; font-size: 18px; font-weight: 700; color: #E2E8F0;
+  }
+  .tech-pill img { width: 24px; height: 24px; object-fit: contain; }
+  .north-star {
+    margin-top: 26px; display: inline-flex; align-items: center; gap: 12px;
+    background: rgba(37,99,235,0.2); border: 1px solid rgba(96,165,250,0.4);
+    padding: 14px 28px; border-radius: 999px; font-size: 24px; font-weight: 700; color: #93C5FD;
+  }
+</style></head><body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="brand-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/mindmerge-logo.png"> MindMerge for Jira</div>
+  <div class="chapter-tag">OUTCOME & VISION</div>
+
+  <div class="slide show" id="s1">
+    <div class="eyebrow">CHAPTER 09 · FRIDAY, AGAIN</div>
+    <h1>Same Friday. Same slow bank. Chloe pays once.</h1>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px">
+        <img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/characters/chloe.jpg" style="width:52px;height:52px;border-radius:999px;object-fit:cover">
+        <div style="font-size:26px;font-weight:800">2x Concert Tickets · £180.00</div>
+      </div>
+      <div class="ok"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/icons/check.svg" width="28" height="28"> Payment pending → Paid once · Order confirmed</div>
+      <div style="color:#475569;font-size:20px;font-weight:600">Timeout handled as PENDING per Jira Agreement v1</div>
+    </div>
+  </div>
+
+  <div class="slide" id="s2">
+    <div class="eyebrow">WHAT'S NEXT</div>
+    <h1>From Codegeist to full SDLC coverage</h1>
+    <div class="roadmap">
+      <div class="rm-item">
+        <img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/jira.svg">
+        <div><div class="rm-title">January 2027 Pilot</div><div class="rm-sub">Live engineering teams running MindMerge on sprint backlog grooming</div></div>
+      </div>
+      <div class="rm-item">
+        <img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/atlassian.svg">
+        <div><div class="rm-title">Atlassian Marketplace</div><div class="rm-sub">Runs on Atlassian Forge · Commercial listing submitted</div></div>
+      </div>
+      <div class="rm-item">
+        <img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/model-context-protocol.svg">
+        <div><div class="rm-title">Bitbucket PR Intent Checks</div><div class="rm-sub">Verify pull requests & AI diffs against approved Given/When/Then</div></div>
+      </div>
+      <div class="rm-item">
+        <img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/confluence.svg">
+        <div><div class="rm-title">Confluence & JSM Tracing</div><div class="rm-sub">Connect PRDs, incidents, and Teamwork Graph to one shared intent</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" id="s3">
+    <div class="eyebrow">OUR VISION</div>
+    <h1>Every team and every AI agent, building from one shared intent.</h1>
+    <div class="north-star"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/icons/sparkles.svg" width="24" height="24"> North Star Metric: Intent Alignment Rate</div>
+    <div class="tech-strip">
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/atlassian.svg"> Atlassian Forge</span>
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/rovo.png"> Rovo Agent</span>
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/model-context-protocol.svg"> Atlassian MCP</span>
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/claude.svg"> Claude Code</span>
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/cursor.svg"> Cursor</span>
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/kiro.png"> Kiro</span>
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/vscode.png"> VS Code</span>
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/windsurf.svg"> Windsurf</span>
+      <span class="tech-pill"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/gemini.svg"> Gemini</span>
+    </div>
+  </div>
+
+  <div class="slide" id="s4">
+    <img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/logos/mindmerge-logo.png" style="width:92px;height:92px;border-radius:22px;margin-bottom:22px;box-shadow:0 16px 40px rgba(37,99,235,0.4)">
+    <h1>Thank you · Codegeist 2026</h1>
+    <div style="font-size:28px;color:#CBD5E1;line-height:1.6;margin-bottom:30px">
+      Atlassian · Forge · Rovo · Teamwork Graph · Devpost · Judges<br>
+      <strong style="color:#fff">Built by Shilpa, Emmanuel &amp; Charvi</strong>
+    </div>
+    <div style="font-size:50px;font-weight:800;color:#60A5FA;margin-bottom:16px">Different minds. One intent.</div>
+    <div style="font-size:24px;color:#94A3B8">Try the 60-second MindMerge Challenge inside Jira today</div>
+  </div>
+
+  <script>
+    setTimeout(() => { s1.classList.remove('show'); s2.classList.add('show'); }, 10500);
+    setTimeout(() => { s2.classList.remove('show'); s3.classList.add('show'); }, 21500);
+    setTimeout(() => { s3.classList.remove('show'); s4.classList.add('show'); }, 33000);
+  </script>
+</body></html>

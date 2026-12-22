@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: 'Bricolage Grotesque';
+    src: url('file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/real_demo/fonts/BricolageGrotesque.woff2') format('woff2');
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: block;
+  }
+  * { box-sizing: border-box; font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body {
+    margin: 0; width: 1920px; height: 1080px; overflow: hidden;
+    background: #070B19; color: #F8FAFC;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .bg-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 50% 45%, #000 35%, transparent 85%);
+    animation: gridDrift 18s linear infinite;
+  }
+  .orb {
+    position: absolute; border-radius: 999px; filter: blur(90px); opacity: 0.40; pointer-events: none;
+    animation: orbFloat 10s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 680px; height: 680px; background: #2563EB; top: -180px; left: -120px; }
+  .orb-2 { width: 620px; height: 620px; background: #7C3AED; bottom: -200px; right: -100px; animation-delay: -4s; }
+  @keyframes gridDrift { from { transform: translateY(0); } to { transform: translateY(64px); } }
+  @keyframes orbFloat { from { transform: translate(0, 0) scale(1); } to { transform: translate(45px, 30px) scale(1.08); } }
+  @keyframes shakeAlert {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .brand-pill {
+    position: fixed; top: 34px; left: 48px; z-index: 20;
+    background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148,163,184,0.25);
+    backdrop-filter: blur(14px); padding: 10px 20px; border-radius: 999px;
+    font-size: 17px; font-weight: 700; color: #E2E8F0;
+  }
+  .chapter-tag {
+    position: fixed; top: 34px; right: 48px; z-index: 20;
+    background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(96, 165, 250, 0.35);
+    padding: 10px 20px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #93C5FD; text-transform: uppercase;
+  }
+  .eyebrow {
+    font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: #60A5FA;
+    text-transform: uppercase; margin-bottom: 14px; z-index: 2;
+  }
+  .title {
+    font-size: 60px; font-weight: 800; margin: 0 0 38px; text-align: center;
+    line-height: 1.08; letter-spacing: -0.025em; max-width: 1480px; z-index: 2;
+    transition: all 0.5s cubic-bezier(.2,.8,.2,1);
+  }
+</style>
+
+<style>
+  .stage { display: flex; gap: 34px; align-items: stretch; justify-content: center; width: 1620px; z-index: 2; }
+  .card {
+    background: rgba(255, 255, 255, 0.98); color: #0F172A; border-radius: 24px;
+    padding: 34px; width: 510px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    opacity: 0; transform: translateY(32px) scale(0.96);
+    transition: all 0.65s cubic-bezier(.2,.8,.2,1); position: relative;
+  }
+  .card.show { opacity: 1; transform: translateY(0) scale(1); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+  .b-blue { background: #DBEAFE; color: #1D4ED8; }
+  .b-red { background: #FEE2E2; color: #B91C1C; }
+  .b-slate { background: #E2E8F0; color: #334155; }
+  .avatar-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .avatar { width: 52px; height: 52px; border-radius: 999px; object-fit: cover; border: 2px solid #DBEAFE; }
+  .price { font-size: 52px; font-weight: 800; margin: 10px 0 14px; letter-spacing: -0.03em; }
+  .btn {
+    background: linear-gradient(135deg, #0052CC, #2563EB); color: #fff; border: none;
+    border-radius: 14px; padding: 17px 26px; font-size: 20px; font-weight: 700; width: 100%;
+    margin-top: 18px; transition: transform 0.25s ease, background 0.3s ease;
+  }
+  .btn.clicking { transform: scale(0.96); background: #1E40AF; }
+  .alert {
+    background: #FEF2F2; border: 1.5px solid #FCA5A5; color: #991B1B;
+    padding: 16px 18px; border-radius: 14px; font-size: 18px; font-weight: 700;
+    margin-top: 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .alert.shake { animation: shakeAlert 0.55s ease; }
+  .readers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .r {
+    background: #F1F5F9; border: 1px solid #E2E8F0; padding: 14px; border-radius: 14px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; transform: translateY(12px); transition: all 0.45s ease;
+  }
+  .r.pop { opacity: 1; transform: translateY(0); }
+  .r img { width: 40px; height: 40px; border-radius: 999px; object-fit: cover; flex-shrink: 0; }
+  .ai-badge {
+    width: 40px; height: 40px; border-radius: 12px; background: #1E293B; color: #93C5FD;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0;
+  }
+  .r-name { font-size: 16px; font-weight: 800; color: #0F172A; }
+  .r-val { font-size: 14px; font-weight: 600; color: #475569; margin-top: 2px; }
+</style></head><body>
+  <div class="bg-grid"></div><div class="orb orb-1"></div><div class="orb orb-2"></div>
+  <div class="brand-pill">MindMerge for Jira</div>
+  <div class="chapter-tag">CHAPTER 01 · FRIDAY NIGHT</div>
+
+  <div class="eyebrow" id="cap">ONE PURCHASE · £180</div>
+  <h1 class="title" id="headline">Chloe buys concert tickets. One purchase.</h1>
+
+  <div class="stage">
+    <div class="card" id="c1">
+      <div class="card-head">
+        <span class="badge b-blue"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/icons/ticket.svg" width="16" height="16"> Checkout · 21:42</span>
+        <img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/icons/lock.svg" width="20" height="20" style="opacity:.6">
+      </div>
+      <div class="avatar-row">
+        <img class="avatar" src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/characters/chloe.jpg">
+        <div>
+          <div style="font-size:21px;font-weight:800">Chloe · 2x Concert Tickets</div>
+          <div style="font-size:15px;color:#64748B;font-weight:600">Standard Checkout</div>
+        </div>
+      </div>
+      <div class="price">£180.00</div>
+      <div style="color:#475569;font-size:18px;line-height:1.4">She taps Pay. The bank is slow to respond.</div>
+      <button class="btn" id="paybtn">Pay £180.00</button>
+    </div>
+
+    <div class="card" id="c2">
+      <div class="card-head">
+        <span class="badge b-red"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/icons/alert.svg" width="16" height="16"> Timeout → Retry</span>
+      </div>
+      <div style="font-size:22px;font-weight:800;color:#0F172A">"Payment failed. Try again."</div>
+      <div style="color:#475569;font-size:17px;margin-top:6px">She taps Pay again...</div>
+      <div class="price" style="color:#DC2626">£360.00</div>
+      <div class="alert" id="bankalert">
+        <img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/icons/alert.svg" width="24" height="24">
+        <span>2 Bank Alerts: £180.00 charged twice</span>
+      </div>
+    </div>
+
+    <div class="card" id="c3">
+      <div class="card-head">
+        <span class="badge b-slate">Same Jira Story · 4 Readers</span>
+      </div>
+      <div style="font-size:22px;font-weight:800">4 Readers. 4 Pictures.</div>
+      <div class="readers">
+        <div class="r" id="r1"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/characters/sarah.jpg"><div><div class="r-name">Sarah (PM)</div><div class="r-val">Show pending</div></div></div>
+        <div class="r" id="r2"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/characters/james.jpg"><div><div class="r-name">James (Dev)</div><div class="r-val">Mark failed</div></div></div>
+        <div class="r" id="r3"><img src="file:///C:/Users/USER/Desktop/Symmetry/symmetry-for-jira/jitter/characters/olivia.jpg"><div><div class="r-name">Olivia (QA)</div><div class="r-val">Retry same</div></div></div>
+        <div class="r" id="r4"><div class="ai-badge">AI</div><div><div class="r-name">AI Agent</div><div class="r-val">New charge</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.fonts.ready.then(() => {
+      setTimeout(() => document.getElementById('c1').classList.add('show'), 250);
+      setTimeout(() => {
+        const b = document.getElementById('paybtn');
+        b.classList.add('clicking');
+        b.textContent = 'Waiting on bank...';
+      }, 3500);
+      setTimeout(() => {
+        document.getElementById('c2').classList.add('show');
+        document.getElementById('cap').textContent = 'ONE PURCHASE · TWO CHARGES';
+        document.getElementById('headline').textContent = 'One purchase. Two charges.';
+      }, 8000);
+      setTimeout(() => document.getElementById('bankalert').classList.add('shake'), 9000);
+      setTimeout(() => {
+        document.getElementById('c3').classList.add('show');
+        document.getElementById('cap').textContent = 'SAME WORDS · DIFFERENT UNDERSTANDING';
+        document.getElementById('headline').textContent = 'Agreeing out loud is not understanding the same thing.';
+      }, 15000);
+      setTimeout(() => document.getElementById('r1').classList.add('pop'), 15600);
+      setTimeout(() => document.getElementById('r2').classList.add('pop'), 16200);
+      setTimeout(() => document.getElementById('r3').classList.add('pop'), 16800);
+      setTimeout(() => document.getElementById('r4').classList.add('pop'), 17400);
+    });
+  </script>
+</body></html>
