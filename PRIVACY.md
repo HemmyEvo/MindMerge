@@ -20,12 +20,12 @@ MindMerge is built natively on **Atlassian Forge** and is designed to meet the *
 When installed on your Atlassian Jira site, MindMerge accesses and stores only the minimum data needed to provide its features:
 
 1. **Atlassian Account Identifiers (`accountId`):**
-   - Stored in Atlassian-hosted Forge Key-Value Storage (KVS) to identify the round host (Product Manager), invited participants, designated allowed hosts in Settings, and agreement approvers.
+   - Stored in Atlassian-hosted Forge Key-Value Storage (KVS) to identify the alignment host (Product Manager), invited participants, designated allowed hosts in Settings, and agreement approvers.
    - Display names and avatars are resolved on-demand through Atlassian's Jira REST API (`asUser()`) and are not exported outside Atlassian.
 2. **Jira Issue & Project Content:**
    - Issue keys, summaries, descriptions, acceptance criteria, issue types, statuses, and linked bug keys read via Atlassian's Jira REST API (`asUser()`).
    - Approved **Given / When / Then** agreed examples are saved directly to the Jira issue's entity properties (`symmetry.agreedExamples`) without modifying your Jira issue description.
-3. **Alignment Round & Verification Data:**
+3. **Alignment & Verification Data:**
    - Generated questions, private participant answers (kept hidden from other participants until the Reveal stage), AI comparison verdicts, PM merge decisions, test check results, bug check readings, and app settings stored in Forge KVS.
 4. **AI Processing:**
    - AI-powered features (question drafting, answer comparison, example drafting, test matching, and bug checking) run through Atlassian's native **Forge LLM** and **Rovo** platform capabilities. MindMerge does not send your Jira content to external third-party AI APIs.
@@ -35,9 +35,9 @@ When installed on your Atlassian Jira site, MindMerge accesses and stores only t
 ## 3. How We Use Information
 
 We use the data described above strictly to:
-- Score stories for ambiguity risk and run blind intent-alignment rounds.
-- Enforce role-based access (ensuring only invited participants and authorized hosts can view or act on a round, and keeping answers private until Reveal).
-- Send in-platform Jira email notifications (`notify`) when teammates are invited to a round.
+- Score stories for ambiguity risk and run blind intent alignments.
+- Enforce role-based access (ensuring only invited participants and authorized hosts can view or act on an alignment, and keeping answers private until Reveal).
+- Send in-platform Jira email notifications (`notify`) when teammates are invited to an alignment.
 - Expose approved agreed examples and test verification tools to connected AI coding agents via Atlassian MCP (`rovo:mcp`) and Rovo.
 
 We **never** sell, rent, or share customer data with third parties for advertising or profiling.
@@ -54,7 +54,7 @@ We **never** sell, rent, or share customer data with third parties for advertisi
 
 ## 5. Data Retention & Deletion
 
-- **In-App Reset:** Jira administrators can delete all live alignment round data at any time from **Settings → Reset alignments**.
+- **In-App Reset:** Jira administrators can delete all live alignment data at any time from **Settings → Reset alignments**.
 - **App Uninstallation:** When a Jira site administrator uninstalls MindMerge, Atlassian Forge automatically schedules deletion of the app's Forge storage for that site according to Atlassian's Forge data retention lifecycle.
 - **Support Requests:** To request assistance with data deletion or privacy questions, contact **atilolaemmanuel22@gmail.com**.
 

@@ -15,7 +15,7 @@ By installing, accessing, or using **MindMerge for Jira** ("MindMerge", "the App
 
 ## 2. Description of the Service
 
-MindMerge is an Atlassian Forge application for Jira Cloud that helps product managers, developers, QA engineers, and AI coding agents align on story requirements through blind Q&A rounds, structured Given/When/Then agreed examples, Test Check, Bug Check, Rovo integration, and Atlassian MCP tools.
+MindMerge is an Atlassian Forge application for Jira Cloud that helps product managers, developers, QA engineers, and AI coding agents align on story requirements through blind Q&A alignments, structured Given/When/Then agreed examples, Test Check, Bug Check, Rovo integration, and Atlassian MCP tools.
 
 ---
 
@@ -27,7 +27,7 @@ MindMerge is distributed for Atlassian Jira Cloud via Atlassian Forge / Atlassia
 
 ## 4. Customer Responsibilities
 
-- **Permissions & Access:** Jira site administrators are responsible for managing Jira project permissions, designating allowed round hosts in MindMerge Settings, and reviewing invitations sent to users on their site.
+- **Permissions & Access:** Jira site administrators are responsible for managing Jira project permissions, designating allowed alignment hosts in MindMerge Settings, and reviewing invitations sent to users on their site.
 - **Human Review:** AI-generated questions, verdicts, risk suggestions, drafted examples, and test/bug comparisons are provided as decision-support aids. Your team remains responsible for reviewing and approving all agreed examples before relying on them in production development.
 - **Acceptable Use:** You agree not to misuse MindMerge, attempt to bypass Atlassian Forge security boundaries, or use the App for unlawful purposes.
 
