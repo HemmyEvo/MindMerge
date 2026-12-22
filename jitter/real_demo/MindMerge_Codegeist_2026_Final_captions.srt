@@ -1,0 +1,395 @@
+1
+00:00:03,150 --> 00:00:04,049
+Friday night.
+
+2
+00:00:04,199 --> 00:00:06,485
+Chloe is buying concert tickets.
+
+3
+00:00:06,635 --> 00:00:08,774
+One hundred and eighty pounds.
+
+4
+00:00:08,924 --> 00:00:09,823
+She taps Pay.
+
+5
+00:00:09,973 --> 00:00:11,164
+The bank is slow.
+
+6
+00:00:11,910 --> 00:00:12,839
+The app says:
+
+7
+00:00:13,049 --> 00:00:14,956
+payment failed, try again.
+
+8
+00:00:15,166 --> 00:00:16,020
+So she does.
+
+9
+00:00:16,230 --> 00:00:17,159
+One purchase.
+
+10
+00:00:17,369 --> 00:00:18,222
+Two charges.
+
+11
+00:00:18,432 --> 00:00:20,716
+Three hundred and sixty pounds.
+
+12
+00:00:21,470 --> 00:00:22,931
+Nobody was careless.
+
+13
+00:00:23,231 --> 00:00:29,152
+The PM, the developer, QA and the AI coding agent all read the same Jira story.
+
+14
+00:00:29,452 --> 00:00:31,140
+And all of them nodded.
+
+15
+00:00:31,890 --> 00:00:35,388
+But each of them pictured something different for a slow bank.
+
+16
+00:00:35,638 --> 00:00:38,393
+And AI agents now build those stories in minutes.
+
+17
+00:00:38,643 --> 00:00:40,825
+AI doesn't remove the misunderstanding.
+
+18
+00:00:41,075 --> 00:00:42,112
+It ships it faster.
+
+19
+00:00:42,860 --> 00:00:45,164
+Teams review code, tests and security.
+
+20
+00:00:45,414 --> 00:00:49,824
+Almost nobody checks whether everyone understood the story the same way.
+
+21
+00:00:50,074 --> 00:00:53,802
+Agreeing with the words isn't the same as understanding them.
+
+22
+00:00:54,550 --> 00:00:56,163
+Meet MindMerge for Jira.
+
+23
+00:00:56,313 --> 00:00:59,658
+One short check before estimation, in five steps:
+
+24
+00:00:59,808 --> 00:01:02,530
+discover, answer, reveal, merge, verify.
+
+25
+00:01:02,680 --> 00:01:05,540
+And the AI agent takes part as a teammate.
+
+26
+00:01:06,290 --> 00:01:07,429
+Rewind to Monday.
+
+27
+00:01:07,629 --> 00:01:10,446
+Nine explainable rules score every story.
+
+28
+00:01:10,646 --> 00:01:12,624
+Chloe's story scores sixteen.
+
+29
+00:01:13,370 --> 00:01:14,870
+Every point is explained:
+
+30
+00:01:14,920 --> 00:01:17,535
+money involved, past bugs, no unhappy path.
+
+31
+00:01:17,585 --> 00:01:21,936
+AI can suggest a risk the rules missed, but it never changes the score.
+
+32
+00:01:22,690 --> 00:01:24,880
+Sarah, the PM, starts an alignment.
+
+33
+00:01:24,930 --> 00:01:28,144
+MindMerge writes a few what happens if questions,
+
+34
+00:01:28,194 --> 00:01:31,088
+each with a reason and a source she can check.
+
+35
+00:01:31,138 --> 00:01:34,352
+She invites the team, and the AI agent as a player.
+
+36
+00:01:35,100 --> 00:01:36,598
+Everyone answers alone.
+
+37
+00:01:36,748 --> 00:01:38,919
+Nobody sees anyone else's answer.
+
+38
+00:01:39,069 --> 00:01:41,577
+The agent joins through Atlassian MCP.
+
+39
+00:01:41,727 --> 00:01:46,186
+It reads the questions, and answers privately, like every teammate.
+
+40
+00:01:46,940 --> 00:01:48,173
+Then, the reveal.
+
+41
+00:01:48,390 --> 00:01:49,171
+Same story.
+
+42
+00:01:49,387 --> 00:01:50,470
+Three outcomes.
+
+43
+00:01:50,686 --> 00:01:52,901
+Sarah expects payment pending.
+
+44
+00:01:53,118 --> 00:01:55,635
+Olivia expects an automatic retry.
+
+45
+00:01:55,852 --> 00:01:57,840
+And James and the AI agent?
+
+46
+00:01:58,057 --> 00:02:00,498
+Payment failed, and a new charge.
+
+47
+00:02:03,250 --> 00:02:06,230
+Exactly the version that charged Chloe twice.
+
+48
+00:02:06,580 --> 00:02:08,887
+Caught on Monday, in a few minutes.
+
+49
+00:02:09,237 --> 00:02:11,072
+Not in production on Friday.
+
+50
+00:02:12,220 --> 00:02:15,852
+Before the team agrees, the agent asks for the approved version.
+
+51
+00:02:16,035 --> 00:02:17,021
+MindMerge answers:
+
+52
+00:02:17,204 --> 00:02:19,226
+this story has not been aligned yet.
+
+53
+00:02:19,409 --> 00:02:22,178
+So the agent stops and asks, instead of guessing.
+
+54
+00:02:23,530 --> 00:02:25,559
+Sarah settles each difference.
+
+55
+00:02:25,669 --> 00:02:26,727
+Payment pending.
+
+56
+00:02:26,837 --> 00:02:28,104
+Never charge twice.
+
+57
+00:02:28,214 --> 00:02:32,114
+She approves, and version one is saved on the Jira issue.
+
+58
+00:02:32,224 --> 00:02:33,560
+Readable for people.
+
+59
+00:02:33,670 --> 00:02:35,144
+Clean data for agents.
+
+60
+00:02:35,890 --> 00:02:39,823
+Now the agent builds, and reports its tests against version one.
+
+61
+00:02:39,973 --> 00:02:42,100
+MindMerge finds two contradictions:
+
+62
+00:02:42,250 --> 00:02:45,872
+a timeout marked as failed, and a retry that charges again.
+
+63
+00:02:46,022 --> 00:02:48,461
+The agent fixes them, and reports again.
+
+64
+00:02:48,611 --> 00:02:48,872
+Zero.
+
+65
+00:02:50,620 --> 00:02:52,796
+QA sees the same result in Test Check.
+
+66
+00:02:52,846 --> 00:02:54,144
+And when a bug arrives,
+
+67
+00:02:54,194 --> 00:02:58,010
+Bug Check compares everyone's reading before anyone starts fixing.
+
+68
+00:02:58,760 --> 00:03:02,948
+Under the hood, it's one Forge app with nineteen modules.
+
+69
+00:03:03,098 --> 00:03:08,401
+Every path, the app, Rovo and MCP, goes through one guard on the server.
+
+70
+00:03:08,551 --> 00:03:10,359
+All AI runs on Forge LLM.
+
+71
+00:03:10,509 --> 00:03:12,318
+No data leaves Atlassian.
+
+72
+00:03:13,070 --> 00:03:16,141
+Five MCP tools make any coding agent a teammate.
+
+73
+00:03:16,191 --> 00:03:18,482
+Setup guides are built into the app,
+
+74
+00:03:18,532 --> 00:03:22,188
+and an open-source skill file teaches any agent the loop.
+
+75
+00:03:22,940 --> 00:03:26,942
+In Rovo Chat, anyone can start an alignment or check its result.
+
+76
+00:03:26,992 --> 00:03:29,348
+Before the reveal, it shares progress.
+
+77
+00:03:29,398 --> 00:03:30,234
+Never answers.
+
+78
+00:03:30,980 --> 00:03:32,427
+What we're most proud of?
+
+79
+00:03:32,577 --> 00:03:36,060
+Answers stay private on every path, enforced on the server.
+
+80
+00:03:36,210 --> 00:03:39,454
+More than three thousand three hundred automated tests.
+
+81
+00:03:39,604 --> 00:03:43,866
+And a reveal that makes an invisible problem visible, in ninety seconds.
+
+82
+00:03:44,620 --> 00:03:45,614
+Same Friday.
+
+83
+00:03:45,789 --> 00:03:47,044
+Same slow bank.
+
+84
+00:03:47,219 --> 00:03:48,040
+This time:
+
+85
+00:03:48,215 --> 00:03:49,557
+payment pending.
+
+86
+00:03:49,732 --> 00:03:51,074
+Chloe pays once.
+
+87
+00:03:54,320 --> 00:03:55,793
+Building faster matters.
+
+88
+00:03:55,976 --> 00:03:58,338
+Building the right thing matters more.
+
+89
+00:03:58,521 --> 00:04:01,074
+Customers don't see how fast you shipped.
+
+90
+00:04:01,257 --> 00:04:03,492
+They see whether it worked for them.
+
+91
+00:04:03,675 --> 00:04:04,323
+Our vision:
+
+92
+00:04:04,506 --> 00:04:08,518
+every team, and every AI agent, building from one shared intent,
+
+93
+00:04:08,701 --> 00:04:11,190
+before a single line of code is written.
+
+94
+00:04:11,940 --> 00:04:14,063
+Install MindMerge from the link below,
+
+95
+00:04:14,113 --> 00:04:17,266
+and take the ninety-second Challenge, right inside Jira.
+
+96
+00:04:18,020 --> 00:04:22,695
+Thank you to Atlassian, the Forge and Rovo teams, and the judges.
+
+97
+00:04:22,911 --> 00:04:24,242
+MindMerge for Jira.
+
+98
+00:04:24,459 --> 00:04:25,572
+Different minds.
+
+99
+00:04:25,788 --> 00:04:26,538
+One intent.
