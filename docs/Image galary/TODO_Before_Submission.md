@@ -42,7 +42,7 @@
 ## 4. Decide as a team
 
 - [x] MIT licence. The copyright line names Shilpa Agarwal, Atilola Emmanuel and Charvi Maurya. All three should agree.
-- [ ] Confirm the rights to the pictures in `jitter/characters/`.
+- [ ] Before using the pictures in the local `jitter/characters/` folder in the video, confirm you have the rights to them. The folder is no longer in the repo.
 - [ ] Create a team mailbox and replace the personal Gmail in `PRIVACY.md` and `TERMS.md` (2 places in each).
 - [ ] Deck slide 18: the pricing line is softened in the PowerPoint file. Re-export the PDF from PowerPoint (File, Export, PDF) and replace `docs/MindMerge_Deck_v1.pdf`.
 
