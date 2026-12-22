@@ -185,14 +185,12 @@ Not published yet. A Marketplace listing is planned after our pilot with real te
 - **Testing a team workflow alone.** An alignment needs a PM, a developer, QA and an agent. We built simulated teammates and a sample-data Challenge so one person can try it.
 - **Function time limits.** We split the AI work across 5 queue consumers so long AI calls don't time out.
 - **Two UI models.** Custom UI for the main app and UI Kit for the issue panel meant two styles of components to keep consistent.
-- **Teamwork Graph setup.** We built support for finding related past bugs through Teamwork Graph, but could not get the graph queries working in production before the deadline. We shipped with Jira issue links and search instead, and kept Teamwork Graph as an optional setting to switch on later.
 - **Rules we found late:** only one `llm` module per app, and scope changes need a reinstall.
 
 **What we would improve**
 - Turn on MCP tools from the CLI for development sites.
 - A local emulator for MCP and Rovo actions, to test without deploying.
 - Built-in test personas for multi-user apps.
-- Step-by-step examples for setting up Teamwork Graph queries from a Forge app.
 - More guidance on Forge LLM models, limits and costs.
 
 ---
