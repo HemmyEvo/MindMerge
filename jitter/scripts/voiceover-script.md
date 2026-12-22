@@ -1,107 +1,102 @@
-# MindMerge Demo — ElevenLabs Voiceover Script (`CODEGEIST 2026 · v9 + Thank You`)
+# MindMerge demo: ElevenLabs voiceover script (Codegeist 2026, v10)
 
-- **Target Runtime**: `04:25` (Codegeist limit: under `05:00`)
-- **Recommended ElevenLabs Settings**: Calm, clear product-storyteller voice · Speed `0.95x` · Stability `0.55` · Similarity `0.75`
-- **Recording Note on Story Key / Terminology**:
-  - `MindMerge_Demo_Script.docx` uses `KAN-19` and `"round"`. In the live `one-atlas-gxef.atlassian.net` (`PLAT`) site, the seeded story is **`PLAT-33512`** (`Pay by card at checkout`) and the UI now uses **"Intent Alignments"** / **"intent alignment"**.
-  - Below is the **exact script** from `MindMerge_Demo_Script.docx`, with `[PLAT-33512 / intent alignment]` noted where you can read either depending on which Jira site you record!
-
----
-
-## Chapter 1 · Friday Night (`00:00 – 00:25`)
-*Story beat: Pull the viewer in with a moment everyone has lived. No product yet.*
-
-- **Scene 1 (`00:00 – 00:08`)** — *Caption: `One purchase. £180.`*
-  > Friday night. Chloe is buying concert tickets. One hundred and eighty pounds. She taps Pay. The bank is slow.
-
-- **Scene 2 (`00:08 – 00:15`)** — *Caption: `One purchase. Two charges.`*
-  > The app says: payment failed, try again. She does. <break time="0.5s" /> Two payments. Three hundred and sixty pounds.
-
-- **Scene 3 (`00:15 – 00:25`)** — *Caption: `Same words. Different understanding.`*
-  > Nobody was careless. The PM, the developer, the tester and the AI agent all read the same story and nodded. Agreeing out loud is not the same as understanding the same thing.
+- **Target runtime:** 4:41. Hard limit: under 5:00. If a cut runs long, trim scene 16 first, then scene 19.
+- **Story:** `PLAT-33512` "Pay by card at checkout", risk score **16**, on the redeployed production app.
+- **ElevenLabs settings:** a warm narrative or conversational voice. Speed **1.0**, Stability **0.40**, Similarity **0.75**, Style exaggeration **0.30**, speaker boost on.
+- **How to generate:** one scene at a time, 2 or 3 takes each, keep the best. The `<break>` tags are part of the script: they give the key lines room to land.
+- **Delivery:** short sentences, punch word at the end. Lift the energy at scenes 11, 12, 15 and 21. Slow down slightly for scene 17.
+- **Never say:** planning poker, round, Teamwork Graph, sixty seconds, eight rules, the name of any third-party tool's logo.
 
 ---
 
-## Chapter 2 · The Idea (`00:25 – 00:50`)
-*Story beat: The concept behind MindMerge & who it is for.*
+## Chapter 1 · Friday night (0:00 – 0:26)
 
-- **Scene 4 (`00:25 – 00:40`)** — *Caption: `Other tools check the words. MindMerge checks the understanding.`*
-  > Teams already review code, tests and security. Almost nobody checks whether everyone understood the story the same way. Agreeing with the words isn't the same as understanding them. MindMerge surfaces hidden assumptions before they become escaped defects.
+- **Scene 1 (0:00 – 0:08)** · *Caption: `One purchase. £180.`*
+  > Friday night. Chloe is buying concert tickets. One hundred and eighty pounds. She taps Pay. <break time="0.4s" /> The bank is slow.
 
-- **Scene 5 (`00:40 – 00:50`)** — *Caption: `Only risky stories. Before estimation. Checked after coding.`*
-  > It fits the sprint you already run. Every story gets an automatic risk check. Risky ones get a short intent alignment and an agreed version before estimation. The rest go straight on. After coding, the agent’s tests are checked against that version.
+- **Scene 2 (0:08 – 0:16)** · *Caption: `One purchase. Two charges.`*
+  > The app says: payment failed, try again. So she does. <break time="0.8s" /> One purchase. Two charges. Three hundred and sixty pounds.
 
----
+- **Scene 3 (0:16 – 0:26)** · *Caption: `Nobody was careless.`*
+  > Nobody was careless. The PM, the developer, QA and the AI coding agent all read the same Jira story. <break time="0.5s" /> And all of them nodded.
 
-## Chapter 3 · Rewind to Monday (`00:50 – 01:20`)
-*Story beat: How to use MindMerge — smart, explainable, human in charge.*
+## Chapter 2 · Why now (0:26 – 0:49)
 
-- **Scene 6 (`00:50 – 01:02`)** — *Caption: `Risk-based discovery. Human control.`*
-  > Rewind to Monday, before the team estimated Chloe's story. Nine explainable rules score every story, and this one scores sixteen. Every point is explained.
+- **Scene 4 (0:26 – 0:38)** · *Caption: `AI ships the misunderstanding faster.`*
+  > But each of them pictured something different for a slow bank. And AI agents now build those stories in minutes. <break time="0.6s" /> AI doesn't remove the misunderstanding. It ships it faster.
 
-- **Scene 7 (`01:02 – 01:20`)** — *Caption: `Rules flag. AI hints. Sarah decides.`*
-  > Related past bugs come from Jira links and search. AI points out a gap the rules can't see: what if Chloe closes the bank's security check? It advises. Sarah decides. Then one question: you press Pay, the bank doesn't respond. What should happen?
+- **Scene 5 (0:38 – 0:49)** · *Caption: `Other tools check the words. MindMerge checks the understanding.`*
+  > Teams review code, tests and security. Almost nobody checks whether everyone understood the story the same way. <break time="0.4s" /> Agreeing with the words isn't the same as understanding them.
 
----
+## Chapter 3 · The idea (0:49 – 1:01)
 
-## Chapter 4 · Four Readers, One Reveal (`01:20 – 01:55`)
-*Story beat: The turning point. Let the reveal breathe.*
+- **Scene 6 (0:49 – 1:01)** · *Caption: `Discover · Answer · Reveal · Merge · Verify`*
+  > Meet MindMerge for Jira. One short check before estimation, in five steps: discover, answer, reveal, merge, verify. <break time="0.3s" /> And the AI agent takes part as a teammate.
 
-- **Scene 8 (`01:20 – 01:35`)** — *Caption: `Private answers. The agent too.`*
-  > Sarah, James and Olivia answer privately, before any discussion. The AI coding agent joins through Atlassian MCP and gives its own reading, like a teammate.
+## Chapter 4 · Discover (1:01 – 1:19)
 
-- **Scene 9 (`01:35 – 01:55`)** — *Caption: `Same story. Three outcomes.`*
-  > <break time="0.5s" /> Then the reveal. <break time="0.4s" /> One story. Three outcomes. Sarah expects pending. Olivia would retry the same payment. James and the agent expect failure and a new charge. That’s Friday night, caught on Monday morning.
+- **Scene 7 (1:01 – 1:09)** · *Caption: `Nine explainable rules.`*
+  > Rewind to Monday. Nine explainable rules score every story. <break time="0.3s" /> Chloe's story scores sixteen.
 
----
+- **Scene 8 (1:09 – 1:19)** · *Caption: `Every point explained. AI never changes the score.`*
+  > Every point is explained: money involved, past bugs, no unhappy path. AI can suggest a risk the rules missed, but it never changes the score.
 
-## Chapter 5 · One Agreed Intent (`01:55 – 02:20`)
-*Story beat: Order from chaos: the agent is held back, and a person makes the call.*
+## Chapter 5 · Answer (1:19 – 1:47)
 
-- **Scene 10 (`01:55 – 02:05`)** — *Caption: `Not aligned yet? Ask, don’t guess.`*
-  > Before the team agrees, the agent asks for the approved examples. MindMerge’s answer: nothing is approved yet, so check with the team, don’t guess.
+- **Scene 9 (1:19 – 1:33)** · *Caption: `Questions with a reason and a source.`*
+  > Sarah, the PM, starts an alignment. MindMerge writes a few "what happens if" questions, each with a reason and a source she can check. She invites the team, and the AI agent as a player.
 
-- **Scene 11 (`02:05 – 02:20`)** — *Caption: `One human-approved intent.`*
-  > Sarah settles it: a timeout means pending, never a second charge. She approves version one, saved to the Jira story. Now the team estimates the right thing.
+- **Scene 10 (1:33 – 1:47)** · *Caption: `Everyone answers alone. The agent joins through Atlassian MCP.`*
+  > Everyone answers alone. Nobody sees anyone else's answer. <break time="0.3s" /> The agent joins through Atlassian MCP. It reads the questions, and answers privately, like every teammate.
 
----
+## Chapter 6 · The reveal (1:47 – 2:13)
 
-## Chapter 6 · Trust, But Verify (`02:20 – 02:55`)
-*Story beat: Close the loop after coding. Stay honest about what is checked.*
+- **Scene 11 (1:47 – 2:03)** · *Caption: `Same story. Three outcomes.`*
+  > Then, the reveal. <break time="0.6s" /> Same story. Three outcomes. Sarah expects payment pending. Olivia expects an automatic retry. <break time="0.4s" /> And James and the AI agent? Payment failed, and a new charge.
 
-- **Scene 12 (`02:20 – 02:32`)** — *Caption: `Agreement v1 → reported tests`*
-  > The coding agent reads version one. But its earlier test draft still reflects the old assumption. It submits those reported expectations to MindMerge for comparison.
+- **Scene 12 (2:03 – 2:13)** · *Caption: `Caught on Monday. Not in production on Friday.`*
+  > Exactly the version that charged Chloe twice. <break time="0.6s" /> Caught on Monday, in a few minutes. Not in production on Friday.
 
-- **Scene 13 (`02:32 – 02:55`)** — *Caption: `Detect. Correct. Re-check.`*
-  > MindMerge identifies two contradictions: timeout marked failed, and retry creating another charge. The agent revises those reported expectations, then submits again. Zero contradictions detected; one unmatched case still needs human review. MindMerge checks reported test expectations, not executable code.
+## Chapter 7 · Guardrail and merge (2:13 – 2:41)
 
----
+- **Scene 13 (2:13 – 2:25)** · *Caption: `The agent asks instead of guessing.`*
+  > Before the team agrees, the agent asks for the approved version. MindMerge answers: this story has not been aligned yet. <break time="0.4s" /> So the agent stops and asks, instead of guessing.
 
-## Chapter 7 · Proof for the Judges (`02:55 – 03:34`)
-*Story beat: Atlassian MCP, Rovo, and Forge architecture.*
+- **Scene 14 (2:25 – 2:41)** · *Caption: `The PM decides. Version 1 is saved in Jira.`*
+  > Sarah settles each difference. Payment pending. Never charge twice. <break time="0.3s" /> She approves, and version one is saved on the Jira issue. Readable for people. Clean data for agents.
 
-- **Scene 14 (`02:55 – 03:18`)** — *Caption: `Best app with Atlassian MCP`*
-  > For the Atlassian MCP bonus: MindMerge exposes five tools through the Atlassian MCP server, with the rovo:mcp module. Every call runs with the user's own Jira permissions, and every test report carries its agreement version. The app has setup guides, and an open-source SKILL.md teaches any agent the loop.
+## Chapter 8 · Verify (2:41 – 3:07)
 
-- **Scene 15 (`03:18 – 03:26`)** — *Caption: `Rovo agent · 2 actions`*
-  > Rovo can start an intent alignment or retrieve its result.
+- **Scene 15 (2:41 – 2:57)** · *Caption: `2 contradictions. Fixed. Zero.`*
+  > Now the agent builds, and reports its tests against version one. MindMerge finds two contradictions: a timeout marked as failed, and a retry that charges again. <break time="0.4s" /> The agent fixes them, and reports again. Zero.
 
-- **Scene 16 (`03:26 – 03:34`)** — *Caption: `Native to Jira`*
-  > Built natively on Forge, with Rovo and Atlassian MCP. Private answers are enforced on the server.
+- **Scene 16 (2:57 – 3:07)** · *Caption: `Test Check · Bug Check`*
+  > QA sees the same result in Test Check. And when a bug arrives, Bug Check compares everyone's reading before anyone starts fixing.
 
----
+## Chapter 9 · Under the hood (3:07 – 3:57)
 
-## Chapter 8 · Friday, Again & Thank You (`03:34 – 04:25`)
-*Story beat: Return to Chloe, invite judges to try the 60-second Challenge, and close with a clean Thank You.*
+- **Scene 17 (3:07 – 3:21)** · *Caption: `One Forge app. One guard on every path.`*
+  > Under the hood, it's one Forge app with nineteen modules. Every path, the app, Rovo and MCP, goes through one guard on the server. All AI runs on Forge LLM. <break time="0.3s" /> No data leaves Atlassian.
 
-- **Scene 17 (`03:34 – 03:41`)** — *Caption: `One agreed outcome. One charge.`*
-  > Same Friday. Same slow bank. This time the agreed behaviour says payment pending, never a second charge. Chloe pays once.
+- **Scene 18 (3:21 – 3:33)** · *Caption: `5 MCP tools · open-source SKILL.md`*
+  > Five MCP tools make any coding agent a teammate. Setup guides are built into the app, and an open-source skill file teaches any agent the loop.
 
-- **Scene 18 (`03:41 – 03:53`)** — *Caption: `The full loop, inside Jira.`*
-  > What judges can install today: risk scoring with AI suggestions, private intent alignments, versioned agreements, five MCP tools, Test Check and Bug Check.
+- **Scene 19 (3:33 – 3:41)** · *Caption: `Rovo agent`*
+  > In Rovo Chat, anyone can start an alignment or check its result. Before the reveal, it shares progress. Never answers.
 
-- **Scene 19 (`03:53 – 04:15`)** — *Caption: `Written. Understood. Built.`*
-  > Install MindMerge and take the ninety-second Challenge. Building faster matters. Building the right thing matters more. MindMerge bridges the gap between what is written, what is understood and what is built. <break time="0.5s" /> Different minds. One intent.
+- **Scene 20 (3:41 – 3:57)** · *Caption: `What we're proud of`*
+  > What we're most proud of? Answers stay private on every path, enforced on the server. More than three thousand three hundred automated tests. <break time="0.3s" /> And a reveal that makes an invisible problem visible, in ninety seconds.
 
-- **Scene 20 (`04:15 – 04:25`) — Thank You Scene** — *Caption: `Thank you · MindMerge for Jira`*
-  > Thank you for watching. Try the MindMerge Challenge right from the Jira sidebar, and align every intent before a single line of code is written.
+## Chapter 10 · Friday again, and thank you (3:57 – 4:41)
+
+- **Scene 21 (3:57 – 4:07)** · *Caption: `One agreed outcome. One charge.`*
+  > Same Friday. Same slow bank. <break time="0.5s" /> This time: payment pending. Chloe pays once.
+
+- **Scene 22 (4:07 – 4:21)** · *Caption: `One shared intent.`*
+  > Building faster matters. Building the right thing matters more. <break time="0.4s" /> Our vision: every team, and every AI agent, building from one shared intent, before a single line of code is written.
+
+- **Scene 23 (4:21 – 4:31)** · *Caption: `Try the 90-second MindMerge Challenge`*
+  > Install MindMerge from the link below, and take the ninety-second Challenge, right inside Jira.
+
+- **Scene 24 (4:31 – 4:41)** · *Caption: `Thank you · MindMerge for Jira`*
+  > Thank you to Atlassian, the Forge and Rovo teams, and the judges. <break time="0.5s" /> MindMerge for Jira. Different minds. One intent.

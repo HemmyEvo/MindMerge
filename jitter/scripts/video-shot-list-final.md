@@ -1,119 +1,112 @@
-# MindMerge demo video: final shot list and voiceover fixes
+# MindMerge demo video: final shot list (v10)
 
-Target length **4:25** (limit: under 5:00). Language: English. Upload: public on YouTube.
-
-This replaces nothing. Keep `voiceover-script.md` and the scene files, and apply the fixes below.
-
----
-
-## 1. Fix these before you record
-
-| # | Problem | Why it matters | Fix |
-|---|---|---|---|
-| 1 | **Too little real footage.** The scene files plan mostly motion graphics and still screenshots. | The rules want footage that "shows the Project functioning", and the Presentation score asks whether the video shows it working end to end. | Record **live screen footage** for scenes 6 to 15, 18 and 19 (see section 3). That is about 3:10 of 4:25. |
-| 2 | **Third-party logos.** `jitter/logos/` holds Anthropic, Claude, Cursor, GitHub Copilot, Kiro, OpenAI Codex, VS Code and MCP logos, and scenes 8 and 14 plan to show them. | The rules say the video must not include third-party trademarks without permission. | Use **plain text names** only ("Kiro", "Claude Code") or no names. Do not use any file from `jitter/logos/`. Do not show a terminal app's splash screen or banner. For Atlassian, Jira and Rovo, use text, not logos, unless you have permission. |
-| 3 | **Teamwork Graph is claimed.** Scene 7 says "Past bugs come from Teamwork Graph". Scene 16 lists Teamwork Graph. | It isn't enabled on production, and your Devpost text says so. | Use the corrected lines in section 2. |
-| 4 | **"Eight explainable rules"** in scene 6. | There are nine. | Corrected line below. |
-| 5 | **"Sixty-second Challenge"** in scene 19. | Everything else says 90 seconds. | Corrected line below. |
-| 6 | **"Connect in three steps"** in scene 14. | The in-app guide has 7 steps. | Corrected line below. |
-| 7 | **Risk score.** The old script says "scores ten". | The app, Devpost text, deck and gallery all show 16. Judges will compare them. | The score is **16** everywhere. If the screen shows anything else, stop and tell Shilpa before recording. |
-| 8 | **Old screen recording.** `jitter/screenshot pages/plat-33512-walkthrough.webm` is from 19 Dec. | It shows the old wording ("Start intent alignment"). | Re-record it after Emmanuel's redeploy. |
-| 9 | **Planning poker.** Scene 4 (graphic, caption, voiceover and chapter title) still uses it. | We removed planning poker from the deck, Devpost text and gallery. | Use the new scene 4 in section 2 and 3. The scene 4 audio already recorded mentions planning poker, so **re-record it**. |
-| 10 | **Audio rights.** Four sound effects are named "apple-…" and the voice is ElevenLabs. | The rules ban copyrighted music or material. | Confirm the effects are original (synthesized, not copied from Apple) and your ElevenLabs plan covers this use. Use no background music, or music with a licence you can show. |
+Target length **4:41** (limit: under 5:00). English. Upload to YouTube as **Public**.
+Voiceover lines and timings: `voiceover-script.md` (v10). Both files use the same 24 scenes.
 
 ---
 
-## 2. Voiceover: lines to re-record
+## 1. What changes from the 22 Dec recording, and why
 
-Your recordings cover scenes 1 to 12. I found no recordings for scenes 13 to 20, so record those too. The pace of your recordings is 2.65 words per second, and the new lines fit their slots.
-
-| Scene | Slot | Est. | Line |
-|---|---|---|---|
-| **4** (re-record) | 15 s | 14 s | Teams already review code, tests and security. Almost nobody checks whether everyone understood the story the same way. Agreeing with the words isn't the same as understanding them. MindMerge surfaces hidden assumptions before they become escaped defects. |
-| **6** (re-record) | 12 s | 10 s | Rewind to Monday, before the team estimated Chloe's story. Nine explainable rules score every story, and this one scores **sixteen**. Every point is explained. |
-| **7** (re-record) | 18 s | 16 s | Related past bugs come from Jira links and search. AI points out a gap the rules can't see: what if Chloe closes the bank's security check? It advises. Sarah decides. Then one question: you press Pay, the bank doesn't respond. What should happen? |
-| **14** (new) | 23 s | 19 s | For the Atlassian MCP bonus: MindMerge exposes five tools through the Atlassian MCP server, with the rovo:mcp module. Every call runs with the user's own Jira permissions, and every test report carries its agreement version. The app has setup guides, and an open-source SKILL.md teaches any agent the loop. |
-| **16** (new) | 8 s | 6 s | Built natively on Forge, with Rovo and Atlassian MCP. Private answers are enforced on the server. |
-| **18** (new) | 12 s | 11 s | What judges can install today: risk scoring with AI suggestions, private intent alignments, versioned agreements, five MCP tools, Test Check and Bug Check. |
-| **20** (new) | 10 s | 8 s | Thank you for watching. Try the MindMerge Challenge right from the Jira sidebar, and align every intent before a single line of code is written. |
-| **19** (new) | 22 s | 13 s | Install MindMerge and take the ninety-second Challenge. Building faster matters. Building the right thing matters more. MindMerge bridges the gap between what is written, what is understood and what is built. Different minds. One intent. |
-
-Record scenes **13, 15 and 17** exactly as written in `voiceover-script.md`.
-
-**Trim two recordings that run long:** scene 5 is 15 s in a 10 s slot, and scene 6's old take is 16 s in a 12 s slot (replaced above). Cut the pauses in scene 5, or re-record it shorter.
+| Change | Why judges care |
+|---|---|
+| **Re-record all app footage on the redeployed app** | The old cut shows "Start a round", "Why this needs a round", "Loading round" and "Mindmerge tools". The live app no longer says any of that. |
+| **Add the Reveal screen and hold it** (scenes 11–12) | It's the "aha" moment: same story, three outcomes. The old cut skipped it. |
+| **Add a real coding-agent session over MCP** (scenes 10, 13, 15) | It's the proof for the Best app with Atlassian MCP prize. A setup page isn't proof. |
+| **Show the Test Check result** (scenes 15–16) | The old cut showed a loading spinner. The 2 → 0 contradictions moment is the payoff. |
+| **Add the architecture diagram** (scene 17) and **"what we're proud of"** (scene 20) | Technical implementation is one of five equally weighted criteria. |
+| **Cut every loading spinner and blank screen** | About 30 s in the old cut. Judges read spinners as slow or broken. |
+| **Remove all third-party logos** | The rules ban third-party trademarks without permission. Use plain text names. |
+| **Remove planning poker, Teamwork Graph, "60-second", "commercial listing submitted"** | They contradict the submission. |
+| **Zoom in on every key UI moment** (1.5–2×) | Full-screen Jira text is unreadable on YouTube. |
+| **More expressive voice, with pauses** | The old audio has a narrow loudness range and no pauses, so nothing lands. See section 4. |
 
 ---
 
-## 3. Shot list
+## 2. Shot list
 
-**LIVE** means a real screen recording of the app running in Jira, at 1920×1080, browser zoom 100%. **GRAPHIC** means a motion graphic made in Jitter.
+**LIVE** = screen recording of the redeployed app in Jira. **TERMINAL** = a real coding-agent session (Kiro or Claude Code) on `PLAT-33512`, cropped to the terminal, no app logo or banner. **GRAPHIC** = motion graphic in Jitter, text only, no third-party logos.
 
 | Time | Scene | On screen | Type |
 |---|---|---|---|
-| 00:00 | 1 | Phone mock: Chloe taps Pay for £180, slow spinner | GRAPHIC |
-| 00:08 | 2 | "Payment failed, try again". Second charge, £360 | GRAPHIC |
-| 00:15 | 3 | One story card, four name badges (Sarah, James, Olivia, AI agent). No logos | GRAPHIC |
-| 00:25 | 4 | "Refinement today" vs. "MindMerge", two cards (as deck slide 4). Caption: "Other tools check the words. MindMerge checks the understanding." | GRAPHIC |
-| 00:40 | 5 | Sprint pipeline: risky stories get an alignment, the rest go straight on | GRAPHIC |
-| 00:50 | 6 | **Intent Alignments** page: ranked stories, the score counting up, then **Details** and the rule breakdown | LIVE |
-| 01:02 | 7 | Click **Start alignment** on the story, AI suggestion visible, then question 1 on screen | LIVE |
-| 01:20 | 8 | Answer privately as the PM (timer visible). Cut to a terminal: the agent calls `get_open_questions`, then `submit_answer` | LIVE |
-| 01:35 | 9 | **Reveal:** three outcomes side by side. Pause 2 s on the screen | LIVE |
-| 01:55 | 10 | Terminal: `get_agreed_examples` returns "No approved examples exist. This story has not been aligned yet." | LIVE |
-| 02:05 | 11 | PM picks the behaviour, clicks **Approve and save to Jira**. Cut to the Jira issue panel: "Agreed · ready to estimate", version 1 | LIVE |
-| 02:20 | 12 | Terminal: the agent reads version 1, writes tests, calls `report_tests` with `example_version: 1` | LIVE |
-| 02:32 | 13 | Terminal: `get_test_check` shows **2 CONTRADICTS**. Agent fixes tests, reports again: **0 CONTRADICTS, 1 UNMATCHED**. Then the **Test Check** page | LIVE |
-| 02:55 | 14 | **MCP tools** page ("Connect an AI coding agent"), then the five tool names as plain text pills, then `skills/mindmerge/SKILL.md` open in GitHub | LIVE + GRAPHIC |
-| 03:18 | 15 | **Rovo Chat:** type "Start a MindMerge intent alignment for PLAT-33512" and show the reply | LIVE |
-| 03:26 | 16 | `docs/MindMerge_Architecture.png` (the same diagram judges see on Devpost). Text only, no third-party logos | GRAPHIC |
-| 03:34 | 17 | Same Friday, same slow bank. "Payment pending". Chloe pays once | GRAPHIC |
-| 03:41 | 18 | Quick tour: Home, Intent Alignments, Test Check, Bug Check | LIVE |
-| 03:53 | 19 | Click **MindMerge Challenge** in the sidebar, then **Start MindMerge Challenge**. Show the first question | LIVE |
-| 04:15 | 20 | Thank you card with the MindMerge name. No third-party marks | GRAPHIC |
+| 0:00 | 1 | Phone mock: Chloe taps Pay for £180, slow spinner. **No white frame at the start.** | GRAPHIC |
+| 0:08 | 2 | "Payment failed. Try again." Second charge: £360 | GRAPHIC |
+| 0:16 | 3 | One story card, four name badges: Sarah (PM), James (developer), Olivia (QA), AI agent | GRAPHIC |
+| 0:26 | 4 | "AI makes building faster. Not clearer." Ambiguity card. **No tool logos or chips.** | GRAPHIC |
+| 0:38 | 5 | "Other tools check the words. MindMerge checks the understanding." Two cards: "Refinement today" vs "MindMerge" | GRAPHIC |
+| 0:49 | 6 | MindMerge logo, then the 5 steps: Discover · Answer · Reveal · Merge · Verify, with "AI agent as a teammate" | GRAPHIC |
+| 1:01 | 7 | **Intent Alignments** page, stories ranked. Zoom on `PLAT-33512` and its score **16** | LIVE |
+| 1:09 | 8 | Click **Details**: the rule breakdown (+3, +3, +3, +3, +2, +2). Zoom in | LIVE |
+| 1:19 | 9 | **Start alignment** → questions, each with "Why we ask" and sources (zoom) → invite players, with the AI agent role | LIVE |
+| 1:33 | 10 | Split: the PM answers privately (left) · TERMINAL (right): `get_open_questions`, then `submit_answer` × 3 | LIVE + TERMINAL |
+| 1:47 | 11 | **Reveal:** three outcome cards side by side. **Hold 3 s**, then zoom across the three cards | LIVE |
+| 2:03 | 12 | Zoom on the James + AI agent card: "Payment failed, a retry makes a new payment" | LIVE |
+| 2:13 | 13 | TERMINAL: `get_agreed_examples` → "No approved examples exist. This story has not been aligned yet." Highlight the line | TERMINAL |
+| 2:25 | 14 | **Merge:** PM selects **"Mark the order as PENDING…"**, clicks **Approve and save to Jira**. Cut to the Jira issue panel: "Agreed · ready to estimate", **version 1** | LIVE |
+| 2:41 | 15 | TERMINAL: `report_tests` with `example_version: 1` → `get_test_check`: **2 CONTRADICTS**. Agent fixes tests, reports again: **0 CONTRADICTS, 1 UNMATCHED** | TERMINAL |
+| 2:57 | 16 | **Test Check** page with the result (COVERED / CONTRADICTS). 2 s glimpse of **Bug Check** | LIVE |
+| 3:07 | 17 | `docs/MindMerge_Architecture.png`. Slow zoom: entry points → the guard bar → Forge LLM → "no data leaves Atlassian" | GRAPHIC |
+| 3:21 | 18 | **MCP tools** page ("Connect an AI coding agent"), then the 5 tool names as plain text pills, then `skills/mindmerge/SKILL.md` open on GitHub | LIVE + GRAPHIC |
+| 3:33 | 19 | **Rovo Chat:** type "Start a MindMerge intent alignment for PLAT-33512" and show the reply | LIVE |
+| 3:41 | 20 | **What we're proud of:** 4 stat cards appear one by one: "Private answers, enforced on the server" · "3,300+ automated tests" · "All AI on Forge LLM" · "90-second Challenge" | GRAPHIC |
+| 3:57 | 21 | Same Friday, same slow bank: "Payment pending", then "Paid once" | GRAPHIC |
+| 4:07 | 22 | Vision: "Every team and every AI agent, building from one shared intent." North Star: Intent Alignment Rate. **No tool logos.** | GRAPHIC |
+| 4:21 | 23 | Sidebar → **MindMerge Challenge** → **Start MindMerge Challenge** → first question | LIVE |
+| 4:31 | 24 | Thank-you card: "Thank you · Codegeist 2026", "Atlassian · Forge · Rovo · Devpost · Judges", "Built by Shilpa, Emmanuel & Charvi", "Different minds. One intent.", "Try the 90-second MindMerge Challenge in Jira" | GRAPHIC |
 
-**Sound effects** stay as in `jitter/sfx/README.md`. The cue points for scenes 1 to 20 are in the scene files.
+**Sound effects:** as in `jitter/sfx/README.md`, only effects you made or have a licence for. Background music: none, or a licence-free track at about −28 dB under the voice.
 
 ---
 
-## 4. Recording checklist (live footage)
+## 3. Recording checklist (live and terminal footage)
 
-Do this only **after** Emmanuel redeploys production.
+- [ ] Record **after the redeploy**, on the site installed from the production link, with an admin account.
+- [ ] Click **"Only necessary"** on the Atlassian cookie banner before you start. No banner in any clip.
+- [ ] 1920×1080, browser zoom **125%**, the same theme for every clip, a clean browser profile (no bookmarks bar, personal tabs, email or notification badges).
+- [ ] **Load each page before you press record.** No spinners in the final cut.
+- [ ] Story `PLAT-33512` "Pay by card at checkout", score **16**. Check the question count before recording.
+- [ ] One real terminal session on the same story, covering scenes 10, 13 and 15. Large font (18 pt or more). Crop out the tool's logo, splash screen and banner.
+- [ ] No API keys, tokens or personal emails anywhere: check the terminal history and the address bar.
+- [ ] Two takes of scenes 11, 14 and 15.
+- [ ] Slow mouse, every click visible. Add 1.5–2× zooms in the editor.
+- [ ] Rovo turned on for the Rovo Chat clip.
+- [ ] Before exporting, scan the whole cut for: any logo other than MindMerge, "round", "Mindmerge", "Teamwork Graph", "planning poker", "60-second".
 
-- [ ] Use a Jira site where the app is installed from the production link, and an admin account.
-- [ ] Seed the demo story: `PLAT-33512`, "Pay by card at checkout". Check the number of questions and the score before you record.
-- [ ] One browser profile with no bookmarks bar, no personal tabs, and no email or notification badges visible. Close chat apps.
-- [ ] Same theme (light or dark) for every clip.
-- [ ] Record each LIVE scene as a separate clip. Do two takes of scenes 9, 11 and 13.
-- [ ] Terminal: one real MCP session (Kiro or Claude Code) on the same story. Crop to the terminal. Hide the app's logo and banner.
-- [ ] No API keys, tokens or personal emails on screen. Check the terminal history and the browser address bar.
-- [ ] Mouse moves slowly, and every click is visible.
-- [ ] Record the Rovo Chat clip with Rovo turned on for the site.
+---
+
+## 4. Voice and audio
+
+- **ElevenLabs:** a warm narrative or conversational voice. Speed 1.0, Stability **0.40**, Similarity 0.75, Style exaggeration **0.30**.
+- Generate **one scene at a time**, 2 or 3 takes each, and keep the most natural.
+- Keep the `<break>` tags. They give the key lines room: "Two charges.", "Three outcomes.", "Zero.", "Chloe pays once."
+- Lift the energy at scenes 11, 12, 15 and 21. Slow down slightly for scene 17.
+- Mix the voice at about **−14 LUFS** overall. Duck effects and music under the voice.
+- Add **English captions** (YouTube auto-captions, then fix the product names).
 
 ---
 
 ## 5. Before you upload
 
-- [ ] Total length is under 5:00. Aim for 4:25.
-- [ ] Every scene has real footage or a graphic that matches the voiceover.
-- [ ] No logos from `jitter/logos/`, and no music without a licence.
-- [ ] The risk score in the video matches `docs/devpost.md`.
-- [ ] Upload to YouTube as **Public** (not Unlisted).
-- [ ] Title: *MindMerge for Jira: different minds, one intent (Codegeist 2026)*. Use `docs/MindMerge_Thumbnail_YouTube_1280x720.png` as the thumbnail.
-- [ ] Description: `https://github.com/HemmyEvo/MindMerge#install-and-run` (install), `https://devpost.com/software/symmetry-for-jira`, and the chapters below.
-- [ ] Add English captions if you can.
-- [ ] Open the video in a private window and play it to the end.
-- [ ] Paste the YouTube link into the Devpost **video** field.
+- [ ] Under 5:00 (aim 4:41).
+- [ ] Every scene has real footage or a text-only graphic that matches the voiceover.
+- [ ] No third-party logos, no unlicensed music.
+- [ ] The risk score in the video is **16**.
+- [ ] YouTube: **Public**. Title: *MindMerge for Jira: different minds, one intent (Codegeist 2026)*. Thumbnail: `docs/MindMerge_Thumbnail_YouTube_1280x720.png`.
+- [ ] Description: `https://github.com/HemmyEvo/MindMerge#install-and-run`, `https://devpost.com/software/symmetry-for-jira` and the chapters below.
+- [ ] Play it to the end in a private window, then paste the link into the Devpost **Video demo link** field.
 
 **Chapters for the YouTube description**
 
 ```
 0:00 Friday night: one purchase, two charges
-0:25 The idea: agreeing isn't understanding
-0:50 Discover: risky stories and explained scores
-1:20 Answer and reveal: private answers, three outcomes
-1:55 Guardrail and merge: the agent asks, the PM approves version 1
-2:20 Verify: contradictions found, fixed, re-checked
-2:55 Atlassian MCP, Rovo agent and Forge
-3:34 Friday again: Chloe pays once
-3:53 Try the MindMerge Challenge
+0:26 Why now: AI ships misunderstandings faster
+0:49 The idea: five steps inside Jira
+1:01 Discover: risky stories, explained scores
+1:19 Answer: everyone answers alone, the AI agent too
+1:47 Reveal: same story, three outcomes
+2:13 Guardrail and merge: the agent asks, the PM approves version 1
+2:41 Verify: two contradictions found and fixed
+3:07 Under the hood: architecture, MCP, Rovo
+3:41 What we're proud of
+3:57 Friday again, and the vision
+4:21 Try the 90-second MindMerge Challenge
 ```
