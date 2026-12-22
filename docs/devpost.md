@@ -6,7 +6,7 @@
 
 **Category:** Apps for Software Teams
 
-**Bonus prizes:** Best app with Atlassian MCP (primary) · Best Agents (Rovo)
+**Bonus prizes:** Best app with Atlassian MCP (our selected entry) · Best Agents (Rovo), also eligible
 
 ---
 
@@ -187,7 +187,11 @@ All AI tasks go through one gateway with versioned prompts, temperature 0, stric
   - **Rovo:** `rovo:mcp` and `rovo:agent`;
   - **Confluence:** linked page context;
   - **Forge LLM.**
-- **Rovo agent (`rovo:agent`), our second bonus prize entry:** lets anyone start an intent alignment or check its result directly from Rovo Chat, using two actions: `start_round` and `get_round_result`. It follows the same privacy rules as the app: before the reveal it reports only progress, never anyone's answers, and only the PM can approve the agreed version.
+
+### Bonus prizes
+
+- **Best app with Atlassian MCP (our selected entry):** five tools through the `rovo:mcp` module make the coding agent a full teammate. It answers privately, is told to stop and ask until the PM approves, builds from a versioned agreement, reports its tests and gets contradictions back to fix, under the same permission, privacy and audit rules as people. An open-source [`SKILL.md`](https://github.com/HemmyEvo/MindMerge/blob/main/skills/mindmerge/SKILL.md) teaches any agent this loop.
+- **Best Agents (Rovo), also eligible:** the MindMerge Rovo agent (`rovo:agent`) lets anyone start an intent alignment or check its result from Rovo Chat, using two actions: `start_round` and `get_round_result`. It follows the same privacy rules as the app: before the reveal it reports only progress, never anyone's answers, and only the PM can approve the agreed version.
 
 ---
 
