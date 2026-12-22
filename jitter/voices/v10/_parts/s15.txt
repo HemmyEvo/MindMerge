@@ -1,3 +1,0 @@
-file 'E:\Hacathon\MindMerge\MindMerge\jitter\voices\v10\_parts\s15_0.mp3'
-file 'E:\Hacathon\MindMerge\MindMerge\jitter\voices\v10\_parts\s15_0_b.mp3'
-file 'E:\Hacathon\MindMerge\MindMerge\jitter\voices\v10\_parts\s15_1.mp3'

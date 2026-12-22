@@ -64,6 +64,9 @@ Thumbs.db
 # Kiro specs and hooks
 .kiro/
 
+# Local demo video working files
+jitter/
+
 # Local scratch / temp agent files
 .agents-*.txt
 _to_delete/
