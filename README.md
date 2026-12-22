@@ -239,6 +239,7 @@ resource/agent/            Rovo agent prompt
 skills/mindmerge/          SKILL.md for coding agents that use the MindMerge MCP tools
 scripts/                   Demo seed script and the guide image generator
 docs/                      Devpost text, deck, system design, architecture, gallery images and supporting documents
+jitter/                    Demo video assets: scene scripts, voiceovers, sound effects, screenshots
 ```
 
 **A note on names.** The product was first called "Symmetry", and in the code an alignment is still called a "round". Those identifiers (`symmetry-*` module keys, `src/symmetry-mcp-tools.js`, the `symmetry.agreedExamples` issue property, `start_round`, `round#` storage keys) are referenced by the manifest, saved data and connected agents, so they are kept unchanged. All text that people see says **MindMerge** and **intent alignment**.

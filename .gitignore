@@ -67,6 +67,3 @@ Thumbs.db
 # Local scratch / temp agent files
 .agents-*.txt
 _to_delete/
-
-# Demo video working files: kept on the team's machines, not in the repo
-jitter/
