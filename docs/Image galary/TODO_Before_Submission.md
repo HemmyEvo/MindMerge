@@ -46,6 +46,14 @@
 - [ ] Create a team mailbox and replace the personal Gmail in `PRIVACY.md` and `TERMS.md` (2 places in each).
 - [ ] Deck slide 18: the pricing line is softened in the PowerPoint file. Re-export the PDF from PowerPoint (File, Export, PDF) and replace `docs/MindMerge_Deck_v1.pdf`.
 
+## Today by 21:00 (22 Dec): take jitter/ out of the repo
+
+`jitter/` holds the demo video working files. It is in the repo for now, so teammates can reach it. It should leave the repo before you submit.
+
+- [ ] **First:** Emmanuel and Charvi copy `jitter/` out of the repo folder to somewhere else on their machine. A `git pull` of the removal would delete their copy.
+- [ ] **Then (Shilpa or the assistant):** `git rm -r --cached jitter`, add `jitter/` to `.gitignore`, remove the `jitter/` row from the README layout table, commit and push. Local files stay on disk.
+- [ ] Check that `https://github.com/HemmyEvo/MindMerge/tree/main/jitter` shows "not found".
+
 ## 5. Final check
 
 - [ ] Every team member is eligible (age, and not an Atlassian employee or household member).
