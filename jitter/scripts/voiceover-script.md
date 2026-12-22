@@ -92,8 +92,8 @@
 - **Scene 21 (3:57 – 4:07)** · *Caption: `One agreed outcome. One charge.`*
   > Same Friday. Same slow bank. <break time="0.5s" /> This time: payment pending. Chloe pays once.
 
-- **Scene 22 (4:07 – 4:21)** · *Caption: `One shared intent.`*
-  > Building faster matters. Building the right thing matters more. <break time="0.4s" /> Our vision: every team, and every AI agent, building from one shared intent, before a single line of code is written.
+- **Scene 22 (4:07 – 4:27)** · *Caption: `Customers don't see your sprint. They see what you shipped.`*
+  > Building faster matters. Building the right thing matters more. <break time="0.4s" /> Customers don't see how fast you shipped. They see whether it worked for them. <break time="0.4s" /> Our vision: every team, and every AI agent, building from one shared intent, before a single line of code is written.
 
 - **Scene 23 (4:21 – 4:31)** · *Caption: `Try the 90-second MindMerge Challenge`*
   > Install MindMerge from the link below, and take the ninety-second Challenge, right inside Jira.

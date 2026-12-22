@@ -1,0 +1,5 @@
+file 'E:\Hacathon\MindMerge\MindMerge\jitter\voices\v10b\_parts\s22_0.mp3'
+file 'E:\Hacathon\MindMerge\MindMerge\jitter\voices\v10b\_parts\s22_0_b.mp3'
+file 'E:\Hacathon\MindMerge\MindMerge\jitter\voices\v10b\_parts\s22_1.mp3'
+file 'E:\Hacathon\MindMerge\MindMerge\jitter\voices\v10b\_parts\s22_1_b.mp3'
+file 'E:\Hacathon\MindMerge\MindMerge\jitter\voices\v10b\_parts\s22_2.mp3'
